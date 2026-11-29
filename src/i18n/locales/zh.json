@@ -2129,7 +2129,7 @@
         "singleDeposit": "单笔充值活动",
         "cumulativeDeposit": "累计充值活动",
         "checkIn": "签到领壕礼",
-        "electronic": "电子游戏 闯关嘉奖"
+        "electronic": "电子闯关嘉奖"
       },
       "subtitle": {
         "firstDeposit": "活动期间首笔充值符合条件的存款即可获得奖励",
@@ -2139,6 +2139,7 @@
         "electronic": "关关有礼即得9999元"
       },
       "longTerm": "长期活动",
+      "endsAt": "活动截止时间：{date}",
       "pendingReward": "奖励待领取：",
       "claimNow": "立即领取",
       "currentRound": "目前场次：{current}/{total}",

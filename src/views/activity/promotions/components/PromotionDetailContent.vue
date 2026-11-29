@@ -114,6 +114,7 @@ import {
   getPromotionRewardSummary,
   isRechargePromotionDetail,
   PROMOTION_DETAIL_BANNERS,
+  PROMOTION_DETAIL_H5_BANNERS,
   resolvePromotionDetailKind,
   type PromotionDetailKind
 } from '../detail-presentation'
@@ -170,7 +171,11 @@ const bannerIcons: Record<PromotionDetailKind, Component> = {
   electronic: ElectronicIcon
 }
 
-const banner = computed(() => (detailKind.value ? PROMOTION_DETAIL_BANNERS[detailKind.value] : ''))
+const banner = computed(() => {
+  if (!detailKind.value) return ''
+  const banners = isDesktop.value ? PROMOTION_DETAIL_BANNERS : PROMOTION_DETAIL_H5_BANNERS
+  return banners[detailKind.value]
+})
 const bannerIcon = computed(() => (detailKind.value ? bannerIcons[detailKind.value] : TopUpIcon))
 const bannerBadge = computed(() =>
   detailKind.value ? t(`activityPromotions.detail.badge.${detailKind.value}`) : ''
@@ -181,9 +186,20 @@ const bannerTitle = computed(() =>
 const bannerSubtitle = computed(() =>
   detailKind.value ? t(`activityPromotions.detail.subtitle.${detailKind.value}`) : ''
 )
-const bannerExtra = computed(() =>
-  detailKind.value === 'checkIn' ? t('activityPromotions.detail.longTerm') : ''
-)
+const formatPromotionEndDate = (value?: number) => {
+  const time = Number(value)
+  if (!Number.isFinite(time) || time <= 0) return ''
+  const date = new Date(time)
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+const bannerExtra = computed(() => {
+  const endDate = formatPromotionEndDate(props.activity?.endDate)
+  if (endDate) return t('activityPromotions.detail.endsAt', { date: endDate })
+  return detailKind.value === 'checkIn' ? t('activityPromotions.detail.longTerm') : ''
+})
 
 const coverUrl = computed(() => toPromotionImageUrl(props.activity?.preImage))
 

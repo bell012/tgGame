@@ -1,8 +1,13 @@
 import type { ActivityListItem, CheckInActivitySignConfigItem } from '@/api/interface/activity'
+import checkInBannerH5 from '@/static/img/promotions/check-in-h5.png'
 import checkInBanner from '@/static/img/promotions/check-in.png'
+import firstDepositBannerH5 from '@/static/img/promotions/first-Top-up-h5.png'
 import firstDepositBanner from '@/static/img/promotions/first-Top-up.png'
+import cumulativeDepositBannerH5 from '@/static/img/promotions/grand-total-h5.png'
 import cumulativeDepositBanner from '@/static/img/promotions/grand-total.png'
+import electronicBannerH5 from '@/static/img/promotions/ordinary-h5.png'
 import electronicBanner from '@/static/img/promotions/ordinary.png'
+import singleDepositBannerH5 from '@/static/img/promotions/single-transaction-h5.png'
 import singleDepositBanner from '@/static/img/promotions/single-transaction.png'
 import { resolvePromotionActivityConfig } from './shared'
 
@@ -37,6 +42,14 @@ export const PROMOTION_DETAIL_BANNERS: Record<PromotionDetailKind, string> = {
   cumulativeDeposit: cumulativeDepositBanner,
   checkIn: checkInBanner,
   electronic: electronicBanner
+}
+
+export const PROMOTION_DETAIL_H5_BANNERS: Record<PromotionDetailKind, string> = {
+  firstDeposit: firstDepositBannerH5,
+  singleDeposit: singleDepositBannerH5,
+  cumulativeDeposit: cumulativeDepositBannerH5,
+  checkIn: checkInBannerH5,
+  electronic: electronicBannerH5
 }
 
 export const isRechargePromotionDetail = (

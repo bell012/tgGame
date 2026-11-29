@@ -2145,6 +2145,7 @@
         "electronic": "Vượt ải nhận thưởng lên đến 9999"
       },
       "longTerm": "Sự kiện dài hạn",
+      "endsAt": "Sự kiện kết thúc: {date}",
       "pendingReward": "Thưởng chờ nhận:",
       "claimNow": "Nhận ngay",
       "currentRound": "Lượt hiện tại: {current}/{total}",

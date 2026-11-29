@@ -1,7 +1,11 @@
 <template>
   <section
     class="promotion-banner relative overflow-hidden"
-    :class="isDesktop ? 'aspect-[1032/240] rounded-[20px]' : 'min-h-[168px] rounded-[16px]'"
+    :class="
+      isDesktop
+        ? 'aspect-[1032/240] rounded-[20px]'
+        : 'aspect-[1041/450] w-full shrink-0 rounded-[16px]'
+    "
   >
     <img
       :src="background"
@@ -21,21 +25,27 @@
     </div>
     <div
       class="absolute z-[1]"
-      :class="isDesktop ? 'left-[13.7%] top-[27%] w-[40%]' : 'left-4 top-11 w-[62%]'"
+      :class="isDesktop ? 'left-[13.7%] top-[27%] w-[40%]' : 'left-3.5 top-[22%] w-[46%]'"
     >
       <h2
         class="font-[700] leading-[1.2] text-white"
-        :class="isDesktop ? 'text-[3.1cqw]' : 'text-xl'"
+        :class="isDesktop ? 'text-[3.1cqw]' : 'whitespace-nowrap text-[20px]'"
       >
         {{ title }}
       </h2>
       <p
         class="text-white/90"
-        :class="isDesktop ? 'mt-[1.6cqw] text-[1.55cqw] leading-[1.5]' : 'mt-1.5 text-xs leading-5'"
+        :class="
+          isDesktop ? 'mt-[1.6cqw] text-[1.55cqw] leading-[1.5]' : 'mt-1 text-[12px] leading-4'
+        "
       >
         {{ subtitle }}
       </p>
-      <p v-if="extra" class="mt-1 text-white/70" :class="isDesktop ? 'text-[1.2cqw]' : 'text-xs'">
+      <p
+        v-if="extra"
+        class="text-white/70"
+        :class="isDesktop ? 'mt-1 text-[1.2cqw]' : 'mt-3 text-[11px] leading-4'"
+      >
         {{ extra }}
       </p>
     </div>
