@@ -638,9 +638,7 @@
           <!-- 邀请任务右侧装饰 -->
           <div
             class="pointer-events-none absolute"
-            :class="
-              props.mode === 'pc' ? 'right-0 top-1/2 -translate-y-1/2' : 'bottom-[-12px] right-0'
-            "
+            :class="props.mode === 'pc' ? 'right-0 top-1/2 -translate-y-1/2' : 'inset-y-0 right-0'"
           >
             <!-- 邀请任务装饰圆形 -->
             <div
@@ -656,7 +654,7 @@
               :class="
                 props.mode === 'pc'
                   ? 'relative h-[128px] w-[128px] translate-x-[-8px] opacity-95'
-                  : 'h-[140px] w-auto max-w-none'
+                  : 'h-full w-auto max-w-none'
               "
             />
           </div>

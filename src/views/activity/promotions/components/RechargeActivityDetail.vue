@@ -1,20 +1,27 @@
 <template>
-  <div class="flex flex-col" :class="isDesktop ? 'gap-4' : 'gap-3'">
-    <section class="rounded-[20px] bg-bg-2" :class="isDesktop ? 'px-5 py-4' : 'px-3.5 py-3.5'">
-      <div :class="isDesktop ? 'flex items-center gap-4' : 'flex flex-col gap-3'">
-        <div class="flex min-w-0 flex-1 items-center gap-2">
-          <svg class="h-7 w-7 shrink-0" viewBox="0 0 28 28" aria-hidden="true">
-            <circle cx="14" cy="14" r="12" fill="#F5C542" />
-            <circle cx="14" cy="14" r="8" fill="none" stroke="#FFF4C2" stroke-width="1.5" />
-          </svg>
+  <div class="flex flex-col" :class="isDesktop ? 'gap-4' : 'gap-5'">
+    <section class="bg-bg-2" :class="isDesktop ? 'rounded-[20px] px-5 py-4' : 'rounded-[10px] p-3'">
+      <div :class="isDesktop ? 'flex items-center gap-4' : 'flex flex-col gap-5'">
+        <div v-if="isDesktop" class="flex min-w-0 flex-1 items-center gap-2">
           <span class="text-sm text-text-1">{{
             $t('activityPromotions.detail.pendingReward')
           }}</span>
           <span class="text-[28px] font-[700] leading-none text-theme-primary">
             {{ pendingAmountText }}
           </span>
-          <span v-if="summary.currency" class="text-sm font-[700] text-theme-primary">
+          <span v-if="summary.currency" class="text-sm text-text-1">
             ({{ summary.currency }})
+          </span>
+        </div>
+        <div v-else class="flex min-w-0 items-center gap-0.5 whitespace-nowrap leading-[1.2]">
+          <span class="text-[13px] text-text-1">{{
+            $t('activityPromotions.detail.pendingReward')
+          }}</span>
+          <span class="flex items-center gap-[3px]">
+            <span class="text-xl font-[600] text-theme-primary">{{ pendingAmountText }}</span>
+            <span v-if="summary.currency" class="text-xs text-text-1">
+              ({{ summary.currency }})
+            </span>
           </span>
         </div>
         <p v-if="kind === 'singleDeposit'" class="shrink-0 text-sm text-text-2">
@@ -27,9 +34,9 @@
         </p>
         <button
           type="button"
-          class="h-12 shrink-0 rounded-lg px-8 text-base font-[700] text-text-4 disabled:cursor-not-allowed"
+          class="shrink-0 rounded-lg px-8 font-[700] text-text-4 disabled:cursor-not-allowed"
           :class="[
-            isDesktop ? 'min-w-[168px]' : 'w-full',
+            isDesktop ? 'h-12 min-w-[168px] text-base' : 'h-10 w-full text-sm',
             canClaim ? 'bg-theme-primary' : 'bg-theme-2'
           ]"
           :disabled="!canClaim"
@@ -50,62 +57,108 @@
       </div>
     </section>
 
-    <section class="rounded-[20px] bg-bg-2 p-6">
+    <section v-if="isDesktop" class="rounded-[20px] bg-bg-2 p-6">
       <h3 class="mb-6 text-sm font-[700] text-text-1">
         {{ $t(`activityPromotions.detail.section.${kind}`) }}
       </h3>
-      <div class="overflow-x-auto overflow-y-hidden rounded-xl">
-        <table class="w-full min-w-[520px] border-collapse text-center text-sm">
+      <div class="overflow-hidden rounded-2xl">
+        <table
+          class="recharge-tier-table w-full border-separate border-spacing-0 text-center text-sm"
+        >
           <thead>
-            <tr class="bg-theme-3 text-text-1">
-              <th class="border border-white/10 px-3 py-3 font-[500]">
+            <tr class="bg-theme-3 text-theme-primary">
+              <th class="h-11 px-2 font-[700]">
                 {{ $t('activityPromotions.detail.depositAmount') }}
               </th>
-              <th class="border border-white/10 px-3 py-3 font-[500]">
+              <th class="h-11 px-2 font-[700]">
                 {{ $t('activityPromotions.detail.rewardAmount') }}
               </th>
-              <th class="border border-white/10 px-3 py-3 font-[500]">
+              <th class="h-11 px-2 font-[700]">
                 {{ $t('activityPromotions.detail.status') }}
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody class="bg-bg-4">
             <tr v-for="(tier, index) in summary.tiers" :key="`${tier.deposit}-${index}`">
-              <td class="border border-white/10 px-3 py-3 text-text-1">
+              <td class="h-11 px-2 font-[700] text-text-1">
                 {{ formatTierAmount(tier.deposit) }}
               </td>
-              <td class="border border-white/10 px-3 py-3 font-[700] text-theme-primary">
+              <td class="h-11 px-2 font-[700] text-text-1">
                 {{ formatTierAmount(tier.reward) }}
-                <span v-if="summary.currency">({{ summary.currency }})</span>
+                <span v-if="summary.currency" class="text-xs font-[400] text-text-2">
+                  {{ summary.currency }}
+                </span>
               </td>
-              <td class="border border-white/10 px-3 py-3 text-text-1">
-                <svg class="mx-auto h-4 w-4" viewBox="0 0 16 16" aria-hidden="true">
-                  <path
-                    d="M3 8.2 6.4 11.5 13 4.8"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="1.8"
-                  />
-                </svg>
+              <td class="h-11 px-2 text-text-2">
+                <CheckIcon class="mx-auto h-4 w-4" aria-hidden="true" />
               </td>
             </tr>
           </tbody>
         </table>
       </div>
       <ul class="mt-6 space-y-2 text-xs leading-5 text-text-2">
-        <li v-for="(rule, index) in rules" :key="index">• {{ rule }}</li>
+        <li v-for="(rule, index) in rules" :key="index">• {{ rule.raw }}</li>
       </ul>
     </section>
+
+    <template v-else>
+      <section class="flex flex-col gap-2.5">
+        <PromotionSectionTitle :is-desktop="false" />
+        <p class="text-sm leading-[1.2] text-text-1">
+          {{ $t(`activityPromotions.detail.section.${kind}`) }}
+        </p>
+        <div class="overflow-hidden rounded-xl border border-opacity-10">
+          <table class="recharge-tier-table w-full border-separate border-spacing-0 text-center">
+            <thead>
+              <tr class="bg-theme-3 text-[11px] text-theme-primary">
+                <th class="h-[35px] px-1 font-[400]">
+                  {{ $t('activityPromotions.detail.depositAmount') }}
+                </th>
+                <th class="h-[35px] px-1 font-[400]">
+                  {{ $t('activityPromotions.detail.rewardAmount') }}
+                </th>
+                <th class="h-[35px] px-1 font-[400]">
+                  {{ $t('activityPromotions.detail.status') }}
+                </th>
+              </tr>
+            </thead>
+            <tbody class="bg-bg-4 text-text-1">
+              <tr v-for="(tier, index) in summary.tiers" :key="`${tier.deposit}-${index}`">
+                <td class="h-[35px] px-1 text-xs font-[700]">
+                  {{ formatTierAmount(tier.deposit) }}
+                </td>
+                <td class="h-[35px] px-1">
+                  <span class="inline-flex items-center gap-0.5">
+                    <span class="text-xs font-[700]">{{ formatTierAmount(tier.reward) }}</span>
+                    <span v-if="summary.currency" class="text-[10px]">{{ summary.currency }}</span>
+                  </span>
+                </td>
+                <td class="h-[35px] px-1 text-text-2">
+                  <CheckIcon class="mx-auto h-4 w-4" aria-hidden="true" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-5 text-sm leading-[1.2]">
+        <div v-for="(rule, index) in rules" :key="index" class="flex flex-col gap-1.5">
+          <p v-if="rule.title" class="font-[700] text-text-1">{{ rule.title }}:</p>
+          <p class="text-text-2">{{ rule.body }}</p>
+        </div>
+      </section>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import CheckIcon from '@/static/svg/promotions/tier-check.svg?component'
 import { formatBalance } from '@/utils/locale'
 import type { PromotionRewardSummary, RechargePromotionDetailKind } from '../detail-presentation'
+import PromotionSectionTitle from './PromotionSectionTitle.vue'
 
 const props = defineProps<{
   kind: RechargePromotionDetailKind
@@ -116,9 +169,18 @@ const props = defineProps<{
 const { tm } = useI18n()
 const readMessage: (key: string) => unknown = tm
 
+const RULE_TITLE_PATTERN = /^([^：:]{1,24})[：:]\s*([\s\S]*)$/
+
+const splitRule = (raw: string) => {
+  const matched = raw.match(RULE_TITLE_PATTERN)
+  return matched
+    ? { raw, title: matched[1].trim(), body: matched[2].trim() }
+    : { raw, title: '', body: raw }
+}
+
 const rules = computed(() => {
   const message = readMessage(`activityPromotions.detail.rules.${props.kind}`)
-  return Array.isArray(message) ? message.map((item: unknown) => String(item)) : []
+  return Array.isArray(message) ? message.map((item: unknown) => splitRule(String(item))) : []
 })
 
 const pendingAmountText = computed(() => formatBalance(props.summary.pendingAmount))
@@ -129,3 +191,20 @@ const formatTierAmount = (value: number) => {
   return Number.isInteger(value) ? String(value) : formatBalance(value)
 }
 </script>
+
+<style scoped>
+.recharge-tier-table th,
+.recharge-tier-table td {
+  border-right: 1px solid var(--color-opacity-10);
+  border-bottom: 1px solid var(--color-opacity-10);
+}
+
+.recharge-tier-table th:last-child,
+.recharge-tier-table td:last-child {
+  border-right: none;
+}
+
+.recharge-tier-table tr:last-child td {
+  border-bottom: none;
+}
+</style>

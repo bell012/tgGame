@@ -1,0 +1,9 @@
+<svg width="80" height="8" viewBox="0 0 238.963 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="promotionDetailOrnamentMobileFade" x1="26.0918" y1="12" x2="212.866" y2="12" gradientUnits="userSpaceOnUse">
+      <stop stop-color="currentColor" stop-opacity="0" />
+      <stop offset="0.724671" stop-color="currentColor" />
+    </linearGradient>
+  </defs>
+  <path d="M238.963 12L226.168 24L218.928 17.209L211.688 24L199.426 12.5H0V10.5H200.492L211.688 0L218.928 6.79004L226.168 0L238.963 12ZM221.115 8.8418L224.482 12L221.115 15.1572L226.168 19.8955L234.587 12L226.168 4.10449L221.115 8.8418ZM194 17.5H60V16.5H194V17.5Z" fill="url(#promotionDetailOrnamentMobileFade)" />
+</svg>

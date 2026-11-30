@@ -17,12 +17,7 @@ type TranslateFn = (key: string, named?: Record<string, unknown>) => string
 export type ReferralDetailsTabValue = 'friends' | 'stats' | 'reward-history' | 'claim-history'
 export type ReferralDetailsFriendStatus = 'active' | 'inactive'
 export type ReferralDetailsDateFilterValue =
-  | 'all'
-  | 'today'
-  | 'yesterday'
-  | 'last3days'
-  | 'last15days'
-  | 'last30days'
+  'all' | 'today' | 'yesterday' | 'last3days' | 'last15days' | 'last30days'
 
 export interface ReferralDetailsTabItem {
   label: string
@@ -77,6 +72,8 @@ export interface ReferralDetailsStatsChartCard {
   title: string
   xAxisData: string[]
   seriesData: number[]
+  /** 人数类图表使用整数刻度，金额类图表保留小数。 */
+  integerAxis?: boolean
 }
 
 export interface ReferralDetailsFilterValues {

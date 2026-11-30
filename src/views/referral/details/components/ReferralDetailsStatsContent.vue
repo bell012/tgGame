@@ -42,6 +42,7 @@
         :title="activeMobileChart.title"
         :x-axis-data="activeMobileChart.xAxisData"
         :series-data="activeMobileChart.seriesData"
+        :integer-axis="activeMobileChart.integerAxis"
         :show-header="false"
       />
     </section>
@@ -99,6 +100,7 @@
           :title="activeMobileChart.title"
           :x-axis-data="activeMobileChart.xAxisData"
           :series-data="activeMobileChart.seriesData"
+          :integer-axis="activeMobileChart.integerAxis"
           :show-header="false"
           :show-container="false"
           content-padding-class="px-[20px] pt-[2px] pb-[0]"
