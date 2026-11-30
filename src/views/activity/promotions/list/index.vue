@@ -73,8 +73,8 @@
           >
             <div class="aspect-[347/150] w-full overflow-hidden bg-bg-3">
               <img
-                v-if="getPromotionCardCover(item)"
-                :src="getPromotionCardCover(item)"
+                v-if="getPromotionMobileCardCover(item)"
+                :src="getPromotionMobileCardCover(item)"
                 :alt="getActivityTitle(item)"
                 class="h-full w-full object-cover"
               />
@@ -168,6 +168,7 @@ import PromotionRecordIcon from '@/static/svg/deposit/record.svg?component'
 import { navigateTo } from '@/utils/router'
 import {
   getPromotionCardCover,
+  getPromotionMobileCardCover,
   PROMOTION_DETAIL_MOCK_LIST,
   type PromotionDetailMockItem
 } from '../detail-mock'

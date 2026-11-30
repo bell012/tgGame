@@ -47,6 +47,14 @@
               :selected-value="props.selectedCurrency"
               mode="balance"
               :section-label="t('preferencesSettings.currencyPopupSectionLabel')"
+              :section-label-class="
+                props.desktop
+                  ? 'mb-2.5 text-[13px] font-[700] text-text-2'
+                  : 'mb-2.5 text-xs font-[700] text-text-2'
+              "
+              :trailing-class="
+                props.desktop ? 'text-xs font-[800] text-text-1' : 'text-xs font-[500] text-text-1'
+              "
               :list-class="
                 props.desktop
                   ? 'overflow-y-auto overscroll-contain pr-0.5'

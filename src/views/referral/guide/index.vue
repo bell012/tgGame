@@ -4,27 +4,34 @@
     <!-- 视频播放遮罩层 -->
     <section
       class="fixed inset-0 z-[9999] flex overflow-hidden"
-      :class="isMobile ? 'bg-common-0' : 'items-center justify-center bg-mask-60-1'"
+      :class="isMobile ? 'bg-black' : 'items-center justify-center bg-mask-60-1'"
       @click.self="handleMaskClick"
     >
       <!-- 视频播放容器 -->
       <div
         ref="playerContainerRef"
-        class="relative overflow-hidden bg-common-0"
+        class="relative overflow-hidden bg-black"
         :class="isMobile ? 'h-full w-full' : 'h-[667px] w-[375px] rounded-[16px]'"
       >
         <!-- 视频主体 -->
         <video
           ref="videoRef"
-          class="h-full w-full bg-common-0 object-contain"
+          class="h-full w-full bg-black object-contain"
           :src="guideVideoSrc"
+          :poster="guideVideoPoster"
           playsinline
-          preload="metadata"
+          preload="auto"
           @click="togglePlay"
+          @loadedmetadata="syncDuration"
+          @loadeddata="showFirstFrame"
+          @timeupdate="syncCurrentTime"
           @play="isPlaying = true"
           @pause="isPlaying = false"
           @volumechange="syncMutedState"
         ></video>
+
+        <!-- 暂停时的视频遮罩，保证白色控件在画面上可读 -->
+        <div v-if="!isPlaying" class="pointer-events-none absolute inset-0 bg-mask-40"></div>
 
         <!-- 视频控制层 -->
         <div class="absolute inset-0">
@@ -96,6 +103,26 @@
               </span>
             </button>
           </div>
+
+          <!-- 底部播放进度 -->
+          <div
+            class="absolute inset-x-[10px] flex items-center gap-[8px] text-[10px] leading-[12px] text-common-100"
+            :class="isMobile ? 'bottom-[calc(env(safe-area-inset-bottom)+24px)]' : 'bottom-[24px]'"
+          >
+            <span class="w-[28px] shrink-0">{{ formatDuration(currentTime) }}</span>
+            <input
+              :aria-label="t('chatPublic.videoProgress')"
+              class="guide-video-progress h-[4px] min-w-0 flex-1"
+              type="range"
+              min="0"
+              step="0.1"
+              :max="duration || 0"
+              :value="currentTime"
+              :style="{ '--video-progress': `${progressPercent}%` }"
+              @input="seekVideo"
+            />
+            <span class="w-[28px] shrink-0 text-right">{{ formatDuration(duration) }}</span>
+          </div>
         </div>
       </div>
     </section>
@@ -119,9 +146,12 @@ import videoVolumeOffIcon from '@/static/img/videos/video-volume-off.png'
 import videoVolumeOnIcon from '@/static/img/videos/video-volume-on.png'
 import { navigateTo } from '@/utils/router'
 import { onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { useGuideVideoProgress } from '../components/useGuideVideoProgress'
 
 const router = useRouter()
+const { t } = useI18n()
 const isMobile = useIsMobile()
 const isReady = ref(false)
 const videoRef = ref<HTMLVideoElement | null>(null)
@@ -129,6 +159,17 @@ const playerContainerRef = ref<HTMLElement | null>(null)
 const isPlaying = ref(false)
 const isMuted = ref(false)
 const guideVideoSrc = '/guide/videos/guide-home-intro.mp4'
+const guideVideoPoster = '/guide/videos/guide-home-intro-poster.jpg'
+const {
+  currentTime,
+  duration,
+  progressPercent,
+  formatDuration,
+  syncDuration,
+  syncCurrentTime,
+  showFirstFrame,
+  seekVideo
+} = useGuideVideoProgress(videoRef)
 
 /**
  * 处理页面初始化完成状态，避免首屏端态抖动。
@@ -234,3 +275,56 @@ async function toggleFullscreen() {
   await container.requestFullscreen()
 }
 </script>
+
+<style scoped>
+.guide-video-progress {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--color-common-100) 0%,
+    var(--color-common-100) var(--video-progress),
+    var(--color-common-60) var(--video-progress),
+    var(--color-common-60) 100%
+  );
+  outline: none;
+}
+
+.guide-video-progress::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: transparent;
+}
+
+.guide-video-progress::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -3px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-common-100);
+}
+
+.guide-video-progress::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-common-60);
+}
+
+.guide-video-progress::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-common-100);
+}
+
+.guide-video-progress::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-common-100);
+}
+</style>

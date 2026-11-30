@@ -1,7 +1,7 @@
 <template>
   <article
     v-if="props.variant === 'popup'"
-    class="flex h-[65px] items-center gap-2 rounded-lg bg-opacity-30 px-2"
+    class="flex h-[65px] items-center gap-2 rounded-lg bg-opacity-6 px-2"
   >
     <img :src="popupCardImage" alt="" class="h-[49px] w-[45px] shrink-0 object-contain" />
 

@@ -423,6 +423,7 @@ const visibleFriendsList = computed(() =>
 const statsChartCards = computed<ReferralDetailsStatsChartCard[]>(() => [
   {
     title: t('referral.detailsPage.summary.newFriends'),
+    integerAxis: true,
     xAxisData: detailsChartAxisData.value.xAxisData,
     seriesData: normalizeReferralChartSeriesData(
       detailsChartStatsResult.value?.newSubList,

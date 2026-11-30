@@ -3,7 +3,7 @@
     :class="
       isDesktop
         ? 'flex flex-col gap-4 p-4'
-        : 'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3.5'
+        : 'flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-3.5'
     "
   >
     <PromotionDetailBanner
@@ -33,34 +33,15 @@
     />
 
     <template v-else-if="activity">
-      <section
-        class="flex items-center justify-center gap-3 text-theme-primary"
-        :class="isDesktop ? 'px-2 pt-1' : 'pt-2'"
-      >
-        <div class="flex min-w-0 flex-1 justify-end">
-          <SectionOrnament class="h-3 w-full max-w-[80px]" aria-hidden="true" />
-        </div>
-        <h2
-          class="shrink-0 font-[700]"
-          :class="isDesktop ? 'text-[31px] leading-[37px]' : 'text-lg leading-[22px]'"
-        >
-          {{ $t('activityPromotions.detailTitle') }}
-        </h2>
-        <div class="flex min-w-0 flex-1 justify-start">
-          <SectionOrnament class="h-3 w-full max-w-[80px] scale-x-[-1]" aria-hidden="true" />
-        </div>
-      </section>
+      <PromotionSectionTitle :is-desktop="isDesktop" />
 
       <template v-if="isRewardMatrix">
         <section class="text-sm leading-relaxed text-text-1">
           <p class="font-[700]">{{ $t('activityPromotions.detail.matrix.greeting') }}</p>
           <p class="mt-2">{{ $t('activityPromotions.detail.matrix.lead') }}</p>
         </section>
-        <div :class="isDesktop ? 'overflow-x-auto' : ''">
-          <table
-            class="promotion-reward-table"
-            :class="{ 'promotion-reward-table-h5': !isDesktop }"
-          >
+        <div class="overflow-x-auto">
+          <table class="promotion-reward-table">
             <thead>
               <tr>
                 <th v-for="column in matrixColumns" :key="column">{{ column }}</th>
@@ -109,16 +90,18 @@ import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import CheckInIcon from '@/static/svg/promotions/check-in.svg?component'
 import ElectronicIcon from '@/static/svg/promotions/electronic.svg?component'
 import TopUpIcon from '@/static/svg/promotions/top-up.svg?component'
-import SectionOrnament from '@/static/svg/activity/promotion-detail-section-ornament.svg?component'
+import { normalizeTimestamp } from '@/utils/date'
 import {
   getPromotionRewardSummary,
   isRechargePromotionDetail,
   PROMOTION_DETAIL_BANNERS,
+  PROMOTION_DETAIL_MOBILE_BANNERS,
   resolvePromotionDetailKind,
   type PromotionDetailKind
 } from '../detail-presentation'
 import { getActivityRuleDesc, getActivityTitle, toPromotionImageUrl } from '../shared'
 import PromotionDetailBanner from './PromotionDetailBanner.vue'
+import PromotionSectionTitle from './PromotionSectionTitle.vue'
 import RechargeActivityDetail from './RechargeActivityDetail.vue'
 
 const props = withDefaults(
@@ -170,7 +153,13 @@ const bannerIcons: Record<PromotionDetailKind, Component> = {
   electronic: ElectronicIcon
 }
 
-const banner = computed(() => (detailKind.value ? PROMOTION_DETAIL_BANNERS[detailKind.value] : ''))
+const banner = computed(() => {
+  if (!detailKind.value) {
+    return ''
+  }
+  const banners = isDesktop.value ? PROMOTION_DETAIL_BANNERS : PROMOTION_DETAIL_MOBILE_BANNERS
+  return banners[detailKind.value]
+})
 const bannerIcon = computed(() => (detailKind.value ? bannerIcons[detailKind.value] : TopUpIcon))
 const bannerBadge = computed(() =>
   detailKind.value ? t(`activityPromotions.detail.badge.${detailKind.value}`) : ''
@@ -181,9 +170,24 @@ const bannerTitle = computed(() =>
 const bannerSubtitle = computed(() =>
   detailKind.value ? t(`activityPromotions.detail.subtitle.${detailKind.value}`) : ''
 )
-const bannerExtra = computed(() =>
-  detailKind.value === 'checkIn' ? t('activityPromotions.detail.longTerm') : ''
-)
+const formatEndDate = (value?: number) => {
+  const timestamp = normalizeTimestamp(value)
+  if (!timestamp) {
+    return ''
+  }
+  const date = new Date(timestamp)
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+const bannerExtra = computed(() => {
+  if (detailKind.value === 'checkIn') {
+    return t('activityPromotions.detail.longTerm')
+  }
+  const endDate = rechargeKind.value ? formatEndDate(props.activity?.endDate) : ''
+  return endDate ? t('checkIn.promoEndsAt', { date: endDate }) : ''
+})
 
 const coverUrl = computed(() => toPromotionImageUrl(props.activity?.preImage))
 
@@ -260,32 +264,5 @@ const descriptionText = computed(() => (isHtmlDescription.value ? '' : descripti
 .promotion-detail-html :deep(td) {
   background: var(--color-background-level-4);
   color: var(--color-text-level-1);
-}
-
-.promotion-reward-table-h5 {
-  margin: 0;
-  border-radius: 14px;
-  table-layout: fixed;
-}
-
-.promotion-reward-table-h5 th {
-  height: 40px;
-  padding: 8px 2px;
-  background: var(--color-theme-level-3);
-  color: var(--color-theme-level-1);
-  font-size: 11px;
-  font-weight: 400;
-  line-height: 1.2;
-  border-right-color: var(--color-opacity-10);
-  border-bottom-color: var(--color-opacity-10);
-}
-
-.promotion-reward-table-h5 td {
-  padding: 12px 2px;
-  color: var(--color-text-level-1);
-  font-size: 11px;
-  font-weight: 400;
-  border-right-color: var(--color-opacity-10);
-  border-bottom-color: var(--color-opacity-10);
 }
 </style>

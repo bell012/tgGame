@@ -11,19 +11,21 @@
     <template v-if="currentType === 'casino'">
       <div :class="[contentWrapClass, 'explore-casino-content-wrap']">
         <div
-          class="explore-tab-scroll-fade explore-tab-scroll-fade--left absolute left-0 top-0 z-10 hidden h-[38px] items-center justify-center pr-2 sm:flex"
-          :class="canScrollLeft ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0'"
+          class="explore-tab-scroll-fade explore-tab-scroll-fade--left absolute left-0 top-0 z-10 hidden h-[38px] items-center justify-center bg-bg-1 pr-2 sm:flex"
+          :class="[
+            canScrollLeft ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0',
+            { 'shadow-[-1px_0_0_var(--color-background-level-1)]': !isMobile }
+          ]"
         >
           <button
             type="button"
-            class="explore-tab-scroll-btn"
-            :class="{ 'is-disabled': !canScrollLeft }"
+            class="flex size-8 items-center justify-center rounded-lg bg-white dark:bg-opacity-10"
             :disabled="!canScrollLeft"
             @click="scrollLeft"
           >
             <component
               :is="casinoIcons.chevron_left"
-              class="explore-tab-scroll-icon size-4 fill-current [&_path]:fill-current"
+              class="icon size-4 fill-current text-text-1 [&_path]:fill-current"
             />
           </button>
         </div>
@@ -31,7 +33,7 @@
         <div class="shrink-0">
           <div
             ref="tabScrollRef"
-            class="explore-tabs-scroll my-3.5 flex w-full flex-row gap-0.5 overflow-x-auto overflow-y-hidden scrollbar-none touch-pan-x"
+            class="explore-tabs-scroll my-3.5 flex w-full flex-row gap-0.5 overflow-x-auto overflow-y-hidden font-['Inter'] scrollbar-none touch-pan-x sm:my-0"
             @scroll="updateScrollState"
           >
             <button
@@ -39,34 +41,27 @@
               :key="item.sysGameTypeCode || `tab-${index}`"
               :ref="el => (tabRefs[index] = el as HTMLButtonElement)"
               :class="{ 'explore-tab-button--active': isActiveCasinoTab(item) }"
-              class="explore-tab-button flex h-[36px] shrink-0 items-center rounded-lg px-[7px] py-[9px] text-xs leading-none lg:hover:bg-bg-2"
+              class="explore-tab-button flex shrink-0 items-center rounded-lg px-[7px] py-[9px] text-xs"
               @click.stop="onTabButton(item)"
             >
               <div class="explore-tab-icon mr-[7px] h-5 w-5">
-                <component
-                  v-if="resolveCasinoTabIcon(item)"
-                  :is="resolveCasinoTabIcon(item)"
-                  :class="isActiveCasinoTab(item) ? 'text-theme-primary' : 'text-icon-2'"
-                  class="h-full w-full fill-current [&_path]:fill-current"
-                />
                 <img
-                  v-else-if="!isActiveCasinoTab(item) && typeof item.icon === 'string'"
+                  v-if="!isActiveCasinoTab(item) && typeof item.icon === 'string'"
                   :src="item.icon"
-                  class="w-full h-full object-contain"
+                  class="h-full w-full object-contain"
                 />
                 <img
                   v-else-if="isActiveCasinoTab(item) && typeof item.iconSelect === 'string'"
                   :src="item.iconSelect"
-                  class="w-full h-full object-contain"
+                  class="h-full w-full object-contain"
                 />
                 <component
                   v-else-if="item.icon"
                   :is="item.icon"
-                  :class="isActiveCasinoTab(item) ? 'text-theme-primary' : 'text-icon-2'"
                   class="h-full w-full fill-current [&_path]:fill-current"
                 />
               </div>
-              <div class="explore-tab-label text-[12px] font-[700] text-text-2 leading-none">
+              <div class="explore-tab-label font-[700]">
                 {{ item.sysGameTypeName }}
               </div>
             </button>
@@ -74,21 +69,21 @@
         </div>
 
         <div
-          class="explore-tab-scroll-fade explore-tab-scroll-fade--right absolute right-0 top-0 z-10 hidden h-[38px] items-center justify-center pl-2 sm:flex"
-          :class="
-            canScrollRight ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0'
-          "
+          class="explore-tab-scroll-fade explore-tab-scroll-fade--right absolute right-0 top-0 z-10 hidden h-[38px] items-center justify-center bg-bg-1 pl-2 sm:flex"
+          :class="[
+            canScrollRight ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0',
+            { 'shadow-[1px_0_0_var(--color-background-level-1)]': !isMobile }
+          ]"
         >
           <button
             type="button"
-            class="explore-tab-scroll-btn"
-            :class="{ 'is-disabled': !canScrollRight }"
+            class="flex size-8 items-center justify-center rounded-lg bg-white dark:bg-opacity-10"
             :disabled="!canScrollRight"
             @click="scrollRight"
           >
             <component
               :is="casinoIcons.chevron_left"
-              class="explore-tab-scroll-icon size-4 rotate-180 fill-current [&_path]:fill-current"
+              class="icon size-4 rotate-180 fill-current text-text-1 [&_path]:fill-current"
             />
           </button>
         </div>
@@ -128,12 +123,11 @@ import { useRoute, useRouter } from 'vue-router'
 import type { GameQueryOptions } from '@/stores/game'
 import { useGameStore } from '@/stores/game'
 import { useLayoutStore } from '@/stores/layout'
-import {
-  useExploreCasinoTabButtons,
-  type ExploreCasinoTabButtonItem
-} from '@/composables/useExploreCasinoTabButtons'
+import { useCasinoTabButtons, type CasinoTabButtonItem } from '@/composables/useCasinoTabButtons'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { casinoIcons } from '@/static/svg/casino'
+import { HASH_CASINO_TAB_CODE, useHashGameCatalogStore } from '@/stores/hashGameCatalog'
+import pageStyleHash from '@/views/fun/casino/components/pageStyleHash.vue'
 import { getExploreCasinoPageMode, getExploreCasinoQueryOptions } from './exploreCasinoConfig'
 import pageStyle2 from './pageStyle2.vue'
 import pageStyle3 from './pageStyle3.vue'
@@ -210,53 +204,8 @@ const getRouteTabCode = () => getQueryStringValue(route.query[EXPLORE_CASINO_TAB
 const isExploreRoute = computed(() => String(route.name || '').replace(/^Locale/, '') === 'explore')
 const currentTabCode = ref(getRouteTabCode())
 
-const { tabButtons, loadExploreCasinoTabButtons } = useExploreCasinoTabButtons()
-
-const casinoTabIconMap: Record<string, Component> = {
-  '': casinoIcons.lobby,
-  lobby: casinoIcons.lobby,
-  all: casinoIcons.lobby,
-  all_games: casinoIcons.lobby,
-  hot: casinoIcons.hot_games,
-  hot_games: casinoIcons.hot_games,
-  tg: casinoIcons.tg_originals,
-  originals: casinoIcons.tg_originals,
-  tg_originals: casinoIcons.tg_originals,
-  slot: casinoIcons.slots,
-  slots: casinoIcons.slots,
-  dz: casinoIcons.slots,
-  fishing: casinoIcons.fishing,
-  by: casinoIcons.fishing,
-  table: casinoIcons.table_games,
-  table_games: casinoIcons.table_games,
-  qp: casinoIcons.table_games,
-  live: casinoIcons.live_casino,
-  live_casino: casinoIcons.live_casino,
-  zr: casinoIcons.live_casino,
-  sx: casinoIcons.live_casino,
-  providers: casinoIcons.game_provider,
-  game_provider: casinoIcons.game_provider,
-  game_providers: casinoIcons.game_provider,
-  poker: casinoIcons.poker,
-  roulette: casinoIcons.roulette,
-  baccarat: casinoIcons.baccarat,
-  blackjack: casinoIcons.blackjack
-}
-
-const normalizeCasinoTabIconKey = (value: string) =>
-  value
-    .trim()
-    .toLowerCase()
-    .replace(/&/g, 'and')
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-
-const resolveCasinoTabIcon = (tab: ExploreCasinoTabButtonItem) => {
-  const codeKey = normalizeCasinoTabIconKey(tab.sysGameTypeCode)
-  const nameKey = normalizeCasinoTabIconKey(tab.sysGameTypeName)
-
-  return casinoTabIconMap[codeKey] ?? casinoTabIconMap[nameKey]
-}
+const hashCatalog = useHashGameCatalogStore()
+const { tabButtons, loadCasinoTabButtons } = useCasinoTabButtons()
 
 const getCurrentTab = computed(() => {
   if (!tabButtons.value.length) {
@@ -278,6 +227,10 @@ const pageStyleMap: Record<string, Component> = {
 
 const currentPageStyle = computed(() => {
   const currentCode = getCurrentTab.value?.sysGameTypeCode ?? ''
+  if (currentCode === HASH_CASINO_TAB_CODE) {
+    return pageStyleHash
+  }
+
   const pageMode = getExploreCasinoPageMode(currentCode)
   return pageStyleMap[pageMode] ?? pageStyle3
 })
@@ -300,6 +253,12 @@ const currentQueryOptions = computed<GameQueryOptions | undefined>(() => {
 })
 
 const currentPageProps = computed<Record<string, unknown>>(() => {
+  if (currentPageStyle.value === pageStyleHash) {
+    return {
+      keyword: trimmedSearchKeyword.value
+    }
+  }
+
   const baseProps: Record<string, unknown> = {
     queryOptions: currentQueryOptions.value
   }
@@ -371,8 +330,7 @@ const scrollTabIntoView = (index: number, behavior: 'auto' | 'smooth' = 'smooth'
   })
 }
 
-const isActiveCasinoTab = (tab: ExploreCasinoTabButtonItem) =>
-  tab.sysGameTypeCode === currentTabCode.value
+const isActiveCasinoTab = (tab: CasinoTabButtonItem) => tab.sysGameTypeCode === currentTabCode.value
 
 const scrollElementToTop = (element: Element | HTMLElement | null) => {
   element?.scrollTo({
@@ -423,7 +381,7 @@ const syncRouteTabCode = (tabCode: string) => {
   void router.replace({ query: nextQuery })
 }
 
-const onTabButton = (tab: ExploreCasinoTabButtonItem) => {
+const onTabButton = (tab: CasinoTabButtonItem) => {
   if (tab.sysGameTypeCode === currentTabCode.value) {
     return
   }
@@ -524,7 +482,8 @@ watch(
 let resizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
-  void loadExploreCasinoTabButtons()
+  void loadCasinoTabButtons()
+  void hashCatalog.load()
   void loadSuggestedGames()
   scrollPageToTop()
   updateScrollState()
@@ -557,47 +516,65 @@ onDeactivated(() => {
 </script>
 
 <style lang="scss" scoped>
-@media (min-width: 768px) {
-  .explore-tab-button--active {
-    background: var(--color-background-level-1);
+.explore-tab-button:not(.explore-tab-button--active) .explore-tab-label {
+  color: var(--color-text-level-1);
+}
+
+@media (max-width: 640px) {
+  .explore-tabs-scroll {
+    gap: 7px;
+  }
+
+  .explore-tab-button:not(.explore-tab-button--active) {
+    background: var(--color-background-level-2);
+  }
+}
+
+@media (min-width: 641px) {
+  .explore-tabs-scroll {
+    gap: 8px;
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+  }
+
+  .explore-tab-button {
+    height: 40px;
+    border-radius: 8px;
+    padding: 0 12px;
+  }
+
+  .explore-tab-button:not(.explore-tab-button--active) {
+    background: var(--color-background-level-2);
+  }
+
+  .explore-tab-button:not(.explore-tab-button--active):hover {
+    background: var(--color-background-level-3);
   }
 
   .explore-tab-scroll-fade {
+    height: 40px;
     background: var(--color-background-level-1);
-  }
-
-  .explore-tab-scroll-btn {
-    display: flex;
-    width: 32px;
-    height: 32px;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: 8px;
-    background: var(--color-background-level-3);
-    cursor: pointer;
-
-    .explore-tab-scroll-icon {
-      color: var(--color-text-level-1);
-    }
-
-    &.is-disabled {
-      background: var(--color-background-level-4);
-      cursor: not-allowed;
-
-      .explore-tab-scroll-icon {
-        color: var(--color-text-level-3);
-      }
-    }
   }
 }
 
 .explore-tab-button--active {
-  background: var(--color-background-level-2);
+  background: linear-gradient(90deg, #24ee89 0%, #9fe871 100%);
+  box-shadow:
+    0 0 13px 0 rgba(35, 238, 136, 0.3),
+    0 -2px 0 0 #1dca6a inset;
+}
 
-  .explore-tab-label {
-    color: var(--color-text-level-1);
-  }
+.explore-tab-button--active .explore-tab-label {
+  color: var(--color-text-level-4);
+}
+
+.explore-tab-button:not(.explore-tab-button--active) .explore-tab-icon :deep(svg) {
+  color: var(--color-icon-level-2);
+}
+
+.explore-tab-button--active .explore-tab-icon :deep(svg) {
+  color: var(--color-icon-level-4);
 }
 
 .explore-casino-content-wrap {
@@ -648,44 +625,6 @@ onDeactivated(() => {
     margin-right: -12px;
     padding: 10px 12px 4px;
     margin-bottom: 0;
-  }
-
-  .explore-tabs-scroll {
-    height: 56px;
-    align-items: center;
-    gap: 2px;
-    margin-top: 0;
-    margin-bottom: 0;
-  }
-
-  .explore-tab-button {
-    height: 36px;
-    padding: 0 7px;
-    border-radius: 8px;
-    font-size: 14px;
-    line-height: 36px;
-    color: var(--color-text-level-2);
-  }
-
-  .explore-tab-icon {
-    width: 20px;
-    height: 20px;
-    margin-right: 7px;
-  }
-
-  .explore-tab-label {
-    max-width: 120px;
-    overflow: hidden;
-    color: var(--color-text-level-2);
-    font-size: 12px;
-    font-weight: 500;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .explore-tab-button--active .explore-tab-label {
-    color: var(--color-text-level-1);
-    font-weight: 700;
   }
 }
 </style>

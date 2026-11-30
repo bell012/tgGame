@@ -114,12 +114,12 @@
             style="width: 260px"
             @click="openLoggedInCurrencyPopup"
           >
-            <div class="flex items-center justify-center ml-1">
-              <div class="w-10 h-10 mr-1">
+            <div class="ml-1 flex items-center justify-center">
+              <div class="mr-1 h-6 w-6">
                 <img
                   :src="currentCurrencyIcon"
                   :alt="currentCurrencyCode"
-                  class="w-full h-full object-cover"
+                  class="h-full w-full object-cover"
                 />
               </div>
               <!-- 金额 -->
@@ -131,7 +131,7 @@
             <div class="flex items-center">
               <button type="button" class="top-nav-currency-arrow-bg mr-1 cursor-pointer">
                 <svg
-                  class="top-nav-currency-arrow"
+                  class="top-nav-currency-arrow top-nav-currency-arrow-pc"
                   viewBox="0 0 20 20"
                   aria-hidden="true"
                   focusable="false"
@@ -241,11 +241,7 @@
               class="relative mr-3 flex h-[40px] w-[40px] cursor-pointer items-center justify-center rounded-lg search"
               @click.stop="openRewardClaimPopup"
             >
-              <SmartImage
-                :src="giftImage"
-                alt=""
-                class="pointer-events-none absolute inset-0 size-full"
-              />
+              <SmartImage :src="giftImage" alt="" class="pointer-events-none h-6 w-6" />
               <!-- PC 暂无独立稿：按 H5 角标比例略放大 -->
               <span
                 v-if="pendingClaimBadgeText"
@@ -313,7 +309,7 @@
         <div
           v-if="!isLoggedIn"
           ref="guestLocaleRef"
-          class="relative flex h-[40px] w-auto items-center justify-center rounded-lg"
+          class="relative flex h-[40px] w-auto items-center justify-center rounded-lg overflow-hidden"
         >
           <div
             class="search hidden h-[40px] w-[40px] cursor-pointer items-center justify-center sm:flex"
@@ -1015,6 +1011,10 @@ defineExpose({
   stroke-linecap: round;
   stroke-linejoin: round;
   shape-rendering: geometricPrecision;
+}
+.top-nav-currency-arrow-pc {
+  width: 16px;
+  height: 16px;
 }
 .text {
   font-size: 14px;

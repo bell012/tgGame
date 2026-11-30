@@ -6,7 +6,7 @@
       class="reward-claim-panel z-[60] flex max-h-[50vh] min-h-0 flex-col overflow-hidden"
       :class="panelClass"
     >
-      <LiquidGlass />
+      <LiquidGlass v-if="!props.inline" />
       <RewardClaimPopupContent
         class="relative z-[1]"
         :pending-items="pendingItems"
@@ -86,7 +86,7 @@ const pendingTotalText = computed(() =>
 
 const panelClass = computed(() =>
   props.inline
-    ? 'tg-glass-tokens absolute inset-x-0 top-full mx-auto w-[92.5%] rounded-xl p-[10px] [box-shadow:var(--glass-shadow)]'
+    ? 'absolute inset-x-0 top-full mx-auto w-[92.5%] rounded-lg border border-popup-2 bg-popup-1 p-[10px] shadow-[0_4px_5px_var(--color-mask-20)] backdrop-blur-[10px]'
     : 'tg-glass-tokens absolute right-0 top-[calc(100%+8px)] w-[480px] rounded-[15px] px-5 py-4 [box-shadow:var(--glass-shadow)]'
 )
 

@@ -2160,6 +2160,7 @@
         "electronic": "Clear stages to win up to 9999"
       },
       "longTerm": "Long-term event",
+      "endsAt": "Event ends: {date}",
       "pendingReward": "Reward to claim:",
       "claimNow": "Claim Now",
       "currentRound": "Current round: {current}/{total}",
