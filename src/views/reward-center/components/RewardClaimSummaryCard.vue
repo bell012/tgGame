@@ -101,7 +101,7 @@ const showClaimButton = computed(
 )
 
 const rootClass = computed(() =>
-  props.variant === 'page' ? 'rounded-[10px] bg-bg-2 p-[14px]' : 'h-[65px]'
+  props.variant === 'page' ? 'rounded-[10px] bg-bg-2 p-[14px]' : 'min-h-[65px]'
 )
 
 const coinClass = computed(() =>
@@ -116,11 +116,7 @@ const titleClass = computed(() =>
     : 'truncate text-sm font-[700] leading-tight text-text-1'
 )
 
-const amountClass = computed(() =>
-  props.variant === 'page'
-    ? 'mt-0.5 truncate text-base font-[700] leading-tight text-text-1'
-    : 'mt-0.5 truncate text-xs font-medium leading-tight text-text-2'
-)
+const amountClass = 'mt-0.5 truncate text-base font-[700] leading-tight text-text-1'
 
 const buttonClass = computed(() => 'h-[35px] min-w-[88px] px-2')
 </script>

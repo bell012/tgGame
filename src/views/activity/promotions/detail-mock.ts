@@ -1,10 +1,15 @@
 import type { ActivityListItem } from '@/api/interface/activity'
-import { PROMOTION_DETAIL_BANNERS, type PromotionDetailKind } from './detail-presentation'
+import {
+  PROMOTION_DETAIL_BANNERS,
+  PROMOTION_MOBILE_COVERS,
+  type PromotionDetailKind
+} from './detail-presentation'
 import { toPromotionImageUrl } from './shared'
 
 export interface PromotionDetailMockItem extends ActivityListItem {
   mockRouteId: string
   mockCover: string
+  mockMobileCover: string
 }
 
 const depositTiers = [100, 200, 300, 400, 500, 600, 700].map((amount, index) => ({
@@ -12,6 +17,8 @@ const depositTiers = [100, 200, 300, 400, 500, 600, 700].map((amount, index) => 
   rechargeAmount: amount,
   rewardAmount: (index + 1) * 10
 }))
+
+const MOCK_END_DATE = new Date(2024, 11, 12, 23, 59, 59).getTime()
 
 const richDescription = `
 <p><strong>Get Promotional Information First</strong></p>
@@ -24,12 +31,15 @@ const createActivity = (
   name: string,
   type: number,
   kind: PromotionDetailKind,
-  config: Record<string, unknown>
+  config: Record<string, unknown>,
+  extra: Partial<ActivityListItem> = {}
 ): PromotionDetailMockItem => ({
+  ...extra,
   rowId,
   type,
   mockRouteId: routeId,
   mockCover: PROMOTION_DETAIL_BANNERS[kind],
+  mockMobileCover: PROMOTION_MOBILE_COVERS[kind],
   activiName: name,
   activityName: [
     { languageCode: 'zh', name },
@@ -49,22 +59,33 @@ const createActivity = (
 
 /** 详情预览数据。地址使用 /promotions/mock/mock-firstDeposit 这类活动 id。 */
 export const PROMOTION_DETAIL_MOCK_LIST: PromotionDetailMockItem[] = [
-  createActivity('mock-firstDeposit', 900001, '首充活动', 1, 'firstDeposit', {
-    pendingReward: 0,
-    sign: depositTiers
-  }),
-  createActivity('mock-singleDeposit', 900002, '单笔充值活动', 2, 'singleDeposit', {
-    pendingReward: 0,
-    currentRound: 0,
-    signCycle: 3,
-    sign: depositTiers
-  }),
-  createActivity('mock-cumulativeDeposit', 900003, '累计充值活动', 3, 'cumulativeDeposit', {
-    pendingReward: 10,
-    unclaimedCount: 7,
-    depositedAmount: 0,
-    sign: depositTiers
-  }),
+  createActivity(
+    'mock-firstDeposit',
+    900001,
+    '首充活动',
+    1,
+    'firstDeposit',
+    { pendingReward: 0, sign: depositTiers },
+    { endDate: MOCK_END_DATE }
+  ),
+  createActivity(
+    'mock-singleDeposit',
+    900002,
+    '单笔充值活动',
+    2,
+    'singleDeposit',
+    { pendingReward: 0, currentRound: 0, signCycle: 3, sign: depositTiers },
+    { endDate: MOCK_END_DATE }
+  ),
+  createActivity(
+    'mock-cumulativeDeposit',
+    900003,
+    '累计充值活动',
+    3,
+    'cumulativeDeposit',
+    { pendingReward: 10, unclaimedCount: 7, depositedAmount: 0, sign: depositTiers },
+    { endDate: MOCK_END_DATE }
+  ),
   createActivity('mock-checkIn', 900004, '签到领壕礼', 5, 'checkIn', {
     ruleDesc: richDescription
   }),
@@ -83,6 +104,14 @@ export const getPromotionCardCover = (item: ActivityListItem) => {
     return mockCover
   }
   return toPromotionImageUrl(item.preImage)
+}
+
+export const getPromotionMobileCardCover = (item: ActivityListItem) => {
+  const mockMobileCover = String((item as PromotionDetailMockItem).mockMobileCover ?? '').trim()
+  if (mockMobileCover) {
+    return mockMobileCover
+  }
+  return getPromotionCardCover(item)
 }
 
 export const getPromotionDetailMock = (activityId?: string) => {

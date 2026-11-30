@@ -9,7 +9,7 @@
         @click="openPhotoPicker"
       >
         <span class="flex size-[60px] items-center justify-center rounded-[10px] bg-bg-2">
-          <AlbumIcon class="size-[26px]" />
+          <AlbumIcon class="size-[26px] text-icon-2" />
         </span>
         <span class="whitespace-nowrap text-[12px] text-text-1">{{ t('chatPublic.photo') }}</span>
       </button>
@@ -20,7 +20,7 @@
         @click="openCamera"
       >
         <span class="flex size-[60px] items-center justify-center rounded-[10px] bg-bg-2">
-          <CameraIcon class="size-[26px]" />
+          <CameraIcon class="size-[26px] text-icon-2" />
         </span>
         <span class="whitespace-nowrap text-[12px] text-text-1">{{
           t('chatPublic.takePhoto')

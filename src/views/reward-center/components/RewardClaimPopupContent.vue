@@ -26,7 +26,11 @@
       />
 
       <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div v-if="pendingItems.length > 0" class="flex flex-col gap-2">
+        <div
+          v-if="pendingItems.length > 0"
+          class="flex flex-col"
+          :class="mobile ? 'gap-2.5' : 'gap-2'"
+        >
           <RewardRecordCard
             v-for="item in pendingItems"
             :key="item.id"
@@ -47,7 +51,7 @@
       class="flex shrink-0 items-center justify-center text-sm font-[700] text-text-1"
       :class="
         mobile
-          ? 'mt-2.5 h-[34px] w-full gap-1.5 rounded-lg border border-opacity-30 bg-opacity-30'
+          ? 'mt-2.5 h-[34px] w-full gap-1.5 rounded-lg bg-opacity-6'
           : 'mx-auto mt-4 h-4 gap-2 text-[13px] font-extrabold leading-none'
       "
       @click="$emit('enter-center')"

@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import { useThemeStore } from '@/stores/theme'
 import * as echarts from 'echarts'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -32,6 +33,7 @@ interface Props {
   title: string
   xAxisData: string[]
   seriesData: number[]
+  integerAxis?: boolean
   showHeader?: boolean
   showContainer?: boolean
   contentPaddingClass?: string
@@ -39,14 +41,23 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
+  integerAxis: false,
   showHeader: true,
   showContainer: true,
   contentPaddingClass: 'px-[8px] py-[10px] sm:px-[18px] sm:py-[18px]',
   chartHeightClass: 'h-[180px] sm:h-[280px]'
 })
 
+const themeStore = useThemeStore()
 const chartRef = ref<HTMLDivElement | null>(null)
 let chartInstance: echarts.ECharts | null = null
+
+/**
+ * 读取当前主题的 CSS 变量，图表颜色随主题切换。
+ */
+function readThemeColor(name: string) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+}
 
 const containerClass = computed(() =>
   props.showContainer ? 'overflow-hidden rounded-[10px] bg-bg-2' : ''
@@ -63,6 +74,11 @@ const chartClass = computed(() => `${props.chartHeightClass} w-full`)
  * 构建统计图表配置。
  */
 function buildChartOption() {
+  const lineColor = readThemeColor('--color-opacity-10')
+  const labelColor = readThemeColor('--color-text-level-2')
+  const themeColor = readThemeColor('--color-theme-level-1')
+  const areaColor = readThemeColor('--color-theme-level-3')
+
   return {
     animation: false,
     grid: {
@@ -73,29 +89,39 @@ function buildChartOption() {
       containLabel: true
     },
     tooltip: {
-      trigger: 'axis'
+      trigger: 'axis',
+      valueFormatter: props.integerAxis
+        ? (value: number) => String(Math.round(Number(value)))
+        : undefined
     },
     xAxis: {
       type: 'category',
       data: props.xAxisData,
       boundaryGap: false,
       axisLine: {
-        show: false
+        show: true,
+        lineStyle: {
+          color: lineColor
+        }
       },
       axisTick: {
         show: false
       },
       axisLabel: {
-        color: '#B3BEC1',
+        color: labelColor,
         fontSize: 12
       }
     },
     yAxis: {
       type: 'value',
       min: 0,
+      minInterval: props.integerAxis ? 1 : undefined,
+      max: props.integerAxis
+        ? ({ max }: { max: number }) => Math.max(Math.ceil(max), 5)
+        : undefined,
       splitLine: {
         lineStyle: {
-          color: 'rgba(255, 255, 255, 0.1)',
+          color: lineColor,
           width: 1
         }
       },
@@ -106,7 +132,7 @@ function buildChartOption() {
         show: false
       },
       axisLabel: {
-        color: '#B3BEC1',
+        color: labelColor,
         fontSize: 12
       }
     },
@@ -118,14 +144,14 @@ function buildChartOption() {
         symbol: 'circle',
         symbolSize: 7,
         lineStyle: {
-          color: '#2AEE88',
+          color: themeColor,
           width: 2
         },
         itemStyle: {
-          color: '#2AEE88'
+          color: themeColor
         },
         areaStyle: {
-          color: 'rgba(42, 238, 136, 0.08)'
+          color: areaColor
         }
       }
     ]
@@ -163,7 +189,7 @@ function handleResize() {
 }
 
 watch(
-  () => [props.xAxisData, props.seriesData],
+  () => [props.xAxisData, props.seriesData, props.integerAxis],
   async () => {
     await nextTick()
 
@@ -176,6 +202,15 @@ watch(
   },
   {
     deep: true
+  }
+)
+
+watch(
+  () => themeStore.theme,
+  async () => {
+    // 主题 class 在同一 tick 内切换，等下一次渲染后再读取新的 CSS 变量。
+    await nextTick()
+    updateChart()
   }
 )
 

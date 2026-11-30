@@ -1,14 +1,19 @@
 import type { ActivityListItem, CheckInActivitySignConfigItem } from '@/api/interface/activity'
-import checkInBannerH5 from '@/static/img/promotions/check-in-h5.png'
 import checkInBanner from '@/static/img/promotions/check-in.png'
-import firstDepositBannerH5 from '@/static/img/promotions/first-Top-up-h5.png'
 import firstDepositBanner from '@/static/img/promotions/first-Top-up.png'
-import cumulativeDepositBannerH5 from '@/static/img/promotions/grand-total-h5.png'
 import cumulativeDepositBanner from '@/static/img/promotions/grand-total.png'
-import electronicBannerH5 from '@/static/img/promotions/ordinary-h5.png'
 import electronicBanner from '@/static/img/promotions/ordinary.png'
-import singleDepositBannerH5 from '@/static/img/promotions/single-transaction-h5.png'
 import singleDepositBanner from '@/static/img/promotions/single-transaction.png'
+import checkInMobileCover from '@/static/img/promotions/mobile/check-in.png'
+import firstDepositMobileCover from '@/static/img/promotions/mobile/first-top-up.png'
+import cumulativeDepositMobileCover from '@/static/img/promotions/mobile/grand-total.png'
+import electronicMobileCover from '@/static/img/promotions/mobile/ordinary.png'
+import singleDepositMobileCover from '@/static/img/promotions/mobile/single-transaction.png'
+import checkInMobileBanner from '@/static/img/promotions/mobile-detail/check-in.png'
+import cumulativeDepositMobileBanner from '@/static/img/promotions/mobile-detail/cumulative-deposit.png'
+import electronicMobileBanner from '@/static/img/promotions/mobile-detail/electronic.png'
+import firstDepositMobileBanner from '@/static/img/promotions/mobile-detail/first-deposit.png'
+import singleDepositMobileBanner from '@/static/img/promotions/mobile-detail/single-deposit.png'
 import { resolvePromotionActivityConfig } from './shared'
 
 /** 活动详情版式。列表 type 5 是签到；其余优先按活动名称识别。 */
@@ -44,12 +49,22 @@ export const PROMOTION_DETAIL_BANNERS: Record<PromotionDetailKind, string> = {
   electronic: electronicBanner
 }
 
-export const PROMOTION_DETAIL_H5_BANNERS: Record<PromotionDetailKind, string> = {
-  firstDeposit: firstDepositBannerH5,
-  singleDeposit: singleDepositBannerH5,
-  cumulativeDeposit: cumulativeDepositBannerH5,
-  checkIn: checkInBannerH5,
-  electronic: electronicBannerH5
+/** H5 活动详情 Banner 背景：不含文案，比例 347/150 */
+export const PROMOTION_DETAIL_MOBILE_BANNERS: Record<PromotionDetailKind, string> = {
+  firstDeposit: firstDepositMobileBanner,
+  singleDeposit: singleDepositMobileBanner,
+  cumulativeDeposit: cumulativeDepositMobileBanner,
+  checkIn: checkInMobileBanner,
+  electronic: electronicMobileBanner
+}
+
+/** H5 活动列表封面：文案已在切图里，比例 347/150 */
+export const PROMOTION_MOBILE_COVERS: Record<PromotionDetailKind, string> = {
+  firstDeposit: firstDepositMobileCover,
+  singleDeposit: singleDepositMobileCover,
+  cumulativeDeposit: cumulativeDepositMobileCover,
+  checkIn: checkInMobileCover,
+  electronic: electronicMobileCover
 }
 
 export const isRechargePromotionDetail = (
@@ -84,8 +99,6 @@ export const resolvePromotionDetailKind = (
 export interface PromotionRewardTier {
   deposit: number
   reward: number
-  /** 接口明确给出完成状态时使用；没有该字段则按已充值金额判断。 */
-  completed?: boolean
 }
 
 export interface PromotionRewardSummary {
@@ -113,19 +126,6 @@ const readNumber = (source: Record<string, unknown> | undefined, keys: string[])
   return undefined
 }
 
-const readTierCompleted = (item: CheckInActivitySignConfigItem) => {
-  const raw = item as Record<string, unknown>
-  const value = raw.finishStatus ?? raw.completeStatus ?? raw.status
-  if (value === undefined || value === null || value === '') {
-    return undefined
-  }
-  if (typeof value === 'boolean') {
-    return value
-  }
-  const number = Number(value)
-  return Number.isFinite(number) ? number === 1 : undefined
-}
-
 const toTiers = (sign?: CheckInActivitySignConfigItem[]) => {
   if (!Array.isArray(sign)) {
     return []
@@ -134,8 +134,7 @@ const toTiers = (sign?: CheckInActivitySignConfigItem[]) => {
   return sign
     .map(item => ({
       deposit: Number(item.rechargeAmount ?? 0),
-      reward: Number(item.rewardAmount ?? 0),
-      completed: readTierCompleted(item)
+      reward: Number(item.rewardAmount ?? 0)
     }))
     .filter(item => item.deposit > 0 || item.reward > 0)
 }
