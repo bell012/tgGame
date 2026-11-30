@@ -333,7 +333,7 @@ const bet = computed(() => {
     {
       label: fieldLabel('result'),
       value: drawHash ?? (digit == null ? (outcomes.length ? '' : '—') : String(digit)),
-      outcomes: outcomes.length ? `（${outcomes.join('、')}）` : undefined
+      outcomes: outcomes.length ? `(${outcomes.join(t('hashGame.outcomeSeparator'))})` : undefined
     },
     {
       label: fieldLabel('orderStatus'),

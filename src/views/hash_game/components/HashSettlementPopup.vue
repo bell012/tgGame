@@ -68,7 +68,7 @@
           class="text-[14px]"
           :class="notice.status === 'WIN' ? 'text-secondary-4' : 'text-secondary-2'"
         >
-          ({{ notice.resultLabel }})</span
+          ({{ localizedResultLabel }})</span
         >
       </p>
 
@@ -87,6 +87,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { getCurrencySymbol } from '@/utils/locale'
+import { BET_OPTIONS } from '../betOptions'
 import type { HashSettlementNotice } from '../chat/types'
 import backgroundMask from '@/static/img/hash_game/settlement/background-mask.svg'
 import confettiLeft from '@/static/img/hash_game/settlement/confetti-left.png'
@@ -95,6 +96,12 @@ import settlementSound from '@/static/mp3/hash/zhongjiang.mp3?url'
 
 const props = defineProps<{ notice: HashSettlementNotice | null; soundEnabled?: boolean }>()
 const { t } = useI18n()
+const localizedResultLabel = computed(() =>
+  (props.notice?.resultLabel ?? '').replace(
+    /\b(?:BIG|SMALL|ODD|EVEN|WIN|LOSE|BANKER|PLAYER|TIE)\b/gu,
+    option => t(`hashGame.${BET_OPTIONS[option as keyof typeof BET_OPTIONS].key}`)
+  )
+)
 const playedRounds = new Set<string>()
 const displayedAmount = ref(0)
 let amountFrame = 0

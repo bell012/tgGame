@@ -381,6 +381,13 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
         globalShowToast({ message: chatConfigError.value, type: 'fail' })
         return
       }
+      if (response.result.enabled === false) {
+        chatConfig.value = null
+        chat.betBroadcastMode.value = 'INDIVIDUAL'
+        chatConfigError.value = t('hashGame.chatDisabled')
+        globalShowToast({ message: chatConfigError.value, type: 'fail' })
+        return
+      }
       chatConfig.value = response.result
       chat.betBroadcastMode.value = response.result.betBroadcastMode || 'INDIVIDUAL'
       chat.acceptWelcomeText(response.result.welcomeText)
@@ -612,7 +619,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     latestIssue.value
       ? getIssueOutcomes(latestIssue.value)
           .map(key => t(`hashGame.${key}`))
-          .join('、')
+          .join(t('hashGame.outcomeSeparator'))
       : ''
   )
   const historyRecords = computed<HashGameHistoryRecord[]>(() => {
