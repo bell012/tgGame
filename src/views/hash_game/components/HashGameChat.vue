@@ -161,7 +161,7 @@
         :currency="message.currency"
       />
     </template>
-    <template #overlay="{ scrollToBottom }">
+    <template #overlay="{ scrollToBottom, firstMessageVisible }">
       <div
         v-if="currentJoin"
         :key="currentJoin.id"
@@ -186,8 +186,8 @@
       </div>
       <!-- 顶部渐隐蒙层。 -->
       <img
-        v-if="variant !== 'pc'"
-        :src="topFadeIcon"
+        v-if="variant !== 'pc' && messages[0]?.kind === 'NOTICE' && firstMessageVisible"
+        :src="themeStore.theme === 'light' ? topFadeLightIcon : topFadeIcon"
         alt=""
         aria-hidden="true"
         class="pointer-events-none absolute inset-x-0 top-0 h-[50px] w-full"
@@ -214,6 +214,8 @@ import { getCurrencySymbol } from '@/utils/locale'
 import joinAvatar from '@/static/img/hash_game/join-avatar.png'
 import scrollBottomIcon from '@/static/svg/hash_game/chat/scroll-bottom.svg?url'
 import topFadeIcon from '@/static/svg/hash_game/chat/top-fade.svg?url'
+import topFadeLightIcon from '@/static/svg/hash_game/chat/top-fade-light.svg?url'
+import { useThemeStore } from '@/stores/theme'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { HashChatMessage, HashHttpDraw } from '../chat/types'
@@ -227,6 +229,7 @@ const props = defineProps<{
   variant?: 'pc' | 'h5'
 }>()
 const { t } = useI18n()
+const themeStore = useThemeStore()
 type JoinMessage = Extract<HashChatMessage, { kind: 'JOIN' | 'LEAVE' }>
 const currentJoin = ref<JoinMessage | null>(null)
 const joinQueue: JoinMessage[] = []

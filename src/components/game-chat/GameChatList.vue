@@ -18,7 +18,11 @@
       </div>
     </div>
     <!-- 游戏自行提供渐隐蒙层与返回底部的按钮。 -->
-    <slot name="overlay" :scroll-to-bottom="scrollToBottom" />
+    <slot
+      name="overlay"
+      :scroll-to-bottom="scrollToBottom"
+      :first-message-visible="firstMessageVisible"
+    />
   </section>
 </template>
 
@@ -29,11 +33,12 @@ import type { GameChatItem } from '@/composables/useGameChatFeed'
 const props = defineProps<{ messages: T[] }>()
 defineSlots<{
   default(props: { message: T }): unknown
-  overlay(props: { scrollToBottom: () => void }): unknown
+  overlay(props: { scrollToBottom: () => void; firstMessageVisible: boolean }): unknown
 }>()
 
 const messageList = ref<HTMLElement | null>(null)
 const atBottom = ref(true)
+const firstMessageVisible = ref(true)
 
 /** 滚动到最新消息。 */
 function scrollToBottom() {
@@ -44,7 +49,13 @@ function scrollToBottom() {
 /** 记录用户是否正在查看列表底部。 */
 function updateScrollPosition() {
   const list = messageList.value
-  if (list) atBottom.value = list.scrollHeight - list.scrollTop - list.clientHeight < 12
+  if (list) {
+    atBottom.value = list.scrollHeight - list.scrollTop - list.clientHeight < 12
+    const firstMessage = list.firstElementChild?.firstElementChild
+    firstMessageVisible.value = firstMessage
+      ? firstMessage.getBoundingClientRect().bottom > list.getBoundingClientRect().top
+      : true
+  }
 }
 
 /** 只有原本位于底部时才跟随新消息。 */

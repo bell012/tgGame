@@ -41,13 +41,13 @@
           >
             <img :src="emojiIcon" alt="" class="size-[24px]" />
           </button>
-          <button
+          <!-- <button
             type="submit"
             :disabled="!draft.trim() || busy"
             class="text-[12px] font-bold text-theme-primary disabled:opacity-40"
           >
             {{ t('hashGame.chatSend') }}
-          </button>
+          </button> -->
         </form>
         <template v-else>
           <div class="flex items-center gap-[10px] pr-[20px]">

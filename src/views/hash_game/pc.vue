@@ -448,6 +448,7 @@
   </div>
   <CommonFooter class="mt-[55px]" />
   <HashSettlementPopup
+    variant="pc"
     :notice="props.page.currentSettlement.value"
     :sound-enabled="musicEnabled"
     @dismiss="props.page.dismissSettlement"
