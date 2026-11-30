@@ -25,7 +25,7 @@
     </nav>
 
     <div class="grid grid-cols-[minmax(0,2.3fr)_minmax(280px,1fr)] gap-[16px]">
-      <main class="min-w-0 rounded-[12px] bg-bg-2 p-[24px]">
+      <main class="relative min-w-0 rounded-[12px] bg-bg-2 p-[24px]">
         <header class="mb-[36px] flex items-center justify-between">
           <div class="flex items-center gap-[10px]">
             <h1 class="text-[16px] font-bold text-text-1">{{ hashGameName }}</h1>
@@ -375,6 +375,12 @@
             <ConfirmIcon class="size-[16px] text-icon-2" />{{ t('hashGame.confirmBet') }}
           </button>
         </footer>
+        <HashSettlementPopup
+          variant="pc"
+          :notice="props.page.currentSettlement.value"
+          :sound-enabled="musicEnabled"
+          @dismiss="props.page.dismissSettlement"
+        />
       </main>
 
       <!-- 聊天 -->
@@ -447,12 +453,6 @@
     </Teleport>
   </div>
   <CommonFooter class="mt-[55px]" />
-  <HashSettlementPopup
-    variant="pc"
-    :notice="props.page.currentSettlement.value"
-    :sound-enabled="musicEnabled"
-    @dismiss="props.page.dismissSettlement"
-  />
 </template>
 
 <script setup lang="ts">
@@ -473,9 +473,9 @@ import SettingsIcon from '@/static/svg/hash_game/shezhi.svg?component'
 import musicOffIcon from '@/static/svg/hash_game/yinyue_guan.svg?url'
 import musicOnIcon from '@/static/svg/hash_game/yinyue_kai.svg?url'
 import ResultArrowIcon2 from '@/static/svg/hash_game/zhixiang2.svg?component'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import HashGameBetDetailPopup from './bet-detail.vue'
 import HashGameBetHistory from './bet-history.vue'
 import BetChip from './components/BetChip.vue'
