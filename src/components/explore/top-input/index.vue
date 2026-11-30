@@ -278,6 +278,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+.top-search-type {
+  font-weight: 700;
+}
+
 .top-search-input {
   background: var(--color-input-level-1);
   border-color: var(--color-input-level-2);

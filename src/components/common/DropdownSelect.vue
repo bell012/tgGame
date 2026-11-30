@@ -10,7 +10,7 @@
         >
           <div class="flex flex-1 items-center text-xs sm:mr-2 sm:min-w-0">
             <span class="mr-2.5 text-text-2 sm:truncate">{{ label }}:</span>
-            <span class="text-text-1 sm:truncate">
+            <span class="text-text-1 sm:truncate" :class="{ 'font-[700]': valueBold }">
               {{ selectedLabel }}
             </span>
           </div>
@@ -210,7 +210,8 @@ const props = defineProps({
   clearLabel: { type: String, default: 'Clear' },
   popupWidth: { type: Number, default: undefined },
   desktopBackdrop: { type: Boolean, default: false },
-  zIndex: { type: Number, default: undefined }
+  zIndex: { type: Number, default: undefined },
+  valueBold: { type: Boolean, default: false }
 })
 
 const emit = defineEmits<{
