@@ -313,7 +313,7 @@
         <div
           v-if="!isLoggedIn"
           ref="guestLocaleRef"
-          class="relative flex h-[40px] w-auto items-center justify-center rounded-lg"
+          class="relative flex h-[40px] w-auto items-center justify-center rounded-lg overflow-hidden"
         >
           <div
             class="search hidden h-[40px] w-[40px] cursor-pointer items-center justify-center sm:flex"

@@ -72,7 +72,7 @@
               v-for="(item, index) in menu.children"
               :key="item.id"
               :class="[
-                'relative flex items-center justify-between launch-card h-10 rounded-lg cursor-pointer',
+                'relative flex items-center justify-between launch-card launch-card-level-1 h-10 rounded-lg cursor-pointer',
                 { 'menu-item-collapsed': isCollapsed },
                 {
                   'border-opacity-6': index > 0 && menu.children && menu.children.length > 1
@@ -212,7 +212,7 @@
           <template v-else>
             <div
               :class="[
-                'flex items-center justify-between launch-card h-10 bg-bg-2 sm:bg-bg-3 rounded-lg cursor-pointer',
+                'flex items-center justify-between launch-card launch-card-level-1 h-10 bg-bg-2 sm:bg-bg-3 rounded-lg cursor-pointer',
                 { 'border-opacity-6': menuIndex > 0 && menuGroup.length > 1 },
                 { 'rounded-t-lg rounded-b-none': menuIndex === 0 && menuGroup.length > 1 },
                 {
@@ -320,7 +320,7 @@
       <!-- 线上客服 -->
       <div
         :class="[
-          'flex items-center justify-between launch-card h-10 bg-bg-2 sm:bg-bg-3 rounded-lg cursor-pointer mt-2.5 sm:mt-3',
+          'flex items-center justify-between launch-card launch-card-level-1 h-10 bg-bg-2 sm:bg-bg-3 rounded-lg cursor-pointer mt-2.5 sm:mt-3',
           { 'relative menu-item-collapsed justify-center': isCollapsed },
           { 'launch-card-active': activeMenuId === 'customer-service' }
         ]"
@@ -340,7 +340,7 @@
       <!-- 语言切换 -->
       <div
         :class="[
-          'flex items-center justify-between launch-card h-10 bg-bg-2 sm:bg-bg-3 rounded-lg cursor-pointer mt-2'
+          'flex items-center justify-between launch-card launch-card-level-1 h-10 bg-bg-2 sm:bg-bg-3 rounded-lg cursor-pointer mt-2'
         ]"
         @click="openLanguagePopup()"
       >
@@ -1171,6 +1171,12 @@ const menusWithChildren = computed<SidebarMenuGroup[]>(() =>
   border-bottom-right-radius: 0;
 }
 
+.launch-card-has-children,
+.launch-card-has-children:is(:hover, .launch-card-active) {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
 .launch-card-active :deep(.pc-menu-icon) {
   color: var(--color-theme-level-1);
 }
@@ -1220,12 +1226,18 @@ const menusWithChildren = computed<SidebarMenuGroup[]>(() =>
   }
 
   .sidebar-menu-pc-expanded
-    .launch-card:not(.launch-card-has-children):is(:hover, .launch-card-active) {
+    .launch-card:not(.launch-card-level-1):not(.launch-card-has-children):is(
+      :hover,
+      .launch-card-active
+    ) {
     background: transparent;
   }
 
   .sidebar-menu-pc-expanded
-    .launch-card:not(.launch-card-has-children):is(:hover, .launch-card-active)::before {
+    .launch-card:not(.launch-card-level-1):not(.launch-card-has-children):is(
+      :hover,
+      .launch-card-active
+    )::before {
     content: '';
     position: absolute;
     top: 0;
