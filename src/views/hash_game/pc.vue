@@ -393,6 +393,7 @@
         <HashPcChatComposer
           :game-code="selectedHashGameCode"
           :config="props.page.chatConfig.value"
+          :error-message="props.page.chatConfigError.value"
         />
       </aside>
     </div>

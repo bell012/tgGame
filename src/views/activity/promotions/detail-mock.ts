@@ -47,6 +47,7 @@ const createActivity = (
     { languageCode: 'vn', name }
   ],
   currencyList: ['CNY'],
+  endDate: kind === 'checkIn' ? undefined : new Date(2024, 11, 12).getTime(),
   jumpType: 1,
   config: {
     CNY: {
