@@ -299,4 +299,5 @@ export type HashSettlementNotice = {
   amount: number
   drawHash?: string
   resultLabel?: string
+  result?: Record<string, unknown>
 }

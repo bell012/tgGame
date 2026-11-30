@@ -56,15 +56,15 @@
         </span>
       </div>
 
-      <!-- 有开奖哈希时展示哈希和结果；数据未接入时不编造开奖结果。 -->
+      <!-- 有开奖哈希时展示哈希和结果；  -->
       <p
-        v-if="notice.drawHash || notice.resultLabel"
+        v-if="notice.drawHash || localizedResultLabel"
         class="relative mt-[8px] whitespace-nowrap text-[13px] leading-normal text-text-2"
       >
         {{ t('hashGame.settlementDrawHash') }}:
         <span class="text-[14px] text-text-1">{{ notice.drawHash || '—' }}</span>
         <span
-          v-if="notice.resultLabel"
+          v-if="localizedResultLabel"
           class="text-[14px]"
           :class="notice.status === 'WIN' ? 'text-secondary-4' : 'text-secondary-2'"
         >
@@ -84,24 +84,41 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { getCurrencySymbol } from '@/utils/locale'
-import { BET_OPTIONS } from '../betOptions'
-import type { HashSettlementNotice } from '../chat/types'
 import backgroundMask from '@/static/img/hash_game/settlement/background-mask.svg'
 import confettiLeft from '@/static/img/hash_game/settlement/confetti-left.png'
 import confettiRight from '@/static/img/hash_game/settlement/confetti-right.png'
 import settlementSound from '@/static/mp3/hash/zhongjiang.mp3?url'
+import { getCurrencySymbol } from '@/utils/locale'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { BET_OPTIONS, chatOptionCode } from '../betOptions'
+import type { HashSettlementNotice } from '../chat/types'
 
 const props = defineProps<{ notice: HashSettlementNotice | null; soundEnabled?: boolean }>()
 const { t } = useI18n()
-const localizedResultLabel = computed(() =>
-  (props.notice?.resultLabel ?? '').replace(
-    /\b(?:BIG|SMALL|ODD|EVEN|WIN|LOSE|BANKER|PLAYER|TIE)\b/gu,
-    option => t(`hashGame.${BET_OPTIONS[option as keyof typeof BET_OPTIONS].key}`)
+function localizedOption(value: unknown) {
+  const option = typeof value === 'string' ? chatOptionCode(value) : undefined
+  return option ? t(`hashGame.${BET_OPTIONS[option].key}`) : undefined
+}
+const localizedResultLabel = computed(() => {
+  const result = props.notice?.result
+  if (result) {
+    const values = [
+      result.digit ?? result.sum ?? result.lastTwo,
+      result.oddEven,
+      result.bigSmall,
+      result.winner,
+      typeof result.win === 'boolean' ? (result.win ? 'WIN' : 'LOSE') : undefined
+    ]
+      .filter(value => value !== undefined && value !== null)
+      .map(value => localizedOption(value) ?? String(value))
+    if (values.length) return values.join(' · ')
+  }
+  return (props.notice?.resultLabel ?? '').replace(
+    /\b(?:BIG|SMALL|ODD|EVEN|WIN|LOSE|BANKER|PLAYER|TIE)\b|[大小单双赢输庄闲和]/giu,
+    value => localizedOption(value) ?? value
   )
-)
+})
 const playedRounds = new Set<string>()
 const displayedAmount = ref(0)
 let amountFrame = 0

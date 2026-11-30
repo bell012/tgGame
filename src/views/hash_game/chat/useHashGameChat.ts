@@ -518,7 +518,8 @@ export function useHashGameChat(gameCode: Ref<string>) {
               ...item,
               amount: roundAmount(item.amount + profit),
               drawHash: item.drawHash || drawHash,
-              resultLabel: item.resultLabel || resultLabel
+              resultLabel: item.resultLabel || resultLabel,
+              result: item.result || result
             }
           : item
       )
@@ -533,7 +534,8 @@ export function useHashGameChat(gameCode: Ref<string>) {
           anchorBlockNum,
           amount: profit,
           drawHash,
-          resultLabel
+          resultLabel,
+          result
         }
       ]
     }
