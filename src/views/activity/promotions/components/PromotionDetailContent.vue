@@ -6,8 +6,16 @@
         : 'flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-3.5'
     "
   >
+    <img
+      v-if="isOrdinaryActivity && ordinaryDetailImage"
+      :src="ordinaryDetailImage"
+      :alt="pageTitle"
+      class="w-full"
+      :class="isDesktop ? 'rounded-[20px]' : 'rounded-[16px]'"
+    />
+
     <PromotionDetailBanner
-      v-if="detailKind"
+      v-if="!isOrdinaryActivity && detailKind"
       :background="banner"
       :icon="bannerIcon"
       :badge="bannerBadge"
@@ -16,7 +24,7 @@
       :extra="bannerExtra"
       :is-desktop="isDesktop"
     />
-    <section v-else-if="coverUrl">
+    <section v-else-if="!isOrdinaryActivity && coverUrl">
       <img
         :src="coverUrl"
         :alt="pageTitle"
@@ -26,13 +34,14 @@
     </section>
 
     <RechargeActivityDetail
-      v-if="rechargeKind"
-      :kind="rechargeKind"
+      v-if="showRechargeTable"
+      :kind="rechargeKind || 'firstDeposit'"
       :summary="rewardSummary"
+      :intro-html="channelIntroHtml"
       :is-desktop="isDesktop"
     />
 
-    <template v-else-if="activity">
+    <template v-if="!isOrdinaryActivity && activity && !rechargeKind">
       <PromotionSectionTitle :is-desktop="isDesktop" />
 
       <template v-if="isRewardMatrix">
@@ -72,7 +81,7 @@
     </template>
 
     <section
-      v-else
+      v-if="!isOrdinaryActivity && !activity"
       class="text-center text-sm text-text-2"
       :class="isDesktop ? 'px-6 py-16' : 'py-10'"
     >
@@ -92,6 +101,7 @@ import ElectronicIcon from '@/static/svg/promotions/electronic.svg?component'
 import TopUpIcon from '@/static/svg/promotions/top-up.svg?component'
 import { normalizeTimestamp } from '@/utils/date'
 import {
+  getCheckInRewardMatrixRows,
   getPromotionRewardSummary,
   isRechargePromotionDetail,
   PROMOTION_DETAIL_BANNERS,
@@ -99,7 +109,13 @@ import {
   resolvePromotionDetailKind,
   type PromotionDetailKind
 } from '../detail-presentation'
-import { getActivityRuleDesc, getActivityTitle, toPromotionImageUrl } from '../shared'
+import {
+  getActivityChannelPreImage,
+  getActivityChannelText,
+  getActivityRuleDesc,
+  getActivityTitle,
+  toPromotionImageUrl
+} from '../shared'
 import PromotionDetailBanner from './PromotionDetailBanner.vue'
 import PromotionSectionTitle from './PromotionSectionTitle.vue'
 import RechargeActivityDetail from './RechargeActivityDetail.vue'
@@ -130,13 +146,32 @@ const { currentCurrencyCode } = useDisplayCurrency()
 const isDesktop = computed(() => props.variant === 'desktop')
 
 const detailKind = computed(() => resolvePromotionDetailKind(props.activity))
-const rechargeKind = computed(() =>
-  isRechargePromotionDetail(detailKind.value) ? detailKind.value : null
+const isOrdinaryActivity = computed(() => Number(props.activity?.type) === 0)
+const showsFirstDepositBody = computed(
+  () => detailKind.value === 'firstDeposit' || detailKind.value === 'singleDeposit'
 )
-const isRewardMatrix = computed(
-  () => detailKind.value === 'checkIn' || detailKind.value === 'electronic'
+const contentKind = computed(() =>
+  showsFirstDepositBody.value ? 'firstDeposit' : detailKind.value
 )
-const rewardMatrixRows = REWARD_MATRIX_ROWS
+const rechargeKind = computed(() => {
+  if (isOrdinaryActivity.value) {
+    return null
+  }
+  if (showsFirstDepositBody.value) {
+    return 'firstDeposit' as const
+  }
+  return isRechargePromotionDetail(detailKind.value) ? detailKind.value : null
+})
+const showRechargeTable = computed(
+  () => Boolean(rechargeKind.value) || rewardSummary.value.tiers.length > 0
+)
+const isCheckInMatrix = computed(() => detailKind.value === 'checkIn')
+const isRewardMatrix = computed(() => isCheckInMatrix.value || detailKind.value === 'electronic')
+const rewardMatrixRows = computed(() =>
+  isCheckInMatrix.value
+    ? getCheckInRewardMatrixRows(props.activity, currentCurrencyCode.value)
+    : REWARD_MATRIX_ROWS
+)
 const matrixColumns = computed(() => {
   const columns = readMessage('activityPromotions.detail.matrix.columns')
   return Array.isArray(columns) ? columns.map((column: unknown) => String(column)) : []
@@ -154,21 +189,21 @@ const bannerIcons: Record<PromotionDetailKind, Component> = {
 }
 
 const banner = computed(() => {
-  if (!detailKind.value) {
+  if (!detailKind.value || isOrdinaryActivity.value) {
     return ''
   }
   const banners = isDesktop.value ? PROMOTION_DETAIL_BANNERS : PROMOTION_DETAIL_MOBILE_BANNERS
   return banners[detailKind.value]
 })
-const bannerIcon = computed(() => (detailKind.value ? bannerIcons[detailKind.value] : TopUpIcon))
+const bannerIcon = computed(() => (contentKind.value ? bannerIcons[contentKind.value] : TopUpIcon))
 const bannerBadge = computed(() =>
-  detailKind.value ? t(`activityPromotions.detail.badge.${detailKind.value}`) : ''
+  contentKind.value ? t(`activityPromotions.detail.badge.${contentKind.value}`) : ''
 )
 const bannerTitle = computed(() =>
-  detailKind.value ? t(`activityPromotions.detail.title.${detailKind.value}`) : ''
+  contentKind.value ? t(`activityPromotions.detail.title.${contentKind.value}`) : ''
 )
 const bannerSubtitle = computed(() =>
-  detailKind.value ? t(`activityPromotions.detail.subtitle.${detailKind.value}`) : ''
+  contentKind.value ? t(`activityPromotions.detail.subtitle.${contentKind.value}`) : ''
 )
 const formatEndDate = (value?: number) => {
   const timestamp = normalizeTimestamp(value)
@@ -185,11 +220,21 @@ const bannerExtra = computed(() => {
   if (detailKind.value === 'checkIn') {
     return t('activityPromotions.detail.longTerm')
   }
-  const endDate = rechargeKind.value ? formatEndDate(props.activity?.endDate) : ''
+  const endDate =
+    rechargeKind.value || detailKind.value === 'singleDeposit'
+      ? formatEndDate(props.activity?.endDate)
+      : ''
   return endDate ? t('checkIn.promoEndsAt', { date: endDate }) : ''
 })
 
 const coverUrl = computed(() => toPromotionImageUrl(props.activity?.preImage))
+const channelIntroHtml = computed(() => getActivityChannelText(props.activity))
+const ordinaryDetailImage = computed(() => {
+  if (!isOrdinaryActivity.value) {
+    return ''
+  }
+  return toPromotionImageUrl(getActivityChannelPreImage(props.activity))
+})
 
 const pageTitle = computed(() => (props.activity ? getActivityTitle(props.activity) : ''))
 

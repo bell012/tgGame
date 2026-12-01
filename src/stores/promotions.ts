@@ -34,7 +34,7 @@ const buildGroups = (list: ActivityGroupItem[], languageCode: string) => {
 
   for (let i = 0; i < list.length; i++) {
     const item = list[i]
-    if (item.enable === 0 || item.legacyGroup === true) {
+    if (item.enable === 0) {
       continue
     }
 
@@ -148,6 +148,7 @@ export const usePromotionsStore = defineStore('promotions', () => {
         current: 1,
         size: 100
       })
+      console.log('活动中心 tabs', response.result?.records ?? [])
       sourceGroups = (response.result?.records ?? []).map(normalizeActivityGroup)
       applyGroups()
       groupsLoaded.value = true

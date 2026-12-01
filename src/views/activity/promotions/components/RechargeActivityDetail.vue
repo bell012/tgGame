@@ -40,6 +40,7 @@
             canClaim ? 'bg-theme-primary' : 'bg-theme-2'
           ]"
           :disabled="!canClaim"
+          @click="handleClaim"
         >
           {{ $t('activityPromotions.detail.claimNow') }}
         </button>
@@ -79,12 +80,12 @@
             </tr>
           </thead>
           <tbody class="bg-bg-4">
-            <tr v-for="(tier, index) in summary.tiers" :key="`${tier.deposit}-${index}`">
+            <tr v-for="(tier, index) in summary.tiers" :key="index">
               <td class="h-11 px-2 font-[700] text-text-1">
-                {{ formatTierAmount(tier.deposit) }}
+                {{ tier.depositText }}
               </td>
               <td class="h-11 px-2 font-[700] text-text-1">
-                {{ formatTierAmount(tier.reward) }}
+                {{ tier.rewardText }}
                 <span v-if="summary.currency" class="text-xs font-[400] text-text-2">
                   {{ summary.currency }}
                 </span>
@@ -96,9 +97,11 @@
           </tbody>
         </table>
       </div>
-      <ul class="mt-6 space-y-2 text-xs leading-5 text-text-2">
-        <li v-for="(rule, index) in rules" :key="index">• {{ rule.raw }}</li>
-      </ul>
+      <div
+        v-if="introHtml"
+        class="promotion-rich-text mt-6 text-sm leading-relaxed text-text-1"
+        v-html="introHtml"
+      />
     </section>
 
     <template v-else>
@@ -123,13 +126,13 @@
               </tr>
             </thead>
             <tbody class="bg-bg-4 text-text-1">
-              <tr v-for="(tier, index) in summary.tiers" :key="`${tier.deposit}-${index}`">
+              <tr v-for="(tier, index) in summary.tiers" :key="index">
                 <td class="h-[35px] px-1 text-xs font-[700]">
-                  {{ formatTierAmount(tier.deposit) }}
+                  {{ tier.depositText }}
                 </td>
                 <td class="h-[35px] px-1">
                   <span class="inline-flex items-center gap-0.5">
-                    <span class="text-xs font-[700]">{{ formatTierAmount(tier.reward) }}</span>
+                    <span class="text-xs font-[700]">{{ tier.rewardText }}</span>
                     <span v-if="summary.currency" class="text-[10px]">{{ summary.currency }}</span>
                   </span>
                 </td>
@@ -142,53 +145,71 @@
         </div>
       </section>
 
-      <section class="flex flex-col gap-5 text-sm leading-[1.2]">
-        <div v-for="(rule, index) in rules" :key="index" class="flex flex-col gap-1.5">
-          <p v-if="rule.title" class="font-[700] text-text-1">{{ rule.title }}:</p>
-          <p class="text-text-2">{{ rule.body }}</p>
-        </div>
-      </section>
+      <div
+        v-if="introHtml"
+        class="promotion-rich-text text-sm leading-relaxed text-text-1"
+        v-html="introHtml"
+      />
     </template>
+
+    <ClaimSuccessPopup
+      v-model:visible="showClaimSuccess"
+      :amount="claimAmount"
+      :currency-symbol="claimCurrency"
+      :title="t('rewardCenter.claimSuccessTitle')"
+      :desc="t('rewardCenter.claimSuccessDesc')"
+      :button-text="t('rewardCenter.ok')"
+      @confirm="handleClaimConfirm"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
 import CheckIcon from '@/static/svg/promotions/tier-check.svg?component'
-import { formatBalance } from '@/utils/locale'
+import { formatBalance, getCurrentCurrency } from '@/utils/locale'
 import type { PromotionRewardSummary, RechargePromotionDetailKind } from '../detail-presentation'
 import PromotionSectionTitle from './PromotionSectionTitle.vue'
 
 const props = defineProps<{
   kind: RechargePromotionDetailKind
   summary: PromotionRewardSummary
+  introHtml?: string
   isDesktop: boolean
 }>()
 
-const { tm } = useI18n()
-const readMessage: (key: string) => unknown = tm
+const { t } = useI18n()
+const showClaimSuccess = ref(false)
+const claimAmount = ref('0.00')
+const claimCurrency = ref(getCurrentCurrency())
+const claimed = ref(false)
 
-const RULE_TITLE_PATTERN = /^([^：:]{1,24})[：:]\s*([\s\S]*)$/
+const pendingAmount = computed(() => (claimed.value ? 0 : props.summary.pendingAmount))
+const pendingAmountText = computed(() => formatBalance(pendingAmount.value))
+const depositedAmountText = computed(() => formatBalance(props.summary.depositedAmount))
+const canClaim = computed(() => props.summary.selfClaim && pendingAmount.value > 0)
 
-const splitRule = (raw: string) => {
-  const matched = raw.match(RULE_TITLE_PATTERN)
-  return matched
-    ? { raw, title: matched[1].trim(), body: matched[2].trim() }
-    : { raw, title: '', body: raw }
+watch(
+  () => [props.kind, props.summary.pendingAmount, props.summary.currency] as const,
+  () => {
+    claimed.value = false
+  }
+)
+
+const handleClaim = () => {
+  if (!canClaim.value) {
+    return
+  }
+
+  claimAmount.value = formatBalance(props.summary.pendingAmount)
+  claimCurrency.value = props.summary.currency || getCurrentCurrency()
+  showClaimSuccess.value = true
 }
 
-const rules = computed(() => {
-  const message = readMessage(`activityPromotions.detail.rules.${props.kind}`)
-  return Array.isArray(message) ? message.map((item: unknown) => splitRule(String(item))) : []
-})
-
-const pendingAmountText = computed(() => formatBalance(props.summary.pendingAmount))
-const depositedAmountText = computed(() => formatBalance(props.summary.depositedAmount))
-const canClaim = computed(() => props.summary.pendingAmount > 0)
-
-const formatTierAmount = (value: number) => {
-  return Number.isInteger(value) ? String(value) : formatBalance(value)
+const handleClaimConfirm = () => {
+  claimed.value = true
 }
 </script>
 
@@ -206,5 +227,14 @@ const formatTierAmount = (value: number) => {
 
 .recharge-tier-table tr:last-child td {
   border-bottom: none;
+}
+
+.promotion-rich-text :deep(img) {
+  max-width: 100%;
+  height: auto;
+}
+
+.promotion-rich-text :deep(p) {
+  margin: 8px 0;
 }
 </style>

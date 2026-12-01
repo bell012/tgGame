@@ -1,8 +1,10 @@
+import Api from '@/api'
 import type {
   ActivityGroupItem,
   ActivityLanguageTextItem,
   ActivityListItem,
-  CheckInActivityCurrencyConfig
+  CheckInActivityCurrencyConfig,
+  QueryActivityPageRecord
 } from '@/api/interface/activity'
 import { getCurrentLocale } from '@/utils/router'
 import {
@@ -144,7 +146,7 @@ export const findPromotionGroupByRouteKey = (groups: ActivityGroupItem[], routeK
 /** /activity/api/list 请求体 groupCode 取分组 rowId */
 export const resolveActivityListGroupCode = (groups: ActivityGroupItem[], routeKey: string) => {
   const group = findPromotionGroupByRouteKey(groups, routeKey)
-  return group?.rowId != null ? String(group.rowId) : ''
+  return group?.groupCode != null ? String(group.groupCode) : ''
 }
 
 export const isPromotionGroupActive = (group: ActivityGroupItem, routeKey?: string) =>
@@ -168,7 +170,7 @@ export const normalizePromotionLanguageCode = (languageCode?: string) => {
     .toLowerCase()
     .replace(/_/g, '-')
 
-  if (normalized.startsWith('zh')) {
+  if (normalized === 'cn' || normalized.startsWith('zh')) {
     return 'zh'
   }
 
@@ -187,6 +189,26 @@ export const isSamePromotionLanguage = (itemCode?: string, currentCode?: string)
   normalizePromotionLanguageCode(itemCode) ===
   normalizePromotionLanguageCode(currentCode || getLanguageCode())
 
+/** channelId 里当前语言的 activityText。普通活动当详情图，充值活动当底部富文本 */
+export const getActivityChannelText = (activity?: ActivityListItem | null) => {
+  const items = Array.isArray(activity?.channelId) ? activity.channelId : []
+
+  for (const item of items) {
+    if (!item || !isSamePromotionLanguage(item.languageCode || item.lang)) {
+      continue
+    }
+    const image = String(item.activityText ?? '').trim()
+    if (image && image !== '[object Object]') {
+      return image
+    }
+  }
+
+  return ''
+}
+
+/** 普通活动详情图：channelId 里当前语言的 activityText */
+export const getActivityChannelPreImage = getActivityChannelText
+
 /** 从多语言数组里取当前语言文案（zh / eng / vn，与请求头 languageCode 一致） */
 export const getLanguageName = (items?: ActivityLanguageTextItem[]) => {
   if (!items || items.length === 0) {
@@ -195,6 +217,235 @@ export const getLanguageName = (items?: ActivityLanguageTextItem[]) => {
 
   const matched = items.find(item => isSamePromotionLanguage(item.languageCode) && item.name)
   return matched?.name || ''
+}
+
+/** /ac/queryActivityPage 分页大小，与后台示例一致 */
+export const QUERY_ACTIVITY_PAGE_SIZE = 20
+
+const PROMOTION_ACTIVITY_PAGE_SITE = String(import.meta.env.VITE_SITE_CODE || 'gifphcb9')
+
+const PROMOTION_IMAGE_FIELD_KEYS = [
+  'preImage',
+  'homeLogo',
+  'showImage',
+  'listImage',
+  'bgImage',
+  'bgLogo',
+  'imageUrl',
+  'imgUrl',
+  'cover',
+  'detailImage',
+  'url',
+  'src'
+] as const
+
+/** 活动图可能是字符串，也可能是按语言拆开的数组/对象 */
+const readPromotionImageValue = (value: unknown): string => {
+  if (typeof value === 'string' || typeof value === 'number') {
+    const text = String(value).trim()
+    return text && text !== '[object Object]' ? text : ''
+  }
+
+  if (Array.isArray(value)) {
+    const objects = value.filter(
+      (item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object'
+    )
+    if (!objects.length) {
+      return value.map(item => readPromotionImageValue(item)).find(Boolean) || ''
+    }
+
+    const matched = objects.find(item =>
+      isSamePromotionLanguage(String(item.languageCode ?? item.lang ?? ''))
+    )
+    const ordered = matched ? [matched, ...objects.filter(item => item !== matched)] : objects
+
+    for (const item of ordered) {
+      for (const key of PROMOTION_IMAGE_FIELD_KEYS) {
+        const image = readPromotionImageValue(item[key])
+        if (image) {
+          return image
+        }
+      }
+    }
+
+    return ''
+  }
+
+  if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>
+    for (const key of PROMOTION_IMAGE_FIELD_KEYS) {
+      const image = readPromotionImageValue(record[key])
+      if (image) {
+        return image
+      }
+    }
+  }
+
+  return ''
+}
+
+const toLanguageNameList = (value: QueryActivityPageRecord['activityName']) =>
+  Array.isArray(value) ? value : []
+
+/**
+ * 老版活动转成活动中心列表项。
+ * 标题和简介用 activityName / activityDesc；列表图用 homeLogo，各端展示图在 channelId 里。
+ * 老版没有 jumpType，统一进详情。
+ */
+export const normalizeQueryActivityPageRecord = (
+  record: QueryActivityPageRecord
+): ActivityListItem => {
+  const activityName = toLanguageNameList(record.activityName)
+  const activityDesc = toLanguageNameList(record.activityDesc)
+  const preImage =
+    readPromotionImageValue(record.homeLogo) ||
+    readPromotionImageValue(record.channelId) ||
+    readPromotionImageValue(record.preImage) ||
+    ''
+  const groupCode = String(record.groupCode ?? record.columnCode ?? '').trim()
+  const ruleDesc = getLanguageName(activityDesc)
+  const currencyCode = normalizePromotionCurrencyCode()
+  const config =
+    record.config && typeof record.config === 'object'
+      ? record.config
+      : ruleDesc
+        ? { [currencyCode]: { ruleDesc } }
+        : undefined
+
+  return {
+    ...(record as ActivityListItem),
+    activitySource: 'legacy',
+    activityName,
+    activityDesc,
+    ...(groupCode ? { groupCode } : {}),
+    ...(preImage ? { preImage } : {}),
+    ...(config ? { config } : {})
+  }
+}
+
+/** 老版 enable=0 不展示；新版草稿和手动关闭不展示 */
+const isVisiblePromotionActivity = (item: ActivityListItem) => {
+  if (item.activitySource === 'legacy') {
+    return Number(item.enable ?? 1) === 1
+  }
+
+  const status = Number(item.status)
+  if (!Number.isFinite(status)) {
+    return true
+  }
+
+  return status !== 0 && status !== 4
+}
+
+const activityRecordId = (item: ActivityListItem) => {
+  const id = String(item.rowId ?? '')
+  return id && id !== 'undefined' ? id : ''
+}
+
+const mergeActivityRecords = (primary: ActivityListItem[], extra: ActivityListItem[]) => {
+  const merged = primary.slice()
+  const indexById = new Map<string, number>()
+
+  merged.forEach((item, index) => {
+    const id = activityRecordId(item)
+    if (id) {
+      indexById.set(id, index)
+    }
+  })
+
+  extra.forEach(item => {
+    const id = activityRecordId(item)
+    const existingIndex = id ? indexById.get(id) : undefined
+    if (existingIndex == null) {
+      if (id) {
+        indexById.set(id, merged.length)
+      }
+      merged.push(item)
+      return
+    }
+
+    const existing = merged[existingIndex]
+    const channelId = Array.isArray(existing.channelId) ? existing.channelId : item.channelId
+    const rechargeActivity = Array.isArray(existing.rechargeActivity)
+      ? existing.rechargeActivity
+      : item.rechargeActivity
+    const preImage =
+      readPromotionImageValue(existing.preImage) ||
+      readPromotionImageValue(item.preImage) ||
+      existing.preImage
+    if (
+      channelId === existing.channelId &&
+      rechargeActivity === existing.rechargeActivity &&
+      preImage === existing.preImage
+    ) {
+      return
+    }
+    merged[existingIndex] = { ...existing, channelId, rechargeActivity, preImage }
+  })
+
+  return merged
+}
+
+/**
+ * 活动中心同一页同时请求新版列表和旧版活动分页。
+ * groupCode / columnCode 都取当前分组 groupCode；综合分组不传，表示查全部。
+ */
+export const fetchPromotionActivityRecords = async (options: {
+  current: number
+  size: number
+  groupCode?: string
+}) => {
+  const groupCode = String(options.groupCode ?? '').trim()
+  const [listResult, pageResult] = await Promise.allSettled([
+    Api.activity.queryActivityList({
+      current: options.current,
+      size: options.size,
+      ...(groupCode ? { groupCode } : {})
+    }),
+    Api.activity.queryActivityPage({
+      site: PROMOTION_ACTIVITY_PAGE_SITE,
+      ...(groupCode ? { columnCode: groupCode } : {}),
+      page: {
+        records: [],
+        total: 0,
+        size: QUERY_ACTIVITY_PAGE_SIZE,
+        current: options.current
+      }
+    })
+  ])
+
+  const listResponse = listResult.status === 'fulfilled' ? listResult.value : undefined
+  const pageResponse = pageResult.status === 'fulfilled' ? pageResult.value : undefined
+
+  console.log(
+    '活动中心 新版 /activity/api/list',
+    listResult.status === 'fulfilled' ? listResult.value?.result : listResult.reason
+  )
+  console.log(
+    '活动中心 老版 /ac/queryActivityPage',
+    pageResult.status === 'fulfilled' ? pageResult.value?.result : pageResult.reason
+  )
+
+  if (!listResponse && !pageResponse) {
+    throw (listResult.status === 'rejected' ? listResult.reason : pageResult.reason) as unknown
+  }
+
+  const listRecords = (listResponse?.result?.records ?? []).map(item => ({
+    ...item,
+    activitySource: 'current' as const
+  }))
+  const pageRecords = (pageResponse?.result?.records ?? []).map(normalizeQueryActivityPageRecord)
+
+  return {
+    records: sortActivityList(
+      mergeActivityRecords(listRecords, pageRecords).filter(isVisiblePromotionActivity)
+    ),
+    pages: Math.max(
+      Number(listResponse?.result?.pages ?? 0),
+      Number(pageResponse?.result?.pages ?? 0),
+      1
+    )
+  }
 }
 
 /** 活动列表按 sortNo 升序，置顶优先 */
@@ -255,10 +506,27 @@ export const resolvePromotionActivityConfig = (
   return firstConfigEntry?.[1]
 }
 
-/** 活动详情富文本：config[当前币种].ruleDesc */
+/** 列表封面：preImage / homeLogo，再兜底当前币种 config.bgLogo */
+export const resolvePromotionCoverSource = (item?: ActivityListItem | null) => {
+  if (!item) {
+    return ''
+  }
+
+  const direct = readPromotionImageValue(item.preImage) || readPromotionImageValue(item.homeLogo)
+  if (direct) {
+    return direct
+  }
+
+  const config = resolvePromotionActivityConfig(item)
+  return (
+    readPromotionImageValue(config?.bgLogo) || readPromotionImageValue(config?.bgDetailLogo) || ''
+  )
+}
+
+/** 活动详情文案：优先当前币种 config.ruleDesc，没有时用活动简介 */
 export const getActivityRuleDesc = (item: ActivityListItem, currencyCode?: string) => {
-  const ruleDesc = resolvePromotionActivityConfig(item, currencyCode)?.ruleDesc
-  return String(ruleDesc ?? '').trim()
+  const ruleDesc = String(resolvePromotionActivityConfig(item, currencyCode)?.ruleDesc ?? '').trim()
+  return ruleDesc || getActivityDescription(item)
 }
 
 /** jumpType: 2-外链直接打开，其余统一进详情页 */

@@ -22,7 +22,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import Api from '@/api'
 import type { ActivityListItem } from '@/api/interface/activity'
 import H5Header from '@/components/common/H5Header.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
@@ -37,9 +36,9 @@ import PromotionsLayout from '../layout.vue'
 import {
   getVisiblePromotionGroups,
   PROMOTION_COMPREHENSIVE_GROUP_CODE,
+  fetchPromotionActivityRecords,
   resolveActivityById,
-  resolveActivityListGroupCode,
-  sortActivityList
+  resolveActivityListGroupCode
 } from '../shared'
 
 const ACTIVITY_LIST_PAGE_SIZE = 15
@@ -66,6 +65,10 @@ const groupCode = computed(() => {
 const activityId = computed(() => String(route.params.activityId || ''))
 const activeActivity = ref<ActivityListItem | null>(null)
 const isReady = ref(false)
+
+watch(activeActivity, activity => {
+  console.log('活动详情', activity)
+})
 
 usePageScrollLock(() => isMobile.value)
 
@@ -99,14 +102,14 @@ const loadActivity = async () => {
     let totalPages = 1
 
     while (page <= totalPages && page <= MAX_ACTIVITY_LOOKUP_PAGES) {
-      const response = await Api.activity.queryActivityList({
+      const response = await fetchPromotionActivityRecords({
         current: page,
         size: ACTIVITY_LIST_PAGE_SIZE,
         groupCode: listGroupCode
       })
 
-      totalPages = Math.max(1, Number(response.result?.pages ?? 1))
-      const records = sortActivityList(response.result?.records ?? [])
+      totalPages = Math.max(1, Number(response.pages ?? 1))
+      const records = response.records
       const matched = resolveActivityById(
         id,
         records,

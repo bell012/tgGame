@@ -5,6 +5,8 @@ import type {
   QueryActivityGroupPageResponse,
   QueryActivityListForm,
   QueryActivityListResponse,
+  QueryActivityPageForm,
+  QueryActivityPageResponse,
   QueryCheckInStatusForm,
   QueryCheckInStatusResponse,
   TicketProgressForm,
@@ -41,6 +43,20 @@ export const queryActivityList = (
 ): Promise<QueryActivityListResponse> => {
   return request({
     url: '/activity/api/list',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: options?.showErrorToast ?? false
+  })
+}
+
+// 旧版活动分页，活动中心与 /activity/api/list 一起请求
+export const queryActivityPage = (
+  data: QueryActivityPageForm,
+  options?: ApiResponseToastOptions
+): Promise<QueryActivityPageResponse> => {
+  return request({
+    url: '/ac/queryActivityPage',
     method: 'post',
     data,
     showSuccessToast: false,

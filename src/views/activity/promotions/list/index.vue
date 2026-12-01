@@ -73,8 +73,8 @@
           >
             <div class="aspect-[347/150] w-full overflow-hidden bg-bg-3">
               <img
-                v-if="getPromotionMobileCardCover(item)"
-                :src="getPromotionMobileCardCover(item)"
+                v-if="getPromotionCover(item)"
+                :src="getPromotionCover(item)"
                 :alt="getActivityTitle(item)"
                 class="h-full w-full object-cover"
               />
@@ -116,7 +116,7 @@
             >
               <img
                 v-if="hasPromotionCover(item)"
-                :src="getPromotionCardCover(item)"
+                :src="getPromotionCover(item)"
                 :alt="getActivityTitle(item)"
                 class="block h-auto w-full"
                 @error="markPromotionImageFailed(item.rowId)"
@@ -152,7 +152,6 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import Api from '@/api'
 import type { ActivityListItem } from '@/api/interface/activity'
 import DesktopPagination from '@/components/common/DesktopPagination.vue'
 import H5Header from '@/components/common/H5Header.vue'
@@ -166,18 +165,13 @@ import defaultImgDark from '@/static/img/explore/default.png'
 import defaultImgLight from '@/static/img/explore/default_white.png'
 import PromotionRecordIcon from '@/static/svg/deposit/record.svg?component'
 import { navigateTo } from '@/utils/router'
-import {
-  getPromotionCardCover,
-  getPromotionMobileCardCover,
-  PROMOTION_DETAIL_MOCK_LIST,
-  type PromotionDetailMockItem
-} from '../detail-mock'
 import PromotionsLayout from '../layout.vue'
 import PromotionGroupIcon from '../components/PromotionGroupIcon.vue'
 import PromotionsListSkeleton from './PromotionsListSkeleton.vue'
 import {
   getActivityTitle,
   getLanguageName,
+  toPromotionImageUrl,
   getPromotionGroupIcon,
   getPromotionGroupMobileTabClass,
   getPromotionGroupMobileTabTextClass,
@@ -188,10 +182,11 @@ import {
   PROMOTION_COMPREHENSIVE_GROUP_CODE,
   openActivityExternalJump,
   parsePromotionsPath,
+  fetchPromotionActivityRecords,
+  resolvePromotionCoverSource,
   replacePromotionsListUrl,
   resolveActivityListGroupCode,
-  shouldOpenDetailPage,
-  sortActivityList
+  shouldOpenDetailPage
 } from '../shared'
 
 const ACTIVITY_LIST_PAGE_SIZE = 15
@@ -250,9 +245,12 @@ let skipNextRouteReload = false
 
 usePageScrollLock(() => isMobile.value)
 
+const getPromotionCover = (item: ActivityListItem) =>
+  toPromotionImageUrl(resolvePromotionCoverSource(item))
+
 const hasPromotionCover = (item: ActivityListItem) => {
   const imageId = String(item.rowId ?? '')
-  return Boolean(getPromotionCardCover(item)) && !failedPromotionImageIds.value[imageId]
+  return Boolean(getPromotionCover(item)) && !failedPromotionImageIds.value[imageId]
 }
 
 const markPromotionImageFailed = (rowId?: number) => {
@@ -307,7 +305,7 @@ const loadList = async (page: number, append: boolean) => {
   }
 
   if (!canQueryPromotionList()) {
-    list.value = isComprehensive ? [...PROMOTION_DETAIL_MOCK_LIST] : []
+    list.value = []
     loading.value = false
     loadingMore.value = false
     return
@@ -323,20 +321,18 @@ const loadList = async (page: number, append: boolean) => {
   }
 
   try {
-    const response = await Api.activity.queryActivityList({
+    const response = await fetchPromotionActivityRecords({
       current: page,
       size: ACTIVITY_LIST_PAGE_SIZE,
-      ...(listGroupCode ? { groupCode: listGroupCode } : {})
+      groupCode: listGroupCode
     })
-
-    console.log('活动中心', response.result)
 
     if (currentRequestId !== requestId) {
       return
     }
 
-    const records = sortActivityList(response.result?.records ?? [])
-    const pages = Number(response.result?.pages ?? 1)
+    const records = response.records
+    const pages = Number(response.pages ?? 1)
 
     totalPages.value = pages > 0 ? pages : 1
     currentPage.value = page
@@ -344,11 +340,11 @@ const loadList = async (page: number, append: boolean) => {
     if (append) {
       list.value = list.value.concat(records)
     } else {
-      list.value = isComprehensive ? [...PROMOTION_DETAIL_MOCK_LIST, ...records] : records
+      list.value = records
     }
   } catch {
     if (currentRequestId === requestId && !append) {
-      list.value = isComprehensive ? [...PROMOTION_DETAIL_MOCK_LIST] : []
+      list.value = []
     }
   } finally {
     if (currentRequestId === requestId) {
@@ -421,13 +417,6 @@ const onMobileScroll = () => {
 
 const openActivity = async (item: ActivityListItem) => {
   if (!item.rowId) {
-    return
-  }
-
-  const mockRouteId = String((item as PromotionDetailMockItem).mockRouteId || '')
-  if (mockRouteId) {
-    promotionsStore.saveActivityItem(item)
-    navigateTo(`/promotions/mock/${mockRouteId}`)
     return
   }
 
