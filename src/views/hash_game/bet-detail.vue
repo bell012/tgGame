@@ -147,7 +147,15 @@
                       :class="row.copy ? 'min-w-0 truncate' : 'break-words'"
                       :title="row.copy ? row.value : undefined"
                     >
-                      {{ row.value }}
+                      <template v-if="row.hashParts">
+                        <span
+                          v-for="(part, index) in row.hashParts"
+                          :key="index"
+                          :class="part.highlighted ? row.hashColor : undefined"
+                          >{{ part.text }}</span
+                        >
+                      </template>
+                      <template v-else>{{ row.value }}</template>
                     </span>
                     <span v-if="row.outcomes" class="shrink-0 text-theme-primary">{{
                       row.outcomes
@@ -213,6 +221,10 @@ import {
   formatStakeAmount,
   getHashBetProfit,
   HASH_BET_STATUS_KEYS,
+  hashColorMode,
+  hashHighlightForAlgorithm,
+  hashHighlightIndices,
+  hashResultColor,
   issueExplorerUrl,
   issueOutcome
 } from './lotteryDisplay'
@@ -243,6 +255,7 @@ watch(
   [
     orderNo,
     () => userStore.userInfo?.memberId ?? userStore.acctInfo?.memberId,
+    () => userStore.userInfo?.traceId,
     () => userStore.userInfo?.tradeToken,
     retryCount
   ],
@@ -281,6 +294,8 @@ type DetailField = {
   href?: string
   outcomes?: string
   color?: string
+  hashParts?: { text: string; highlighted: boolean }[]
+  hashColor?: string
 }
 
 const bet = computed(() => {
@@ -314,6 +329,23 @@ const bet = computed(() => {
         : hash
       : undefined
   const digit = result?.sum ?? result?.digit ?? result?.lastTwo
+  const highlight = hashHighlightForAlgorithm(game?.algorithm)
+  const highlighted = drawHash && hash ? hashHighlightIndices(hash, highlight, digit) : []
+  const tailStart =
+    hash && hash.length > 11 ? Math.min(hash.length - 5, highlighted[0] ?? hash.length - 5) : 0
+  const hashParts =
+    drawHash && hash
+      ? [
+          ...(tailStart > 3 ? [{ text: `${hash.slice(0, 3)}...`, highlighted: false }] : []),
+          ...Array.from(hash.slice(tailStart > 3 ? tailStart : 0), (text, index) => ({
+            text,
+            highlighted: highlighted.includes((tailStart > 3 ? tailStart : 0) + index)
+          }))
+        ]
+      : undefined
+  const hashColor = result
+    ? hashResultColor(issueOutcome(result, hashColorMode(highlight, value.gameCode)))
+    : undefined
   const fieldLabel = (key: string) => t(`hashGame.betDetails.${key}`)
 
   const fields: DetailField[] = [
@@ -333,7 +365,9 @@ const bet = computed(() => {
     {
       label: fieldLabel('result'),
       value: drawHash ?? (digit == null ? (outcomes.length ? '' : '—') : String(digit)),
-      outcomes: outcomes.length ? `（${outcomes.join('、')}）` : undefined
+      hashParts,
+      hashColor,
+      outcomes: outcomes.length ? `(${outcomes.join(t('hashGame.outcomeSeparator'))})` : undefined
     },
     {
       label: fieldLabel('orderStatus'),

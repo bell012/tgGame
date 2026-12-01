@@ -26,8 +26,8 @@ export const openTicketActivity = async (
   const authModalStore = useAuthModalStore()
 
   userStore.syncStoredUserData()
-  const { userInfo, acctInfo } = userStore
-  const isLoggedIn = Boolean(userInfo?.tradeToken || acctInfo?.memberId)
+  const { userInfo } = userStore
+  const isLoggedIn = Boolean(userInfo?.traceId)
 
   if (!isLoggedIn) {
     authModalStore.openLoginModal()

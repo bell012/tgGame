@@ -64,7 +64,7 @@ export async function register(data: RegisterForm): Promise<RegisterResponse> {
     showSuccessToast: false,
     showErrorToast: true
   })
-  if (response.code === 'C2' && response.result?.tradeToken)
+  if (response.code === 'C2' && response.result?.traceId)
     startPopupLoginSession(String(response.result.memberId ?? ''))
   return response
 }

@@ -165,11 +165,11 @@ import {
   createBetHistoryWinlostOptions,
   createDefaultBetHistoryFilterValues,
   hasMoreByTotal,
-  mapRecordToItem,
+  mapBetHistoryRecords,
   type Item
 } from './shared'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const isMobile = useIsMobile()
 const isReady = ref(false)
 const userStore = useUserStore()
@@ -214,12 +214,13 @@ const filterGroups = computed<FilterGroup[]>(() => [
 ])
 
 const fetchBetHistory = async (page: number, pageSize: number) => {
+  const currency = currentCurrencyCode.value
   const response = await Api.record.queryOrderInfoPage(
     buildBetHistoryQueryForm({
       page,
       pageSize,
       filterValues: filterValues.value,
-      currency: currentCurrencyCode.value
+      currency
     })
   )
 
@@ -227,7 +228,13 @@ const fetchBetHistory = async (page: number, pageSize: number) => {
     throw new Error(response.message || t('common.requestError'))
   }
 
-  return response
+  const items = await mapBetHistoryRecords(
+    response.result?.records ?? [],
+    t,
+    currency,
+    locale.value
+  )
+  return { response, items }
 }
 
 const {
@@ -236,16 +243,16 @@ const {
   finished,
   error,
   refresh
-} = useInfiniteScroll<Item, Awaited<ReturnType<typeof Api.record.queryOrderInfoPage>>>({
+} = useInfiniteScroll<Item, Awaited<ReturnType<typeof fetchBetHistory>>>({
   sentinel: loadMoreSentinel,
   root: scrollRoot,
   enabled: () => isReady.value && isMobile.value,
   pageSize: BET_HISTORY_PAGE_SIZE,
   load: async ({ page, pageSize }) => fetchBetHistory(page, pageSize),
-  getItems: response => response.result?.records?.map(record => mapRecordToItem(record, t)) ?? [],
-  getTotal: response => response.result?.total,
-  getHasMore: (response, { page, pageSize, items }) =>
-    hasMoreByTotal(response.result?.total, page, pageSize, items.length),
+  getItems: result => result.items,
+  getTotal: result => result.response.result?.total,
+  getHasMore: (result, { page, pageSize, items }) =>
+    hasMoreByTotal(result.response.result?.total, page, pageSize, items.length),
   dedupeBy: item => item.id,
   onError: requestError => {
     console.error(requestError)

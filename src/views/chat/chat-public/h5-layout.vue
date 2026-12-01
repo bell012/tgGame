@@ -149,8 +149,8 @@ import type { ChatMessage, ConversationItem, QuickIssue } from './types'
 const { t } = useI18n()
 const router = useRouter()
 const userStore = useUserStore()
-const { acctInfo, userInfo } = storeToRefs(userStore)
-const isLoggedIn = computed(() => Boolean(userInfo.value?.tradeToken || acctInfo.value?.memberId))
+const { userInfo } = storeToRefs(userStore)
+const isLoggedIn = computed(() => Boolean(userInfo.value?.traceId))
 // 仅处理“以游客身份进入当前客服页后登录”的场景；已登录用户进入后切换账号不关闭页面。
 const enteredAsGuest = ref(!isLoggedIn.value)
 let hasClosedAfterGuestLogin = false

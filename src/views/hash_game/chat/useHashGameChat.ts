@@ -112,6 +112,9 @@ export function useHashGameChat(gameCode: Ref<string>) {
         time: item.time,
         content: item.content ?? '',
         noticeKind: item.kind,
+        nickname: item.kind === 'STREAK' || item.kind === 'BIG_WIN' ? item.nickname : undefined,
+        streak: item.kind === 'STREAK' ? item.streak : undefined,
+        currency: item.kind === 'BIG_WIN' ? item.currency : undefined,
         betOptions: item.betOptions
       }
     return null
@@ -389,6 +392,16 @@ export function useHashGameChat(gameCode: Ref<string>) {
         time: data.time,
         content: typeof data.content === 'string' ? data.content : '',
         noticeKind: data.kind,
+        nickname:
+          (data.kind === 'STREAK' || data.kind === 'BIG_WIN') && typeof data.nickname === 'string'
+            ? data.nickname
+            : undefined,
+        currency:
+          data.kind === 'BIG_WIN' && typeof data.currency === 'string' ? data.currency : undefined,
+        streak:
+          data.kind === 'STREAK' && Number.isSafeInteger(data.streak) && Number(data.streak) > 0
+            ? Number(data.streak)
+            : undefined,
         betOptions: data.kind === 'BIG_WIN' ? data.betOptions : undefined
       })
     }
@@ -518,7 +531,8 @@ export function useHashGameChat(gameCode: Ref<string>) {
               ...item,
               amount: roundAmount(item.amount + profit),
               drawHash: item.drawHash || drawHash,
-              resultLabel: item.resultLabel || resultLabel
+              resultLabel: item.resultLabel || resultLabel,
+              result: item.result || result
             }
           : item
       )
@@ -533,7 +547,8 @@ export function useHashGameChat(gameCode: Ref<string>) {
           anchorBlockNum,
           amount: profit,
           drawHash,
-          resultLabel
+          resultLabel,
+          result
         }
       ]
     }

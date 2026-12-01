@@ -13,6 +13,33 @@ import type { BetKey } from './betOptions'
 
 export type RoadmapMode = 'size' | 'parity' | 'winner'
 
+export type HashHighlight = 'digit' | 'sum' | 'lucky'
+
+export function hashHighlightForAlgorithm(algorithm?: HashGameAlgorithm): HashHighlight {
+  return algorithm === 'SUM' ? 'sum' : algorithm === 'LUCKY' ? 'lucky' : 'digit'
+}
+
+export function hashHighlightIndices(hash: string, highlight: HashHighlight, digit: unknown) {
+  if (highlight === 'sum') {
+    return Array.from(hash.matchAll(/[0-9]/g), match => match.index ?? 0).slice(-3)
+  }
+  if (highlight === 'lucky') return [hash.length - 2, hash.length - 1].filter(index => index >= 0)
+  const lastDigit = hash.search(/[0-9](?=[^0-9]*$)/)
+  return lastDigit >= 0 && hash[lastDigit] === String(digit) ? [lastDigit] : []
+}
+
+export function hashResultColor(outcome?: BetKey) {
+  return outcome && ['odd', 'big', 'win'].includes(outcome)
+    ? 'text-secondary-11'
+    : outcome && ['even', 'small', 'lose'].includes(outcome)
+      ? 'text-secondary-2'
+      : undefined
+}
+
+export function hashColorMode(highlight: HashHighlight, gameCode: string): RoadmapMode {
+  return highlight === 'lucky' ? 'winner' : gameCode === 'CL_TAIL_BS' ? 'size' : 'parity'
+}
+
 export const HASH_BET_STATUS_KEYS: Record<HashGameBetStatus, string> = {
   CONFIRMING: 'confirming',
   VOIDED: 'voided',

@@ -613,7 +613,7 @@ const handleSearchBlur = () => {
 
 // 是否已登录
 const isLoggedIn = computed(() => {
-  return Boolean(userInfo.value?.tradeToken)
+  return Boolean(userInfo.value?.traceId)
 })
 const { tabButtons, lobbyButtons, hasLoaded, isLobbyButtonsLoading, loadCasinoLobbyButtons } =
   useCasinoTabButtons({

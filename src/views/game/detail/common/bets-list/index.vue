@@ -193,7 +193,7 @@ const isH5Light = computed(() => isMobile.value && themeStore.theme === 'light')
 const isH5Dark = computed(() => isMobile.value && themeStore.theme === 'dark')
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
-const isLoggedIn = computed(() => Boolean(userInfo.value?.tradeToken))
+const isLoggedIn = computed(() => Boolean(userInfo.value?.traceId))
 
 const tabs = computed(() => [
   { value: 0, label: t('gameDetail.allBets') },

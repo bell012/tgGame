@@ -18,10 +18,13 @@ import { useI18n } from 'vue-i18n'
 import { chatOptionCode, chatOptionColor, chatOptionMarkKey } from '../betOptions'
 
 const props = defineProps<{ content: string }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 function optionLabel(value: string) {
   const markKey = chatOptionMarkKey(value)
-  return /^[\u4e00-\u9fff]$/u.test(value) || !markKey ? value : t(`hashGame.${markKey}`)
+  if (!markKey) return value
+  return locale.value === 'zh' && /^[\u4e00-\u9fff]$/u.test(value)
+    ? value
+    : t(`hashGame.${markKey}`)
 }
 type Piece = { text: string; option?: string }
 const directionPattern =

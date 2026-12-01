@@ -36,7 +36,7 @@ export const useCheckInAutoPopup = () => {
 
   // 当前用户是否已经登录，登录后才允许自动查询签到状态。
   const isLoggedIn = computed(() => {
-    return Boolean(userInfo.value?.tradeToken || acctInfo.value?.memberId)
+    return Boolean(userInfo.value?.traceId)
   })
 
   // 当前会员 ID，用于按会员分开记录弹出次数。

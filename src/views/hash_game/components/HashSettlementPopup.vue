@@ -10,33 +10,58 @@
     <section
       v-if="notice"
       :key="notice.id"
-      class="fixed left-0 right-0 top-[93px] z-[1002] mx-auto h-[154px] w-full max-w-[375px] overflow-hidden text-center font-inter"
+      class="left-0 right-0 z-[1002] w-full overflow-hidden text-center font-inter"
+      :class="
+        variant === 'pc'
+          ? 'absolute top-0 mx-auto h-[160px] max-w-[920px] rounded-t-[12px]'
+          : 'fixed top-[49px] h-[154px]'
+      "
       role="status"
       aria-live="assertive"
     >
       <!-- 渐隐底框使用设计稿提供的原始遮罩。 -->
       <div
-        class="absolute inset-0 bg-bg-2 backdrop-blur-[5px]"
-        :style="{ maskImage: `url(${backgroundMask})`, maskSize: '100% 100%' }"
+        class="absolute inset-0 backdrop-blur-[5px]"
+        :class="variant === 'pc' ? 'h-[160px]' : ''"
+        :style="{
+          backgroundColor: 'color-mix(in srgb, var(--color-background-level-2) 65%, transparent)',
+          maskImage: `url(${variant === 'pc' ? pcBackgroundMask : backgroundMask})`,
+          maskSize: '100% 100%'
+        }"
       />
 
       <!-- 左右礼花使用设计稿原始图片。 -->
       <img
         :src="confettiLeft"
         alt=""
-        class="pointer-events-none absolute left-[16px] top-[22px] h-[43px] w-[64px] object-contain"
+        class="pointer-events-none absolute object-contain"
+        :class="
+          variant === 'pc'
+            ? 'left-[93px] top-[9px] h-[78px] w-[147px] rotate-[13deg]'
+            : 'left-[16px] top-[22px] h-[43px] w-[64px]'
+        "
       />
       <img
         :src="confettiRight"
         alt=""
-        class="pointer-events-none absolute right-[22px] top-[28px] h-[29px] w-[44px] object-contain"
+        class="pointer-events-none absolute object-contain"
+        :class="
+          variant === 'pc'
+            ? 'right-[99px] top-[31px] h-[87px] w-[131px]'
+            : 'right-[22px] top-[28px] h-[29px] w-[44px]'
+        "
       />
 
       <!-- 当前币种的输赢金额。 -->
       <div
-        class="relative flex items-baseline justify-center gap-[5px] whitespace-nowrap pt-[8px] font-semibold leading-none"
+        class="relative flex items-baseline justify-center whitespace-nowrap font-semibold"
+        :class="
+          variant === 'pc'
+            ? 'gap-[15px] pt-[26px] leading-normal'
+            : 'gap-[5px] pt-[8px] leading-none'
+        "
       >
-        <span class="text-[20px] text-text-1">{{
+        <span class="text-text-1" :class="variant === 'pc' ? 'text-[18px]' : 'text-[20px]'">{{
           t(
             notice.status === 'WIN'
               ? 'hashGame.win'
@@ -48,27 +73,30 @@
           )
         }}</span>
         <span
-          class="text-[35px]"
-          :class="notice.amount > 0 ? 'text-secondary-4' : 'text-secondary-2'"
+          :class="[
+            notice.amount > 0 ? 'text-secondary-4' : 'text-secondary-2',
+            variant === 'pc' ? 'text-[40px]' : 'text-[35px]'
+          ]"
         >
           {{ notice.amount > 0 ? '+' : notice.amount < 0 ? '−' : '' }}{{ currencySymbol
           }}{{ formatAmount(Math.abs(displayedAmount)) }}
         </span>
       </div>
 
-      <!-- 有开奖哈希时展示哈希和结果；数据未接入时不编造开奖结果。 -->
+      <!-- 有开奖哈希时展示哈希和结果；  -->
       <p
-        v-if="notice.drawHash || notice.resultLabel"
-        class="relative mt-[8px] whitespace-nowrap text-[13px] leading-normal text-text-2"
+        v-if="notice.drawHash || localizedResultLabel"
+        class="relative whitespace-nowrap leading-normal text-text-2"
+        :class="variant === 'pc' ? 'mt-[15px] text-[14px]' : 'mt-[8px] text-[13px]'"
       >
         {{ t('hashGame.settlementDrawHash') }}:
         <span class="text-[14px] text-text-1">{{ notice.drawHash || '—' }}</span>
         <span
-          v-if="notice.resultLabel"
+          v-if="localizedResultLabel"
           class="text-[14px]"
           :class="notice.status === 'WIN' ? 'text-secondary-4' : 'text-secondary-2'"
         >
-          ({{ notice.resultLabel }})</span
+          ({{ localizedResultLabel }})</span
         >
       </p>
 
@@ -84,17 +112,49 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { getCurrencySymbol } from '@/utils/locale'
-import type { HashSettlementNotice } from '../chat/types'
 import backgroundMask from '@/static/img/hash_game/settlement/background-mask.svg'
+import pcBackgroundMask from '@/static/img/hash_game/settlement/pc-background-mask.svg'
 import confettiLeft from '@/static/img/hash_game/settlement/confetti-left.png'
 import confettiRight from '@/static/img/hash_game/settlement/confetti-right.png'
 import settlementSound from '@/static/mp3/hash/zhongjiang.mp3?url'
+import { getCurrencySymbol } from '@/utils/locale'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { BET_OPTIONS, chatOptionCode } from '../betOptions'
+import type { HashSettlementNotice } from '../chat/types'
 
-const props = defineProps<{ notice: HashSettlementNotice | null; soundEnabled?: boolean }>()
+const props = withDefaults(
+  defineProps<{
+    notice: HashSettlementNotice | null
+    soundEnabled?: boolean
+    variant?: 'h5' | 'pc'
+  }>(),
+  { variant: 'h5' }
+)
 const { t } = useI18n()
+function localizedOption(value: unknown) {
+  const option = typeof value === 'string' ? chatOptionCode(value) : undefined
+  return option ? t(`hashGame.${BET_OPTIONS[option].key}`) : undefined
+}
+const localizedResultLabel = computed(() => {
+  const result = props.notice?.result
+  if (result) {
+    const values = [
+      result.digit ?? result.sum ?? result.lastTwo,
+      result.oddEven,
+      result.bigSmall,
+      result.winner,
+      typeof result.win === 'boolean' ? (result.win ? 'WIN' : 'LOSE') : undefined
+    ]
+      .filter(value => value !== undefined && value !== null)
+      .map(value => localizedOption(value) ?? String(value))
+    if (values.length) return values.join(' · ')
+  }
+  return (props.notice?.resultLabel ?? '').replace(
+    /\b(?:BIG|SMALL|ODD|EVEN|WIN|LOSE|BANKER|PLAYER|TIE)\b|[大小单双赢输庄闲和]/giu,
+    value => localizedOption(value) ?? value
+  )
+})
 const playedRounds = new Set<string>()
 const displayedAmount = ref(0)
 let amountFrame = 0

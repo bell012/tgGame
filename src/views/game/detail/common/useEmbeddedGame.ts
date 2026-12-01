@@ -1,6 +1,6 @@
 import Api from '@/api'
 import type { GameDetailForPlatformPlay } from '@/composables/useGamePlatformPlay'
-import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
+import { normalizeDisplayCurrencyCode, useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { resolveGameSelectionPath } from '@/composables/useGameSelectionReturn'
 import { useUserStore } from '@/stores/user'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
@@ -27,8 +27,8 @@ export function useEmbeddedGame(
   const route = useRoute()
   const { currentCurrencyCode } = useDisplayCurrency()
   const account = computed(() =>
-    userStore.userInfo?.tradeToken
-      ? `${userStore.userInfo.tradeToken}:${userStore.acctInfo?.memberRowId ?? ''}`
+    userStore.userInfo?.traceId
+      ? `${userStore.userInfo.traceId}:${userStore.userInfo.tradeToken ?? ''}:${userStore.acctInfo?.memberRowId ?? ''}`
       : ''
   )
   const target = computed(() => {
@@ -142,9 +142,15 @@ export function useEmbeddedGame(
       if (!active || next.key !== target.value?.key) return
       failedTargetKey.value = undefined
       if (syncWallet) {
-        ensureApiBusinessSuccess(await Api.user.changeWallet({ currency: next.currency }))
+        // 先查账户；页面币种会随查询结果更新，变化后由 run 按新币种重新启动。
+        const acctInfo = await userStore.refreshBalance({ force: true })
         if (!active || next.key !== target.value?.key) return
-        void userStore.refreshBalance({ force: true })
+        // 试玩账号不支持切换钱包，只有查到的钱包币种与页面不一致时才切换。
+        if (acctInfo && normalizeDisplayCurrencyCode(acctInfo.currency) !== next.currency) {
+          ensureApiBusinessSuccess(await Api.user.changeWallet({ currency: next.currency }))
+          if (!active || next.key !== target.value?.key) return
+          void userStore.refreshBalance({ force: true })
+        }
       }
       const response = ensureApiBusinessSuccess(
         await Api.game.getloginPlatform({

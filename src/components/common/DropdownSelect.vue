@@ -99,7 +99,12 @@
                   }"
                   @click="selectItem(item)"
                 >
-                  <span v-if="!Multi">{{ item.label }}</span>
+                  <span
+                    v-if="!Multi"
+                    :class="[optionLabelClass, isSelected(item) ? selectedOptionLabelClass : '']"
+                  >
+                    {{ item.label }}
+                  </span>
                   <div v-if="Multi && isMobile" class="flex min-w-0 flex-1 items-center">
                     <div class="flex h-[22px] w-[22px] shrink-0 items-center justify-center">
                       <gameRemoteImg
@@ -132,7 +137,7 @@
                             'size-5 shrink-0 min-[641px]:size-4',
                             isSelected(item) ? 'text-theme-primary' : 'text-opacity-10'
                           ]
-                        : 'h-5 w-5 shrink-0'
+                        : ['h-5 w-5 shrink-0', radioIconClass]
                     "
                   />
                   <div
@@ -211,7 +216,10 @@ const props = defineProps({
   popupWidth: { type: Number, default: undefined },
   desktopBackdrop: { type: Boolean, default: false },
   zIndex: { type: Number, default: undefined },
-  valueBold: { type: Boolean, default: false }
+  valueBold: { type: Boolean, default: false },
+  optionLabelClass: { type: String, default: '' },
+  selectedOptionLabelClass: { type: String, default: '' },
+  radioIconClass: { type: String, default: '' }
 })
 
 const emit = defineEmits<{

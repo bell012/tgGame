@@ -71,8 +71,8 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   userStore.syncStoredUserData()
   const account = computed(() => {
     const memberId = userStore.acctInfo?.memberId
-    const token = userStore.userInfo?.tradeToken
-    return memberId || token ? String(memberId || userStore.userInfo?.memberId || token) : ''
+    const traceId = userStore.userInfo?.traceId
+    return traceId ? String(memberId || userStore.userInfo?.memberId || traceId) : ''
   })
   const { isRefreshingBalance } = storeToRefs(userStore)
   const currencyOverride = ref<string>()
@@ -83,6 +83,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const hashGameInfo = ref<HashGameLotteryInfo | null>(null)
   const hashGameInfoCurrency = ref('')
   const roadmapIssues = ref<HashGameLotteryIssue[]>([])
+  const socketIssues = ref<HashGameLotteryIssue[]>([])
   const roadmapStatus = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const recentBets = ref<RecentBetRecord[]>([])
   const recentBetSummary = ref<RecentBetSummary>(EMPTY_BET_SUMMARY)
@@ -121,6 +122,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     socketClockAnchor = 0
     hashGameInfoCurrency.value = ''
     roadmapIssues.value = []
+    socketIssues.value = []
     roadmapStatus.value = 'idle'
     clearRecentBets()
   }
@@ -286,6 +288,21 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const gameCode = selectedHashGameCode
   const chat = useHashGameChat(gameCode)
   const acceptWsEvent = chat.acceptWsEvent
+  const acceptDraw = (issue: HashGameLotteryIssue) => {
+    if (!Number.isSafeInteger(issue.anchorBlockNum) || issue.anchorBlockNum <= 0) return
+    const previous = socketIssues.value.find(item => item.anchorBlockNum === issue.anchorBlockNum)
+    socketIssues.value = [
+      {
+        ...issue,
+        result: { ...previous?.result, ...issue.result },
+        blockHash: issue.blockHash || previous?.blockHash || '',
+        explorerUrl: issue.explorerUrl || previous?.explorerUrl
+      },
+      ...socketIssues.value.filter(item => item.anchorBlockNum !== issue.anchorBlockNum)
+    ]
+      .sort((a, b) => b.anchorBlockNum - a.anchorBlockNum)
+      .slice(0, 300)
+  }
   /** 优先使用请求层保存的认证令牌，缺失时回退用户资料中的交易令牌。 */
   const hashGameSocketToken = computed(() => {
     const storedToken =
@@ -296,7 +313,24 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   })
   // Hash 游戏同时建立默认业务通道和公共聊天室通道；连接重建时由聊天室重新加载当前可展示消息。
   useHashGameSockets(gameCode, currency.currentCurrencyCode, hashGameSocketToken, {
-    onChatEvent: acceptWsEvent,
+    onChatEvent: event => {
+      acceptWsEvent(event)
+      if (
+        event.code === 0 &&
+        event.type === 'CHAT_MESSAGE' &&
+        event.data?.kind === 'DRAW' &&
+        event.data.gameCode === gameCode.value &&
+        event.data.result &&
+        typeof event.data.result === 'object'
+      ) {
+        acceptDraw({
+          anchorBlockNum: event.data.anchorBlockNum,
+          blockHash: event.data.blockHash ?? '',
+          result: event.data.result,
+          explorerUrl: event.data.explorerUrl
+        })
+      }
+    },
     onChatReconnect: chat.reloadChatMessages,
     onChatSubscribed: chat.reloadChatMessages,
     onDefaultEvent: event => {
@@ -306,6 +340,31 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
         const info = hashGameInfo.value
         const data = event.data
         const block = data?.blockNum
+        const game = info ?? selectedHashGame.value
+        const period =
+          game &&
+          (data.periods?.[game.gameCode] as
+            | {
+                anchorBlockNum?: number
+                nextAnchorBlockNum?: number
+                nextAnchorEstimatedTime?: number | string
+              }
+            | undefined)
+        const result = game?.algorithm && data.results?.[game.algorithm]
+        if (
+          typeof block === 'number' &&
+          period?.anchorBlockNum === block &&
+          result &&
+          typeof result === 'object' &&
+          !Array.isArray(result)
+        ) {
+          acceptDraw({
+            anchorBlockNum: block,
+            blockHash: typeof data.blockHash === 'string' ? data.blockHash : '',
+            result,
+            explorerUrl: typeof data.explorerUrl === 'string' ? data.explorerUrl : undefined
+          })
+        }
         if (
           info &&
           typeof block === 'number' &&
@@ -315,13 +374,6 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
         ) {
           lastSocketBlock = block
           info.currentBlockNum = block
-          const period = data.periods?.[info.gameCode] as
-            | {
-                anchorBlockNum?: number
-                nextAnchorBlockNum?: number
-                nextAnchorEstimatedTime?: number | string
-              }
-            | undefined
           if (
             period?.anchorBlockNum === block &&
             typeof period.nextAnchorBlockNum === 'number' &&
@@ -378,6 +430,13 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
       if (!response.success || !response.result) {
         chatConfig.value = null
         chatConfigError.value = response.message || t('common.requestError')
+        globalShowToast({ message: chatConfigError.value, type: 'fail' })
+        return
+      }
+      if (response.result.enabled === false) {
+        chatConfig.value = null
+        chat.betBroadcastMode.value = 'INDIVIDUAL'
+        chatConfigError.value = t('hashGame.chatDisabled')
         globalShowToast({ message: chatConfigError.value, type: 'fail' })
         return
       }
@@ -517,12 +576,24 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     for (const issue of roadmapIssues.value) {
       byBlock.set(issue.anchorBlockNum, issue)
     }
+    for (const issue of socketIssues.value) {
+      const previous = byBlock.get(issue.anchorBlockNum)
+      byBlock.set(issue.anchorBlockNum, {
+        ...previous,
+        ...issue,
+        result: { ...previous?.result, ...issue.result },
+        blockHash: issue.blockHash || previous?.blockHash || '',
+        explorerUrl: issue.explorerUrl || previous?.explorerUrl
+      })
+    }
     return [...byBlock.values()].sort((a, b) => b.anchorBlockNum - a.anchorBlockNum).slice(0, 300)
   })
   const latestIssue = computed(() => issues.value[0])
   const round = computed(() => {
     const info = hashGameInfo.value
     const deadline = timestampMillis(info?.nextAnchorEstimatedTime)
+    const remaining = deadline ? Math.max(0, deadline - now.value - clockOffset) : undefined
+    const duration = (info?.periodBlocks ?? 0) * 3000
     const online =
       chat.onlineCount.value ?? info?.onlineCount ?? selectedHashGame.value?.onlineCount
     return {
@@ -532,9 +603,12 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
       explorerUrl: latestIssue.value
         ? issueExplorerUrl(latestIssue.value.explorerUrl, latestIssue.value.anchorBlockNum)
         : undefined,
-      countdown: deadline
-        ? Math.max(0, Math.ceil((deadline - now.value - clockOffset) / 1000))
-        : '—'
+      countdown: remaining === undefined ? '—' : Math.ceil(remaining / 1000),
+      progress:
+        remaining === undefined || duration <= 0
+          ? 0
+          : Math.max(0, Math.min(1, 1 - remaining / duration)),
+      drawing: remaining !== undefined && remaining === 0
     }
   })
 
@@ -612,7 +686,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     latestIssue.value
       ? getIssueOutcomes(latestIssue.value)
           .map(key => t(`hashGame.${key}`))
-          .join('、')
+          .join(t('hashGame.outcomeSeparator'))
       : ''
   )
   const historyRecords = computed<HashGameHistoryRecord[]>(() => {
@@ -753,7 +827,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   /** 刷新余额；未登录时打开登录弹窗，失败时提示错误。 */
   const refreshBalance = async () => {
     if (isRefreshingBalance.value) return
-    if (!userStore.userInfo?.tradeToken && !userStore.acctInfo?.memberId) {
+    if (!userStore.userInfo?.traceId) {
       authModalStore.openLoginModal()
       return
     }

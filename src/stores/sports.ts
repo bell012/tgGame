@@ -371,9 +371,7 @@ export const useSportsStore = defineStore('sports', () => {
   const oddsPreference = useSportsOddsStore()
   const { currentCurrencyCode } = useDisplayCurrency()
   // 与导航及路由守卫保持相同的本站登录态判断。
-  const isLoggedIn = computed(() =>
-    Boolean(userStore.userInfo?.tradeToken || userStore.acctInfo?.memberId)
-  )
+  const isLoggedIn = computed(() => Boolean(userStore.userInfo?.traceId))
   const unreadBetHistoryCount = ref(0)
   const betHistoryStorageKey = computed(() => {
     const memberId = userStore.userInfo?.memberId ?? userStore.acctInfo?.memberId
@@ -449,6 +447,7 @@ export const useSportsStore = defineStore('sports', () => {
   }
   watch(
     [
+      () => userStore.userInfo?.traceId,
       () => userStore.userInfo?.tradeToken,
       () => userStore.userInfo?.memberId,
       () => userStore.acctInfo?.memberId,

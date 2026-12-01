@@ -1,4 +1,8 @@
-import type { HashGameBetOption } from '@/api/interface/hash_game.interface'
+import type {
+  HashGameAlgorithm,
+  HashGameBetOption,
+  HashGameLotteryResult
+} from '@/api/interface/hash_game.interface'
 
 export type HashBetOption = HashGameBetOption
 
@@ -64,6 +68,7 @@ export type HashWsChatData =
       nickname?: string
       betOption?: string
       betOptions?: string[]
+      currency?: string
     }
   | {
       id?: number
@@ -90,6 +95,8 @@ export type HashWsBlockResultEvent = {
   data: {
     blockNum?: number
     blockHash?: string
+    explorerUrl?: string
+    results?: Partial<Record<HashGameAlgorithm, HashGameLotteryResult>>
     periods?: Record<string, unknown>
     [key: string]: unknown
   }
@@ -191,6 +198,7 @@ export type HashChatHistoryItem = {
   mergeKey?: string
   memberKey?: string
   betCountDelta?: number
+  streak?: number
   joinBatchId?: string
   joinBatchCount?: number
   joinBatchNickname?: string
@@ -253,6 +261,9 @@ export type HashChatMessage =
       time: number
       content: string
       noticeKind: 'STREAK' | 'BIG_WIN' | 'PAYOUT'
+      nickname?: string
+      streak?: number
+      currency?: string
       betOptions?: string[]
     }
   | {
@@ -299,4 +310,5 @@ export type HashSettlementNotice = {
   amount: number
   drawHash?: string
   resultLabel?: string
+  result?: Record<string, unknown>
 }

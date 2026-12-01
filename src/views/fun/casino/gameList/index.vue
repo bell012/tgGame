@@ -74,7 +74,7 @@ const isMobile = useIsMobile()
 const mobileScrollRef = ref<HTMLElement | null>(null)
 const userInfo = ref<SelectMemberResult | null>(null)
 const isLoggedIn = computed(() => {
-  return Boolean(userInfo.value?.tradeToken)
+  return Boolean(userInfo.value?.traceId)
 })
 const { tabButtons, loadCasinoTabButtons } = useCasinoTabButtons({ isLoggedIn })
 

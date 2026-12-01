@@ -2,9 +2,10 @@
   <!-- 游戏聊天室容器：只负责展示和滚动，不建立连接或请求接口。 -->
   <GameChatList
     :messages="messages"
-    class="[--hash-chat-odd:#22a89a] [--hash-chat-even:#e63533]"
     :class="
-      variant === 'pc' ? 'text-[14px] [&>div]:!top-1 [&>div>div]:!gap-[10px] [&>div>div]:!pt-0' : ''
+      variant === 'pc'
+        ? 'text-[14px] [&>div]:!top-1 [&>div>div]:!gap-[10px] [&>div>div]:!pt-0'
+        : '[&>div>div]:!pt-0'
     "
   >
     <template #default="{ message }">
@@ -12,7 +13,7 @@
       <p
         v-if="message.kind === 'NOTICE'"
         class="m-0 text-text-2"
-        :class="variant === 'pc' ? ' min-w-0' : 'max-w-[250px]'"
+        :class="variant === 'pc' ? ' min-w-0' : 'w-[calc(100%-90px)]'"
       >
         <span
           class="mr-[5px] inline-block rounded-[3px] bg-theme-3 px-[3px] py-0.5 text-theme-primary"
@@ -38,13 +39,52 @@
         v-else-if="message.kind === 'TEXT_NOTICE'"
         class="m-0"
         :class="
-          message.noticeKind === 'BIG_WIN' ? 'rounded-[5px] bg-hash-chat-win-frame px-2 py-1' : ''
+          message.noticeKind === 'BIG_WIN'
+            ? 'hash-chat-streak flex max-w-full flex-wrap items-center gap-x-[5px] gap-y-1 px-2 py-1 text-[13px] leading-[18px] text-text-1'
+            : message.noticeKind === 'STREAK' && message.nickname && message.streak
+              ? 'hash-chat-streak flex max-w-full flex-wrap items-center gap-x-[5px] gap-y-1 px-2 py-1 text-[13px] leading-[18px] text-text-1'
+              : ''
         "
       >
+        <template v-if="message.noticeKind === 'STREAK' && message.nickname && message.streak">
+          <span
+            class="hash-chat-streak-badge shrink-0 whitespace-nowrap px-1 py-0.5 font-bold text-common-100"
+            >{{ t('hashGame.chatStreakBadge', { count: message.streak }) }}</span
+          >
+          <span>{{ message.nickname }}</span>
+          <span>{{ t('hashGame.chatStreakPrefix') }}</span>
+          <span class="font-medium text-[#ff6620]">{{ message.streak }}</span>
+          <span>{{ t('hashGame.chatStreakSuffix') }}</span>
+          <span aria-hidden="true">🔥</span>
+        </template>
         <HashChatFormattedContent
-          v-if="message.noticeKind === 'BIG_WIN'"
+          v-else-if="message.noticeKind === 'BIG_WIN' && !bigWinParts(message)"
           :content="message.content"
         />
+        <template v-else-if="message.noticeKind === 'BIG_WIN' && bigWinParts(message)">
+          <span
+            class="hash-chat-streak-badge shrink-0 rounded-[4px] px-1 py-0.5 font-bold text-common-100"
+            >{{ t('hashGame.chatJackpot') }}</span
+          >
+          <span>{{ message.nickname }}</span>
+          <span>{{ t('hashGame.chatHasBet') }}</span>
+          <span
+            v-for="option in message.betOptions?.length
+              ? message.betOptions
+              : [bigWinParts(message)!.option]"
+            :key="option"
+            class="inline-grid size-4 shrink-0 place-items-center rounded-[4px] text-common-100"
+            :style="{ backgroundColor: chatOptionColor(option) }"
+            >{{ optionShortLabel(option) }}</span
+          >
+          <span>{{ t('hashGame.chatWinVerb') }}</span>
+          <strong class="font-semibold">{{
+            formatBetAmount(
+              bigWinParts(message)!.amount,
+              message.currency || bigWinParts(message)!.currency
+            )
+          }}</strong>
+        </template>
         <template v-else>{{ message.content }}</template>
       </p>
       <HashChatPayoutMessage
@@ -94,14 +134,12 @@
         >
         <span
           >{{ t('hashGame.chatBet') }}
-          <strong
-            :key="`${message.id}:${message.revision ?? 0}`"
-            class="font-semibold"
-            :class="
-              message.revision && !message.history ? 'animate-[hash-bet-amount_400ms_ease-out]' : ''
-            "
-            >{{ formatBetAmount(message.bet.amount, message.bet.currency) }}</strong
-          >
+          <strong class="font-semibold"
+            ><HashChatBetAmount
+              :amount="message.bet.amount"
+              :currency="message.bet.currency"
+              :animate="Boolean(message.revision && !message.history)"
+          /></strong>
           {{ t('hashGame.chatOn') }}</span
         >
         <span
@@ -161,7 +199,7 @@
         :currency="message.currency"
       />
     </template>
-    <template #overlay="{ scrollToBottom }">
+    <template #overlay="{ scrollToBottom, scrolledFromTop }">
       <div
         v-if="currentJoin"
         :key="currentJoin.id"
@@ -169,9 +207,10 @@
         @animationend="finishJoin"
       >
         <img
-          :src="currentJoin.joinBatchAvatarUrl || currentJoin.avatarUrl || joinAvatar"
+          :src="resolveJoinAvatarUrl(currentJoin)"
           alt=""
           class="size-[20px] rounded-full border border-white object-cover"
+          @error="useDefaultJoinAvatar"
         />
         <span
           >{{ t('hashGame.chatWelcome') }}
@@ -186,8 +225,8 @@
       </div>
       <!-- 顶部渐隐蒙层。 -->
       <img
-        v-if="variant !== 'pc'"
-        :src="topFadeIcon"
+        v-if="variant !== 'pc' && scrolledFromTop"
+        :src="themeStore.theme === 'light' ? topFadeLightIcon : topFadeIcon"
         alt=""
         aria-hidden="true"
         class="pointer-events-none absolute inset-x-0 top-0 h-[50px] w-full"
@@ -207,16 +246,20 @@
 
 <script setup lang="ts">
 import GameChatList from '@/components/game-chat/GameChatList.vue'
-import HashChatFormattedContent from './HashChatFormattedContent.vue'
-import HashChatPayoutMessage from './HashChatPayoutMessage.vue'
-import { chatOptionCode, chatOptionColor, chatOptionMarkKey } from '../betOptions'
-import { getCurrencySymbol } from '@/utils/locale'
 import joinAvatar from '@/static/img/hash_game/join-avatar.png'
 import scrollBottomIcon from '@/static/svg/hash_game/chat/scroll-bottom.svg?url'
+import topFadeLightIcon from '@/static/svg/hash_game/chat/top-fade-light.svg?url'
 import topFadeIcon from '@/static/svg/hash_game/chat/top-fade.svg?url'
+import { useThemeStore } from '@/stores/theme'
+import { getCurrencySymbol } from '@/utils/locale'
+import { resolveGameImageUrl } from '@/utils/image'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { chatOptionCode, chatOptionColor, chatOptionMarkKey } from '../betOptions'
 import type { HashChatMessage, HashHttpDraw } from '../chat/types'
+import HashChatBetAmount from './HashChatBetAmount.vue'
+import HashChatFormattedContent from './HashChatFormattedContent.vue'
+import HashChatPayoutMessage from './HashChatPayoutMessage.vue'
 
 const props = defineProps<{
   messages: HashChatMessage[]
@@ -227,7 +270,15 @@ const props = defineProps<{
   variant?: 'pc' | 'h5'
 }>()
 const { t } = useI18n()
+const themeStore = useThemeStore()
 type JoinMessage = Extract<HashChatMessage, { kind: 'JOIN' | 'LEAVE' }>
+function resolveJoinAvatarUrl(message: JoinMessage) {
+  return resolveGameImageUrl(message.joinBatchAvatarUrl || message.avatarUrl) || joinAvatar
+}
+function useDefaultJoinAvatar(event: Event) {
+  const image = event.target as HTMLImageElement
+  if (image.src !== joinAvatar) image.src = joinAvatar
+}
 const currentJoin = ref<JoinMessage | null>(null)
 const joinQueue: JoinMessage[] = []
 const seenJoins = new Set<string>()
@@ -292,6 +343,18 @@ function formatBetAmount(amount: number, currency: string) {
   return `${symbol} ${amount.toLocaleString('en-US', { maximumFractionDigits: 8 })}`
 }
 
+function bigWinParts(message: Extract<HashChatMessage, { kind: 'TEXT_NOTICE' }>) {
+  if (!message.nickname) return null
+  const match =
+    /押\s*(单|双|大|小|赢|输|庄|闲|和|ODD|EVEN|BIG|SMALL|WIN|LOSE|BANKER|PLAYER|TIE).*?盈利\s*([\d,.]+)\s*([A-Za-z]{2,8})/iu.exec(
+      message.content
+    )
+  const option = message.betOptions?.[0] || (match ? chatOptionCode(match[1]) : undefined)
+  const amount = match ? Number(match[2].replace(/,/g, '')) : NaN
+  if (!option || !Number.isFinite(amount)) return null
+  return { option, amount, currency: match?.[3] || '' }
+}
+
 function privateBetParts(content: string) {
   const match =
     /押\s*(单|双|大|小|赢|输|庄|闲|和|ODD|EVEN|BIG|SMALL|WIN|LOSE|BANKER|PLAYER|TIE)\s*([\d,.]+)\s*([A-Za-z]{2,8})/iu.exec(
@@ -316,6 +379,15 @@ function optionShortLabel(option: string) {
 </script>
 
 <style>
+.hash-chat-streak {
+  border: 1px solid #ff3c00;
+  border-radius: 5px;
+  background: linear-gradient(270deg, rgba(255, 60, 0, 0.09), rgba(255, 168, 80, 0.3));
+}
+.hash-chat-streak-badge {
+  border-radius: 4px;
+  background: linear-gradient(270deg, #ff3c00, #ffa850);
+}
 @keyframes join-slide {
   0% {
     transform: translateX(-110%);

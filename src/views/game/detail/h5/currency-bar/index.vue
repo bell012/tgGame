@@ -35,7 +35,7 @@ defineProps<{
 const emit = defineEmits<{ play: []; deposit: [] }>()
 const userStore = useUserStore()
 const authModalStore = useAuthModalStore()
-const isLogin = computed(() => Boolean(userStore.userInfo?.tradeToken))
+const isLogin = computed(() => Boolean(userStore.userInfo?.traceId))
 const handlePlayAction = () => {
   if (!isLogin.value) {
     authModalStore.openLoginModal()

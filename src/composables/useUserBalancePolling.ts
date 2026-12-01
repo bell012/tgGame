@@ -10,10 +10,10 @@ import { useRoute } from 'vue-router'
 export const useUserBalancePolling = () => {
   const route = useRoute()
   const userStore = useUserStore()
-  const { acctInfo, userInfo } = storeToRefs(userStore)
+  const { userInfo } = storeToRefs(userStore)
   let active = false
 
-  const isLoggedIn = computed(() => Boolean(userInfo.value?.tradeToken || acctInfo.value?.memberId))
+  const isLoggedIn = computed(() => Boolean(userInfo.value?.traceId))
 
   const refresh = () => {
     if (!active || !isLoggedIn.value) {

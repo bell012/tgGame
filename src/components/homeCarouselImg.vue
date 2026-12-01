@@ -139,7 +139,7 @@ let mouseStartX = 0
 let mouseStartY = 0
 let isMouseDragging = false
 let shouldSuppressClick = false
-const isLoggedIn = computed(() => Boolean(userInfo.value?.tradeToken))
+const isLoggedIn = computed(() => Boolean(userInfo.value?.traceId))
 /** 未登录 H5：1033:612，PC：1340:280；已登录 H5：1041:450，PC：1340:280 */
 const bannerAspectClass = computed(() => {
   if (!isMobile.value) return 'aspect-[1340/280]'
