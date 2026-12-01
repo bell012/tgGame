@@ -3,7 +3,9 @@
   <GameChatList
     :messages="messages"
     :class="
-      variant === 'pc' ? 'text-[14px] [&>div]:!top-1 [&>div>div]:!gap-[10px] [&>div>div]:!pt-0' : ''
+      variant === 'pc'
+        ? 'text-[14px] [&>div]:!top-1 [&>div>div]:!gap-[10px] [&>div>div]:!pt-0'
+        : '[&>div>div]:!pt-0'
     "
   >
     <template #default="{ message }">
@@ -11,7 +13,7 @@
       <p
         v-if="message.kind === 'NOTICE'"
         class="m-0 text-text-2"
-        :class="variant === 'pc' ? ' min-w-0' : 'max-w-[300px]'"
+        :class="variant === 'pc' ? ' min-w-0' : 'w-[calc(100%-90px)]'"
       >
         <span
           class="mr-[5px] inline-block rounded-[3px] bg-theme-3 px-[3px] py-0.5 text-theme-primary"

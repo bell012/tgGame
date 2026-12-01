@@ -150,6 +150,7 @@ import CloseIcon from '@/static/svg/close.svg?component'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { HashGameHistoryRecord } from '../index'
+import { hashHighlightIndices, hashResultColor } from '../lotteryDisplay'
 
 const props = withDefaults(
   defineProps<{ visible: boolean; records: HashGameHistoryRecord[]; variant?: 'h5' | 'pc' }>(),
@@ -164,16 +165,8 @@ const getHashParts = (record: HashGameHistoryRecord) => {
   if (!hash) return [{ text: '—', highlighted: false }]
 
   let start = Math.max(0, hash.length - (record.hashHighlight === 'sum' ? 10 : 9))
-  let highlighted: number[] = []
-  if (record.hashHighlight === 'sum') {
-    highlighted = Array.from(hash.matchAll(/[0-9]/g), match => match.index ?? 0).slice(-3)
-    start = Math.min(start, highlighted[0] ?? start)
-  } else if (record.hashHighlight === 'lucky') {
-    highlighted = [hash.length - 2, hash.length - 1]
-  } else {
-    const lastDigit = hash.search(/[0-9](?=[^0-9]*$)/)
-    if (lastDigit >= start && hash[lastDigit] === record.digit) highlighted = [lastDigit]
-  }
+  const highlighted = hashHighlightIndices(hash, record.hashHighlight, record.digit)
+  if (record.hashHighlight === 'sum') start = Math.min(start, highlighted[0] ?? start)
 
   return [
     { text: '…', highlighted: false },
@@ -186,13 +179,7 @@ const getHashParts = (record: HashGameHistoryRecord) => {
 
 const rows = computed(() =>
   props.records.map(record => {
-    const outcome = record.colorOutcome
-    const resultColor =
-      outcome && ['odd', 'big', 'win'].includes(outcome)
-        ? 'text-secondary-11'
-        : outcome && ['even', 'small', 'lose'].includes(outcome)
-          ? 'text-secondary-2'
-          : undefined
+    const resultColor = hashResultColor(record.colorOutcome)
     return { ...record, resultColor, hashParts: getHashParts(record) }
   })
 )

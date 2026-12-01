@@ -152,6 +152,7 @@ const baseRoutes: RouteRecordRaw[] = [
     }),
     meta: {
       title: 'Hash Games',
+      requiresAuth: true, // 需要登录后才能进入路由
       slideTransition: true, // 启用滑动动画
       mobile: {
         hideBottomBar: true,
@@ -169,6 +170,7 @@ const baseRoutes: RouteRecordRaw[] = [
     }),
     meta: {
       title: 'Game Rules',
+      requiresAuth: true, // 需要登录后才能进入路由
       slideTransition: true, // 启用滑动动画
       mobile: {
         hideBottomBar: true,
