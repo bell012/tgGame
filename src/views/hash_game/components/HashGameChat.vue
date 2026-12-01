@@ -2,7 +2,6 @@
   <!-- 游戏聊天室容器：只负责展示和滚动，不建立连接或请求接口。 -->
   <GameChatList
     :messages="messages"
-    class="[--hash-chat-odd:#22a89a] [--hash-chat-even:#e63533]"
     :class="
       variant === 'pc' ? 'text-[14px] [&>div]:!top-1 [&>div>div]:!gap-[10px] [&>div>div]:!pt-0' : ''
     "
@@ -12,7 +11,7 @@
       <p
         v-if="message.kind === 'NOTICE'"
         class="m-0 text-text-2"
-        :class="variant === 'pc' ? ' min-w-0' : 'max-w-[250px]'"
+        :class="variant === 'pc' ? ' min-w-0' : 'max-w-[300px]'"
       >
         <span
           class="mr-[5px] inline-block rounded-[3px] bg-theme-3 px-[3px] py-0.5 text-theme-primary"
@@ -94,14 +93,12 @@
         >
         <span
           >{{ t('hashGame.chatBet') }}
-          <strong
-            :key="`${message.id}:${message.revision ?? 0}`"
-            class="font-semibold"
-            :class="
-              message.revision && !message.history ? 'animate-[hash-bet-amount_400ms_ease-out]' : ''
-            "
-            >{{ formatBetAmount(message.bet.amount, message.bet.currency) }}</strong
-          >
+          <strong class="font-semibold"
+            ><HashChatBetAmount
+              :amount="message.bet.amount"
+              :currency="message.bet.currency"
+              :animate="Boolean(message.revision && !message.history)"
+          /></strong>
           {{ t('hashGame.chatOn') }}</span
         >
         <span
@@ -161,7 +158,7 @@
         :currency="message.currency"
       />
     </template>
-    <template #overlay="{ scrollToBottom, firstMessageVisible }">
+    <template #overlay="{ scrollToBottom, scrolledFromTop }">
       <div
         v-if="currentJoin"
         :key="currentJoin.id"
@@ -186,7 +183,7 @@
       </div>
       <!-- 顶部渐隐蒙层。 -->
       <img
-        v-if="variant !== 'pc' && messages[0]?.kind === 'NOTICE' && firstMessageVisible"
+        v-if="variant !== 'pc' && scrolledFromTop"
         :src="themeStore.theme === 'light' ? topFadeLightIcon : topFadeIcon"
         alt=""
         aria-hidden="true"
@@ -207,18 +204,19 @@
 
 <script setup lang="ts">
 import GameChatList from '@/components/game-chat/GameChatList.vue'
-import HashChatFormattedContent from './HashChatFormattedContent.vue'
-import HashChatPayoutMessage from './HashChatPayoutMessage.vue'
-import { chatOptionCode, chatOptionColor, chatOptionMarkKey } from '../betOptions'
-import { getCurrencySymbol } from '@/utils/locale'
 import joinAvatar from '@/static/img/hash_game/join-avatar.png'
 import scrollBottomIcon from '@/static/svg/hash_game/chat/scroll-bottom.svg?url'
-import topFadeIcon from '@/static/svg/hash_game/chat/top-fade.svg?url'
 import topFadeLightIcon from '@/static/svg/hash_game/chat/top-fade-light.svg?url'
+import topFadeIcon from '@/static/svg/hash_game/chat/top-fade.svg?url'
 import { useThemeStore } from '@/stores/theme'
+import { getCurrencySymbol } from '@/utils/locale'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { chatOptionCode, chatOptionColor, chatOptionMarkKey } from '../betOptions'
 import type { HashChatMessage, HashHttpDraw } from '../chat/types'
+import HashChatBetAmount from './HashChatBetAmount.vue'
+import HashChatFormattedContent from './HashChatFormattedContent.vue'
+import HashChatPayoutMessage from './HashChatPayoutMessage.vue'
 
 const props = defineProps<{
   messages: HashChatMessage[]
