@@ -38,7 +38,7 @@
         class="m-0"
         :class="
           message.noticeKind === 'BIG_WIN'
-            ? 'rounded-[5px] bg-hash-chat-win-frame px-2 py-1'
+            ? 'hash-chat-streak flex max-w-full flex-wrap items-center gap-x-[5px] gap-y-1 px-2 py-1 text-[13px] leading-[18px] text-text-1'
             : message.noticeKind === 'STREAK' && message.nickname && message.streak
               ? 'hash-chat-streak flex max-w-full flex-wrap items-center gap-x-[5px] gap-y-1 px-2 py-1 text-[13px] leading-[18px] text-text-1'
               : ''
@@ -56,9 +56,33 @@
           <span aria-hidden="true">🔥</span>
         </template>
         <HashChatFormattedContent
-          v-else-if="message.noticeKind === 'BIG_WIN'"
+          v-else-if="message.noticeKind === 'BIG_WIN' && !bigWinParts(message)"
           :content="message.content"
         />
+        <template v-else-if="message.noticeKind === 'BIG_WIN' && bigWinParts(message)">
+          <span
+            class="hash-chat-streak-badge shrink-0 rounded-[4px] px-1 py-0.5 font-bold text-common-100"
+            >{{ t('hashGame.chatJackpot') }}</span
+          >
+          <span>{{ message.nickname }}</span>
+          <span>{{ t('hashGame.chatHasBet') }}</span>
+          <span
+            v-for="option in message.betOptions?.length
+              ? message.betOptions
+              : [bigWinParts(message)!.option]"
+            :key="option"
+            class="inline-grid size-4 shrink-0 place-items-center rounded-[4px] text-common-100"
+            :style="{ backgroundColor: chatOptionColor(option) }"
+            >{{ optionShortLabel(option) }}</span
+          >
+          <span>{{ t('hashGame.chatWinVerb') }}</span>
+          <strong class="font-semibold">{{
+            formatBetAmount(
+              bigWinParts(message)!.amount,
+              message.currency || bigWinParts(message)!.currency
+            )
+          }}</strong>
+        </template>
         <template v-else>{{ message.content }}</template>
       </p>
       <HashChatPayoutMessage
@@ -181,9 +205,10 @@
         @animationend="finishJoin"
       >
         <img
-          :src="currentJoin.joinBatchAvatarUrl || currentJoin.avatarUrl || joinAvatar"
+          :src="resolveJoinAvatarUrl(currentJoin)"
           alt=""
           class="size-[20px] rounded-full border border-white object-cover"
+          @error="useDefaultJoinAvatar"
         />
         <span
           >{{ t('hashGame.chatWelcome') }}
@@ -225,6 +250,7 @@ import topFadeLightIcon from '@/static/svg/hash_game/chat/top-fade-light.svg?url
 import topFadeIcon from '@/static/svg/hash_game/chat/top-fade.svg?url'
 import { useThemeStore } from '@/stores/theme'
 import { getCurrencySymbol } from '@/utils/locale'
+import { resolveGameImageUrl } from '@/utils/image'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { chatOptionCode, chatOptionColor, chatOptionMarkKey } from '../betOptions'
@@ -244,6 +270,13 @@ const props = defineProps<{
 const { t } = useI18n()
 const themeStore = useThemeStore()
 type JoinMessage = Extract<HashChatMessage, { kind: 'JOIN' | 'LEAVE' }>
+function resolveJoinAvatarUrl(message: JoinMessage) {
+  return resolveGameImageUrl(message.joinBatchAvatarUrl || message.avatarUrl) || joinAvatar
+}
+function useDefaultJoinAvatar(event: Event) {
+  const image = event.target as HTMLImageElement
+  if (image.src !== joinAvatar) image.src = joinAvatar
+}
 const currentJoin = ref<JoinMessage | null>(null)
 const joinQueue: JoinMessage[] = []
 const seenJoins = new Set<string>()
@@ -306,6 +339,18 @@ function formatAmount(amount: number, currency?: string) {
 function formatBetAmount(amount: number, currency: string) {
   const symbol = getCurrencySymbol(currency).trim()
   return `${symbol} ${amount.toLocaleString('en-US', { maximumFractionDigits: 8 })}`
+}
+
+function bigWinParts(message: Extract<HashChatMessage, { kind: 'TEXT_NOTICE' }>) {
+  if (!message.nickname) return null
+  const match =
+    /押\s*(单|双|大|小|赢|输|庄|闲|和|ODD|EVEN|BIG|SMALL|WIN|LOSE|BANKER|PLAYER|TIE).*?盈利\s*([\d,.]+)\s*([A-Za-z]{2,8})/iu.exec(
+      message.content
+    )
+  const option = message.betOptions?.[0] || (match ? chatOptionCode(match[1]) : undefined)
+  const amount = match ? Number(match[2].replace(/,/g, '')) : NaN
+  if (!option || !Number.isFinite(amount)) return null
+  return { option, amount, currency: match?.[3] || '' }
 }
 
 function privateBetParts(content: string) {

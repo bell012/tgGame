@@ -64,6 +64,7 @@ export type HashWsChatData =
       nickname?: string
       betOption?: string
       betOptions?: string[]
+      currency?: string
     }
   | {
       id?: number
@@ -256,6 +257,7 @@ export type HashChatMessage =
       noticeKind: 'STREAK' | 'BIG_WIN' | 'PAYOUT'
       nickname?: string
       streak?: number
+      currency?: string
       betOptions?: string[]
     }
   | {
