@@ -71,8 +71,8 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   userStore.syncStoredUserData()
   const account = computed(() => {
     const memberId = userStore.acctInfo?.memberId
-    const token = userStore.userInfo?.tradeToken
-    return memberId || token ? String(memberId || userStore.userInfo?.memberId || token) : ''
+    const traceId = userStore.userInfo?.traceId
+    return traceId ? String(memberId || userStore.userInfo?.memberId || traceId) : ''
   })
   const { isRefreshingBalance } = storeToRefs(userStore)
   const currencyOverride = ref<string>()
@@ -760,7 +760,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   /** 刷新余额；未登录时打开登录弹窗，失败时提示错误。 */
   const refreshBalance = async () => {
     if (isRefreshingBalance.value) return
-    if (!userStore.userInfo?.tradeToken && !userStore.acctInfo?.memberId) {
+    if (!userStore.userInfo?.traceId) {
       authModalStore.openLoginModal()
       return
     }

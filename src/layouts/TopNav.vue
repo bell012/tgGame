@@ -413,7 +413,7 @@ const router = useRouter()
 const userStore = useUserStore()
 const isMobile = useIsMobile()
 useUserBalancePolling()
-const { acctInfo, userInfo } = storeToRefs(userStore)
+const { userInfo } = storeToRefs(userStore)
 const { visible: showLoginModal } = storeToRefs(authModalStore)
 const { hasUnread } = storeToRefs(notificationIndicatorStore)
 const { pendingClaimCount } = storeToRefs(rewardCenterStore)
@@ -467,7 +467,7 @@ type RewardClaimPopupExpose = {
 
 // 是否已登录
 const isLoggedIn = computed(() => {
-  return Boolean(userInfo.value?.tradeToken || acctInfo.value?.memberId)
+  return Boolean(userInfo.value?.traceId)
 })
 
 // sy/dlicgh: channelId 3 为 PC，4 为 H5；logo 需要跟随当前语言切换。

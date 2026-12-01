@@ -127,7 +127,7 @@ const { t } = useI18n()
 const isMobile = useIsMobile()
 const userStore = useUserStore()
 const authModalStore = useAuthModalStore()
-const isLogin = computed(() => Boolean(userStore.userInfo?.tradeToken))
+const isLogin = computed(() => Boolean(userStore.userInfo?.traceId))
 const detail = inject<ComputedRef<GameDetailForPlatformPlay>>(
   'game-detail-current-game',
   computed(() => null)
@@ -167,9 +167,16 @@ const openDeposit = () => {
   if (!isLogin.value || busy.value || leaving.value) return
   depositOpen.value = true
 }
-watch([() => userStore.userInfo?.tradeToken, () => userStore.acctInfo?.memberRowId], () => {
-  depositOpen.value = false
-})
+watch(
+  [
+    () => userStore.userInfo?.traceId,
+    () => userStore.userInfo?.tradeToken,
+    () => userStore.acctInfo?.memberRowId
+  ],
+  () => {
+    depositOpen.value = false
+  }
+)
 const placeholderRef = ref<HTMLElement | null>(null)
 const playerRef = ref<HTMLElement | null>(null)
 const { displayFullscreen } = useGameExpandAnimation({

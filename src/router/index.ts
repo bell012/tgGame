@@ -1122,8 +1122,8 @@ router.beforeEach((to, _from, next) => {
   if (requiresAuth && !isPromotionMockPreview) {
     const userStore = useUserStore()
     const authModalStore = useAuthModalStore()
-    const { userInfo, acctInfo } = userStore.syncStoredUserData()
-    const isLoggedIn = Boolean(userInfo?.tradeToken || acctInfo?.memberId)
+    const { userInfo } = userStore.syncStoredUserData()
+    const isLoggedIn = Boolean(userInfo?.traceId)
 
     if (!isLoggedIn) {
       if (_from.matched.length > 0) {

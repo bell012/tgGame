@@ -27,8 +27,8 @@ export function useEmbeddedGame(
   const route = useRoute()
   const { currentCurrencyCode } = useDisplayCurrency()
   const account = computed(() =>
-    userStore.userInfo?.tradeToken
-      ? `${userStore.userInfo.tradeToken}:${userStore.acctInfo?.memberRowId ?? ''}`
+    userStore.userInfo?.traceId
+      ? `${userStore.userInfo.traceId}:${userStore.userInfo.tradeToken ?? ''}:${userStore.acctInfo?.memberRowId ?? ''}`
       : ''
   )
   const target = computed(() => {
