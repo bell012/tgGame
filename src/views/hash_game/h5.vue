@@ -403,7 +403,7 @@
             <HashGameChat :messages="chatMessages" />
           </div>
           <!-- 游戏页的音乐和音效开关，不属于聊天室数据组件。 -->
-          <div class="absolute right-0 top-[40px] flex gap-[8px]">
+          <div class="absolute right-0 top-[6px] flex gap-[8px]">
             <button
               v-for="sound in soundButtons"
               :key="sound.type"
