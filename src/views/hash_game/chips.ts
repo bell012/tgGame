@@ -61,7 +61,11 @@ export function getChipImage(color: ChipColor) {
   const existing = chipImages.get(color)
   if (existing) return existing
   const [top, bottom, center] = CHIP_COLORS[color]
-  const svg = chipSvg.replace('#0E9DAA', top).replace('#155D71', bottom).replace('#006A85', center)
+  const svg = chipSvg
+    .replace('#0E9DAA', top)
+    .replace('#155D71', bottom)
+    .replace('#004757', bottom)
+    .replace('#006A85', center)
   const image = `data:image/svg+xml,${encodeURIComponent(svg)}`
   chipImages.set(color, image)
   return image

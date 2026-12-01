@@ -70,11 +70,12 @@
               >
             </div>
           </div>
-          <div
-            class="relative mx-auto grid size-[40px] place-items-center rounded-full border-[5px] border-secondary-10 border-l-bg-1 text-[16px] font-[700] text-text-1"
-          >
-            {{ round.countdown }}
-          </div>
+          <RoundCountdown
+            class="mx-auto size-[40px] text-[16px]"
+            :countdown="round.countdown"
+            :progress="round.progress"
+            :drawing="round.drawing"
+          />
           <div class="text-secondary-10">
             <p class="text-[14px] font-[700] text-secondary-10">
               {{ t('hashGame.currentBlock') }}
@@ -489,6 +490,7 @@ import HashSettlementPopup from './components/HashSettlementPopup.vue'
 import HistoryPopup from './components/HistoryPopup.vue'
 import QuickBetPopupContent from './components/QuickBetPopupContent.vue'
 import RecentBetsPopup from './components/RecentBetsPopup.vue'
+import RoundCountdown from './components/RoundCountdown.vue'
 import { useBetChipAnimation } from './components/useBetChipAnimation'
 import type { HashGamePageState } from './index'
 import HashGameRules from './rules.vue'

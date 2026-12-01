@@ -17,7 +17,7 @@
           :class="
             variant === 'pc'
               ? 'max-w-[480px] rounded-[24px] px-[32px] py-[32px]'
-              : 'rounded-t-[12px] px-[12px] pb-[30px] pt-[16px]'
+              : 'min-w-0 max-h-[90vh] rounded-t-[12px] pl-[max(12px,env(safe-area-inset-left))] pr-[max(12px,env(safe-area-inset-right))] pb-[calc(30px+env(safe-area-inset-bottom,0px))] pt-[16px]'
           "
           role="dialog"
           aria-modal="true"
@@ -47,24 +47,28 @@
             :class="
               variant === 'pc'
                 ? 'grid grid-cols-5 gap-x-[8px] gap-y-[24px]'
-                : 'mt-[20px] grid grid-cols-5 gap-x-[8px] gap-y-[7px]'
+                : 'mt-[20px] grid grid-cols-[repeat(5,minmax(0,1fr))] gap-x-[8px] gap-y-[7px]'
             "
             role="group"
             :aria-label="t('hashGame.editChips')"
           >
-            <button
+            <div
               v-for="chip in chipEditorItems"
               :key="chip.id"
-              type="button"
-              class="relative mx-auto min-w-0 p-[8px] transition-opacity"
-              :aria-label="String(chip.value)"
-              :aria-pressed="chip.enabled"
-              @click="togglePresetChip(chip.id)"
+              class="relative mx-auto min-w-0"
+              :class="
+                variant === 'pc' ? 'p-[8px]' : 'w-full max-w-[62px] px-[4px] pt-[4px] pb-[8px]'
+              "
             >
               <ChipFace
                 :color="chip.color"
                 :value="chip.value"
-                :class="variant === 'pc' ? 'size-[50px] text-[18px]' : 'size-[45px] text-[16px]'"
+                :intrinsic-height="variant !== 'pc'"
+                :class="
+                  variant === 'pc'
+                    ? 'size-[50px] text-[18px]'
+                    : 'mx-auto w-full max-w-[54px] text-[18px]'
+                "
               />
               <span
                 v-if="chip.enabled"
@@ -76,19 +80,31 @@
               >
                 <GouIcon class="size-[14px] text-icon-4" />
               </span>
-            </button>
-            <button
+              <button
+                type="button"
+                class="absolute inset-0 size-full appearance-none"
+                :aria-label="String(chip.value)"
+                :aria-pressed="chip.enabled"
+                @click="togglePresetChip(chip.id)"
+              />
+            </div>
+            <div
               v-for="chip in customChipItems"
               :key="`custom-${chip.id}`"
-              type="button"
-              class="relative mx-auto min-w-0 p-[8px] transition-opacity"
-              :aria-label="chip.value === undefined ? t('hashGame.editChip') : String(chip.value)"
-              @click="editCustomChip(chip)"
+              class="relative mx-auto min-w-0"
+              :class="
+                variant === 'pc' ? 'p-[8px]' : 'w-full max-w-[62px] px-[4px] pt-[4px] pb-[8px]'
+              "
             >
               <ChipFace
                 :color="CUSTOM_CHIP_COLOR"
                 :value="chip.value ?? t('hashGame.edit')"
-                :class="variant === 'pc' ? 'size-[50px] text-[16px]' : 'size-[45px] text-[14px]'"
+                :intrinsic-height="variant !== 'pc'"
+                :class="
+                  variant === 'pc'
+                    ? 'size-[50px] text-[16px]'
+                    : 'mx-auto w-full max-w-[54px] text-[16px]'
+                "
               />
               <span
                 :class="
@@ -99,7 +115,13 @@
               >
                 <EditChipIcon class="size-[14px] text-icon-2" />
               </span>
-            </button>
+              <button
+                type="button"
+                class="absolute inset-0 size-full appearance-none"
+                :aria-label="chip.value === undefined ? t('hashGame.editChip') : String(chip.value)"
+                @click="editCustomChip(chip)"
+              />
+            </div>
           </div>
           <button
             type="submit"

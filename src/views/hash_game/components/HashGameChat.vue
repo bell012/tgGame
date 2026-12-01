@@ -3,7 +3,9 @@
   <GameChatList
     :messages="messages"
     :class="
-      variant === 'pc' ? 'text-[14px] [&>div]:!top-1 [&>div>div]:!gap-[10px] [&>div>div]:!pt-0' : ''
+      variant === 'pc'
+        ? 'text-[14px] [&>div]:!top-1 [&>div>div]:!gap-[10px] [&>div>div]:!pt-0'
+        : '[&>div>div]:!pt-0'
     "
   >
     <template #default="{ message }">

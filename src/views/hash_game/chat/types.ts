@@ -1,4 +1,8 @@
-import type { HashGameBetOption } from '@/api/interface/hash_game.interface'
+import type {
+  HashGameAlgorithm,
+  HashGameBetOption,
+  HashGameLotteryResult
+} from '@/api/interface/hash_game.interface'
 
 export type HashBetOption = HashGameBetOption
 
@@ -90,6 +94,8 @@ export type HashWsBlockResultEvent = {
   data: {
     blockNum?: number
     blockHash?: string
+    explorerUrl?: string
+    results?: Partial<Record<HashGameAlgorithm, HashGameLotteryResult>>
     periods?: Record<string, unknown>
     [key: string]: unknown
   }
