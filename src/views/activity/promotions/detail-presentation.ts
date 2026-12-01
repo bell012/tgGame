@@ -145,7 +145,7 @@ export interface PromotionRewardSummary {
   totalRounds: number
   unclaimedCount: number
   depositedAmount: number
-  /** 老版 getType=1 为派发，不能点领取 */
+  /** getType 为 1（派发）时不能点领取 */
   selfClaim: boolean
 }
 
@@ -317,21 +317,14 @@ export const getPromotionRewardSummary = (
 
   return {
     currency,
-    pendingAmount:
-      readNumber(extra, ['pendingReward', 'waitReceiveAmount', 'claimableAmount']) ??
-      readNumber(activityExtra, [
-        'pendingReward',
-        'waitReceiveAmount',
-        'claimableAmount',
-        'amount'
-      ]) ??
-      0,
+    // 老接口 /ac/queryActivityPage 的活动金额是 amount。新接口没有这个字段，也没有 getType。
+    pendingAmount: readNumber(activityExtra, ['amount']) ?? 0,
     tiers,
     currentRound: readNumber(extra, ['currentRound', 'currentTimes']) ?? 0,
     totalRounds,
     unclaimedCount: readNumber(extra, ['unclaimedCount', 'waitReceiveCount']) ?? tiers.length,
     depositedAmount:
       readNumber(extra, ['totalRechargeAmount', 'rechargeTotal', 'depositedAmount']) ?? 0,
-    selfClaim: activity?.activitySource === 'legacy' ? Number(activity.getType ?? 0) !== 1 : true
+    selfClaim: Number(activity?.getType ?? 0) !== 1
   }
 }

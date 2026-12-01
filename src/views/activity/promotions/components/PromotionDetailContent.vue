@@ -49,8 +49,14 @@
           <p class="font-[700]">{{ $t('activityPromotions.detail.matrix.greeting') }}</p>
           <p class="mt-2">{{ $t('activityPromotions.detail.matrix.lead') }}</p>
         </section>
-        <div class="overflow-x-auto">
-          <table class="promotion-reward-table">
+        <div :class="{ 'overflow-x-auto': isDesktop || !isCheckInMatrix }">
+          <table
+            class="promotion-reward-table"
+            :class="{
+              'is-h5-check-in': !isDesktop && isCheckInMatrix,
+              'is-pc-check-in': isDesktop && isCheckInMatrix
+            }"
+          >
             <thead>
               <tr>
                 <th v-for="column in matrixColumns" :key="column">{{ column }}</th>
@@ -140,7 +146,7 @@ const REWARD_MATRIX_ROWS = [
   [7, 30, 40, 60, 80, 120]
 ]
 
-const { t, tm } = useI18n()
+const { t, tm, locale } = useI18n()
 const readMessage: (key: string) => unknown = tm
 const { currentCurrencyCode } = useDisplayCurrency()
 const isDesktop = computed(() => props.variant === 'desktop')
@@ -167,18 +173,20 @@ const showRechargeTable = computed(
 )
 const isCheckInMatrix = computed(() => detailKind.value === 'checkIn')
 const isRewardMatrix = computed(() => isCheckInMatrix.value || detailKind.value === 'electronic')
-const rewardMatrixRows = computed(() =>
-  isCheckInMatrix.value
+const rewardMatrixRows = computed(() => {
+  void locale.value
+  return isCheckInMatrix.value
     ? getCheckInRewardMatrixRows(props.activity, currentCurrencyCode.value)
     : REWARD_MATRIX_ROWS
-)
+})
 const matrixColumns = computed(() => {
   const columns = readMessage('activityPromotions.detail.matrix.columns')
   return Array.isArray(columns) ? columns.map((column: unknown) => String(column)) : []
 })
-const rewardSummary = computed(() =>
-  getPromotionRewardSummary(props.activity, currentCurrencyCode.value)
-)
+const rewardSummary = computed(() => {
+  void locale.value
+  return getPromotionRewardSummary(props.activity, currentCurrencyCode.value)
+})
 
 const bannerIcons: Record<PromotionDetailKind, Component> = {
   firstDeposit: TopUpIcon,
@@ -228,8 +236,12 @@ const bannerExtra = computed(() => {
 })
 
 const coverUrl = computed(() => toPromotionImageUrl(props.activity?.preImage))
-const channelIntroHtml = computed(() => getActivityChannelText(props.activity))
+const channelIntroHtml = computed(() => {
+  void locale.value
+  return getActivityChannelText(props.activity)
+})
 const ordinaryDetailImage = computed(() => {
+  void locale.value
   if (!isOrdinaryActivity.value) {
     return ''
   }
@@ -303,6 +315,46 @@ const descriptionText = computed(() => (isHtmlDescription.value ? '' : descripti
   background: var(--color-theme-level-3);
   color: var(--color-theme-level-1);
   font-weight: 700;
+}
+
+.promotion-reward-table.is-h5-check-in {
+  width: 100%;
+  border-radius: 12px;
+  table-layout: fixed;
+}
+
+.promotion-reward-table.is-h5-check-in th,
+.promotion-reward-table.is-h5-check-in td {
+  padding: 8px 2px;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.promotion-reward-table.is-h5-check-in th {
+  color: var(--color-theme-level-1);
+  background: var(--color-theme-level-3);
+}
+
+.promotion-reward-table.is-h5-check-in td {
+  color: var(--color-text-level-1);
+}
+
+.promotion-reward-table.is-pc-check-in th,
+.promotion-reward-table.is-pc-check-in td {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.promotion-reward-table.is-pc-check-in th {
+  color: var(--color-theme-level-1);
+  background: var(--color-theme-level-3);
+}
+
+.promotion-reward-table.is-pc-check-in td {
+  color: var(--color-text-level-1);
+  background: var(--color-background-level-4);
 }
 
 .promotion-reward-table td,

@@ -31,7 +31,6 @@ import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { usePromotionsStore } from '@/stores/promotions'
 import { navigateTo } from '@/utils/router'
 import PromotionDetailContent from '../components/PromotionDetailContent.vue'
-import { getPromotionDetailMock } from '../detail-mock'
 import PromotionsLayout from '../layout.vue'
 import {
   getVisiblePromotionGroups,
@@ -66,19 +65,10 @@ const activityId = computed(() => String(route.params.activityId || ''))
 const activeActivity = ref<ActivityListItem | null>(null)
 const isReady = ref(false)
 
-watch(activeActivity, activity => {
-  console.log('活动详情', activity)
-})
-
 usePageScrollLock(() => isMobile.value)
 
 const loadActivity = async () => {
   const id = activityId.value
-  const mockedActivity = getPromotionDetailMock(id)
-  if (mockedActivity) {
-    activeActivity.value = mockedActivity
-    return
-  }
 
   if (!id) {
     activeActivity.value = null
@@ -136,12 +126,6 @@ watch(activityId, () => {
 })
 
 onMounted(async () => {
-  if (getPromotionDetailMock(activityId.value)) {
-    activeActivity.value = getPromotionDetailMock(activityId.value)
-    isReady.value = true
-    return
-  }
-
   await promotionsStore.loadGroups()
 
   const codeFromRoute = groupCode.value

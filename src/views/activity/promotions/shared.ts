@@ -417,15 +417,6 @@ export const fetchPromotionActivityRecords = async (options: {
   const listResponse = listResult.status === 'fulfilled' ? listResult.value : undefined
   const pageResponse = pageResult.status === 'fulfilled' ? pageResult.value : undefined
 
-  console.log(
-    '活动中心 新版 /activity/api/list',
-    listResult.status === 'fulfilled' ? listResult.value?.result : listResult.reason
-  )
-  console.log(
-    '活动中心 老版 /ac/queryActivityPage',
-    pageResult.status === 'fulfilled' ? pageResult.value?.result : pageResult.reason
-  )
-
   if (!listResponse && !pageResponse) {
     throw (listResult.status === 'rejected' ? listResult.reason : pageResult.reason) as unknown
   }

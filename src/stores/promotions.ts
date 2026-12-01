@@ -148,7 +148,6 @@ export const usePromotionsStore = defineStore('promotions', () => {
         current: 1,
         size: 100
       })
-      console.log('活动中心 tabs', response.result?.records ?? [])
       sourceGroups = (response.result?.records ?? []).map(normalizeActivityGroup)
       applyGroups()
       groupsLoaded.value = true
