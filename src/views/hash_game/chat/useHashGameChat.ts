@@ -112,6 +112,8 @@ export function useHashGameChat(gameCode: Ref<string>) {
         time: item.time,
         content: item.content ?? '',
         noticeKind: item.kind,
+        nickname: item.kind === 'STREAK' ? item.nickname : undefined,
+        streak: item.kind === 'STREAK' ? item.streak : undefined,
         betOptions: item.betOptions
       }
     return null
@@ -389,6 +391,12 @@ export function useHashGameChat(gameCode: Ref<string>) {
         time: data.time,
         content: typeof data.content === 'string' ? data.content : '',
         noticeKind: data.kind,
+        nickname:
+          data.kind === 'STREAK' && typeof data.nickname === 'string' ? data.nickname : undefined,
+        streak:
+          data.kind === 'STREAK' && Number.isSafeInteger(data.streak) && Number(data.streak) > 0
+            ? Number(data.streak)
+            : undefined,
         betOptions: data.kind === 'BIG_WIN' ? data.betOptions : undefined
       })
     }

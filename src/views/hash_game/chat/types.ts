@@ -191,6 +191,7 @@ export type HashChatHistoryItem = {
   mergeKey?: string
   memberKey?: string
   betCountDelta?: number
+  streak?: number
   joinBatchId?: string
   joinBatchCount?: number
   joinBatchNickname?: string
@@ -253,6 +254,8 @@ export type HashChatMessage =
       time: number
       content: string
       noticeKind: 'STREAK' | 'BIG_WIN' | 'PAYOUT'
+      nickname?: string
+      streak?: number
       betOptions?: string[]
     }
   | {

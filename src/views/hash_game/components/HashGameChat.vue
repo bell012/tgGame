@@ -37,11 +37,26 @@
         v-else-if="message.kind === 'TEXT_NOTICE'"
         class="m-0"
         :class="
-          message.noticeKind === 'BIG_WIN' ? 'rounded-[5px] bg-hash-chat-win-frame px-2 py-1' : ''
+          message.noticeKind === 'BIG_WIN'
+            ? 'rounded-[5px] bg-hash-chat-win-frame px-2 py-1'
+            : message.noticeKind === 'STREAK' && message.nickname && message.streak
+              ? 'hash-chat-streak flex max-w-full flex-wrap items-center gap-x-[5px] gap-y-1 px-2 py-1 text-[13px] leading-[18px] text-text-1'
+              : ''
         "
       >
+        <template v-if="message.noticeKind === 'STREAK' && message.nickname && message.streak">
+          <span
+            class="hash-chat-streak-badge shrink-0 whitespace-nowrap px-1 py-0.5 font-bold text-common-100"
+            >{{ t('hashGame.chatStreakBadge', { count: message.streak }) }}</span
+          >
+          <span>{{ message.nickname }}</span>
+          <span>{{ t('hashGame.chatStreakPrefix') }}</span>
+          <span class="font-medium text-[#ff6620]">{{ message.streak }}</span>
+          <span>{{ t('hashGame.chatStreakSuffix') }}</span>
+          <span aria-hidden="true">🔥</span>
+        </template>
         <HashChatFormattedContent
-          v-if="message.noticeKind === 'BIG_WIN'"
+          v-else-if="message.noticeKind === 'BIG_WIN'"
           :content="message.content"
         />
         <template v-else>{{ message.content }}</template>
@@ -317,6 +332,15 @@ function optionShortLabel(option: string) {
 </script>
 
 <style>
+.hash-chat-streak {
+  border: 1px solid #ff3c00;
+  border-radius: 5px;
+  background: linear-gradient(270deg, rgba(255, 60, 0, 0.09), rgba(255, 168, 80, 0.3));
+}
+.hash-chat-streak-badge {
+  border-radius: 4px;
+  background: linear-gradient(270deg, #ff3c00, #ffa850);
+}
 @keyframes join-slide {
   0% {
     transform: translateX(-110%);
