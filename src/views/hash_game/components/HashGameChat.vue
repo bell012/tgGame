@@ -4,7 +4,9 @@
     :messages="messages"
     class="[--hash-chat-odd:#22a89a] [--hash-chat-even:#e63533]"
     :class="
-      variant === 'pc' ? 'text-[14px] [&>div]:!top-1 [&>div>div]:!gap-[10px] [&>div>div]:!pt-0' : ''
+      variant === 'pc'
+        ? 'text-[14px] [&>div]:!top-1 [&>div>div]:!gap-[10px] [&>div>div]:!pt-0'
+        : '[&>div>div]:!pt-0'
     "
   >
     <template #default="{ message }">
@@ -186,7 +188,7 @@
       </div>
       <!-- 顶部渐隐蒙层。 -->
       <img
-        v-if="variant !== 'pc' && messages[0]?.kind === 'NOTICE' && firstMessageVisible"
+        v-if="variant !== 'pc' && !firstMessageVisible"
         :src="themeStore.theme === 'light' ? topFadeLightIcon : topFadeIcon"
         alt=""
         aria-hidden="true"

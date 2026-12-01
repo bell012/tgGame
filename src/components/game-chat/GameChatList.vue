@@ -7,7 +7,7 @@
     <!-- 仅本次页面会话的消息可以滚动。 -->
     <div
       ref="messageList"
-      class="absolute inset-x-0 top-1 bottom-[21px] overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      class="absolute inset-x-0 top-0 bottom-[21px] overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       @scroll="updateScrollPosition"
     >
       <!-- 游戏决定每种消息的具体渲染方式。 -->
