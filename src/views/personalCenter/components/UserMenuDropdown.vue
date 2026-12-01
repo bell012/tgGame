@@ -4,7 +4,7 @@
     <transition name="dropdown-fade">
       <div
         v-if="modelValue"
-        class="tg-glass-tokens absolute top-[52px] right-0 z-50 w-[240px] overflow-hidden rounded-[15px] [box-shadow:var(--glass-shadow)]"
+        class="tg-glass-tokens absolute top-[58px] right-0 z-50 w-[240px] overflow-hidden rounded-[15px] [box-shadow:var(--glass-shadow)]"
       >
         <LiquidGlass />
         <div class="relative z-[1] p-2">
