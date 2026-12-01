@@ -107,9 +107,7 @@ export const useBetInfo = ({
   const trends = ref<Record<number, OddsTrend>>({})
   const settings = ref<SportsBetInfoSetting[]>([])
   const replacedIds = ref<number[]>([])
-  const loggedIn = computed(() =>
-    Boolean(userStore.userInfo?.tradeToken || userStore.acctInfo?.memberId)
-  )
+  const loggedIn = computed(() => Boolean(userStore.userInfo?.traceId))
   let generation = 0
   const requestOwner = Symbol('sports-bet-info')
   let retryTimer: ReturnType<typeof setTimeout> | undefined

@@ -208,8 +208,8 @@ const promotionsStore = usePromotionsStore()
 const userStore = useUserStore()
 
 const canQueryPromotionList = () => {
-  const { userInfo, acctInfo } = userStore.syncStoredUserData()
-  return Boolean(userInfo?.tradeToken || acctInfo?.memberId)
+  const { userInfo } = userStore.syncStoredUserData()
+  return Boolean(userInfo?.traceId)
 }
 
 const groups = computed(() => getVisiblePromotionGroups(promotionsStore.groups))

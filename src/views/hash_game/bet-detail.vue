@@ -243,6 +243,7 @@ watch(
   [
     orderNo,
     () => userStore.userInfo?.memberId ?? userStore.acctInfo?.memberId,
+    () => userStore.userInfo?.traceId,
     () => userStore.userInfo?.tradeToken,
     retryCount
   ],

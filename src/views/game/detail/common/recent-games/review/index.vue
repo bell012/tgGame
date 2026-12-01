@@ -133,7 +133,7 @@ const themeStore = useThemeStore()
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 const isLightTheme = computed(() => themeStore.theme === 'light')
-const isLoggedIn = computed(() => Boolean(userInfo.value?.tradeToken))
+const isLoggedIn = computed(() => Boolean(userInfo.value?.traceId))
 const currentUserAvatarUrl = computed(() => {
   if (!isLoggedIn.value) {
     return RatingAvatarP1

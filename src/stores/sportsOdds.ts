@@ -35,7 +35,7 @@ export const useSportsOddsStore = defineStore('sportsOdds', () => {
     () =>
       JSON.stringify([
         user.userInfo?.memberId ?? user.acctInfo?.memberId,
-        Boolean(user.userInfo?.tradeToken || user.acctInfo?.memberId),
+        Boolean(user.userInfo?.traceId),
         currentCurrencyCode.value
       ]),
     () => {

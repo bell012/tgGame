@@ -25,8 +25,8 @@ export const maybeAutoOpenTicketActivity = async (): Promise<void> => {
 
   const userStore = useUserStore()
   userStore.syncStoredUserData()
-  const { userInfo, acctInfo } = userStore
-  const isLoggedIn = Boolean(userInfo?.tradeToken || acctInfo?.memberId)
+  const { userInfo } = userStore
+  const isLoggedIn = Boolean(userInfo?.traceId)
   if (!isLoggedIn) return
   const context = getPopupContext()
   if (!context.memberId || !isPopupContextCurrent(context)) return

@@ -340,11 +340,18 @@ watch(
   { immediate: true }
 )
 
-watch([() => userStore.userInfo?.tradeToken, () => userStore.acctInfo?.memberRowId], () => {
-  gameDetailSubjectIsCollections.value = null
-  gameDetailCollectionsCount.value = null
-  void syncFavoriteFromCommentSubject(rowId.value)
-})
+watch(
+  [
+    () => userStore.userInfo?.traceId,
+    () => userStore.userInfo?.tradeToken,
+    () => userStore.acctInfo?.memberRowId
+  ],
+  () => {
+    gameDetailSubjectIsCollections.value = null
+    gameDetailCollectionsCount.value = null
+    void syncFavoriteFromCommentSubject(rowId.value)
+  }
+)
 
 watch(
   [rowId],

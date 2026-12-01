@@ -165,10 +165,7 @@ export const useLocaleStore = defineStore('locale', () => {
       )
         .trim()
         .toUpperCase()
-      if (
-        (userStore.userInfo?.tradeToken || userStore.acctInfo?.memberId) &&
-        accountCurrency !== currency
-      ) {
+      if (userStore.userInfo?.traceId && accountCurrency !== currency) {
         try {
           ensureApiBusinessSuccess(await Api.user.changeWallet({ currency }))
           await userStore.refreshBalance({ force: true })

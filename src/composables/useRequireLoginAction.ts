@@ -6,9 +6,9 @@ import { computed } from 'vue'
 export const useRequireLoginAction = () => {
   const userStore = useUserStore()
   const authModalStore = useAuthModalStore()
-  const { userInfo, acctInfo } = storeToRefs(userStore)
+  const { userInfo } = storeToRefs(userStore)
 
-  const isLoggedIn = computed(() => Boolean(userInfo.value?.tradeToken || acctInfo.value?.memberId))
+  const isLoggedIn = computed(() => Boolean(userInfo.value?.traceId))
 
   const requireLogin = () => {
     userStore.syncStoredUserData()

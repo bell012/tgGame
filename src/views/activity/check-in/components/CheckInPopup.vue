@@ -129,7 +129,7 @@ usePageScrollLock(() => props.modelValue)
 
 // 判断当前是否登录，未登录时不请求会员签到状态。
 const isLoggedIn = computed(() => {
-  return Boolean(userInfo.value?.tradeToken || acctInfo.value?.memberId)
+  return Boolean(userInfo.value?.traceId)
 })
 
 // 根据当前设备映射后端 channel：H5 为 4，PC 为 3。

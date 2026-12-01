@@ -168,7 +168,7 @@ async function send(content: string, custom: boolean) {
     globalShowToast({ message: t('hashGame.chatTooFrequent'), type: 'fail' })
     return false
   }
-  if (!user.userInfo?.tradeToken && !user.acctInfo?.memberId) {
+  if (!user.userInfo?.traceId) {
     auth.openLoginModal()
     return false
   }

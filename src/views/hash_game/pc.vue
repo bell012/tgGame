@@ -552,8 +552,8 @@ const userStore = useUserStore()
 const authModalStore = useAuthModalStore()
 
 const openBetHistory = () => {
-  const { userInfo, acctInfo } = userStore.syncStoredUserData()
-  if (!userInfo?.tradeToken && !acctInfo?.memberId) {
+  const { userInfo } = userStore.syncStoredUserData()
+  if (!userInfo?.traceId) {
     authModalStore.openLoginModal()
     return
   }
