@@ -1,6 +1,6 @@
 <template>
   <div
-    class="min-h-dvh w-full min-w-0 max-w-full bg-bg-1 pb-[calc(88px+env(safe-area-inset-bottom))] font-inter text-text-1"
+    class="min-h-dvh w-full min-w-0 max-w-full bg-bg-1 pb-2 font-inter text-text-1"
     :data-sport="activeSport"
   >
     <header

@@ -281,8 +281,7 @@ const casinoPageStyle = computed<StyleValue | undefined>(() => {
   }
 
   return {
-    paddingTop: `${layoutStore.TOPNAV_HEIGHT + 12}px`,
-    paddingBottom: `calc(${layoutStore.BOTTOM_TAB_HEIGHT + 12}px + env(safe-area-inset-bottom))`
+    paddingTop: `${layoutStore.TOPNAV_HEIGHT + 12}px`
   }
 })
 
@@ -765,11 +764,6 @@ watch(
 </script>
 
 <style scoped lang="scss">
-// 安卓套壳的公共布局已预留底栏空间，页面只保留原有内容间距。
-html.android-app-shell .casino-page--mobile {
-  padding-bottom: 12px !important;
-}
-
 .casino-tab-button:not(.casino-tab-button--active) .casino-tab-label {
   color: var(--color-text-level-1);
 }
