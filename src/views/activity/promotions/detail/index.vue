@@ -41,7 +41,6 @@ import { usePromotionsStore } from '@/stores/promotions'
 import { navigateTo } from '@/utils/router'
 import PromotionDetailContent from '../components/PromotionDetailContent.vue'
 import { isTypedRechargeActivity } from '../detail-presentation'
-import { getMockRechargeActivity, PROMOTION_ACTIVITY_MOCK } from '../mock'
 import PromotionsLayout from '../layout.vue'
 import {
   getVisiblePromotionGroups,
@@ -101,15 +100,11 @@ watch(activeActivity, activity => {
   rechargeActivityRequestKey = requestKey
   rechargeActivityDetail.value = null
 
-  const rechargeForm = {
-    rowId: activity.rowId,
-    getType: Number(activity.getType ?? 0)
-  }
-  void (
-    PROMOTION_ACTIVITY_MOCK
-      ? Promise.resolve(getMockRechargeActivity(rechargeForm))
-      : Api.activity.queryRechargeActivity(rechargeForm)
-  )
+  void Api.activity
+    .queryRechargeActivity({
+      rowId: activity.rowId,
+      getType: Number(activity.getType ?? 0)
+    })
     .then(response => {
       if (rechargeActivityRequestKey !== requestKey) {
         return

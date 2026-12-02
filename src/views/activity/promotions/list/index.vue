@@ -188,7 +188,6 @@ import {
   resolveActivityListGroupCode,
   shouldOpenDetailPage
 } from '../shared'
-import { PROMOTION_ACTIVITY_MOCK } from '../mock'
 
 const ACTIVITY_LIST_PAGE_SIZE = 15
 
@@ -204,9 +203,6 @@ const promotionsStore = usePromotionsStore()
 const userStore = useUserStore()
 
 const canQueryPromotionList = () => {
-  if (PROMOTION_ACTIVITY_MOCK) {
-    return true
-  }
   const { userInfo } = userStore.syncStoredUserData()
   return Boolean(userInfo?.traceId)
 }

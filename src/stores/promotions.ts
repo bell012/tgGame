@@ -2,7 +2,6 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import Api from '@/api'
 import type { ActivityGroupItem, ActivityListItem } from '@/api/interface/activity'
-import { getMockPromotionGroups, PROMOTION_ACTIVITY_MOCK } from '@/views/activity/promotions/mock'
 import {
   getPromotionGroupRouteKey,
   isSamePromotionLanguage,
@@ -145,15 +144,11 @@ export const usePromotionsStore = defineStore('promotions', () => {
 
     groupsLoading.value = true
     try {
-      const records = PROMOTION_ACTIVITY_MOCK
-        ? getMockPromotionGroups()
-        : ((
-            await Api.activity.queryActivityGroupPage({
-              current: 1,
-              size: 100
-            })
-          ).result?.records ?? [])
-      sourceGroups = records.map(normalizeActivityGroup)
+      const response = await Api.activity.queryActivityGroupPage({
+        current: 1,
+        size: 100
+      })
+      sourceGroups = (response.result?.records ?? []).map(normalizeActivityGroup)
       applyGroups()
       groupsLoaded.value = true
     } catch {
