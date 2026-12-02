@@ -157,7 +157,11 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const loadHashGameRoadmap = async (gameCode: string, requestId: number) => {
     roadmapStatus.value = 'loading'
     try {
-      const { result } = await Api.hashGame.getHashGameRoadmap(gameCode)
+      const { code, result } = await Api.hashGame.getHashGameRoadmap(gameCode)
+      if (code !== 'C2') {
+        if (requestId === gameInfoRequestId) roadmapStatus.value = 'error'
+        return
+      }
       if (requestId !== gameInfoRequestId) return
       if (!Array.isArray(result?.items)) throw new Error('路单响应缺少 items')
       roadmapIssues.value = result.items
@@ -180,7 +184,8 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     await Promise.allSettled([
       Api.hashGame
         .getHashGameInfo({ gameCode, currency: currencyCode })
-        .then(async ({ result }) => {
+        .then(async ({ code, result }) => {
+          if (code !== 'C2') return
           if (
             requestId !== gameInfoRequestId ||
             result?.gameCode !== gameCode ||
@@ -293,12 +298,11 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     if (!gameCode || !currencyCode || !account.value) return
     const requestId = ++recentBetsRequestId
     try {
-      const { result, success } = await Api.hashGame.getHashGameRecentBets({
+      const { code, result } = await Api.hashGame.getHashGameRecentBets({
         gameCode,
         currency: currencyCode
       })
-      if (requestId !== recentBetsRequestId || success === false || !Array.isArray(result?.list))
-        return
+      if (requestId !== recentBetsRequestId || code !== 'C2' || !Array.isArray(result?.list)) return
       const { records, summary } = recentGameBets(result.list, gameCode, currencyCode)
       recentBets.value = records
       recentBetSummary.value = summary
@@ -465,7 +469,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
         currencyCode !== currency.currentCurrencyCode.value
       )
         return
-      if (!response.success || !response.result) {
+      if (response.code !== 'C2' || !response.result) {
         chatConfig.value = null
         chatConfigError.value = response.message || t('common.requestError')
         globalShowToast({ message: chatConfigError.value, type: 'fail' })

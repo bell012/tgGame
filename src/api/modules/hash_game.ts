@@ -27,6 +27,8 @@ export function getHashGameList(
     url: `/chain-lottery/game/list`,
     method: 'post',
     data,
+    strictSuccessCode: true,
+    preserveResponseMessage: true,
     showSuccessToast: false,
     showErrorToast: true
   })
@@ -40,6 +42,8 @@ export function getHashGameInfo(
     url: `/chain-lottery/info`,
     method: 'post',
     data,
+    strictSuccessCode: true,
+    preserveResponseMessage: true,
     showSuccessToast: false,
     showErrorToast: true
   })
@@ -53,7 +57,8 @@ export function placeHashGameBet(
     url: `/chain-lottery/bet/place`,
     method: 'post',
     data,
-    useSuccessFlag: true,
+    strictSuccessCode: true,
+    preserveResponseMessage: true,
     showSuccessToast: false,
     showErrorToast: true
   })
@@ -67,7 +72,8 @@ export function cancelHashGameBet(
     url: `/chain-lottery/bet/cancel`,
     method: 'post',
     data,
-    useSuccessFlag: true,
+    strictSuccessCode: true,
+    preserveResponseMessage: true,
     showSuccessToast: false,
     showErrorToast: true
   })
@@ -81,6 +87,8 @@ export function getHashGameRoadmap(
     url: `/chain-lottery/roadmap`,
     method: 'post',
     data: { gameCode, limit: 300 },
+    strictSuccessCode: true,
+    preserveResponseMessage: true,
     showSuccessToast: false,
     showErrorToast: true
   })
@@ -94,6 +102,8 @@ export function getHashGameIssuePage(
     url: `/chain-lottery/issue/page`,
     method: 'post',
     data,
+    strictSuccessCode: true,
+    preserveResponseMessage: true,
     showSuccessToast: false,
     showErrorToast: true
   })
@@ -107,6 +117,8 @@ export function getHashGameRecentBets(
     url: `/chain-lottery/bet/recent`,
     method: 'post',
     data,
+    strictSuccessCode: true,
+    preserveResponseMessage: true,
     showSuccessToast: false,
     showErrorToast: true
   })
@@ -122,6 +134,8 @@ export function getHashGameBetPage(
     method: 'post',
     data,
     signal,
+    strictSuccessCode: true,
+    preserveResponseMessage: true,
     showSuccessToast: false,
     showErrorToast: true
   })
@@ -135,7 +149,9 @@ export function getHashGameBetDetail(
     url: `/chain-lottery/bet/detail`,
     method: 'post',
     data: { orderNo },
+    strictSuccessCode: true,
+    preserveResponseMessage: true,
     showSuccessToast: false,
-    showErrorToast: false
+    showErrorToast: true
   })
 }

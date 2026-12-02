@@ -219,7 +219,7 @@ import defaultImgLight from '@/static/img/explore/default_white.png'
 import fallbackGameIcon from '@/static/img/personalCenter/bet.png'
 import ArrowRightIcon from '@/static/svg/arrow_right.svg?component'
 import CloseIcon from '@/static/svg/close.svg?component'
-import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
+import { ApiBusinessError } from '@/utils/apiBusiness'
 import { formatTimestamp, getHistoryTimeRange } from '@/utils/date'
 import { resolveGameImageUrl } from '@/utils/image'
 import { navigateTo } from '@/utils/router'
@@ -318,16 +318,15 @@ const { list, loading, finished, error, refresh, retry, reset } = useInfiniteScr
   immediate: false,
   pageSize: 20,
   load: async ({ page, pageSize, signal }) => {
-    const response = ensureApiBusinessSuccess(
-      await getHashGameBetPage(
-        {
-          page: { current: page, size: pageSize },
-          currency: currentCurrencyCode.value,
-          ...appliedFilters.value
-        },
-        signal
-      )
+    const response = await getHashGameBetPage(
+      {
+        page: { current: page, size: pageSize },
+        currency: currentCurrencyCode.value,
+        ...appliedFilters.value
+      },
+      signal
     )
+    if (response.code !== 'C2') throw new ApiBusinessError(response)
     if (!Array.isArray(response.result?.list)) throw new Error('Invalid hash bet history')
     return response.result
   },

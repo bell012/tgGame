@@ -199,8 +199,8 @@ watch(
     })
     rulesImageLoading.value = true
     try {
-      const { result } = await getHashGameInfo({ gameCode: game.gameCode, currency })
-      if (current && result?.gameCode === game.gameCode) rulesInfo.value = result
+      const { code, result } = await getHashGameInfo({ gameCode: game.gameCode, currency })
+      if (current && code === 'C2' && result?.gameCode === game.gameCode) rulesInfo.value = result
     } catch (error) {
       if (current) console.error(error)
     } finally {
