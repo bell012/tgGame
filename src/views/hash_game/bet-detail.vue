@@ -210,7 +210,6 @@ import CopyIcon from '@/static/svg/copy.svg?component'
 import KefuIcon from '@/static/svg/vip/kefu.svg?component'
 import { useHashGameCatalogStore } from '@/stores/hashGameCatalog'
 import { useUserStore } from '@/stores/user'
-import { isApiBusinessSuccess } from '@/utils/apiBusiness'
 import { copyTextWithFallback } from '@/utils/clipboard'
 import { formatTimestamp } from '@/utils/date'
 import { resolveGameImageUrl } from '@/utils/image'
@@ -273,7 +272,7 @@ watch(
     try {
       const response = await getHashGameBetDetail(id)
       if (!active) return
-      if ((response.success ?? isApiBusinessSuccess(response)) && response.result?.orderNo === id) {
+      if (response.code === 'C2' && response.result?.orderNo === id) {
         detail.value = response.result
       } else {
         loadFailed.value = true

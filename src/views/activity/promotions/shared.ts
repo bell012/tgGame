@@ -365,6 +365,26 @@ const mergeActivityRecords = (primary: ActivityListItem[], extra: ActivityListIt
     }
 
     const existing = merged[existingIndex]
+    // 充值活动以老接口为主。同一 rowId 时用老接口 type 为 5 的记录，不再留新接口那条。
+    if (item.activitySource === 'legacy' && Number(item.type) === 5) {
+      const preImage =
+        readPromotionImageValue(item.preImage) ||
+        readPromotionImageValue(existing.preImage) ||
+        item.preImage ||
+        existing.preImage
+      merged[existingIndex] = {
+        ...item,
+        activitySource: 'legacy',
+        type: 5,
+        channelId: Array.isArray(item.channelId) ? item.channelId : existing.channelId,
+        rechargeActivity: Array.isArray(item.rechargeActivity)
+          ? item.rechargeActivity
+          : existing.rechargeActivity,
+        preImage
+      }
+      return
+    }
+
     const channelId = Array.isArray(existing.channelId) ? existing.channelId : item.channelId
     const rechargeActivity = Array.isArray(existing.rechargeActivity)
       ? existing.rechargeActivity
@@ -396,22 +416,24 @@ export const fetchPromotionActivityRecords = async (options: {
   groupCode?: string
 }) => {
   const groupCode = String(options.groupCode ?? '').trim()
+  const listForm = {
+    current: options.current,
+    size: options.size,
+    ...(groupCode ? { groupCode } : {})
+  }
+  const pageForm = {
+    site: PROMOTION_ACTIVITY_PAGE_SITE,
+    ...(groupCode ? { columnCode: groupCode } : {}),
+    page: {
+      records: [],
+      total: 0,
+      size: QUERY_ACTIVITY_PAGE_SIZE,
+      current: options.current
+    }
+  }
   const [listResult, pageResult] = await Promise.allSettled([
-    Api.activity.queryActivityList({
-      current: options.current,
-      size: options.size,
-      ...(groupCode ? { groupCode } : {})
-    }),
-    Api.activity.queryActivityPage({
-      site: PROMOTION_ACTIVITY_PAGE_SITE,
-      ...(groupCode ? { columnCode: groupCode } : {}),
-      page: {
-        records: [],
-        total: 0,
-        size: QUERY_ACTIVITY_PAGE_SIZE,
-        current: options.current
-      }
-    })
+    Api.activity.queryActivityList(listForm),
+    Api.activity.queryActivityPage(pageForm)
   ])
 
   const listResponse = listResult.status === 'fulfilled' ? listResult.value : undefined

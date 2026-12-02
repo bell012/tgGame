@@ -2142,7 +2142,7 @@
       },
       "subtitle": {
         "firstDeposit": "活动期间首笔充值符合条件的存款即可获得奖励",
-        "singleDeposit": "活动期间单次符合条件的充值即可获得奖励",
+        "singleDeposit": "活动期间单笔充值符合条件即可获得奖励",
         "cumulativeDeposit": "活动期间满足总充值要求即可获得奖励",
         "checkIn": "每日签到并达成条件，即可领取奖励",
         "electronic": "关关有礼即得9999元"
@@ -2152,11 +2152,14 @@
       "pendingReward": "奖励待领取：",
       "claimNow": "立即领取",
       "currentRound": "目前场次：{current}/{total}",
+      "currentRoundLabel": "目前场次：",
       "unclaimedCount": "未领取数量",
       "depositedAmount": "已充值金额",
       "depositAmount": "充值金额",
       "rewardAmount": "奖励金额",
       "status": "状态",
+      "rewardRate": "奖励",
+      "capAmount": "封顶",
       "section": {
         "firstDeposit": "开局就送福利 首充必得惊喜！",
         "singleDeposit": "单笔充值奖励来袭！",

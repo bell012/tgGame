@@ -16,7 +16,9 @@
         >
           <!-- 标题与关闭按钮。 -->
           <header class="flex shrink-0 items-center justify-between px-[12px]">
-            <h2 class="text-[16px] font-bold text-text-1">{{ t('hashGame.chatSendMessage') }}</h2>
+            <h2 class="text-[16px] font-bold text-text-1">
+              {{ t('hashGame.chatSendMessage') }}
+            </h2>
             <button
               type="button"
               class="grid size-[28px] place-items-center rounded-[6px] bg-opacity-10 text-[24px] leading-none text-text-1"
@@ -29,7 +31,9 @@
 
           <!-- 表情和常用语区域。 -->
           <div class="mt-[20px] min-h-0 overflow-y-auto px-[12px]">
-            <p class="text-[14px] text-text-2">{{ t('hashGame.chatEmoji') }}</p>
+            <p class="text-[14px] text-text-2">
+              {{ t('hashGame.chatEmoji') }}
+            </p>
 
             <!-- 固定两行，超出屏幕宽度后横向滑动。 -->
             <div
@@ -137,11 +141,15 @@
             <img :src="lockIcon" alt="" class="size-[24px] shrink-0" />
 
             <div class="min-w-0 flex-1 text-[12px] text-text-2">
-              <p class="text-[13px] text-text-1">{{ t('hashGame.chatUnlockCustom') }}</p>
+              <p class="text-[13px] text-text-1">
+                {{ t('hashGame.chatUnlockCustom') }}
+              </p>
               <p>
                 {{
                   config?.unlockMode === 'amount'
-                    ? t('hashGame.chatUnlockAmountHint', { amount: config.unlockAmount })
+                    ? t('hashGame.chatUnlockAmountHint', {
+                        amount: config.unlockAmount
+                      })
                     : t('hashGame.chatUnlockHint')
                 }}
               </p>

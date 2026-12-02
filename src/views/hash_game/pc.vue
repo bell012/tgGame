@@ -1,28 +1,30 @@
 <template>
   <div class="mx-auto w-full max-w-[1296px] px-[14px] pt-[16px]">
-    <nav
-      ref="gameTabsRef"
-      class="scrollbar-none mb-[16px] flex select-none gap-[10px] overflow-x-auto overscroll-x-contain rounded-[12px] bg-bg-2 px-[20px] py-[14px]"
-      :class="isDraggingGameTabs ? 'cursor-grabbing' : 'cursor-grab'"
-      :aria-label="t('hashGame.games')"
-    >
-      <button
-        v-for="game in hashGames"
-        :key="game.gameCode"
-        data-scroll-center
-        type="button"
-        class="shrink-0 rounded-[6px] px-[12px] py-[10px] text-[14px]"
-        :class="
-          selectedHashGameCode === game.gameCode
-            ? 'bg-theme-primary font-bold text-text-4'
-            : 'bg-bg-3 text-text-1'
-        "
-        :aria-pressed="selectedHashGameCode === game.gameCode"
-        @click="selectHashGame(game.gameCode)"
+    <div class="mb-[16px] rounded-[12px] bg-bg-2 px-[20px] py-[14px]">
+      <nav
+        ref="gameTabsRef"
+        class="scrollbar-none flex select-none gap-[10px] overflow-x-auto overscroll-x-contain"
+        :class="isDraggingGameTabs ? 'cursor-grabbing' : 'cursor-grab'"
+        :aria-label="t('hashGame.games')"
       >
-        {{ game.gameName }}
-      </button>
-    </nav>
+        <button
+          v-for="game in hashGames"
+          :key="game.gameCode"
+          data-scroll-center
+          type="button"
+          class="shrink-0 rounded-[6px] px-[12px] py-[10px] text-[14px]"
+          :class="
+            selectedHashGameCode === game.gameCode
+              ? 'bg-theme-primary font-bold text-text-4'
+              : 'bg-bg-3 text-text-1'
+          "
+          :aria-pressed="selectedHashGameCode === game.gameCode"
+          @click="selectHashGame(game.gameCode)"
+        >
+          {{ game.gameName }}
+        </button>
+      </nav>
+    </div>
 
     <div class="grid grid-cols-[minmax(0,2.3fr)_minmax(280px,1fr)] gap-[16px]">
       <main class="relative min-w-0 rounded-[12px] bg-bg-2 p-[24px]">

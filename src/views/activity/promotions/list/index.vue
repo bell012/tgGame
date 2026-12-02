@@ -342,6 +342,7 @@ const loadList = async (page: number, append: boolean) => {
     } else {
       list.value = records
     }
+    records.forEach(item => promotionsStore.saveActivityItem(item))
   } catch {
     if (currentRequestId === requestId && !append) {
       list.value = []

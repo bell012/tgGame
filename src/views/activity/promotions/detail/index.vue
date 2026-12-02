@@ -9,12 +9,20 @@
       :right-icon="CustomerServiceIcon"
       @sort="handleCustomerServiceClick"
     />
-    <PromotionDetailContent :activity="activeActivity" variant="mobile" />
+    <PromotionDetailContent
+      :activity="activeActivity"
+      :recharge-activity="rechargeActivityDetail"
+      variant="mobile"
+    />
   </section>
 
   <PromotionsLayout v-else-if="isReady" :groups="menuGroups" :active-group-code="groupCode">
     <div class="min-h-[520px]">
-      <PromotionDetailContent :activity="activeActivity" variant="desktop" />
+      <PromotionDetailContent
+        :activity="activeActivity"
+        :recharge-activity="rechargeActivityDetail"
+        variant="desktop"
+      />
     </div>
   </PromotionsLayout>
 </template>
@@ -22,6 +30,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import Api from '@/api'
 import type { ActivityListItem } from '@/api/interface/activity'
 import H5Header from '@/components/common/H5Header.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
@@ -31,6 +40,7 @@ import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { usePromotionsStore } from '@/stores/promotions'
 import { navigateTo } from '@/utils/router'
 import PromotionDetailContent from '../components/PromotionDetailContent.vue'
+import { isTypedRechargeActivity } from '../detail-presentation'
 import PromotionsLayout from '../layout.vue'
 import {
   getVisiblePromotionGroups,
@@ -63,7 +73,53 @@ const groupCode = computed(() => {
 })
 const activityId = computed(() => String(route.params.activityId || ''))
 const activeActivity = ref<ActivityListItem | null>(null)
+const rechargeActivityDetail = ref<unknown>(null)
 const isReady = ref(false)
+
+let rechargeActivityRequestKey = ''
+
+watch(activeActivity, activity => {
+  const api =
+    activity?.activitySource === 'legacy'
+      ? '/ac/queryActivityPage'
+      : activity?.activitySource === 'current'
+        ? '/activity/api/list'
+        : ''
+  console.log('活动详情接口', api, activity)
+
+  if (!isTypedRechargeActivity(activity) || activity?.rowId == null) {
+    rechargeActivityRequestKey = ''
+    rechargeActivityDetail.value = null
+    return
+  }
+
+  const requestKey = `${activity.rowId}:${Number(activity.getType ?? 0)}`
+  if (requestKey === rechargeActivityRequestKey) {
+    return
+  }
+  rechargeActivityRequestKey = requestKey
+  rechargeActivityDetail.value = null
+
+  void Api.activity
+    .queryRechargeActivity({
+      rowId: activity.rowId,
+      getType: Number(activity.getType ?? 0)
+    })
+    .then(response => {
+      if (rechargeActivityRequestKey !== requestKey) {
+        return
+      }
+      console.log('充值活动 /ac/rechargeActivity', response)
+      rechargeActivityDetail.value = response
+    })
+    .catch(error => {
+      if (rechargeActivityRequestKey !== requestKey) {
+        return
+      }
+      console.log('充值活动 /ac/rechargeActivity', error)
+      rechargeActivityDetail.value = null
+    })
+})
 
 usePageScrollLock(() => isMobile.value)
 
@@ -99,10 +155,9 @@ const loadActivity = async () => {
       })
 
       totalPages = Math.max(1, Number(response.pages ?? 1))
-      const records = response.records
       const matched = resolveActivityById(
         id,
-        records,
+        response.records,
         promotionsStore.getActivityItem,
         promotionsStore.saveActivityItem
       )
