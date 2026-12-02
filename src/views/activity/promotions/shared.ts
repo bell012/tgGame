@@ -143,10 +143,16 @@ export const findPromotionGroupByRouteKey = (groups: ActivityGroupItem[], routeK
   )
 }
 
-/** /activity/api/list 请求体 groupCode 取分组 rowId */
+/** 旧版 /ac/queryActivityPage 的 columnCode 取分组 groupCode */
 export const resolveActivityListGroupCode = (groups: ActivityGroupItem[], routeKey: string) => {
   const group = findPromotionGroupByRouteKey(groups, routeKey)
   return group?.groupCode != null ? String(group.groupCode) : ''
+}
+
+/** 新版 /activity/api/list 的 groupCode 取分组 rowId */
+export const resolveActivityGroupRowId = (groups: ActivityGroupItem[], routeKey: string) => {
+  const group = findPromotionGroupByRouteKey(groups, routeKey)
+  return group?.rowId != null ? String(group.rowId) : ''
 }
 
 export const isPromotionGroupActive = (group: ActivityGroupItem, routeKey?: string) =>
@@ -408,18 +414,23 @@ const mergeActivityRecords = (primary: ActivityListItem[], extra: ActivityListIt
 
 /**
  * 活动中心同一页同时请求新版列表和旧版活动分页。
- * groupCode / columnCode 都取当前分组 groupCode；综合分组不传，表示查全部。
+ * 新版按分组 rowId 请求，请求体 groupCode 传 rowId。
+ * 旧版按分组 groupCode 请求，请求体 columnCode 传 groupCode。
+ * 分组已由请求参数限定，返回结果不再按分组本地筛选。
+ * 综合分组两个都不传，表示查全部。
  */
 export const fetchPromotionActivityRecords = async (options: {
   current: number
   size: number
   groupCode?: string
+  groupRowId?: string
 }) => {
   const groupCode = String(options.groupCode ?? '').trim()
+  const groupRowId = String(options.groupRowId ?? '').trim()
   const listForm = {
     current: options.current,
     size: options.size,
-    ...(groupCode ? { groupCode } : {})
+    ...(groupRowId ? { groupCode: groupRowId } : {})
   }
   const pageForm = {
     site: PROMOTION_ACTIVITY_PAGE_SITE,

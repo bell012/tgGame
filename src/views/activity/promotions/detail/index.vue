@@ -47,6 +47,7 @@ import {
   PROMOTION_COMPREHENSIVE_GROUP_CODE,
   fetchPromotionActivityRecords,
   resolveActivityById,
+  resolveActivityGroupRowId,
   resolveActivityListGroupCode
 } from '../shared'
 
@@ -79,14 +80,6 @@ const isReady = ref(false)
 let rechargeActivityRequestKey = ''
 
 watch(activeActivity, activity => {
-  const api =
-    activity?.activitySource === 'legacy'
-      ? '/ac/queryActivityPage'
-      : activity?.activitySource === 'current'
-        ? '/activity/api/list'
-        : ''
-  console.log('活动详情接口', api, activity)
-
   if (!isTypedRechargeActivity(activity) || activity?.rowId == null) {
     rechargeActivityRequestKey = ''
     rechargeActivityDetail.value = null
@@ -109,14 +102,12 @@ watch(activeActivity, activity => {
       if (rechargeActivityRequestKey !== requestKey) {
         return
       }
-      console.log('充值活动 /ac/rechargeActivity', response)
       rechargeActivityDetail.value = response
     })
-    .catch(error => {
+    .catch(() => {
       if (rechargeActivityRequestKey !== requestKey) {
         return
       }
-      console.log('充值活动 /ac/rechargeActivity', error)
       rechargeActivityDetail.value = null
     })
 })
@@ -138,7 +129,8 @@ const loadActivity = async () => {
   }
 
   const listGroupCode = resolveActivityListGroupCode(groups.value, groupCode.value)
-  if (!listGroupCode) {
+  const groupRowId = resolveActivityGroupRowId(groups.value, groupCode.value)
+  if (!listGroupCode && !groupRowId) {
     activeActivity.value = null
     return
   }
@@ -151,7 +143,8 @@ const loadActivity = async () => {
       const response = await fetchPromotionActivityRecords({
         current: page,
         size: ACTIVITY_LIST_PAGE_SIZE,
-        groupCode: listGroupCode
+        groupCode: listGroupCode,
+        groupRowId
       })
 
       totalPages = Math.max(1, Number(response.pages ?? 1))

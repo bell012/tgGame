@@ -185,6 +185,7 @@ import {
   fetchPromotionActivityRecords,
   resolvePromotionCoverSource,
   replacePromotionsListUrl,
+  resolveActivityGroupRowId,
   resolveActivityListGroupCode,
   shouldOpenDetailPage
 } from '../shared'
@@ -299,7 +300,10 @@ const loadList = async (page: number, append: boolean) => {
   const listGroupCode = isComprehensive
     ? ''
     : resolveActivityListGroupCode(groups.value, activeGroupCode.value)
-  if (!isComprehensive && !listGroupCode) {
+  const groupRowId = isComprehensive
+    ? ''
+    : resolveActivityGroupRowId(groups.value, activeGroupCode.value)
+  if (!isComprehensive && !listGroupCode && !groupRowId) {
     list.value = []
     return
   }
@@ -324,7 +328,8 @@ const loadList = async (page: number, append: boolean) => {
     const response = await fetchPromotionActivityRecords({
       current: page,
       size: ACTIVITY_LIST_PAGE_SIZE,
-      groupCode: listGroupCode
+      groupCode: listGroupCode,
+      groupRowId
     })
 
     if (currentRequestId !== requestId) {
