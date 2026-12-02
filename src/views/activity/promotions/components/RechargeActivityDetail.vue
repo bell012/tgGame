@@ -58,54 +58,79 @@
       </div>
     </section>
 
-    <section v-if="isDesktop" class="rounded-[20px] bg-bg-2 p-6">
-      <h3 class="mb-6 text-sm font-[700] text-text-1">
+    <section :class="isDesktop ? 'rounded-[20px] bg-bg-2 p-6' : 'flex flex-col gap-2.5'">
+      <h3 v-if="isDesktop" class="mb-6 text-sm font-[700] text-text-1">
         {{ $t(`activityPromotions.detail.section.${kind}`) }}
       </h3>
-      <div class="overflow-hidden rounded-2xl">
+      <template v-else>
+        <PromotionSectionTitle :is-desktop="false" />
+        <p class="text-sm leading-[1.2] text-text-1">
+          {{ $t(`activityPromotions.detail.section.${kind}`) }}
+        </p>
+      </template>
+      <div
+        class="overflow-hidden"
+        :class="isDesktop ? 'rounded-2xl' : 'rounded-xl border border-opacity-10'"
+      >
         <table
-          class="recharge-tier-table w-full border-separate border-spacing-0 text-center text-sm"
+          class="recharge-tier-table w-full border-separate border-spacing-0 text-center"
+          :class="{ 'text-sm': isDesktop }"
         >
           <thead>
-            <tr class="bg-theme-3 text-theme-primary">
-              <th class="h-11 px-2 font-[700]">
+            <tr
+              class="bg-theme-3 text-theme-primary"
+              :class="isDesktop ? 'font-[700]' : 'text-[11px] font-[400]'"
+            >
+              <th :class="headCellClass">
                 {{ depositColumnLabel }}
               </th>
-              <th class="h-11 px-2 font-[700]">
+              <th :class="headCellClass">
                 {{ rewardColumnLabel }}
               </th>
-              <th v-if="isRateReward" class="h-11 px-2 font-[700]">
+              <th v-if="isRateReward" :class="headCellClass">
                 {{ $t('activityPromotions.detail.capAmount') }}
               </th>
-              <th class="h-11 px-2 font-[700]">
+              <th :class="headCellClass">
                 {{ $t('activityPromotions.detail.status') }}
               </th>
             </tr>
           </thead>
-          <tbody class="bg-bg-4">
+          <tbody class="bg-bg-4" :class="{ 'text-text-1': !isDesktop }">
             <tr v-for="(tier, index) in summary.tiers" :key="index">
-              <td class="h-11 px-2 font-[700] text-text-1">
+              <td
+                :class="[
+                  bodyCellClass,
+                  isDesktop ? 'font-[700] text-text-1' : 'text-xs font-[700]'
+                ]"
+              >
                 {{ tier.depositText }}
               </td>
-              <td class="h-11 px-2 font-[700] text-text-1">
-                {{ tier.rewardText }}
-                <span
-                  v-if="summary.currency && !isRateReward"
-                  class="text-xs font-[400] text-text-2"
-                >
-                  {{ summary.currency }}
+              <td :class="[bodyCellClass, { 'font-[700] text-text-1': isDesktop }]">
+                <span :class="{ 'inline-flex items-center gap-0.5': !isDesktop }">
+                  <span :class="{ 'text-xs font-[700]': !isDesktop }">{{ tier.rewardText }}</span>
+                  <span
+                    v-if="summary.currency && !isRateReward"
+                    :class="isDesktop ? 'text-xs font-[400] text-text-2' : 'text-[10px]'"
+                  >
+                    {{ summary.currency }}
+                  </span>
                 </span>
               </td>
-              <td v-if="isRateReward" class="h-11 px-2 font-[700] text-text-1">
-                {{ tier.capText }}
-                <span
-                  v-if="summary.currency && tier.capText"
-                  class="text-xs font-[400] text-text-2"
-                >
-                  {{ summary.currency }}
+              <td
+                v-if="isRateReward"
+                :class="[bodyCellClass, { 'font-[700] text-text-1': isDesktop }]"
+              >
+                <span :class="{ 'inline-flex items-center gap-0.5': !isDesktop }">
+                  <span :class="{ 'text-xs font-[700]': !isDesktop }">{{ tier.capText }}</span>
+                  <span
+                    v-if="summary.currency && tier.capText"
+                    :class="isDesktop ? 'text-xs font-[400] text-text-2' : 'text-[10px]'"
+                  >
+                    {{ summary.currency }}
+                  </span>
                 </span>
               </td>
-              <td class="h-11 px-2 text-text-2">
+              <td :class="[bodyCellClass, 'text-text-2']">
                 <img
                   :src="tier.achieved ? achievedStatusIcon : pendingStatusIcon"
                   alt=""
@@ -117,76 +142,17 @@
         </table>
       </div>
       <div
-        v-if="introHtml"
+        v-if="introHtml && isDesktop"
         class="promotion-rich-text mt-6 text-sm leading-relaxed text-text-1"
         v-html="introHtml"
       />
     </section>
 
-    <template v-else>
-      <section class="flex flex-col gap-2.5">
-        <PromotionSectionTitle :is-desktop="false" />
-        <p class="text-sm leading-[1.2] text-text-1">
-          {{ $t(`activityPromotions.detail.section.${kind}`) }}
-        </p>
-        <div class="overflow-hidden rounded-xl border border-opacity-10">
-          <table class="recharge-tier-table w-full border-separate border-spacing-0 text-center">
-            <thead>
-              <tr class="bg-theme-3 text-[11px] text-theme-primary">
-                <th class="h-[35px] px-1 font-[400]">
-                  {{ depositColumnLabel }}
-                </th>
-                <th class="h-[35px] px-1 font-[400]">
-                  {{ rewardColumnLabel }}
-                </th>
-                <th v-if="isRateReward" class="h-[35px] px-1 font-[400]">
-                  {{ $t('activityPromotions.detail.capAmount') }}
-                </th>
-                <th class="h-[35px] px-1 font-[400]">
-                  {{ $t('activityPromotions.detail.status') }}
-                </th>
-              </tr>
-            </thead>
-            <tbody class="bg-bg-4 text-text-1">
-              <tr v-for="(tier, index) in summary.tiers" :key="index">
-                <td class="h-[35px] px-1 text-xs font-[700]">
-                  {{ tier.depositText }}
-                </td>
-                <td class="h-[35px] px-1">
-                  <span class="inline-flex items-center gap-0.5">
-                    <span class="text-xs font-[700]">{{ tier.rewardText }}</span>
-                    <span v-if="summary.currency && !isRateReward" class="text-[10px]">{{
-                      summary.currency
-                    }}</span>
-                  </span>
-                </td>
-                <td v-if="isRateReward" class="h-[35px] px-1">
-                  <span class="inline-flex items-center gap-0.5">
-                    <span class="text-xs font-[700]">{{ tier.capText }}</span>
-                    <span v-if="summary.currency && tier.capText" class="text-[10px]">{{
-                      summary.currency
-                    }}</span>
-                  </span>
-                </td>
-                <td class="h-[35px] px-1 text-text-2">
-                  <img
-                    :src="tier.achieved ? achievedStatusIcon : pendingStatusIcon"
-                    alt=""
-                    class="mx-auto h-4 w-4"
-                  />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <div
-        v-if="introHtml"
-        class="promotion-rich-text text-sm leading-relaxed text-text-1"
-        v-html="introHtml"
-      />
-    </template>
+    <div
+      v-if="introHtml && !isDesktop"
+      class="promotion-rich-text text-sm leading-relaxed text-text-1"
+      v-html="introHtml"
+    />
 
     <ClaimSuccessPopup
       v-model:visible="showClaimSuccess"
@@ -224,6 +190,10 @@ const claimCurrency = ref(getCurrentCurrency())
 const claimed = ref(false)
 
 const isRateReward = computed(() => props.summary.activityType === 0)
+const headCellClass = computed(() =>
+  props.isDesktop ? 'h-11 px-2 font-[700]' : 'h-[35px] px-1 font-[400]'
+)
+const bodyCellClass = computed(() => (props.isDesktop ? 'h-11 px-2' : 'h-[35px] px-1'))
 const depositColumnLabel = computed(() => {
   if (isRateReward.value || props.kind !== 'singleDeposit') {
     return t('activityPromotions.detail.depositAmount')

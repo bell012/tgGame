@@ -4,11 +4,6 @@ import firstDepositBanner from '@/static/img/promotions/first-Top-up.png'
 import cumulativeDepositBanner from '@/static/img/promotions/grand-total.png'
 import electronicBanner from '@/static/img/promotions/ordinary.png'
 import singleDepositBanner from '@/static/img/promotions/single-transaction.png'
-import checkInMobileCover from '@/static/img/promotions/mobile/check-in.png'
-import firstDepositMobileCover from '@/static/img/promotions/mobile/first-top-up.png'
-import cumulativeDepositMobileCover from '@/static/img/promotions/mobile/grand-total.png'
-import electronicMobileCover from '@/static/img/promotions/mobile/ordinary.png'
-import singleDepositMobileCover from '@/static/img/promotions/mobile/single-transaction.png'
 import checkInMobileBanner from '@/static/img/promotions/mobile-detail/check-in.png'
 import cumulativeDepositMobileBanner from '@/static/img/promotions/mobile-detail/cumulative-deposit.png'
 import electronicMobileBanner from '@/static/img/promotions/mobile-detail/electronic.png'
@@ -70,15 +65,6 @@ const collectActivityNames = (activity: ActivityListItem) => {
     .map(name => String(name ?? '').trim())
     .filter(Boolean)
     .join(' ')
-}
-
-/** H5 活动列表封面：文案已在切图里，比例 347/150 */
-export const PROMOTION_MOBILE_COVERS: Record<PromotionDetailKind, string> = {
-  firstDeposit: firstDepositMobileCover,
-  singleDeposit: singleDepositMobileCover,
-  cumulativeDeposit: cumulativeDepositMobileCover,
-  checkIn: checkInMobileCover,
-  electronic: electronicMobileCover
 }
 
 const matchPromotionKindByName = (activity: ActivityListItem): PromotionDetailKind | null => {
@@ -479,11 +465,12 @@ export const getPromotionRewardSummary = (
   const extra = toRecord(config)
   const activityExtra = toRecord(activity)
   const fromDetail = readRechargeTiers(rechargeActivity, currencyCode)
-  const fromActivity = readRechargeTiers(
-    (activity as { rechargeActivity?: unknown } | null | undefined)?.rechargeActivity,
-    currencyCode
-  )
-  const rechargeTiers = fromDetail.tiers.length ? fromDetail : fromActivity
+  const rechargeTiers = fromDetail.tiers.length
+    ? fromDetail
+    : readRechargeTiers(
+        (activity as { rechargeActivity?: unknown } | null | undefined)?.rechargeActivity,
+        currencyCode
+      )
   const tiers = rechargeTiers.tiers
   const currency = String(config?.currency || currencyCode || '').toUpperCase()
   const totalRounds =
