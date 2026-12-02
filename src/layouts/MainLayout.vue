@@ -710,7 +710,9 @@ const mainStyle = computed(() => {
 
   if (isMobile.value) {
     return {
-      marginBottom: `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
+      marginBottom: hideBottomBar.value
+        ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
+        : 'var(--mobile-bottom-tab-space)'
     }
   }
 

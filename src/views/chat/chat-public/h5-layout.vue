@@ -546,33 +546,13 @@ watch(
 
 <style scoped>
 .chat-public-h5-with-tab {
-  bottom: calc(60px + var(--app-shell-bottom-safe-offset));
+  bottom: var(--mobile-bottom-tab-space);
 }
 </style>
 
 <style scoped>
-:global(body:has(.chat-public-h5) .bottom-tab-bar) {
-  background: var(--color-background-level-2);
-}
-
 /* 客服列表由抽屉承载时底栏仍可点击；进入具体会话后恢复层级，由会话覆盖底栏。 */
 :global(body:has(.chat-public-h5-with-tab) .bottom-tab-bar) {
   z-index: 200;
-}
-
-:global(body:has(.chat-public-h5) .bottom-tab-bar .tab-item) {
-  color: var(--color-text-level-2);
-}
-
-:global(body:has(.chat-public-h5) .bottom-tab-bar .tab-item.active) {
-  color: var(--color-theme-level-1);
-}
-
-:global(body:has(.chat-public-h5) .bottom-tab-bar .tab-item .text-text-2) {
-  color: var(--color-text-level-2);
-}
-
-:global(body:has(.chat-public-h5) .bottom-tab-bar .tab-item .text-theme-primary) {
-  color: var(--color-theme-level-1);
 }
 </style>
