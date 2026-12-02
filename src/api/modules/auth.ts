@@ -4,6 +4,8 @@
 
 import request from '@/utils/request'
 import { startPopupLoginSession } from '@/utils/popupSession'
+import { getDeviceTraceId } from '@/utils/deviceId'
+import { syncHashGamePreferencesOwner } from '@/utils/hash-game-preferences'
 import type {
   LoginSetResponse,
   LoginForm,
@@ -47,7 +49,13 @@ export async function login(data: LoginForm): Promise<LoginResponse> {
     showSuccessToast: false, // 显示成功轻提示
     showErrorToast: true // 显示失败轻提示
   })
-  if (response.code === 'C2') startPopupLoginSession(String(response.result?.memberId ?? ''))
+  if (response.code === 'C2') {
+    syncHashGamePreferencesOwner(
+      String(response.result?.memberId || data.memberId),
+      getDeviceTraceId()
+    )
+    startPopupLoginSession(String(response.result?.memberId ?? ''))
+  }
   return response
 }
 
@@ -64,8 +72,13 @@ export async function register(data: RegisterForm): Promise<RegisterResponse> {
     showSuccessToast: false,
     showErrorToast: true
   })
-  if (response.code === 'C2' && response.result?.traceId)
+  if (response.code === 'C2' && response.result?.traceId) {
+    syncHashGamePreferencesOwner(
+      String(response.result.memberId || data.memberId),
+      getDeviceTraceId()
+    )
     startPopupLoginSession(String(response.result.memberId ?? ''))
+  }
   return response
 }
 
