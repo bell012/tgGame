@@ -11,7 +11,7 @@
       >
         <button
           type="button"
-          class="flex items-center justify-center w-[33px] h-[33px] bg-opacity-6 rounded-[8px] mr-[10px]"
+          class="flex items-center justify-center w-[33px] h-[33px] bg-opacity-6 rounded-[8px]"
           :aria-label="t('hashGame.back')"
           @click="handleBack"
         >
@@ -21,15 +21,18 @@
         <button
           ref="periodTriggerRef"
           type="button"
-          class="flex min-w-0 flex-col gap-[1px] text-left mr-[28px]"
+          class="flex flex-1 min-w-0 flex-col gap-[1px] text-left"
           :aria-expanded="periodsOpen"
           aria-controls="hash-game-periods"
           @click="periodsOpen = !periodsOpen"
         >
           <span
-            class="flex items-center gap-[3px] whitespace-nowrap text-base font-bold text-text-1"
-          >
-            {{ hashGameName }} <ArrowDownIcon class="w-[10px] h-[10px] text-icon-1" />
+            ref="gameTitleRef"
+            class="flex w-full min-w-0 items-center gap-[3px] whitespace-nowrap text-[16px] font-bold text-text-1"
+            ><span ref="gameTitleTextRef" class="min-w-0 truncate">{{ hashGameName }}</span
+            ><ArrowDownIcon
+              class="min-w-[10px] max-w-[10px] min-h-[10px] max-h-[10px] shrink-0 text-icon-1"
+            />
           </span>
           <span class="flex items-center gap-[2px] whitespace-nowrap text-[11px] text-text-2">
             <i class="size-1.5 rounded-full bg-theme-primary" />{{ round.online }}
@@ -627,7 +630,7 @@ import ResultArrowIcon from '@/static/svg/hash_game/zhixiang.svg?component'
 import RecordsIcon from '@/static/svg/sift.svg?component'
 import { navigateTo } from '@/utils/router'
 import CurrencyPopup from '@/views/settings/preferences/currency-popup.vue'
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import BetChip from './components/BetChip.vue'
 import ChipEditorPopup from './components/ChipEditorPopup.vue'
 import ChipFace from './components/ChipFace.vue'
@@ -743,6 +746,40 @@ const {
   closeQuickBetPopup,
   handlePeriodOutsidePointerDown
 } = props.page
+
+const gameTitleRef = ref<HTMLElement | null>(null)
+const gameTitleTextRef = ref<HTMLElement | null>(null)
+let gameTitleResizeObserver: ResizeObserver | undefined
+
+const fitGameTitle = () => {
+  const title = gameTitleRef.value
+  const text = gameTitleTextRef.value
+  if (!title || !text || title.clientWidth === 0) return
+
+  for (let size = 16; size >= 10; size -= 1) {
+    title.style.fontSize = `${size}px`
+    if (text.scrollWidth <= text.clientWidth) break
+  }
+}
+
+watch(hashGameName, fitGameTitle, { flush: 'post' })
+
+onMounted(() => {
+  fitGameTitle()
+  if (typeof ResizeObserver !== 'undefined' && gameTitleRef.value) {
+    gameTitleResizeObserver = new ResizeObserver(fitGameTitle)
+    gameTitleResizeObserver.observe(gameTitleRef.value)
+  } else {
+    window.addEventListener('resize', fitGameTitle)
+  }
+  document.fonts?.addEventListener('loadingdone', fitGameTitle)
+})
+
+onBeforeUnmount(() => {
+  gameTitleResizeObserver?.disconnect()
+  window.removeEventListener('resize', fitGameTitle)
+  document.fonts?.removeEventListener('loadingdone', fitGameTitle)
+})
 
 const { viewport: chipTrackRef } = useHorizontalScroll({ centerOnClick: true })
 const { viewport: roadmapViewport } = useHorizontalScroll({
