@@ -290,7 +290,7 @@ export function useHashGameChat(gameCode: Ref<string>) {
     try {
       const response = await queryHashChatHistory(code)
       if (generation !== roomGeneration || activeRoom.value !== `CHAT:${code}`) return
-      if (!response.success || response.code !== 'C2' || response.result?.gameCode !== code) return
+      if (response.code !== 'C2' || response.result?.gameCode !== code) return
       const history = response.result.messages
         .filter(item => item.gameCode === code)
         .map(normalizeHistoryMessage)

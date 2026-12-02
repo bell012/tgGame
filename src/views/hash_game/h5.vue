@@ -11,7 +11,7 @@
       >
         <button
           type="button"
-          class="flex items-center justify-center w-[33px] h-[33px] bg-opacity-6 rounded-[8px] mr-[10px]"
+          class="flex items-center justify-center w-[33px] h-[33px] bg-opacity-6 rounded-[8px]"
           :aria-label="t('hashGame.back')"
           @click="handleBack"
         >
@@ -21,15 +21,18 @@
         <button
           ref="periodTriggerRef"
           type="button"
-          class="flex min-w-0 flex-col gap-[1px] text-left mr-[28px]"
+          class="flex flex-1 min-w-0 flex-col gap-[1px] text-left"
           :aria-expanded="periodsOpen"
           aria-controls="hash-game-periods"
           @click="periodsOpen = !periodsOpen"
         >
           <span
-            class="flex items-center gap-[3px] whitespace-nowrap text-base font-bold text-text-1"
-          >
-            {{ hashGameName }} <ArrowDownIcon class="w-[10px] h-[10px] text-icon-1" />
+            ref="gameTitleRef"
+            class="flex w-full min-w-0 items-center gap-[3px] whitespace-nowrap text-[16px] font-bold text-text-1"
+            ><span ref="gameTitleTextRef" class="min-w-0 truncate">{{ hashGameName }}</span
+            ><ArrowDownIcon
+              class="min-w-[10px] max-w-[10px] min-h-[10px] max-h-[10px] shrink-0 text-icon-1"
+            />
           </span>
           <span class="flex items-center gap-[2px] whitespace-nowrap text-[11px] text-text-2">
             <i class="size-1.5 rounded-full bg-theme-primary" />{{ round.online }}
@@ -431,95 +434,95 @@
             </button>
           </div>
         </div>
-        <!-- 投注区 -->
-        <footer
-          class="-mx-3 shrink-0 rounded-t-[13px] bg-bg-2 px-[12px] pt-[11px] pb-[calc(24px+env(safe-area-inset-bottom,0px))]"
-        >
-          <div class="flex items-center gap-[20px]">
-            <button
-              type="button"
-              class="relative flex size-[35px] shrink-0 items-center justify-center rounded-full bg-bg-3 brightness-[0.7]"
-              :aria-label="t('hashGame.editChips')"
-              @click="openChipEditor"
-            >
-              <img :src="chipEditorImage" alt="" class="size-full object-contain" />
-              <span
-                class="absolute inset-0 grid place-items-center pt-[1px] text-[9px] font-bold text-[#eee]"
-                >{{ t('hashGame.edit') }}</span
-              >
-            </button>
-            <div
-              ref="chipTrackRef"
-              class="scrollbar-none flex h-[45px] min-w-0 flex-1 select-none items-center gap-[13px] overflow-x-auto overscroll-x-contain"
-              role="group"
-              :aria-label="t('hashGame.editChips')"
-            >
-              <button
-                v-for="chip in chipOptions"
-                :key="chip.id"
-                :data-chip-value="chip.value"
-                data-scroll-center
-                type="button"
-                class="relative size-[35px] shrink-0 brightness-[0.7] transition-[filter] duration-[180ms] aria-pressed:brightness-100 motion-reduce:transition-none"
-                :aria-label="String(chip.value)"
-                :aria-pressed="selectedChip === chip.value"
-                @click="chooseChip(chip.id)"
-              >
-                <ChipFace :color="chip.color" :value="chip.value" class="size-full text-[14px]" />
-              </button>
-            </div>
-          </div>
-          <div class="mt-[7px] flex items-center justify-between">
-            <button
-              type="button"
-              class="flex h-[34px] shrink-0 items-center justify-center rounded-[8px] px-[9px] bg-bg-3 mr-[10px]"
-              :aria-label="t('hashGame.chat')"
-              :aria-pressed="chatVisible"
-              @click="openChatComposer"
-            >
-              <ChatIcon class="w-[16px] h-[16px] text-icon-2" />
-            </button>
-            <div class="flex w-full items-center gap-[7px]">
-              <button
-                type="button"
-                class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
-                :disabled="!canCancelBet"
-                @click="cancelBet"
-              >
-                <CancelIcon class="size-[14px] text-icon-2" />{{ t('hashGame.cancel') }}
-              </button>
-              <button
-                type="button"
-                class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
-                :disabled="!canRepeatBet"
-                @click="repeatBets"
-              >
-                <RepeatIcon class="size-[14px] text-icon-2" />{{ t('hashGame.repeat') }}
-              </button>
-              <button
-                v-if="!quickBetEnabled"
-                type="button"
-                :disabled="!canConfirmBet"
-                class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
-                @click="confirmBets"
-              >
-                <ConfirmIcon class="size-[14px] text-icon-2" />{{ t('hashGame.confirmBet') }}
-              </button>
-            </div>
-            <button
-              type="button"
-              ref="quickBetTriggerRef"
-              class="flex h-[34px] shrink-0 items-center justify-center rounded-[8px] px-[9px] bg-bg-3 ml-[10px]"
-              :aria-label="t('hashGame.quickBet')"
-              :aria-expanded="quickBetPopupOpen"
-              aria-controls="hash-game-quick-bet-popup"
-              @click.stop="toggleQuickBetPopup"
-            >
-              <SettingsIcon class="size-[16px] text-icon-2" />
-            </button>
-          </div>
-        </footer>
       </main>
+      <!-- 投注区 -->
+      <footer
+        class="shrink-0 rounded-t-[13px] bg-bg-2 px-[12px] pt-[11px] pb-[calc(12px+env(safe-area-inset-bottom,0px))]"
+      >
+        <div class="flex items-center gap-[20px]">
+          <button
+            type="button"
+            class="relative flex size-[35px] shrink-0 items-center justify-center rounded-full bg-bg-3 brightness-[0.7]"
+            :aria-label="t('hashGame.editChips')"
+            @click="openChipEditor"
+          >
+            <img :src="chipEditorImage" alt="" class="size-full object-contain" />
+            <span
+              class="absolute inset-0 grid place-items-center pt-[1px] text-[9px] font-bold text-[#eee]"
+              >{{ t('hashGame.edit') }}</span
+            >
+          </button>
+          <div
+            ref="chipTrackRef"
+            class="scrollbar-none flex h-[45px] min-w-0 flex-1 select-none items-center gap-[13px] overflow-x-auto overscroll-x-contain"
+            role="group"
+            :aria-label="t('hashGame.editChips')"
+          >
+            <button
+              v-for="chip in chipOptions"
+              :key="chip.id"
+              :data-chip-value="chip.value"
+              data-scroll-center
+              type="button"
+              class="relative size-[35px] shrink-0 brightness-[0.7] transition-[filter] duration-[180ms] aria-pressed:brightness-100 motion-reduce:transition-none"
+              :aria-label="String(chip.value)"
+              :aria-pressed="selectedChip === chip.value"
+              @click="chooseChip(chip.id)"
+            >
+              <ChipFace :color="chip.color" :value="chip.value" class="size-full text-[14px]" />
+            </button>
+          </div>
+        </div>
+        <div class="mt-[7px] flex items-center justify-between">
+          <button
+            type="button"
+            class="flex h-[34px] shrink-0 items-center justify-center rounded-[8px] px-[9px] bg-bg-3 mr-[10px]"
+            :aria-label="t('hashGame.chat')"
+            :aria-pressed="chatVisible"
+            @click="openChatComposer"
+          >
+            <ChatIcon class="w-[16px] h-[16px] text-icon-2" />
+          </button>
+          <div class="flex w-full items-center gap-[7px]">
+            <button
+              type="button"
+              class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
+              :disabled="!canCancelBet"
+              @click="cancelBet"
+            >
+              <CancelIcon class="size-[14px] text-icon-2" />{{ t('hashGame.cancel') }}
+            </button>
+            <button
+              type="button"
+              class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
+              :disabled="!canRepeatBet"
+              @click="repeatBets"
+            >
+              <RepeatIcon class="size-[14px] text-icon-2" />{{ t('hashGame.repeat') }}
+            </button>
+            <button
+              v-if="!quickBetEnabled"
+              type="button"
+              :disabled="!canConfirmBet"
+              class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
+              @click="confirmBets"
+            >
+              <ConfirmIcon class="size-[14px] text-icon-2" />{{ t('hashGame.confirmBet') }}
+            </button>
+          </div>
+          <button
+            type="button"
+            ref="quickBetTriggerRef"
+            class="flex h-[34px] shrink-0 items-center justify-center rounded-[8px] px-[9px] bg-bg-3 ml-[10px]"
+            :aria-label="t('hashGame.quickBet')"
+            :aria-expanded="quickBetPopupOpen"
+            aria-controls="hash-game-quick-bet-popup"
+            @click.stop="toggleQuickBetPopup"
+          >
+            <SettingsIcon class="size-[16px] text-icon-2" />
+          </button>
+        </div>
+      </footer>
     </div>
 
     <!-- 快捷投注弹窗 -->
@@ -627,7 +630,7 @@ import ResultArrowIcon from '@/static/svg/hash_game/zhixiang.svg?component'
 import RecordsIcon from '@/static/svg/sift.svg?component'
 import { navigateTo } from '@/utils/router'
 import CurrencyPopup from '@/views/settings/preferences/currency-popup.vue'
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import BetChip from './components/BetChip.vue'
 import ChipEditorPopup from './components/ChipEditorPopup.vue'
 import ChipFace from './components/ChipFace.vue'
@@ -743,6 +746,40 @@ const {
   closeQuickBetPopup,
   handlePeriodOutsidePointerDown
 } = props.page
+
+const gameTitleRef = ref<HTMLElement | null>(null)
+const gameTitleTextRef = ref<HTMLElement | null>(null)
+let gameTitleResizeObserver: ResizeObserver | undefined
+
+const fitGameTitle = () => {
+  const title = gameTitleRef.value
+  const text = gameTitleTextRef.value
+  if (!title || !text || title.clientWidth === 0) return
+
+  for (let size = 16; size >= 10; size -= 1) {
+    title.style.fontSize = `${size}px`
+    if (text.scrollWidth <= text.clientWidth) break
+  }
+}
+
+watch(hashGameName, fitGameTitle, { flush: 'post' })
+
+onMounted(() => {
+  fitGameTitle()
+  if (typeof ResizeObserver !== 'undefined' && gameTitleRef.value) {
+    gameTitleResizeObserver = new ResizeObserver(fitGameTitle)
+    gameTitleResizeObserver.observe(gameTitleRef.value)
+  } else {
+    window.addEventListener('resize', fitGameTitle)
+  }
+  document.fonts?.addEventListener('loadingdone', fitGameTitle)
+})
+
+onBeforeUnmount(() => {
+  gameTitleResizeObserver?.disconnect()
+  window.removeEventListener('resize', fitGameTitle)
+  document.fonts?.removeEventListener('loadingdone', fitGameTitle)
+})
 
 const { viewport: chipTrackRef } = useHorizontalScroll({ centerOnClick: true })
 const { viewport: roadmapViewport } = useHorizontalScroll({

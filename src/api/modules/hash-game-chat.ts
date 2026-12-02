@@ -25,19 +25,11 @@ export async function sendHashChatMessage(data: {
     url: '/chain-lottery/chat/send',
     method: 'post',
     data,
+    strictSuccessCode: true,
     showSuccessToast: false,
-    showErrorToast: false,
+    showErrorToast: true,
     preserveResponseMessage: true
   }) as Promise<HashChatSendResponse>)
-  if ((response.code === 'C1' || !response.success) && response.message) {
-    globalShowToast({
-      message:
-        response.code === 'C1' && response.message === FREQUENT_MESSAGE
-          ? i18n.global.t('hashGame.chatTooFrequent')
-          : response.message,
-      type: 'fail'
-    })
-  }
   return response
 }
 
@@ -47,8 +39,10 @@ export function queryHashChatHistory(gameCode: string): Promise<HashChatHistoryR
     url: '/chain-lottery/chat/history',
     method: 'post',
     data: { gameCode },
+    strictSuccessCode: true,
+    preserveResponseMessage: true,
     showSuccessToast: false,
-    showErrorToast: false
+    showErrorToast: true
   })
 }
 
@@ -65,6 +59,7 @@ export function queryHashChatConfig(
     url: '/chain-lottery/chat/config',
     method: 'post',
     data: { gameCode, currency },
+    strictSuccessCode: true,
     showSuccessToast: false,
     showErrorToast: false,
     preserveResponseMessage: true

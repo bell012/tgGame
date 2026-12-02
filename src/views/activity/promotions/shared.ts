@@ -440,7 +440,13 @@ export const fetchPromotionActivityRecords = async (options: {
   const pageResponse = pageResult.status === 'fulfilled' ? pageResult.value : undefined
 
   if (!listResponse && !pageResponse) {
-    throw (listResult.status === 'rejected' ? listResult.reason : pageResult.reason) as unknown
+    if (listResult.status === 'rejected') {
+      throw listResult.reason as unknown
+    }
+    if (pageResult.status === 'rejected') {
+      throw pageResult.reason as unknown
+    }
+    throw undefined
   }
 
   const listRecords = (listResponse?.result?.records ?? []).map(item => ({

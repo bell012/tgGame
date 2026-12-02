@@ -309,23 +309,25 @@
         <div
           v-if="!isLoggedIn"
           ref="guestLocaleRef"
-          class="relative flex h-[40px] w-auto items-center justify-center rounded-lg overflow-hidden"
+          class="relative flex h-[40px] w-auto items-center justify-center rounded-lg"
         >
-          <div
-            class="search hidden h-[40px] w-[40px] cursor-pointer items-center justify-center sm:flex"
-            @click="toggleGuestLocalePopup"
-          >
-            <LanguageIcon class="h-6 w-6 fill-none" />
-          </div>
-          <template v-if="localeStore.currentCurrency !== 'none'">
-            <div class="absolute left-10 top-2 h-6 w-[1px] bg-opacity-10"></div>
+          <div class="relative flex items-center rounded-lg overflow-hidden">
             <div
-              class="search hidden h-[40px] w-auto cursor-pointer items-center justify-center px-2 sm:flex"
+              class="search hidden h-[40px] w-[40px] cursor-pointer items-center justify-center sm:flex"
               @click="toggleGuestLocalePopup"
             >
-              <span class="text">{{ localeStore.currentCurrency }}</span>
+              <LanguageIcon class="h-6 w-6 fill-none" />
             </div>
-          </template>
+            <template v-if="localeStore.currentCurrency !== 'none'">
+              <div class="absolute left-10 top-2 h-6 w-[1px] bg-opacity-10"></div>
+              <div
+                class="search hidden h-[40px] w-auto cursor-pointer items-center justify-center px-2 sm:flex"
+                @click="toggleGuestLocalePopup"
+              >
+                <span class="text">{{ localeStore.currentCurrency }}</span>
+              </div>
+            </template>
+          </div>
           <GuestLocaleCurrencyPopup v-model="showGuestLocalePopup" />
         </div>
       </div>

@@ -177,7 +177,7 @@ async function send(content: string, custom: boolean) {
   busy.value = true
   try {
     const response = await sendHashChatMessage({ gameCode: props.gameCode, content, custom })
-    return generation === roomGeneration && response.code === 'C2' && response.success
+    return generation === roomGeneration && response.code === 'C2'
   } catch {
     return false
   } finally {

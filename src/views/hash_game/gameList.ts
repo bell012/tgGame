@@ -1,6 +1,6 @@
 import type { HashGameLotteryGame } from '@/api/interface/hash_game.interface'
 import { getHashGameList } from '@/api/modules/hash_game'
-import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
+import { ApiBusinessError } from '@/utils/apiBusiness'
 
 type GameListRequest = {
   currency: string
@@ -23,7 +23,8 @@ export const requestHashGames = (currency: string, locale: string, { refresh = f
 
   const promise = getHashGameList({ currency })
     .then(response => {
-      const { result } = ensureApiBusinessSuccess(response)
+      if (response.code !== 'C2') throw new ApiBusinessError(response)
+      const { result } = response
       if (
         !Array.isArray(result) ||
         result.some(

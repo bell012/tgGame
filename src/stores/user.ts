@@ -10,6 +10,7 @@ import { useAuthModalStore } from '@/stores/authModal'
 import { withLocalePrefix } from '@/utils/locale'
 import { PLAYED_GAMES_CACHE_STORAGE_PREFIXES } from '@/utils/played-games-cache'
 import { NOTIFICATION_CACHE_STORAGE_PREFIXES } from '@/utils/notification-cache'
+import { HASH_GAME_PREFERENCES_STORAGE_PREFIX } from '@/utils/hash-game-preferences'
 import { setManualLogoutInProgress } from '@/utils/request'
 import { isApiBusinessSuccess } from '@/utils/apiBusiness'
 import { getCurrentLocale, navigateTo } from '@/utils/router'
@@ -377,6 +378,7 @@ export const useUserStore = defineStore('user', () => {
       [
         ...NOTIFICATION_CACHE_STORAGE_PREFIXES,
         ...PLAYED_GAMES_CACHE_STORAGE_PREFIXES,
+        HASH_GAME_PREFERENCES_STORAGE_PREFIX,
         POPUP_FREQUENCY_STORAGE_PREFIX,
         'ticket_auto_pop:',
         'checkInAutoPopup:',
