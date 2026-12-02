@@ -110,6 +110,7 @@ import {
   getCheckInRewardMatrixRows,
   getPromotionRewardSummary,
   isRechargePromotionDetail,
+  isTypedRechargeActivity,
   PROMOTION_DETAIL_BANNERS,
   PROMOTION_DETAIL_MOBILE_BANNERS,
   resolvePromotionDetailKind,
@@ -129,6 +130,7 @@ import RechargeActivityDetail from './RechargeActivityDetail.vue'
 const props = withDefaults(
   defineProps<{
     activity: ActivityListItem | null
+    rechargeActivity?: unknown
     variant?: 'mobile' | 'desktop'
   }>(),
   {
@@ -153,24 +155,13 @@ const isDesktop = computed(() => props.variant === 'desktop')
 
 const detailKind = computed(() => resolvePromotionDetailKind(props.activity))
 const isOrdinaryActivity = computed(() => Number(props.activity?.type) === 0)
-const showsFirstDepositBody = computed(
-  () => detailKind.value === 'firstDeposit' || detailKind.value === 'singleDeposit'
-)
-const contentKind = computed(() =>
-  showsFirstDepositBody.value ? 'firstDeposit' : detailKind.value
-)
 const rechargeKind = computed(() => {
-  if (isOrdinaryActivity.value) {
+  if (!isTypedRechargeActivity(props.activity)) {
     return null
   }
-  if (showsFirstDepositBody.value) {
-    return 'firstDeposit' as const
-  }
-  return isRechargePromotionDetail(detailKind.value) ? detailKind.value : null
+  return isRechargePromotionDetail(detailKind.value) ? detailKind.value : 'singleDeposit'
 })
-const showRechargeTable = computed(
-  () => Boolean(rechargeKind.value) || rewardSummary.value.tiers.length > 0
-)
+const showRechargeTable = computed(() => Boolean(rechargeKind.value))
 const isCheckInMatrix = computed(() => detailKind.value === 'checkIn')
 const isRewardMatrix = computed(() => isCheckInMatrix.value || detailKind.value === 'electronic')
 const rewardMatrixRows = computed(() => {
@@ -185,7 +176,11 @@ const matrixColumns = computed(() => {
 })
 const rewardSummary = computed(() => {
   void locale.value
-  return getPromotionRewardSummary(props.activity, currentCurrencyCode.value)
+  return getPromotionRewardSummary(
+    props.activity,
+    currentCurrencyCode.value,
+    props.rechargeActivity
+  )
 })
 
 const bannerIcons: Record<PromotionDetailKind, Component> = {
@@ -203,15 +198,15 @@ const banner = computed(() => {
   const banners = isDesktop.value ? PROMOTION_DETAIL_BANNERS : PROMOTION_DETAIL_MOBILE_BANNERS
   return banners[detailKind.value]
 })
-const bannerIcon = computed(() => (contentKind.value ? bannerIcons[contentKind.value] : TopUpIcon))
+const bannerIcon = computed(() => (detailKind.value ? bannerIcons[detailKind.value] : TopUpIcon))
 const bannerBadge = computed(() =>
-  contentKind.value ? t(`activityPromotions.detail.badge.${contentKind.value}`) : ''
+  detailKind.value ? t(`activityPromotions.detail.badge.${detailKind.value}`) : ''
 )
 const bannerTitle = computed(() =>
-  contentKind.value ? t(`activityPromotions.detail.title.${contentKind.value}`) : ''
+  detailKind.value ? t(`activityPromotions.detail.title.${detailKind.value}`) : ''
 )
 const bannerSubtitle = computed(() =>
-  contentKind.value ? t(`activityPromotions.detail.subtitle.${contentKind.value}`) : ''
+  detailKind.value ? t(`activityPromotions.detail.subtitle.${detailKind.value}`) : ''
 )
 const formatEndDate = (value?: number) => {
   const timestamp = normalizeTimestamp(value)

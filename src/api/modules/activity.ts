@@ -7,6 +7,8 @@ import type {
   QueryActivityListResponse,
   QueryActivityPageForm,
   QueryActivityPageResponse,
+  QueryRechargeActivityForm,
+  QueryRechargeActivityResponse,
   QueryCheckInStatusForm,
   QueryCheckInStatusResponse,
   TicketProgressForm,
@@ -57,6 +59,20 @@ export const queryActivityPage = (
 ): Promise<QueryActivityPageResponse> => {
   return request({
     url: '/ac/queryActivityPage',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: options?.showErrorToast ?? false
+  })
+}
+
+// 旧版充值活动详情，只在老接口的充值活动详情里请求
+export const queryRechargeActivity = (
+  data: QueryRechargeActivityForm,
+  options?: ApiResponseToastOptions
+): Promise<QueryRechargeActivityResponse> => {
+  return request({
+    url: '/ac/rechargeActivity',
     method: 'post',
     data,
     showSuccessToast: false,

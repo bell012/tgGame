@@ -208,6 +208,14 @@ export interface QueryActivityListResponse extends ActivityApiResponse<QueryActi
  * 旧版活动分页（/ac/queryActivityPage）
  * columnCode 传当前分组 groupCode，例如 GROUP_0F351FAE87874538
  */
+/** 旧版充值活动详情 /ac/rechargeActivity */
+export interface QueryRechargeActivityForm {
+  rowId: number
+  getType: number
+}
+
+export interface QueryRechargeActivityResponse extends ActivityApiResponse<unknown> {}
+
 export interface QueryActivityPageForm {
   site: string
   columnCode?: string

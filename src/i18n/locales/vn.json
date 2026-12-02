@@ -2161,7 +2161,10 @@
       "unclaimedCount": "Chưa nhận",
       "depositedAmount": "Đã nạp",
       "depositAmount": "Số tiền nạp",
+      "singleDepositAmount": "Nạp một lần",
       "rewardAmount": "Tiền thưởng",
+      "rewardRate": "Thưởng",
+      "capAmount": "Giới hạn",
       "status": "Trạng thái",
       "section": {
         "firstDeposit": "Thưởng chào mừng cho lần nạp đầu",

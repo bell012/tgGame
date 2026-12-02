@@ -69,10 +69,13 @@
           <thead>
             <tr class="bg-theme-3 text-theme-primary">
               <th class="h-11 px-2 font-[700]">
-                {{ $t('activityPromotions.detail.depositAmount') }}
+                {{ depositColumnLabel }}
               </th>
               <th class="h-11 px-2 font-[700]">
-                {{ $t('activityPromotions.detail.rewardAmount') }}
+                {{ rewardColumnLabel }}
+              </th>
+              <th v-if="isRateReward" class="h-11 px-2 font-[700]">
+                {{ $t('activityPromotions.detail.capAmount') }}
               </th>
               <th class="h-11 px-2 font-[700]">
                 {{ $t('activityPromotions.detail.status') }}
@@ -86,12 +89,28 @@
               </td>
               <td class="h-11 px-2 font-[700] text-text-1">
                 {{ tier.rewardText }}
-                <span v-if="summary.currency" class="text-xs font-[400] text-text-2">
+                <span
+                  v-if="summary.currency && !isRateReward"
+                  class="text-xs font-[400] text-text-2"
+                >
+                  {{ summary.currency }}
+                </span>
+              </td>
+              <td v-if="isRateReward" class="h-11 px-2 font-[700] text-text-1">
+                {{ tier.capText }}
+                <span
+                  v-if="summary.currency && tier.capText"
+                  class="text-xs font-[400] text-text-2"
+                >
                   {{ summary.currency }}
                 </span>
               </td>
               <td class="h-11 px-2 text-text-2">
-                <CheckIcon class="mx-auto h-4 w-4" aria-hidden="true" />
+                <img
+                  :src="tier.achieved ? achievedStatusIcon : pendingStatusIcon"
+                  alt=""
+                  class="mx-auto h-4 w-4"
+                />
               </td>
             </tr>
           </tbody>
@@ -115,10 +134,13 @@
             <thead>
               <tr class="bg-theme-3 text-[11px] text-theme-primary">
                 <th class="h-[35px] px-1 font-[400]">
-                  {{ $t('activityPromotions.detail.depositAmount') }}
+                  {{ depositColumnLabel }}
                 </th>
                 <th class="h-[35px] px-1 font-[400]">
-                  {{ $t('activityPromotions.detail.rewardAmount') }}
+                  {{ rewardColumnLabel }}
+                </th>
+                <th v-if="isRateReward" class="h-[35px] px-1 font-[400]">
+                  {{ $t('activityPromotions.detail.capAmount') }}
                 </th>
                 <th class="h-[35px] px-1 font-[400]">
                   {{ $t('activityPromotions.detail.status') }}
@@ -133,11 +155,25 @@
                 <td class="h-[35px] px-1">
                   <span class="inline-flex items-center gap-0.5">
                     <span class="text-xs font-[700]">{{ tier.rewardText }}</span>
-                    <span v-if="summary.currency" class="text-[10px]">{{ summary.currency }}</span>
+                    <span v-if="summary.currency && !isRateReward" class="text-[10px]">{{
+                      summary.currency
+                    }}</span>
+                  </span>
+                </td>
+                <td v-if="isRateReward" class="h-[35px] px-1">
+                  <span class="inline-flex items-center gap-0.5">
+                    <span class="text-xs font-[700]">{{ tier.capText }}</span>
+                    <span v-if="summary.currency && tier.capText" class="text-[10px]">{{
+                      summary.currency
+                    }}</span>
                   </span>
                 </td>
                 <td class="h-[35px] px-1 text-text-2">
-                  <CheckIcon class="mx-auto h-4 w-4" aria-hidden="true" />
+                  <img
+                    :src="tier.achieved ? achievedStatusIcon : pendingStatusIcon"
+                    alt=""
+                    class="mx-auto h-4 w-4"
+                  />
                 </td>
               </tr>
             </tbody>
@@ -168,7 +204,8 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
-import CheckIcon from '@/static/svg/promotions/tier-check.svg?component'
+import achievedStatusIcon from '@/static/svg/promotions/check1.png'
+import pendingStatusIcon from '@/static/svg/promotions/check.svg?url'
 import { formatBalance, getCurrentCurrency } from '@/utils/locale'
 import type { PromotionRewardSummary, RechargePromotionDetailKind } from '../detail-presentation'
 import PromotionSectionTitle from './PromotionSectionTitle.vue'
@@ -186,6 +223,18 @@ const claimAmount = ref('0.00')
 const claimCurrency = ref(getCurrentCurrency())
 const claimed = ref(false)
 
+const isRateReward = computed(() => props.summary.activityType === 0)
+const depositColumnLabel = computed(() => {
+  if (isRateReward.value || props.kind !== 'singleDeposit') {
+    return t('activityPromotions.detail.depositAmount')
+  }
+  return t('activityPromotions.detail.singleDepositAmount')
+})
+const rewardColumnLabel = computed(() =>
+  isRateReward.value
+    ? t('activityPromotions.detail.rewardRate')
+    : t('activityPromotions.detail.rewardAmount')
+)
 const pendingAmount = computed(() => (claimed.value ? 0 : props.summary.pendingAmount))
 const pendingAmountText = computed(() => formatBalance(pendingAmount.value))
 const depositedAmountText = computed(() => formatBalance(props.summary.depositedAmount))

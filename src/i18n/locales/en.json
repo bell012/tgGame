@@ -2174,7 +2174,10 @@
       "unclaimedCount": "Unclaimed",
       "depositedAmount": "Deposited",
       "depositAmount": "Deposit",
+      "singleDepositAmount": "Single Deposit",
       "rewardAmount": "Reward",
+      "rewardRate": "Reward",
+      "capAmount": "Cap",
       "status": "Status",
       "section": {
         "firstDeposit": "A welcome bonus on your first deposit",
