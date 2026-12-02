@@ -1,5 +1,6 @@
 export const HASH_GAME_PREFERENCES_STORAGE_PREFIX = 'hash_game_preferences:'
 export const HASH_GAME_QUICK_BET_STORAGE_KEY = `${HASH_GAME_PREFERENCES_STORAGE_PREFIX}quick_bet`
+export const HASH_GAME_SELECTED_GAME_STORAGE_KEY = `${HASH_GAME_PREFERENCES_STORAGE_PREFIX}selected_game`
 const HASH_GAME_PREFERENCES_OWNER_KEY = `${HASH_GAME_PREFERENCES_STORAGE_PREFIX}owner`
 
 export const hashGameChipsStorageKey = (gameCode: string, currency: string) =>

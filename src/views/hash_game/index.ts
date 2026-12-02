@@ -19,6 +19,7 @@ import { globalShowToast } from '@/utils/toast'
 import { getDeviceTraceId } from '@/utils/deviceId'
 import {
   HASH_GAME_QUICK_BET_STORAGE_KEY,
+  HASH_GAME_SELECTED_GAME_STORAGE_KEY,
   hashGameChipsStorageKey,
   syncHashGamePreferencesOwner
 } from '@/utils/hash-game-preferences'
@@ -89,7 +90,22 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const currency = useDisplayCurrency(currencyOverride)
   const hashGames = ref<HashGameLotteryGame[]>([])
   const selectedHashGameCode = ref('')
-  let preferredGameCode = requestedGameCode()
+  const initialRequestedGameCode = requestedGameCode()
+  let savedGameCode: string | null = null
+  try {
+    savedGameCode = window.localStorage.getItem(HASH_GAME_SELECTED_GAME_STORAGE_KEY)
+  } catch (error) {
+    console.error(error)
+  }
+  // 当前历史记录中切换过玩法时，刷新应恢复选择，而不是使用进入时的旧链接参数。
+  const savedHistorySelection = window.history.state?.hashGameSelection
+  const hasSavedHistorySelection =
+    savedGameCode &&
+    savedHistorySelection?.gameCode === savedGameCode &&
+    savedHistorySelection?.requestedGameCode === (initialRequestedGameCode ?? null)
+  let preferredGameCode = hasSavedHistorySelection
+    ? savedGameCode
+    : (initialRequestedGameCode ?? savedGameCode ?? undefined)
   const hashGameInfo = ref<HashGameLotteryInfo | null>(null)
   const hashGameInfoCurrency = ref('')
   const roadmapIssues = ref<HashGameLotteryIssue[]>([])
@@ -242,8 +258,17 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     periodsOpen.value = false
     if (!hashGames.value.some(game => game.gameCode === gameCode)) return
     preferredGameCode = gameCode
-    if (router.currentRoute.value.query.gameCode !== gameCode) {
-      void router.replace({ query: { ...router.currentRoute.value.query, gameCode } })
+    try {
+      window.localStorage.setItem(HASH_GAME_SELECTED_GAME_STORAGE_KEY, gameCode)
+      window.history.replaceState(
+        {
+          ...window.history.state,
+          hashGameSelection: { gameCode, requestedGameCode: requestedGameCode() ?? null }
+        },
+        ''
+      )
+    } catch (error) {
+      console.error(error)
     }
     if (gameCode === selectedHashGameCode.value && hashGameInfo.value) {
       if (roadmapStatus.value === 'error') {
