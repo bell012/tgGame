@@ -1,4 +1,5 @@
 import Api from '@/api'
+import { getMockActivityList, getMockActivityPage, PROMOTION_ACTIVITY_MOCK } from './mock'
 import type {
   ActivityGroupItem,
   ActivityLanguageTextItem,
@@ -416,23 +417,30 @@ export const fetchPromotionActivityRecords = async (options: {
   groupCode?: string
 }) => {
   const groupCode = String(options.groupCode ?? '').trim()
-  const [listResult, pageResult] = await Promise.allSettled([
-    Api.activity.queryActivityList({
-      current: options.current,
-      size: options.size,
-      ...(groupCode ? { groupCode } : {})
-    }),
-    Api.activity.queryActivityPage({
-      site: PROMOTION_ACTIVITY_PAGE_SITE,
-      ...(groupCode ? { columnCode: groupCode } : {}),
-      page: {
-        records: [],
-        total: 0,
-        size: QUERY_ACTIVITY_PAGE_SIZE,
-        current: options.current
-      }
-    })
-  ])
+  const listForm = {
+    current: options.current,
+    size: options.size,
+    ...(groupCode ? { groupCode } : {})
+  }
+  const pageForm = {
+    site: PROMOTION_ACTIVITY_PAGE_SITE,
+    ...(groupCode ? { columnCode: groupCode } : {}),
+    page: {
+      records: [],
+      total: 0,
+      size: QUERY_ACTIVITY_PAGE_SIZE,
+      current: options.current
+    }
+  }
+  const [listResult, pageResult] = PROMOTION_ACTIVITY_MOCK
+    ? ([
+        { status: 'fulfilled' as const, value: getMockActivityList(listForm) },
+        { status: 'fulfilled' as const, value: getMockActivityPage(pageForm) }
+      ] as const)
+    : await Promise.allSettled([
+        Api.activity.queryActivityList(listForm),
+        Api.activity.queryActivityPage(pageForm)
+      ])
 
   const listResponse = listResult.status === 'fulfilled' ? listResult.value : undefined
   const pageResponse = pageResult.status === 'fulfilled' ? pageResult.value : undefined

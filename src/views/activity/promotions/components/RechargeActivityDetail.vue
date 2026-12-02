@@ -24,7 +24,7 @@
             </span>
           </span>
         </div>
-        <p v-if="kind === 'singleDeposit'" class="shrink-0 text-sm text-text-2">
+        <p v-if="kind === 'singleDeposit'" class="shrink-0 text-sm text-text-1">
           {{
             $t('activityPromotions.detail.currentRound', {
               current: summary.currentRound,
