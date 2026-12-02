@@ -144,6 +144,7 @@ const props = defineProps<{
   config: HashChatConfig | null
   errorMessage: string
 }>()
+const emit = defineEmits<{ sent: [] }>()
 const auth = useAuthModalStore()
 const user = useUserStore()
 const { t } = useI18n()
@@ -177,7 +178,9 @@ async function send(content: string, custom: boolean) {
   busy.value = true
   try {
     const response = await sendHashChatMessage({ gameCode: props.gameCode, content, custom })
-    return generation === roomGeneration && response.code === 'C2' && response.success
+    const accepted = generation === roomGeneration && response.code === 'C2' && response.success
+    if (accepted) emit('sent')
+    return accepted
   } catch {
     return false
   } finally {

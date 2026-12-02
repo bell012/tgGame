@@ -135,8 +135,7 @@
                 <i
                   class="grid size-[20px] place-items-center rounded-full text-[14px] not-italic text-white"
                   :style="{ background: entry.color }"
-                  >{{ entry.label }}</i
-                >{{ entry.count }}
+                  >{{ entry.label }}</i>{{ entry.count }}
               </span>
             </div>
             <div class="flex items-center">
@@ -393,6 +392,7 @@
           <HashGameChat
             v-if="chatVisible"
             :messages="props.page.chatMessages.value"
+            :scroll-request="chatScrollRequest"
             variant="pc"
             class="mx-[6px]"
           />
@@ -401,6 +401,7 @@
           :game-code="selectedHashGameCode"
           :config="props.page.chatConfig.value"
           :error-message="props.page.chatConfigError.value"
+          @sent="chatScrollRequest++"
         />
       </aside>
     </div>
@@ -497,6 +498,7 @@ import HashGameRules from './rules.vue'
 
 // PC 视图只保留聊天输入草稿；周期、路单、投注和开关都读写 index.ts 共享状态。
 const props = defineProps<{ page: HashGamePageState }>()
+const chatScrollRequest = ref(0)
 const {
   t,
   hashGames,

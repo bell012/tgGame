@@ -444,6 +444,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const sendMockChatMessage = chat.acceptMockChatMessage
   const chatConfig = ref<HashChatConfig | null>(null)
   const chatConfigError = ref('')
+  const chatConfigLoading = ref(false)
   let chatConfigRequestId = 0
 
   /** 按当前游戏读取真实聊天配置及本人投注展示方式。 */
@@ -456,6 +457,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
       chat.betBroadcastMode.value = 'INDIVIDUAL'
     }
     chatConfigError.value = ''
+    chatConfigLoading.value = Boolean(code && currencyCode)
     if (!code || !currencyCode) return
     try {
       const response = await queryHashChatConfig(code, currencyCode)
@@ -499,6 +501,8 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
           (value): value is string => typeof value === 'string' && !!value.trim()
         ) || t('common.requestError')
       globalShowToast({ message: chatConfigError.value, type: 'fail' })
+    } finally {
+      if (requestId === chatConfigRequestId) chatConfigLoading.value = false
     }
   }
 
@@ -1107,6 +1111,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     chatMessages,
     chatConfig,
     chatConfigError,
+    chatConfigLoading,
     refreshChatConfig,
     sendMockChatMessage,
     currentSettlement,

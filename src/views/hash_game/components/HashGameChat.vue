@@ -2,6 +2,7 @@
   <!-- 游戏聊天室容器：只负责展示和滚动，不建立连接或请求接口。 -->
   <GameChatList
     :messages="messages"
+    :scroll-request="scrollRequest"
     :class="
       variant === 'pc'
         ? 'text-[14px] [&>div]:!top-1 [&>div>div]:!gap-[10px] [&>div>div]:!pt-0'
@@ -268,6 +269,7 @@ const props = defineProps<{
   sumParityOnly?: boolean
   luckyOnly?: boolean
   variant?: 'pc' | 'h5'
+  scrollRequest?: number
 }>()
 const { t } = useI18n()
 const themeStore = useThemeStore()

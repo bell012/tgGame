@@ -9,7 +9,7 @@
       >
         <!-- 弹窗主体。 -->
         <section
-          class="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-bg-1 pt-[20px] pb-[40px] font-inter"
+          class="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-bg-1 pt-[20px] pb-[0px] font-inter"
           role="dialog"
           aria-modal="true"
           :aria-label="t('hashGame.chatSendMessage')"
@@ -57,7 +57,19 @@
               {{ t('hashGame.chatCommonExpressions') }}
             </p>
 
-            <div class="mt-[10px] flex max-h-[140px] flex-wrap gap-[10px] overflow-y-auto">
+            <div
+              v-if="loading && !config"
+              class="mt-[10px] flex flex-wrap gap-[10px]"
+              aria-hidden="true"
+            >
+              <span
+                v-for="width in [96, 124, 84, 110]"
+                :key="width"
+                class="h-[32px] animate-pulse rounded-full bg-bg-3"
+                :style="{ width: `${width}px` }"
+              />
+            </div>
+            <div v-else class="mt-[10px] flex max-h-[140px] flex-wrap gap-[10px] overflow-y-auto">
               <button
                 v-for="phrase in config?.phrases ?? []"
                 :key="phrase"
@@ -73,7 +85,15 @@
 
           <!-- 解锁后输入消息。 -->
           <div
-            v-if="errorMessage"
+            v-if="loading && !config"
+            class="mt-[24px] flex shrink-0 gap-[9px] px-[12px] py-[11px]"
+            aria-hidden="true"
+          >
+            <span class="h-[42px] min-w-0 flex-1 animate-pulse rounded-[10px] bg-bg-3" />
+            <span class="h-[42px] w-[70px] animate-pulse rounded-[10px] bg-bg-3" />
+          </div>
+          <div
+            v-else-if="errorMessage"
             class="mx-[12px] mt-[24px] flex shrink-0 items-center gap-[12px] rounded-[10px] border border-dashed border-bg-3 px-[12px] py-[10px] text-[12px] text-text-2"
           >
             <p class="m-0 min-w-0 flex-1">{{ errorMessage }}</p>
@@ -151,13 +171,14 @@
 import lockIcon from '@/static/svg/hash_game/chat/lock.svg?url'
 import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
 import { globalShowToast } from '@/utils/toast'
-import { useI18n } from 'vue-i18n'
 import { nextTick, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { HashChatConfig } from '../chat/config'
 
 const props = defineProps<{
   visible: boolean
   config: HashChatConfig | null
+  loading: boolean
   errorMessage: string
   busy: boolean
 }>()
@@ -337,7 +358,7 @@ function showConfigError() {
 }
 
 .hash-chat-bottom-safe {
-  height: calc(1px + env(safe-area-inset-bottom, 0px));
+  height: calc(10px + env(safe-area-inset-bottom, 0px));
 }
 
 .hash-chat-bottom-safe--android-web {
@@ -345,7 +366,7 @@ function showConfigError() {
 }
 
 .hash-chat-bottom-safe--ios-bookmark {
-  height: calc(10px + env(safe-area-inset-bottom, 0px));
+  height: calc(1px + env(safe-area-inset-bottom, 0px));
 }
 
 /* 表情容器只允许横向滚动。 */

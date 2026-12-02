@@ -26,7 +26,7 @@
 import type { GameChatItem } from '@/composables/useGameChatFeed'
 import { nextTick, onMounted, ref, watch } from 'vue'
 
-const props = defineProps<{ messages: T[] }>()
+const props = defineProps<{ messages: T[]; scrollRequest?: number }>()
 defineSlots<{
   default(props: { message: T }): unknown
   overlay(props: { scrollToBottom: () => void; scrolledFromTop: boolean }): unknown
@@ -81,4 +81,12 @@ watch(
   }
 )
 onMounted(initializeScroll)
+watch(
+  () => props.scrollRequest,
+  async (next, previous) => {
+    if (!next || next === previous) return
+    await nextTick()
+    scrollToBottom()
+  }
+)
 </script>
