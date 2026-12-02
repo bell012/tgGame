@@ -1,42 +1,96 @@
 <template>
   <div class="flex flex-col" :class="isDesktop ? 'gap-4' : 'gap-5'">
     <section class="bg-bg-2" :class="isDesktop ? 'rounded-[20px] px-5 py-4' : 'rounded-[10px] p-3'">
-      <div :class="isDesktop ? 'flex items-center gap-4' : 'flex flex-col gap-5'">
-        <div v-if="isDesktop" class="flex min-w-0 flex-1 items-center gap-2">
-          <span class="text-sm text-text-1">{{
-            $t('activityPromotions.detail.pendingReward')
-          }}</span>
-          <span class="text-[28px] font-[700] leading-none text-theme-primary">
-            {{ pendingAmountText }}
-          </span>
-          <span v-if="summary.currency" class="text-sm text-text-1">
-            ({{ summary.currency }})
-          </span>
-        </div>
-        <div v-else class="flex min-w-0 items-center gap-0.5 whitespace-nowrap leading-[1.2]">
-          <span class="text-[13px] text-text-1">{{
-            $t('activityPromotions.detail.pendingReward')
-          }}</span>
-          <span class="flex items-center gap-[3px]">
-            <span class="text-xl font-[600] text-theme-primary">{{ pendingAmountText }}</span>
-            <span v-if="summary.currency" class="text-xs text-text-1">
+      <div :class="isDesktop ? 'flex items-center gap-4' : 'flex flex-col gap-3'">
+        <div
+          class="min-w-0"
+          :class="
+            isDesktop
+              ? 'flex flex-1 items-center gap-2'
+              : isSingleDeposit
+                ? 'flex items-center justify-between gap-2'
+                : ''
+          "
+        >
+          <div v-if="isDesktop" class="flex min-w-0 flex-1 items-center gap-2">
+            <span class="text-sm text-text-1">{{
+              $t('activityPromotions.detail.pendingReward')
+            }}</span>
+            <span class="text-[28px] font-[700] leading-none text-theme-primary">
+              {{ pendingAmountText }}
+            </span>
+            <span v-if="summary.currency" class="text-sm text-text-1">
               ({{ summary.currency }})
             </span>
-          </span>
+          </div>
+          <div
+            v-else-if="isSingleDeposit || isCumulativeDeposit"
+            class="flex min-w-0 items-center gap-0.5 whitespace-nowrap leading-[1.2]"
+          >
+            <span class="text-[13px] text-text-1">{{
+              $t('activityPromotions.detail.pendingReward')
+            }}</span>
+            <span class="text-[15px] font-[700] text-theme-primary">{{ pendingAmountText }}</span>
+            <span v-if="summary.currency" class="text-[13px] text-text-1">
+              ({{ summary.currency }})
+            </span>
+          </div>
+          <div v-else class="flex min-w-0 items-center gap-0.5 whitespace-nowrap leading-[1.2]">
+            <span class="text-[13px] text-text-1">{{
+              $t('activityPromotions.detail.pendingReward')
+            }}</span>
+            <span class="flex items-center gap-[3px]">
+              <span class="text-xl font-[600] text-theme-primary">{{ pendingAmountText }}</span>
+              <span v-if="summary.currency" class="text-xs text-text-1">
+                ({{ summary.currency }})
+              </span>
+            </span>
+          </div>
+          <p
+            v-if="isSingleDeposit && !isDesktop"
+            class="shrink-0 whitespace-nowrap text-[13px] leading-[1.2] text-text-1"
+          >
+            {{ $t('activityPromotions.detail.currentRoundLabel')
+            }}<span class="font-[700] text-theme-primary">{{ summary.currentRound }}</span
+            ><span class="text-text-2">/{{ summary.totalRounds }}</span>
+          </p>
         </div>
-        <p v-if="kind === 'singleDeposit'" class="shrink-0 text-sm text-text-1">
-          {{
-            $t('activityPromotions.detail.currentRound', {
-              current: summary.currentRound,
-              total: summary.totalRounds
-            })
-          }}
+        <p
+          v-if="isSingleDeposit && isDesktop"
+          class="shrink-0 whitespace-nowrap text-sm text-text-1"
+        >
+          {{ $t('activityPromotions.detail.currentRoundLabel')
+          }}<span class="font-[700] text-theme-primary">{{ summary.currentRound }}</span
+          ><span>/{{ summary.totalRounds }}</span>
         </p>
+        <div v-if="isCumulativeDeposit && !isDesktop" class="flex items-stretch rounded-lg bg-bg-3">
+          <div class="flex flex-1 flex-col items-center justify-center gap-1 py-3">
+            <span class="text-lg font-[700] leading-none text-text-1">{{
+              summary.unclaimedCount
+            }}</span>
+            <span class="text-xs text-text-2">{{
+              $t('activityPromotions.detail.unclaimedCount')
+            }}</span>
+          </div>
+          <div class="my-3 w-px shrink-0 bg-opacity-10" />
+          <div class="flex flex-1 flex-col items-center justify-center gap-1 py-3">
+            <span class="text-lg font-[700] leading-none text-text-1">{{
+              depositedAmountText
+            }}</span>
+            <span class="text-xs text-text-2">{{
+              $t('activityPromotions.detail.depositedAmount')
+            }}</span>
+          </div>
+        </div>
         <button
           type="button"
           class="shrink-0 rounded-lg px-8 font-[700] text-text-4 disabled:cursor-not-allowed"
           :class="[
-            isDesktop ? 'h-12 min-w-[168px] text-base' : 'h-10 w-full text-sm',
+            isDesktop
+              ? 'h-12 min-w-[168px] text-base'
+              : isSingleDeposit || isCumulativeDeposit
+                ? 'h-11 w-full text-sm'
+                : 'h-10 w-full text-sm',
             canClaim ? 'bg-theme-primary' : 'bg-theme-2'
           ]"
           :disabled="!canClaim"
@@ -46,7 +100,7 @@
         </button>
       </div>
 
-      <div v-if="kind === 'cumulativeDeposit'" class="mt-3 grid grid-cols-2 gap-3">
+      <div v-if="isCumulativeDeposit && isDesktop" class="mt-3 grid grid-cols-2 gap-3">
         <div class="flex items-center justify-between rounded-lg bg-bg-3 px-4 py-3 text-sm">
           <span class="text-text-2">{{ $t('activityPromotions.detail.unclaimedCount') }}</span>
           <span class="font-[700] text-text-1">{{ summary.unclaimedCount }}</span>
@@ -190,6 +244,8 @@ const claimCurrency = ref(getCurrentCurrency())
 const claimed = ref(false)
 
 const isRateReward = computed(() => props.summary.activityType === 0)
+const isSingleDeposit = computed(() => props.kind === 'singleDeposit')
+const isCumulativeDeposit = computed(() => props.kind === 'cumulativeDeposit')
 const headCellClass = computed(() =>
   props.isDesktop ? 'h-11 px-2 font-[700]' : 'h-[35px] px-1 font-[400]'
 )

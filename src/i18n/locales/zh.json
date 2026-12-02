@@ -2152,6 +2152,7 @@
       "pendingReward": "奖励待领取：",
       "claimNow": "立即领取",
       "currentRound": "目前场次：{current}/{total}",
+      "currentRoundLabel": "目前场次：",
       "unclaimedCount": "未领取数量",
       "depositedAmount": "已充值金额",
       "depositAmount": "充值金额",

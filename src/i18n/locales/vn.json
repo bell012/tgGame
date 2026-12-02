@@ -2158,6 +2158,7 @@
       "pendingReward": "Thưởng chờ nhận:",
       "claimNow": "Nhận ngay",
       "currentRound": "Lượt hiện tại: {current}/{total}",
+      "currentRoundLabel": "Lượt hiện tại: ",
       "unclaimedCount": "Chưa nhận",
       "depositedAmount": "Đã nạp",
       "depositAmount": "Số tiền nạp",
