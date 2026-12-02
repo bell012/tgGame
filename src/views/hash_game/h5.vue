@@ -434,95 +434,95 @@
             </button>
           </div>
         </div>
-        <!-- 投注区 -->
-        <footer
-          class="-mx-3 shrink-0 rounded-t-[13px] bg-bg-2 px-[12px] pt-[11px] pb-[calc(24px+env(safe-area-inset-bottom,0px))]"
-        >
-          <div class="flex items-center gap-[20px]">
-            <button
-              type="button"
-              class="relative flex size-[35px] shrink-0 items-center justify-center rounded-full bg-bg-3 brightness-[0.7]"
-              :aria-label="t('hashGame.editChips')"
-              @click="openChipEditor"
-            >
-              <img :src="chipEditorImage" alt="" class="size-full object-contain" />
-              <span
-                class="absolute inset-0 grid place-items-center pt-[1px] text-[9px] font-bold text-[#eee]"
-                >{{ t('hashGame.edit') }}</span
-              >
-            </button>
-            <div
-              ref="chipTrackRef"
-              class="scrollbar-none flex h-[45px] min-w-0 flex-1 select-none items-center gap-[13px] overflow-x-auto overscroll-x-contain"
-              role="group"
-              :aria-label="t('hashGame.editChips')"
-            >
-              <button
-                v-for="chip in chipOptions"
-                :key="chip.id"
-                :data-chip-value="chip.value"
-                data-scroll-center
-                type="button"
-                class="relative size-[35px] shrink-0 brightness-[0.7] transition-[filter] duration-[180ms] aria-pressed:brightness-100 motion-reduce:transition-none"
-                :aria-label="String(chip.value)"
-                :aria-pressed="selectedChip === chip.value"
-                @click="chooseChip(chip.id)"
-              >
-                <ChipFace :color="chip.color" :value="chip.value" class="size-full text-[14px]" />
-              </button>
-            </div>
-          </div>
-          <div class="mt-[7px] flex items-center justify-between">
-            <button
-              type="button"
-              class="flex h-[34px] shrink-0 items-center justify-center rounded-[8px] px-[9px] bg-bg-3 mr-[10px]"
-              :aria-label="t('hashGame.chat')"
-              :aria-pressed="chatVisible"
-              @click="openChatComposer"
-            >
-              <ChatIcon class="w-[16px] h-[16px] text-icon-2" />
-            </button>
-            <div class="flex w-full items-center gap-[7px]">
-              <button
-                type="button"
-                class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
-                :disabled="!canCancelBet"
-                @click="cancelBet"
-              >
-                <CancelIcon class="size-[14px] text-icon-2" />{{ t('hashGame.cancel') }}
-              </button>
-              <button
-                type="button"
-                class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
-                :disabled="!canRepeatBet"
-                @click="repeatBets"
-              >
-                <RepeatIcon class="size-[14px] text-icon-2" />{{ t('hashGame.repeat') }}
-              </button>
-              <button
-                v-if="!quickBetEnabled"
-                type="button"
-                :disabled="!canConfirmBet"
-                class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
-                @click="confirmBets"
-              >
-                <ConfirmIcon class="size-[14px] text-icon-2" />{{ t('hashGame.confirmBet') }}
-              </button>
-            </div>
-            <button
-              type="button"
-              ref="quickBetTriggerRef"
-              class="flex h-[34px] shrink-0 items-center justify-center rounded-[8px] px-[9px] bg-bg-3 ml-[10px]"
-              :aria-label="t('hashGame.quickBet')"
-              :aria-expanded="quickBetPopupOpen"
-              aria-controls="hash-game-quick-bet-popup"
-              @click.stop="toggleQuickBetPopup"
-            >
-              <SettingsIcon class="size-[16px] text-icon-2" />
-            </button>
-          </div>
-        </footer>
       </main>
+      <!-- 投注区 -->
+      <footer
+        class="shrink-0 rounded-t-[13px] bg-bg-2 px-[12px] pt-[11px] pb-[calc(12px+env(safe-area-inset-bottom,0px))]"
+      >
+        <div class="flex items-center gap-[20px]">
+          <button
+            type="button"
+            class="relative flex size-[35px] shrink-0 items-center justify-center rounded-full bg-bg-3 brightness-[0.7]"
+            :aria-label="t('hashGame.editChips')"
+            @click="openChipEditor"
+          >
+            <img :src="chipEditorImage" alt="" class="size-full object-contain" />
+            <span
+              class="absolute inset-0 grid place-items-center pt-[1px] text-[9px] font-bold text-[#eee]"
+              >{{ t('hashGame.edit') }}</span
+            >
+          </button>
+          <div
+            ref="chipTrackRef"
+            class="scrollbar-none flex h-[45px] min-w-0 flex-1 select-none items-center gap-[13px] overflow-x-auto overscroll-x-contain"
+            role="group"
+            :aria-label="t('hashGame.editChips')"
+          >
+            <button
+              v-for="chip in chipOptions"
+              :key="chip.id"
+              :data-chip-value="chip.value"
+              data-scroll-center
+              type="button"
+              class="relative size-[35px] shrink-0 brightness-[0.7] transition-[filter] duration-[180ms] aria-pressed:brightness-100 motion-reduce:transition-none"
+              :aria-label="String(chip.value)"
+              :aria-pressed="selectedChip === chip.value"
+              @click="chooseChip(chip.id)"
+            >
+              <ChipFace :color="chip.color" :value="chip.value" class="size-full text-[14px]" />
+            </button>
+          </div>
+        </div>
+        <div class="mt-[7px] flex items-center justify-between">
+          <button
+            type="button"
+            class="flex h-[34px] shrink-0 items-center justify-center rounded-[8px] px-[9px] bg-bg-3 mr-[10px]"
+            :aria-label="t('hashGame.chat')"
+            :aria-pressed="chatVisible"
+            @click="openChatComposer"
+          >
+            <ChatIcon class="w-[16px] h-[16px] text-icon-2" />
+          </button>
+          <div class="flex w-full items-center gap-[7px]">
+            <button
+              type="button"
+              class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
+              :disabled="!canCancelBet"
+              @click="cancelBet"
+            >
+              <CancelIcon class="size-[14px] text-icon-2" />{{ t('hashGame.cancel') }}
+            </button>
+            <button
+              type="button"
+              class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
+              :disabled="!canRepeatBet"
+              @click="repeatBets"
+            >
+              <RepeatIcon class="size-[14px] text-icon-2" />{{ t('hashGame.repeat') }}
+            </button>
+            <button
+              v-if="!quickBetEnabled"
+              type="button"
+              :disabled="!canConfirmBet"
+              class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
+              @click="confirmBets"
+            >
+              <ConfirmIcon class="size-[14px] text-icon-2" />{{ t('hashGame.confirmBet') }}
+            </button>
+          </div>
+          <button
+            type="button"
+            ref="quickBetTriggerRef"
+            class="flex h-[34px] shrink-0 items-center justify-center rounded-[8px] px-[9px] bg-bg-3 ml-[10px]"
+            :aria-label="t('hashGame.quickBet')"
+            :aria-expanded="quickBetPopupOpen"
+            aria-controls="hash-game-quick-bet-popup"
+            @click.stop="toggleQuickBetPopup"
+          >
+            <SettingsIcon class="size-[16px] text-icon-2" />
+          </button>
+        </div>
+      </footer>
     </div>
 
     <!-- 快捷投注弹窗 -->
