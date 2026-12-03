@@ -6,6 +6,8 @@
       ref="topNavRef"
       :sidebar-collapsed="isSidebarCollapsed"
       :style="topNavStyle"
+      :class="{ 'invisible [&_*]:!invisible': isMainAreaCovered }"
+      :inert="isMainAreaCovered"
       @toggle-sidebar="toggleSidebar"
       @notification-click="handleNotificationClick"
       @return-home="handleReturnHome"
@@ -24,7 +26,11 @@
     <main
       ref="mainContentRef"
       class="main-layout-content flex-1 overflow-y-auto bg-bg-1 sm:bg-bg-1"
-      :class="{ 'transition-all duration-300 ease-in-out': !isMobile }"
+      :class="{
+        'transition-all duration-300 ease-in-out': !isMobile,
+        'invisible [&_*]:!invisible': isMainAreaCovered
+      }"
+      :inert="isMainAreaCovered"
       :style="mainStyle"
     >
       <!-- 主内容容器 -->
@@ -45,7 +51,7 @@
                 :css="isBottomTabTransition"
                 @after-enter="finishBottomTabTransition"
               >
-                <KeepAlive :key="mobileCacheScope" :max="8">
+                <KeepAlive :key="layoutCacheScope" :max="8">
                   <component
                     :is="Component"
                     v-if="shouldCacheMobileRoute(viewRoute)"
@@ -66,7 +72,7 @@
               </Transition>
             </template>
             <template v-else>
-              <KeepAlive>
+              <KeepAlive :key="layoutCacheScope">
                 <component
                   :is="Component"
                   v-if="viewRoute.meta?.keepAlive"
@@ -131,7 +137,8 @@
           :name="item.transition"
           :css="item.animate"
           :appear="item.animate && item.transition === 'page-scale'"
-          @before-enter="setPageScaleTransform($event, item.gameCard?.bounds)"
+          @before-enter="prepareDrawerEnter($event, item)"
+          @after-enter="finishDrawerEnter(item)"
           @before-leave="setPageScaleTransform($event, getReturnCardBounds(item.gameCard))"
           @after-leave="removeClosedDrawer(item.path)"
         >
@@ -139,6 +146,8 @@
             v-if="item.showDrawer"
             data-route-drawer
             class="fixed inset-0 overflow-hidden bg-bg-1"
+            :class="{ 'invisible [&_*]:!invisible': index < coveringDrawerIndex }"
+            :inert="index < coveringDrawerIndex"
             :style="{ zIndex: 99 + index }"
           >
             <router-view :route="item.route" :key="item.path" />
@@ -197,6 +206,7 @@ import {
   ref,
   shallowRef,
   watch,
+  type WatchCallback,
   type Component as VueComponent
 } from 'vue'
 import {
@@ -204,6 +214,8 @@ import {
   NavigationFailureType,
   useRoute,
   useRouter,
+  type NavigationGuard,
+  type NavigationHookAfter,
   type RouteLocationNormalizedLoaded
 } from 'vue-router'
 import BottomTabBar from './BottomTabBar.vue'
@@ -213,97 +225,13 @@ import { CheckInPopup, useCheckInAutoPopup } from '@/views/activity/check-in'
 import { RedPacketPanel } from '@/views/activity/red-packet'
 import { globalTicketToastState } from '@/views/activity/ticket/shell/ticketToast'
 
-const layoutStore = useLayoutStore()
-const { isSidebarCollapsed } = storeToRefs(layoutStore)
-const redPacketPanelStore = useRedPacketPanelStore()
-const { visible: redPacketPanelVisible } = storeToRefs(redPacketPanelStore)
-const redPacketPanelStyle = computed(() => ({
-  height: `min(780px, calc(100vh - ${layoutStore.TOPNAV_HEIGHT}px - 32px))`
-}))
-const promotionsStore = usePromotionsStore()
-const checkInModalStore = useCheckInModalStore()
-const userStore = useUserStore()
-const mobileCacheScope = computed(() =>
-  userStore.userInfo?.traceId
-    ? `${userStore.userInfo.traceId}:${userStore.userInfo.tradeToken ?? ''}`
-    : 'guest'
-)
-const { visible: checkInVisible } = storeToRefs(checkInModalStore)
-const topNavRef = ref<InstanceType<typeof TopNav> | null>(null)
-const mainContentRef = ref<HTMLElement | null>(null)
-const sidebarRef = ref<InstanceType<typeof Sidebar> | null>(null)
-const showNotificationPanel = ref(false)
-const activeNotificationDetail = ref<NotificationPanelDetail | null>(null)
-const isMobile = useIsMobile()
-const lastResolvedDeviceMode = ref<boolean | null>(null)
-const hasViewportModeInitialized = ref(false)
-
-const route = useRoute()
-const router = useRouter()
-const scrollMainArea = (mainTop = 0, windowTop = 0) => {
-  mainContentRef.value?.scrollTo({ top: mainTop, behavior: 'instant' })
-  window.scrollTo({ top: windowTop, behavior: 'instant' })
-}
-let returnHomePath: string | null = null
-const handleReturnHome = (path: string) => {
-  if (path === route.fullPath) {
-    scrollMainArea()
-    return
-  }
-  returnHomePath = path
-}
-const isBottomTabTransition = ref(false)
-const removeBottomTabTransitionGuard = router.beforeEach((to, from) => {
-  const fromRoute = from as RouteLocationNormalizedLoaded
-  const toRoute = to as RouteLocationNormalizedLoaded
-  isBottomTabTransition.value =
-    isMobile.value &&
-    to.fullPath !== returnHomePath &&
-    (isBottomTabRoute(fromRoute) || isMobileMenuRoute(fromRoute)) &&
-    (isBottomTabRoute(toRoute) || isMobileMenuRoute(toRoute)) &&
-    getBottomTabIndex(fromRoute) !== getBottomTabIndex(toRoute) &&
-    fromRoute.meta?.slideTransition !== true &&
-    toRoute.meta?.slideTransition !== true
-})
-const removeBottomTabTransitionAfterEach = router.afterEach((to, _from, failure) => {
-  if (isNavigationFailure(failure, NavigationFailureType.cancelled)) return
-  if (failure) isBottomTabTransition.value = false
-  if (!failure && to.fullPath === returnHomePath) {
-    mobileScrollPositions.delete(getMainRouteViewKey(to as RouteLocationNormalizedLoaded))
-    void nextTick(() => {
-      if (route.fullPath === to.fullPath) scrollMainArea()
-    })
-  }
-  returnHomePath = null
-})
-const finishBottomTabTransition = () => {
-  isBottomTabTransition.value = false
-}
-onBeforeUnmount(() => {
-  removeBottomTabTransitionGuard()
-  removeBottomTabTransitionAfterEach()
-})
-const consumeNativeHistoryTransition = useNativeHistoryTransition(
-  router,
-  () => isMobile.value && route.meta?.slideTransition === true
-)
-
-useCheckInAutoPopup()
-
-const redirectMobileOnlyRouteToHome = (localeParam?: string) => {
-  const targetLocale = getLocaleFromRouteParam(localeParam)
-  const targetHomePath = withLocalePrefix('/', targetLocale)
-
-  if (route.fullPath !== targetHomePath) {
-    void router.replace(targetHomePath)
-  }
-}
-
-// 滑动路由栈项的类型定义
+// 布局类型。
 interface SlideRouteItem {
   path: string
   route: RouteLocationNormalizedLoaded
+  // true 的栈顶是当前层，其下为被覆盖层；false 的项等待退场结束后移除。
   showDrawer: boolean
+  entered: boolean
   animate: boolean
   transition: 'drawer-slide' | 'page-scale'
   gameCard?: GameCardAnchor
@@ -319,37 +247,59 @@ interface NotificationPanelDetail {
   rowId: number
 }
 
+interface MobileRouteMeta {
+  hideBottomBar?: boolean
+  hideTopNav?: boolean
+  transition?: 'page-scale'
+}
+
+// 布局依赖与组件引用。
+const layoutStore = useLayoutStore()
+const { isSidebarCollapsed } = storeToRefs(layoutStore)
+const redPacketPanelStore = useRedPacketPanelStore()
+const { visible: redPacketPanelVisible } = storeToRefs(redPacketPanelStore)
+const promotionsStore = usePromotionsStore()
+const checkInModalStore = useCheckInModalStore()
+const userStore = useUserStore()
+const { visible: checkInVisible } = storeToRefs(checkInModalStore)
+
+const topNavRef = ref<InstanceType<typeof TopNav> | null>(null)
+const mainContentRef = ref<HTMLElement | null>(null)
+const sidebarRef = ref<InstanceType<typeof Sidebar> | null>(null)
+
+const isMobile = useIsMobile()
+const lastResolvedDeviceMode = ref<boolean | null>(null)
+const hasViewportModeInitialized = ref(false)
+const route = useRoute()
+const router = useRouter()
+
+// 路由展示：主区域、背景页和抽屉层。
 // 滑动路由栈
 const slideRouteStack = ref<SlideRouteItem[]>([])
 
-const getReturnCardBounds = (anchor?: GameCardAnchor) => {
-  if (!anchor || anchor.fromPath !== route.fullPath) return
-  const bounds = anchor.element.isConnected ? anchor.element.getBoundingClientRect() : undefined
-  return bounds?.width && bounds.height ? bounds : anchor.bounds
+// 入场完成后才隐藏下层；退场时 showDrawer 已关闭，先恢复目标层供动画展示。
+// 保留节点与文档占位，不改变缓存实例、内部滚动容器和页面高度。
+const coveringDrawerIndex = computed(() => {
+  if (!isMobile.value) return -1
+  for (let index = slideRouteStack.value.length - 1; index >= 0; index--) {
+    const item = slideRouteStack.value[index]
+    if (item.showDrawer && item.entered) return index
+  }
+  return -1
+})
+const isMainAreaCovered = computed(() => coveringDrawerIndex.value >= 0)
+
+const prepareDrawerEnter = (element: Element, item: SlideRouteItem) => {
+  item.entered = false
+  setPageScaleTransform(element, item.gameCard?.bounds)
 }
 
-// 以真实退场结束事件清理，仅删除仍处于关闭状态的项，快速返回时保留已重新打开的抽屉。
-const removeClosedDrawer = (path: string) => {
-  slideRouteStack.value = slideRouteStack.value.filter(
-    item => item.path !== path || item.showDrawer
-  )
+const finishDrawerEnter = (item: SlideRouteItem) => {
+  if (item.showDrawer && slideRouteStack.value.includes(item)) item.entered = true
 }
 
 // 主区域当前应该显示的根背景页
 const backgroundRouteSnapshot = shallowRef<RouteLocationNormalizedLoaded | null>(null)
-
-const BOTTOM_TAB_ROUTE_NAMES = ['Home', 'explore', 'casino', 'sports', 'chat-public']
-const getBottomTabIndex = (currentRoute: RouteLocationNormalizedLoaded) => {
-  const name = String(currentRoute.name || '').replace(/^Locale/, '')
-  return BOTTOM_TAB_ROUTE_NAMES.indexOf(name === 'casinoTabKey' ? 'casino' : name)
-}
-const isBottomTabRoute = (currentRoute: RouteLocationNormalizedLoaded) =>
-  getBottomTabIndex(currentRoute) >= 0
-const isMobileMenuRoute = (currentRoute: RouteLocationNormalizedLoaded) =>
-  String(currentRoute.name || '').replace(/^Locale/, '') === 'menu'
-
-const shouldCacheMobileRoute = (currentRoute: RouteLocationNormalizedLoaded) =>
-  isBottomTabRoute(currentRoute) || currentRoute.meta?.keepAlive === true
 
 const isGameListBackground = (currentRoute: RouteLocationNormalizedLoaded | null) => {
   const name = String(currentRoute?.name || '').replace(/^Locale/, '')
@@ -364,78 +314,68 @@ const getDrawerTransition = (currentRoute: RouteLocationNormalizedLoaded) => {
   return currentRoute.meta?.slideTransition === true ? 'drawer-slide' : undefined
 }
 
-const shouldRenderCurrentRouteInMain = (currentRoute: RouteLocationNormalizedLoaded) => {
-  if (!isMobile.value && currentRoute.meta?.desktopOverlay === true) {
-    return false
-  }
-
-  if (!getDrawerTransition(currentRoute)) {
-    return true
-  }
-
-  if (!isMobile.value) {
-    return true
-  }
-
-  return (
-    !backgroundRouteSnapshot.value ||
-    (backgroundRouteSnapshot.value.fullPath === currentRoute.fullPath &&
-      slideRouteStack.value.length === 0)
-  )
-}
-
-const shouldRenderBackgroundRouteInMain = (currentRoute: RouteLocationNormalizedLoaded) => {
-  if (!isMobile.value && currentRoute.meta?.desktopOverlay === true) {
-    return !!backgroundRouteSnapshot.value
-  }
-
-  return isMobile.value && !!getDrawerTransition(currentRoute) && !!backgroundRouteSnapshot.value
-}
-
 const mainAreaRoute = computed(() => {
-  const currentRoute = route
+  const backgroundRoute = backgroundRouteSnapshot.value
 
-  if (
-    shouldRenderBackgroundRouteInMain(currentRoute) &&
-    backgroundRouteSnapshot.value &&
-    !shouldRenderCurrentRouteInMain(currentRoute)
-  ) {
-    return backgroundRouteSnapshot.value
+  // PC 客服独立展示；其余 PC 页面直接使用当前路由。
+  if (!isMobile.value) {
+    return route.meta?.desktopOverlay === true ? backgroundRoute : route
   }
 
-  if (shouldRenderCurrentRouteInMain(currentRoute)) {
-    return currentRoute
+  if (!getDrawerTransition(route) || !backgroundRoute) {
+    return route
   }
 
-  return null
+  // 直达抽屉路由时仍在主区域显示，已有抽屉栈时保留背景实例。
+  if (backgroundRoute.fullPath === route.fullPath && slideRouteStack.value.length === 0) {
+    return route
+  }
+
+  return backgroundRoute
 })
 
 /** 判断当前路由是否应在 PC 端作为右侧客服面板展示。 */
 const isDesktopOverlayRoute = computed(() => !isMobile.value && route.meta?.desktopOverlay === true)
 
+// 页面实例与缓存规则。
+const layoutCacheScope = computed(() =>
+  userStore.userInfo?.traceId
+    ? `${userStore.userInfo.traceId}:${userStore.userInfo.tradeToken ?? ''}`
+    : 'guest'
+)
+
+const BOTTOM_TAB_ROUTE_NAMES = ['Home', 'explore', 'casino', 'sports', 'chat-public']
+
+const getBottomTabIndex = (currentRoute: RouteLocationNormalizedLoaded) => {
+  const name = String(currentRoute.name || '').replace(/^Locale/, '')
+  return BOTTOM_TAB_ROUTE_NAMES.indexOf(name === 'casinoTabKey' ? 'casino' : name)
+}
+
+const isBottomTabRoute = (currentRoute: RouteLocationNormalizedLoaded) =>
+  getBottomTabIndex(currentRoute) >= 0
+
+const isMobileMenuRoute = (currentRoute: RouteLocationNormalizedLoaded) =>
+  String(currentRoute.name || '').replace(/^Locale/, '') === 'menu'
+
+const shouldCacheMobileRoute = (currentRoute: RouteLocationNormalizedLoaded) =>
+  isBottomTabRoute(currentRoute) || currentRoute.meta?.keepAlive === true
+
 const getMainRouteViewKey = (currentRoute: RouteLocationNormalizedLoaded) => {
   const routeName = String(currentRoute.name || '')
+  const baseRouteName = routeName.replace(/^Locale/, '')
   const localeKey = String(currentRoute.params.locale || DEFAULT_LOCALE)
   const tabKey = String(currentRoute.params.tabKey || '')
 
   // 球种路由由体育首页监听切换，不因 URL 变化重建页面及轮询。
-  if (routeName === 'sports' || routeName === 'Localesports') {
+  if (baseRouteName === 'sports') {
     return `sports-${localeKey}`
   }
 
-  if (routeName === 'casino' || routeName === 'casinoTabKey') {
+  if (baseRouteName === 'casino' || baseRouteName === 'casinoTabKey') {
     return `casino-${localeKey}`
   }
 
-  if (routeName === 'Localecasino' || routeName === 'LocalecasinoTabKey') {
-    return `casino-${localeKey}`
-  }
-
-  if (routeName === 'gameList') {
-    return `gamelist-${localeKey}-${tabKey}`
-  }
-
-  if (routeName === 'LocalegameList') {
+  if (baseRouteName === 'gameList') {
     return `gamelist-${localeKey}-${tabKey}`
   }
 
@@ -447,32 +387,105 @@ const getMainRouteViewKey = (currentRoute: RouteLocationNormalizedLoaded) => {
   return currentRoute.fullPath
 }
 
+// 主区域滚动与底部 Tab 转场状态。
 // 缓存页面各自保留滚动位置，在 DOM 更新后、浏览器绘制前恢复，避免先露出错误位置再跳动。
 const mobileScrollPositions = new Map<string, { windowTop: number; mainTop: number }>()
-watch(
-  () => {
-    const currentRoute = mainAreaRoute.value
-    return isMobile.value && currentRoute ? getMainRouteViewKey(currentRoute) : ''
-  },
-  async (key, previousKey) => {
-    if (!key) return
-    if (previousKey) {
-      mobileScrollPositions.set(previousKey, {
-        windowTop: window.scrollY,
-        mainTop: mainContentRef.value?.scrollTop ?? 0
-      })
-    }
-    if (!mainAreaRoute.value || !isBottomTabRoute(mainAreaRoute.value)) return
+let scrollPositionScope = layoutCacheScope.value
 
-    await nextTick()
-    const position = mobileScrollPositions.get(key)
-    scrollMainArea(position?.mainTop, position?.windowTop)
-  },
-  { immediate: true }
-)
+const scrollMainArea = (mainTop = 0, windowTop = 0) => {
+  mainContentRef.value?.scrollTo({ top: mainTop, behavior: 'instant' })
+  window.scrollTo({ top: windowTop, behavior: 'instant' })
+}
+
+let returnHomePath: string | null = null
+let layoutDisposed = false
+
+const handleReturnHome = (path: string) => {
+  if (path === route.fullPath) {
+    scrollMainArea()
+    return
+  }
+  returnHomePath = path
+}
+
+const isBottomTabTransition = ref(false)
+
+const finishBottomTabTransition = () => {
+  isBottomTabTransition.value = false
+}
+
+const updateBottomTabTransition: NavigationGuard = (to, from) => {
+  const fromRoute = from as RouteLocationNormalizedLoaded
+  const toRoute = to as RouteLocationNormalizedLoaded
+  isBottomTabTransition.value =
+    isMobile.value &&
+    to.fullPath !== returnHomePath &&
+    (isBottomTabRoute(fromRoute) || isMobileMenuRoute(fromRoute)) &&
+    (isBottomTabRoute(toRoute) || isMobileMenuRoute(toRoute)) &&
+    getBottomTabIndex(fromRoute) !== getBottomTabIndex(toRoute) &&
+    fromRoute.meta?.slideTransition !== true &&
+    toRoute.meta?.slideTransition !== true
+}
+
+const finishBottomTabNavigation: NavigationHookAfter = (to, _from, failure) => {
+  if (isNavigationFailure(failure, NavigationFailureType.cancelled)) return
+  if (failure) isBottomTabTransition.value = false
+  if (!failure && to.fullPath === returnHomePath) {
+    mobileScrollPositions.delete(getMainRouteViewKey(to as RouteLocationNormalizedLoaded))
+    void nextTick(() => {
+      if (!layoutDisposed && route.fullPath === to.fullPath) scrollMainArea()
+    })
+  }
+  returnHomePath = null
+}
+
+const restoreMobilePageScroll: WatchCallback<string, string | undefined> = async (
+  key,
+  previousKey,
+  onCleanup
+) => {
+  let cancelled = false
+  onCleanup(() => {
+    cancelled = true
+  })
+  if (!key) return
+  const scope = layoutCacheScope.value
+  if (scrollPositionScope !== scope) {
+    mobileScrollPositions.clear()
+    scrollPositionScope = scope
+  } else if (previousKey) {
+    mobileScrollPositions.set(previousKey, {
+      windowTop: window.scrollY,
+      mainTop: mainContentRef.value?.scrollTop ?? 0
+    })
+  }
+  if (!mainAreaRoute.value || !isBottomTabRoute(mainAreaRoute.value)) return
+
+  await nextTick()
+  // 快速切页、切换设备模式或布局卸载后，不再执行上一页的滚动恢复。
+  if (cancelled || layoutDisposed || !isMobile.value || layoutCacheScope.value !== scope) return
+  const position = mobileScrollPositions.get(key)
+  scrollMainArea(position?.mainTop, position?.windowTop)
+}
+
+// 路由栈操作与设备切换。
+const getReturnCardBounds = (anchor?: GameCardAnchor) => {
+  if (!anchor || anchor.fromPath !== route.fullPath) return
+  const bounds = anchor.element.isConnected ? anchor.element.getBoundingClientRect() : undefined
+  return bounds?.width && bounds.height ? bounds : anchor.bounds
+}
+
+// 以真实退场结束事件清理，仅删除仍处于关闭状态的项，快速返回时保留已重新打开的抽屉。
+const removeClosedDrawer = (path: string) => {
+  slideRouteStack.value = slideRouteStack.value.filter(
+    item => item.path !== path || item.showDrawer
+  )
+}
+
 const resolveRouteSnapshot = (fullPath: string) => {
   return markRaw(router.resolve(fullPath) as RouteLocationNormalizedLoaded)
 }
+
 /** 预加载左侧背景页，避免首次直达客服页时将异步组件错误渲染为 Promise。 */
 const preloadRouteComponents = async (targetRoute: RouteLocationNormalizedLoaded) => {
   await Promise.all(
@@ -491,18 +504,45 @@ const preloadRouteComponents = async (targetRoute: RouteLocationNormalizedLoaded
   )
 }
 
-// PC/H5 视口模式切换时回到首页，并清理只属于当前布局的临时状态；登录态保持不变。
-const redirectViewportModeChangeToHome = (localeParam?: string) => {
+const redirectMobileOnlyRouteToHome = async (localeParam?: string) => {
   const targetLocale = getLocaleFromRouteParam(localeParam)
   const targetHomePath = withLocalePrefix('/', targetLocale)
 
-  showNotificationPanel.value = false
-  activeNotificationDetail.value = null
-  slideRouteStack.value = []
-  backgroundRouteSnapshot.value = resolveRouteSnapshot(targetHomePath)
-
   if (route.fullPath !== targetHomePath) {
-    void router.replace(targetHomePath)
+    try {
+      await router.replace(targetHomePath)
+    } catch {
+      // 路由异常由 router.onError 处理，保留当前页面。
+    }
+  }
+}
+
+// PC/H5 视口模式切换时回到首页，并清理只属于当前布局的临时状态；登录态保持不变。
+let viewportRedirectId = 0
+const redirectViewportModeChangeToHome = async (localeParam?: string) => {
+  const redirectId = ++viewportRedirectId
+  const mobile = isMobile.value
+  const targetLocale = getLocaleFromRouteParam(localeParam)
+  const targetHomePath = withLocalePrefix('/', targetLocale)
+
+  try {
+    if (route.fullPath !== targetHomePath) {
+      const failure = await router.replace(targetHomePath)
+      if (failure) return
+    }
+    if (
+      layoutDisposed ||
+      redirectId !== viewportRedirectId ||
+      isMobile.value !== mobile ||
+      route.fullPath !== targetHomePath
+    )
+      return
+
+    handleNotificationPanelClose()
+    slideRouteStack.value = []
+    backgroundRouteSnapshot.value = resolveRouteSnapshot(targetHomePath)
+  } catch {
+    // 导航未成功时不提前清空抽屉和背景；异常仍由路由器统一处理。
   }
 }
 
@@ -525,183 +565,164 @@ const isLocaleOnlyRouteChange = (
   )
 }
 
-watch(
-  () => ({
-    fullPath: route.fullPath,
-    isMobileDevice: isMobile.value,
-    localeParam: route.params.locale as string | undefined,
-    mobileOnly: route.meta?.mobileOnly === true
-  }),
-  ({ isMobileDevice, localeParam, mobileOnly }) => {
-    if (!isMobileDevice && mobileOnly) {
-      redirectMobileOnlyRouteToHome(localeParam)
-    }
-  },
-  { immediate: true }
-)
+// 抽屉栈操作只处理路由实例和动画，不在这里隐藏背景或接管页面滚动。
+const closeDrawersFrom = (index: number, animate: boolean) => {
+  for (const item of slideRouteStack.value.slice(index)) {
+    item.animate = animate
+    item.showDrawer = false
+  }
+}
 
-// 控制滑动动画
-watch(
-  () => ({ fullPath: route.fullPath, isMobileDevice: isMobile.value }),
-  async ({ fullPath, isMobileDevice }, previousValue) => {
-    const newPath = String(fullPath)
-    // iOS 右滑已由浏览器完成动画，此次仅同步抽屉栈；按钮返回仍播放 CSS 动画。
-    const animateDrawer = !consumeNativeHistoryTransition(newPath)
-    const currentRouteSnapshot = resolveRouteSnapshot(newPath)
-    const previousRouteSnapshot = previousValue?.fullPath
-      ? resolveRouteSnapshot(String(previousValue.fullPath))
-      : null
-    const transition = getDrawerTransition(currentRouteSnapshot)
+const ensureDesktopOverlayBackground = async (
+  currentRoute: RouteLocationNormalizedLoaded,
+  isCurrent: () => boolean
+) => {
+  if (
+    backgroundRouteSnapshot.value &&
+    backgroundRouteSnapshot.value.fullPath !== currentRoute.fullPath
+  ) {
+    return
+  }
 
-    // PC 打开客服时保留进入前页面；直接访问客服页时在左侧显示首页。
-    if (!isMobileDevice && currentRouteSnapshot.meta?.desktopOverlay === true) {
-      if (
-        !backgroundRouteSnapshot.value ||
-        backgroundRouteSnapshot.value.fullPath === currentRouteSnapshot.fullPath
-      ) {
-        const locale = getLocaleFromRouteParam(
-          currentRouteSnapshot.params.locale as string | undefined
-        )
-        const fallbackRoute = resolveRouteSnapshot(withLocalePrefix('/', locale))
-        await preloadRouteComponents(fallbackRoute)
-        backgroundRouteSnapshot.value = fallbackRoute
+  const locale = getLocaleFromRouteParam(currentRoute.params.locale as string | undefined)
+  const fallbackRoute = resolveRouteSnapshot(withLocalePrefix('/', locale))
+  await preloadRouteComponents(fallbackRoute)
+  if (!isCurrent()) return
+  backgroundRouteSnapshot.value = fallbackRoute
+}
+
+const showMainRoute = (currentRoute: RouteLocationNormalizedLoaded, animate: boolean) => {
+  backgroundRouteSnapshot.value = currentRoute
+  if (!animate) {
+    // 原生返回直接移除过渡组件，不再播放一次退场动画。
+    slideRouteStack.value = []
+    return
+  }
+
+  for (const item of slideRouteStack.value) {
+    item.animate = item.transition !== 'page-scale' || isGameListBackground(currentRoute)
+    item.showDrawer = false
+  }
+}
+
+const updateLocaleRoute = (
+  previousRoute: RouteLocationNormalizedLoaded | null,
+  currentRoute: RouteLocationNormalizedLoaded
+) => {
+  const index = previousRoute
+    ? slideRouteStack.value.findIndex(item => item.path === previousRoute.fullPath)
+    : -1
+  if (index === -1) {
+    backgroundRouteSnapshot.value = currentRoute
+    return
+  }
+
+  const targetItem = slideRouteStack.value[index]
+  if (targetItem.path === currentRoute.fullPath) {
+    // 身份同步不替换栈项，入场结束回调仍需更新同一个对象。
+    targetItem.route = currentRoute
+    targetItem.showDrawer = true
+    return
+  }
+
+  slideRouteStack.value[index] = {
+    ...targetItem,
+    path: currentRoute.fullPath,
+    route: currentRoute,
+    showDrawer: true,
+    // 语言切换会重新挂载；仅 page-scale 的 appear 动画需要等待入场完成。
+    entered: targetItem.transition !== 'page-scale' || !targetItem.animate
+  }
+}
+
+const restoreNativeDrawer = (
+  currentRoute: RouteLocationNormalizedLoaded,
+  transition: SlideRouteItem['transition'],
+  existingIndex: number
+) => {
+  // 浏览器已展示目标页，直接还原栈，不再等待 nextTick 触发入场。
+  if (existingIndex === -1) {
+    slideRouteStack.value = [
+      {
+        path: currentRoute.fullPath,
+        route: currentRoute,
+        showDrawer: true,
+        entered: true,
+        animate: false,
+        transition
       }
-      return
-    }
+    ]
+    return
+  }
 
-    if (!transition || !isMobileDevice) {
-      backgroundRouteSnapshot.value = currentRouteSnapshot
+  const targetItem = slideRouteStack.value[existingIndex]
+  targetItem.route = currentRoute
+  targetItem.showDrawer = true
+  targetItem.entered = true
+  targetItem.animate = false
+  slideRouteStack.value = slideRouteStack.value.slice(0, existingIndex + 1)
+}
 
-      if (!animateDrawer) {
-        // 原生返回直接卸载整个过渡组件，避免旧抽屉节点再走一轮 leave。
-        slideRouteStack.value = []
-        return
-      }
+const openAnimatedDrawer = async (
+  currentRoute: RouteLocationNormalizedLoaded,
+  transition: SlideRouteItem['transition'],
+  existingIndex: number,
+  gameCard?: GameCardAnchor
+) => {
+  const path = currentRoute.fullPath
+  if (existingIndex !== -1) {
+    const targetItem = slideRouteStack.value[existingIndex]
+    targetItem.route = currentRoute
+    targetItem.animate = true
+    if (gameCard) targetItem.gameCard = gameCard
+    targetItem.showDrawer = true
+    closeDrawersFrom(existingIndex + 1, true)
+    return
+  }
 
-      if (slideRouteStack.value.length === 0) {
-        return
-      }
+  slideRouteStack.value.push({
+    path,
+    route: currentRoute,
+    showDrawer: false,
+    entered: false,
+    animate: true,
+    transition,
+    gameCard
+  })
 
-      for (const item of slideRouteStack.value) {
-        item.animate =
-          item.transition !== 'page-scale' || isGameListBackground(currentRouteSnapshot)
-        item.showDrawer = false
-      }
+  await nextTick()
 
-      return
-    }
+  const targetItem = slideRouteStack.value.find(item => item.path === path)
+  if (targetItem && route.fullPath === path && isMobile.value) {
+    targetItem.showDrawer = true
+  } else if (targetItem && !targetItem.showDrawer) {
+    // 尚未入场就被其他导航取代，不会触发 after-leave，需要直接清理。
+    removeClosedDrawer(path)
+  }
+}
 
-    if (isLocaleOnlyRouteChange(previousRouteSnapshot, currentRouteSnapshot)) {
-      const previousFullPath = previousRouteSnapshot?.fullPath
-      const currentSlideIndex = previousFullPath
-        ? slideRouteStack.value.findIndex(item => item.path === previousFullPath)
-        : -1
+// 导航显隐与布局尺寸。
+const isFullscreenRoute = computed(() => route.meta?.fullScreen === true)
 
-      if (currentSlideIndex !== -1) {
-        slideRouteStack.value[currentSlideIndex] = {
-          ...slideRouteStack.value[currentSlideIndex],
-          path: newPath,
-          route: currentRouteSnapshot,
-          showDrawer: true
-        }
-      } else {
-        backgroundRouteSnapshot.value = currentRouteSnapshot
-      }
+const hideBottomBar = computed(() => {
+  if (globalTicketToastState.visible && isMobile.value) {
+    return true
+  }
 
-      return
-    }
+  return (route.meta?.mobile as MobileRouteMeta | undefined)?.hideBottomBar && isMobile.value
+})
 
-    if (!backgroundRouteSnapshot.value) {
-      backgroundRouteSnapshot.value = currentRouteSnapshot
-      slideRouteStack.value = []
-      return
-    }
+const hideTopNav = computed(() => {
+  return (route.meta?.mobile as MobileRouteMeta | undefined)?.hideTopNav && isMobile.value
+})
 
-    if (backgroundRouteSnapshot.value.fullPath === newPath) {
-      if (!animateDrawer) {
-        slideRouteStack.value = []
-        return
-      }
+const showTopNav = computed(() => {
+  if (isFullscreenRoute.value) {
+    return false
+  }
 
-      if (slideRouteStack.value.length === 0) {
-        return
-      }
-
-      for (const item of slideRouteStack.value) {
-        item.animate = animateDrawer
-        item.showDrawer = false
-      }
-
-      return
-    }
-
-    const existingIndex = slideRouteStack.value.findIndex(item => item.path === newPath)
-
-    if (!animateDrawer) {
-      // 原生历史动画已经展示目标页：一次渲染内还原栈，直接移除其上的过渡组件。
-      // 目标不在当前栈时直接以打开状态挂载，不再先隐藏、nextTick 后再触发入场。
-      if (existingIndex === -1) {
-        slideRouteStack.value = [
-          {
-            path: newPath,
-            route: currentRouteSnapshot,
-            showDrawer: true,
-            animate: false,
-            transition
-          }
-        ]
-      } else {
-        const targetItem = slideRouteStack.value[existingIndex]
-        targetItem.route = currentRouteSnapshot
-        targetItem.showDrawer = true
-        targetItem.animate = false
-        slideRouteStack.value = slideRouteStack.value.slice(0, existingIndex + 1)
-      }
-      return
-    }
-
-    const gameCard =
-      transition === 'page-scale' && previousRouteSnapshot
-        ? takeGameCardAnchor(previousRouteSnapshot.fullPath, currentRouteSnapshot.params.rowId)
-        : undefined
-
-    if (existingIndex === -1) {
-      const newItem: SlideRouteItem = {
-        path: newPath,
-        route: currentRouteSnapshot,
-        showDrawer: false,
-        animate: animateDrawer,
-        transition,
-        gameCard
-      }
-
-      slideRouteStack.value.push(newItem)
-
-      await nextTick()
-
-      const targetItem = slideRouteStack.value.find(item => item.path === newPath)
-      if (targetItem && route.fullPath === newPath && isMobile.value) {
-        targetItem.showDrawer = true
-      } else if (targetItem && !targetItem.showDrawer) {
-        // 尚未显示就被新导航取代的项没有 after-leave，直接清理以免残留在栈中。
-        removeClosedDrawer(newPath)
-      }
-    } else {
-      slideRouteStack.value[existingIndex].route = currentRouteSnapshot
-      slideRouteStack.value[existingIndex].animate = animateDrawer
-      if (gameCard) slideRouteStack.value[existingIndex].gameCard = gameCard
-      slideRouteStack.value[existingIndex].showDrawer = true
-
-      const itemsToRemove = slideRouteStack.value.slice(existingIndex + 1)
-      for (const item of itemsToRemove) {
-        item.animate = animateDrawer
-        item.showDrawer = false
-      }
-    }
-  },
-  // 渲染前确定背景页与抽屉层，避免客服先在主区域挂载，再移到抽屉中挂载第二次。
-  { immediate: true, flush: 'pre' }
-)
+  return !hideTopNav.value || (isMobile.value && slideRouteStack.value.length > 0)
+})
 
 const mainStyle = computed(() => {
   if (isFullscreenRoute.value) {
@@ -736,11 +757,14 @@ const notificationPanelStyle = computed(() => ({
   height: `calc(100vh - ${layoutStore.TOPNAV_HEIGHT}px)`
 }))
 
-const toggleSidebar = () => {
-  if (sidebarRef.value) {
-    sidebarRef.value.toggleCollapse()
-  }
-}
+const redPacketPanelStyle = computed(() => ({
+  height: `min(780px, calc(100vh - ${layoutStore.TOPNAV_HEIGHT}px - 32px))`
+}))
+
+// 通知面板与导航事件转发。
+const showNotificationPanel = ref(false)
+
+const activeNotificationDetail = ref<NotificationPanelDetail | null>(null)
 
 // 处理顶部导航通知按钮点击。
 const handleNotificationClick = () => {
@@ -772,6 +796,12 @@ const handleNotificationPanelClose = () => {
   activeNotificationDetail.value = null
 }
 
+const toggleSidebar = () => {
+  if (sidebarRef.value) {
+    sidebarRef.value.toggleCollapse()
+  }
+}
+
 const handleCollapseChange = (collapsed: boolean) => {
   isSidebarCollapsed.value = collapsed
 }
@@ -782,13 +812,141 @@ const openLanguageModal = () => {
   }
 }
 
-interface MobileRouteMeta {
-  hideBottomBar?: boolean
-  hideTopNav?: boolean
-  transition?: 'page-scale'
+const clearIdentityLayoutState = () => {
+  mobileScrollPositions.clear()
+  returnHomePath = null
+  isBottomTabTransition.value = false
+  handleNotificationPanelClose()
+  // 当前页面继续处理登录状态变化；只丢弃上一个身份保留的下层页面。
+  slideRouteStack.value = slideRouteStack.value.filter(
+    item => item.showDrawer && item.path === route.fullPath
+  )
 }
 
-const isFullscreenRoute = computed(() => route.meta?.fullScreen === true)
+// 监听与生命周期：保持原有注册顺序。
+const removeBottomTabTransitionGuard = router.beforeEach(updateBottomTabTransition)
+const removeBottomTabTransitionAfterEach = router.afterEach(finishBottomTabNavigation)
+const removeNavigationErrorHandler = router.onError(() => {
+  isBottomTabTransition.value = false
+  returnHomePath = null
+})
+
+onBeforeUnmount(() => {
+  layoutDisposed = true
+  removeBottomTabTransitionGuard()
+  removeBottomTabTransitionAfterEach()
+  removeNavigationErrorHandler()
+})
+
+const consumeNativeHistoryTransition = useNativeHistoryTransition(
+  router,
+  () => isMobile.value && route.meta?.slideTransition === true
+)
+
+useCheckInAutoPopup()
+
+watch(layoutCacheScope, clearIdentityLayoutState)
+
+watch(
+  () => {
+    const currentRoute = mainAreaRoute.value
+    return isMobile.value && currentRoute ? getMainRouteViewKey(currentRoute) : ''
+  },
+  restoreMobilePageScroll,
+  { immediate: true }
+)
+
+watch(
+  () => ({
+    fullPath: route.fullPath,
+    isMobileDevice: isMobile.value,
+    localeParam: route.params.locale as string | undefined,
+    mobileOnly: route.meta?.mobileOnly === true
+  }),
+  ({ isMobileDevice, localeParam, mobileOnly }) => {
+    if (!isMobileDevice && mobileOnly) {
+      // 模式切换交给下面的统一跳转，避免同一目标发起两次导航。
+      if (hasViewportModeInitialized.value && lastResolvedDeviceMode.value !== isMobileDevice)
+        return
+      void redirectMobileOnlyRouteToHome(localeParam)
+    }
+  },
+  { immediate: true }
+)
+
+// 协调当前页面、背景页和抽屉栈，具体栈操作交给上方函数。
+watch(
+  () => ({
+    fullPath: route.fullPath,
+    isMobileDevice: isMobile.value,
+    cacheScope: layoutCacheScope.value
+  }),
+  async ({ fullPath, isMobileDevice }, previousValue, onCleanup) => {
+    let cancelled = false
+    onCleanup(() => {
+      cancelled = true
+    })
+    const newPath = String(fullPath)
+    // iOS 右滑已由浏览器完成动画，此次仅同步抽屉栈；按钮返回仍播放 CSS 动画。
+    const animateDrawer = !consumeNativeHistoryTransition(newPath)
+    const currentRouteSnapshot = resolveRouteSnapshot(newPath)
+    const previousRouteSnapshot = previousValue?.fullPath
+      ? resolveRouteSnapshot(String(previousValue.fullPath))
+      : null
+    const transition = getDrawerTransition(currentRouteSnapshot)
+
+    // PC 打开客服时保留进入前页面；直接访问客服页时在左侧显示首页。
+    if (!isMobileDevice && currentRouteSnapshot.meta?.desktopOverlay === true) {
+      await ensureDesktopOverlayBackground(
+        currentRouteSnapshot,
+        () => !cancelled && !layoutDisposed && !isMobile.value && route.fullPath === newPath
+      )
+      return
+    }
+
+    if (!transition || !isMobileDevice) {
+      showMainRoute(currentRouteSnapshot, animateDrawer)
+      return
+    }
+
+    if (isLocaleOnlyRouteChange(previousRouteSnapshot, currentRouteSnapshot)) {
+      updateLocaleRoute(previousRouteSnapshot, currentRouteSnapshot)
+      return
+    }
+
+    if (!backgroundRouteSnapshot.value) {
+      backgroundRouteSnapshot.value = currentRouteSnapshot
+      slideRouteStack.value = []
+      return
+    }
+
+    if (backgroundRouteSnapshot.value.fullPath === newPath) {
+      if (!animateDrawer) {
+        slideRouteStack.value = []
+        return
+      }
+
+      closeDrawersFrom(0, animateDrawer)
+      return
+    }
+
+    const existingIndex = slideRouteStack.value.findIndex(item => item.path === newPath)
+
+    if (!animateDrawer) {
+      restoreNativeDrawer(currentRouteSnapshot, transition, existingIndex)
+      return
+    }
+
+    const gameCard =
+      transition === 'page-scale' && previousRouteSnapshot
+        ? takeGameCardAnchor(previousRouteSnapshot.fullPath, currentRouteSnapshot.params.rowId)
+        : undefined
+
+    await openAnimatedDrawer(currentRouteSnapshot, transition, existingIndex, gameCard)
+  },
+  // 渲染前确定背景页与抽屉层，避免客服先在主区域挂载，再移到抽屉中挂载第二次。
+  { immediate: true, flush: 'pre' }
+)
 
 onMounted(() => {
   lastResolvedDeviceMode.value = isMobile.value
@@ -797,32 +955,11 @@ onMounted(() => {
   void promotionsStore.loadGroups()
 })
 
-const hideBottomBar = computed(() => {
-  if (globalTicketToastState.visible && isMobile.value) {
-    return true
-  }
-
-  return (route.meta?.mobile as MobileRouteMeta | undefined)?.hideBottomBar && isMobile.value
-})
-
-const hideTopNav = computed(() => {
-  return (route.meta?.mobile as MobileRouteMeta | undefined)?.hideTopNav && isMobile.value
-})
-
-const showTopNav = computed(() => {
-  if (isFullscreenRoute.value) {
-    return false
-  }
-
-  return !hideTopNav.value || (isMobile.value && slideRouteStack.value.length > 0)
-})
-
 watch(
   () => isMobile.value,
   mobile => {
     if (mobile) {
-      showNotificationPanel.value = false
-      activeNotificationDetail.value = null
+      handleNotificationPanelClose()
     }
 
     if (!hasViewportModeInitialized.value) {
@@ -839,7 +976,7 @@ watch(
     }
 
     lastResolvedDeviceMode.value = mobile
-    redirectViewportModeChangeToHome(route.params.locale as string | undefined)
+    void redirectViewportModeChangeToHome(route.params.locale as string | undefined)
   }
 )
 </script>
