@@ -185,6 +185,10 @@ export interface ActivityListItem {
   showPreImage?: number | string
   /** 普通活动正文：1 图片，2 富文本 */
   isImage?: number | string
+  /** 充值活动条件：0 首充，1 累计充值，2 单笔充值 */
+  activityType?: number
+  /** 充值奖励方式：0 固定金额，1 随机金额，2 比例金额 */
+  moneyType?: number
   /** "0"-关闭，"1"-开启 */
   applySwitch?: string
   config?: Record<string, CheckInActivityCurrencyConfig | undefined>

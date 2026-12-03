@@ -435,9 +435,11 @@ const openActivity = async (item: ActivityListItem) => {
 
   const detailGroupCode = isComprehensiveActive.value
     ? resolveActivityListGroupCode(groups.value, String(item.groupCode || '')) ||
-      (groups.value[0] ? getPromotionGroupRouteKey(groups.value[0]) : '')
+      (groups.value[0] ? getPromotionGroupRouteKey(groups.value[0]) : '') ||
+      PROMOTION_COMPREHENSIVE_GROUP_CODE
     : activeGroupCode.value ||
-      resolveActivityListGroupCode(groups.value, String(item.groupCode || ''))
+      resolveActivityListGroupCode(groups.value, String(item.groupCode || '')) ||
+      PROMOTION_COMPREHENSIVE_GROUP_CODE
   if (!detailGroupCode) {
     return
   }

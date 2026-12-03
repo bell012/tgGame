@@ -122,11 +122,11 @@ import { normalizeTimestamp } from '@/utils/date'
 import {
   getCheckInRewardMatrixRows,
   getPromotionRewardSummary,
-  isRechargePromotionDetail,
   isTypedRechargeActivity,
   PROMOTION_DETAIL_BANNERS,
   PROMOTION_DETAIL_MOBILE_BANNERS,
   resolvePromotionDetailKind,
+  resolveRechargeDetailKind,
   type PromotionDetailKind
 } from '../detail-presentation'
 import {
@@ -168,14 +168,16 @@ const { currentCurrencyCode } = useDisplayCurrency()
 const isDesktop = computed(() => props.variant === 'desktop')
 const channelTerminal = computed(() => (isDesktop.value ? 'pc' : 'h5'))
 
-const detailKind = computed(() => resolvePromotionDetailKind(props.activity))
-const isOrdinaryActivity = computed(() => Number(props.activity?.type) === 0)
-const rechargeKind = computed(() => {
-  if (!isTypedRechargeActivity(props.activity)) {
-    return null
+const detailKind = computed(() => {
+  if (isTypedRechargeActivity(props.activity)) {
+    return resolveRechargeDetailKind(props.activity, props.rechargeActivity)
   }
-  return isRechargePromotionDetail(detailKind.value) ? detailKind.value : 'singleDeposit'
+  return resolvePromotionDetailKind(props.activity)
 })
+const isOrdinaryActivity = computed(() => Number(props.activity?.type) === 0)
+const rechargeKind = computed(() =>
+  isTypedRechargeActivity(props.activity) ? detailKind.value : null
+)
 const showRechargeTable = computed(() => Boolean(rechargeKind.value))
 const isCheckInMatrix = computed(() => detailKind.value === 'checkIn')
 const isRewardMatrix = computed(() => isCheckInMatrix.value || detailKind.value === 'electronic')
@@ -191,11 +193,22 @@ const matrixColumns = computed(() => {
 })
 const rewardSummary = computed(() => {
   void locale.value
-  return getPromotionRewardSummary(
+  const summary = getPromotionRewardSummary(
     props.activity,
     currentCurrencyCode.value,
     props.rechargeActivity
   )
+  if (showRechargeTable.value) {
+    console.log('充值表格数据', {
+      activityType: summary.activityType,
+      moneyType: summary.moneyType,
+      currency: summary.currency,
+      tiers: summary.tiers,
+      rechargeActivity: props.rechargeActivity,
+      activityRechargeActivity: props.activity?.rechargeActivity
+    })
+  }
+  return summary
 })
 
 const bannerIcons: Record<PromotionDetailKind, Component> = {

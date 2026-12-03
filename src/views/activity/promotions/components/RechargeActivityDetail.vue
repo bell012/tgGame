@@ -251,7 +251,7 @@ const claimAmount = ref('0.00')
 const claimCurrency = ref(getCurrentCurrency())
 const claimed = ref(false)
 
-const isRateReward = computed(() => props.summary.activityType === 0)
+const isRateReward = computed(() => props.summary.moneyType === 2)
 const isSingleDeposit = computed(() => props.kind === 'singleDeposit')
 const isCumulativeDeposit = computed(() => props.kind === 'cumulativeDeposit')
 const headCellClass = computed(() =>

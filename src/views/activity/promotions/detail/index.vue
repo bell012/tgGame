@@ -44,6 +44,7 @@ import { isTypedRechargeActivity } from '../detail-presentation'
 import PromotionsLayout from '../layout.vue'
 import {
   getVisiblePromotionGroups,
+  isPromotionComprehensiveActive,
   PROMOTION_COMPREHENSIVE_GROUP_CODE,
   fetchPromotionActivityRecords,
   resolveActivityById,
@@ -80,6 +81,21 @@ const isReady = ref(false)
 let rechargeActivityRequestKey = ''
 
 watch(activeActivity, activity => {
+  const api =
+    activity?.activitySource === 'legacy'
+      ? '/ac/queryActivityPage'
+      : activity?.activitySource === 'current'
+        ? '/activity/api/list'
+        : ''
+  console.log('活动详情', {
+    api,
+    rowId: activity?.rowId,
+    type: activity?.type,
+    groupCode: activity?.groupCode,
+    activitySource: activity?.activitySource,
+    activity
+  })
+
   if (!isTypedRechargeActivity(activity) || activity?.rowId == null) {
     rechargeActivityRequestKey = ''
     rechargeActivityDetail.value = null
@@ -128,9 +144,12 @@ const loadActivity = async () => {
     return
   }
 
-  const listGroupCode = resolveActivityListGroupCode(groups.value, groupCode.value)
-  const groupRowId = resolveActivityGroupRowId(groups.value, groupCode.value)
-  if (!listGroupCode && !groupRowId) {
+  const isComprehensive = isPromotionComprehensiveActive(groupCode.value)
+  const listGroupCode = isComprehensive
+    ? ''
+    : resolveActivityListGroupCode(groups.value, groupCode.value)
+  const groupRowId = isComprehensive ? '' : resolveActivityGroupRowId(groups.value, groupCode.value)
+  if (!isComprehensive && !listGroupCode && !groupRowId) {
     activeActivity.value = null
     return
   }
