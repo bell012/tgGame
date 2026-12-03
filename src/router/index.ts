@@ -601,6 +601,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true, //pc中路由不可见 H5中路由可见
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }

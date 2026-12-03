@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="personal-center-mobile-page h-full min-h-0 w-full overflow-y-auto overscroll-contain bg-bg-1"
-  >
+  <div class="personal-center-mobile-page w-full bg-bg-1">
     <div class="personal-center-mobile-header flex items-center h-[49px] px-3.5">
       <button
         @click="handleBack"
@@ -316,6 +314,7 @@
 import SignOutPopup from '@/components/common/SignOutPopup.vue'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useUserBalancePolling } from '@/composables/useUserBalancePolling'
 import balanceIcon from '@/static/img/personalCenter/balance.png'
 import vipIcon from '@/static/img/personalCenter/vip.png'
@@ -389,6 +388,14 @@ const showReferralPopup = ref(false)
 const showLanguagePopup = ref(false)
 const showCurrencyPopup = ref(false)
 const showSignOutPopup = ref(false)
+
+usePageScrollLock(
+  () =>
+    showReferralPopup.value ||
+    showLanguagePopup.value ||
+    showCurrencyPopup.value ||
+    showSignOutPopup.value
+)
 
 const referralRewardText = ref('US$1,000.00')
 const referralRewardText2 = ref('15%')
@@ -774,10 +781,3 @@ onMounted(() => {
   void initializePersonalCenter()
 })
 </script>
-
-<style scoped>
-.personal-center-mobile-page {
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-}
-</style>
