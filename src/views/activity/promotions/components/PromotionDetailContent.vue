@@ -7,11 +7,23 @@
     "
   >
     <img
-      v-if="isOrdinaryActivity && ordinaryDetailImage"
+      v-if="showOrdinaryTopImage"
       :src="ordinaryDetailImage"
       :alt="pageTitle"
       class="w-full"
       :class="isDesktop ? 'rounded-[20px]' : 'rounded-[16px]'"
+    />
+    <img
+      v-if="ordinaryBodyImage"
+      :src="ordinaryBodyImage"
+      :alt="pageTitle"
+      class="w-full"
+      :class="isDesktop ? 'rounded-[20px]' : 'rounded-[16px]'"
+    />
+    <div
+      v-else-if="ordinaryBodyHtml"
+      class="promotion-detail-html text-sm leading-relaxed text-text-1"
+      v-html="ordinaryBodyHtml"
     />
 
     <PromotionDetailBanner
@@ -37,7 +49,8 @@
       v-if="showRechargeTable"
       :kind="rechargeKind || 'firstDeposit'"
       :summary="rewardSummary"
-      :intro-html="channelIntroHtml"
+      :intro-html="rechargeIntroHtml"
+      :intro-image="rechargeIntroImage"
       :is-desktop="isDesktop"
     />
 
@@ -117,10 +130,11 @@ import {
   type PromotionDetailKind
 } from '../detail-presentation'
 import {
-  getActivityChannelPreImage,
-  getActivityChannelText,
+  getActivityChannelContent,
   getActivityRuleDesc,
   getActivityTitle,
+  getOrdinaryActivityBody,
+  getOrdinaryActivityTopImage,
   toPromotionImageUrl
 } from '../shared'
 import PromotionDetailBanner from './PromotionDetailBanner.vue'
@@ -152,6 +166,7 @@ const { t, tm, locale } = useI18n()
 const readMessage: (key: string) => unknown = tm
 const { currentCurrencyCode } = useDisplayCurrency()
 const isDesktop = computed(() => props.variant === 'desktop')
+const channelTerminal = computed(() => (isDesktop.value ? 'pc' : 'h5'))
 
 const detailKind = computed(() => resolvePromotionDetailKind(props.activity))
 const isOrdinaryActivity = computed(() => Number(props.activity?.type) === 0)
@@ -231,17 +246,37 @@ const bannerExtra = computed(() => {
 })
 
 const coverUrl = computed(() => toPromotionImageUrl(props.activity?.preImage))
-const channelIntroHtml = computed(() => {
+const rechargeChannelContent = computed(() => {
   void locale.value
-  return getActivityChannelText(props.activity)
+  if (!showRechargeTable.value) {
+    return { isImage: 0, content: '' }
+  }
+  return getActivityChannelContent(props.activity, channelTerminal.value)
 })
+const rechargeIntroImage = computed(() =>
+  rechargeChannelContent.value.isImage === 1
+    ? toPromotionImageUrl(rechargeChannelContent.value.content)
+    : ''
+)
+const rechargeIntroHtml = computed(() =>
+  rechargeChannelContent.value.isImage === 1 ? '' : rechargeChannelContent.value.content
+)
 const ordinaryDetailImage = computed(() => {
   void locale.value
-  if (!isOrdinaryActivity.value) {
-    return ''
-  }
-  return toPromotionImageUrl(getActivityChannelPreImage(props.activity))
+  return toPromotionImageUrl(getOrdinaryActivityTopImage(props.activity, channelTerminal.value))
 })
+/** 顶部图取当前端 channelId：PC 为 3，H5 为 4。showPreImage 为 1 且有 preImage 才显示。 */
+const showOrdinaryTopImage = computed(() => Boolean(ordinaryDetailImage.value))
+const ordinaryBody = computed(() => {
+  void locale.value
+  return getOrdinaryActivityBody(props.activity, channelTerminal.value)
+})
+const ordinaryBodyImage = computed(() =>
+  ordinaryBody.value.isImage === 1 ? toPromotionImageUrl(ordinaryBody.value.content) : ''
+)
+const ordinaryBodyHtml = computed(() =>
+  ordinaryBody.value.isImage === 2 ? ordinaryBody.value.content : ''
+)
 
 const pageTitle = computed(() => (props.activity ? getActivityTitle(props.activity) : ''))
 

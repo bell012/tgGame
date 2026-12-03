@@ -195,15 +195,22 @@
           </tbody>
         </table>
       </div>
+      <img
+        v-if="introImage && isDesktop"
+        :src="introImage"
+        alt=""
+        class="mt-6 w-full rounded-[20px]"
+      />
       <div
-        v-if="introHtml && isDesktop"
+        v-else-if="introHtml && isDesktop"
         class="promotion-rich-text mt-6 text-sm leading-relaxed text-text-1"
         v-html="introHtml"
       />
     </section>
 
+    <img v-if="introImage && !isDesktop" :src="introImage" alt="" class="w-full rounded-[16px]" />
     <div
-      v-if="introHtml && !isDesktop"
+      v-else-if="introHtml && !isDesktop"
       class="promotion-rich-text text-sm leading-relaxed text-text-1"
       v-html="introHtml"
     />
@@ -234,6 +241,7 @@ const props = defineProps<{
   kind: RechargePromotionDetailKind
   summary: PromotionRewardSummary
   introHtml?: string
+  introImage?: string
   isDesktop: boolean
 }>()
 

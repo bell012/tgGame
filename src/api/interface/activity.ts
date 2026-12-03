@@ -153,12 +153,19 @@ export interface ActivityListItem {
   endDate?: number
   channel?: string
   /**
-   * 老版各端展示。详情图取当前语言项的 activityText。
+   * 各端展示。channelId 为 3 是 PC，为 4 是 H5。详情内容取当前语言项。
    */
   channelId?: Array<{
+    /** 3 PC，4 H5 */
+    channelId?: number | string
     languageCode?: string
     lang?: string
     activityText?: string
+    preImage?: string
+    /** 0 不显示顶部图，1 显示 */
+    showPreImage?: number | string
+    /** 1 图片，2 富文本 */
+    isImage?: number | string
   }>
   level?: number[]
   memberIds?: string[]
@@ -174,6 +181,10 @@ export interface ActivityListItem {
   homeLogo?: string
   homeLogoType?: number
   preImage?: string
+  /** 普通活动顶部图：0 不显示，1 显示 */
+  showPreImage?: number | string
+  /** 普通活动正文：1 图片，2 富文本 */
+  isImage?: number | string
   /** "0"-关闭，"1"-开启 */
   applySwitch?: string
   config?: Record<string, CheckInActivityCurrencyConfig | undefined>
