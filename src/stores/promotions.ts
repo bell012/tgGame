@@ -135,7 +135,6 @@ export const usePromotionsStore = defineStore('promotions', () => {
 
   const loadGroups = async (force = false) => {
     if (groupsLoaded.value && !force) {
-      console.log('活动分组', groups.value)
       return groups.value
     }
 
@@ -149,13 +148,10 @@ export const usePromotionsStore = defineStore('promotions', () => {
         current: 1,
         size: 100
       })
-      console.log('活动分组 /admin/activity/group/page', response)
       sourceGroups = (response.result?.records ?? []).map(normalizeActivityGroup)
       applyGroups()
       groupsLoaded.value = true
-      console.log('活动分组', groups.value)
-    } catch (error) {
-      console.log('活动分组 /admin/activity/group/page', error)
+    } catch {
       sourceGroups = []
       groups.value = []
       groupsLoaded.value = false

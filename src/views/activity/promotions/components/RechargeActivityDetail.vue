@@ -93,7 +93,7 @@
                 : 'h-10 w-full text-sm',
             canClaim ? 'bg-theme-primary' : 'bg-theme-2'
           ]"
-          :disabled="!canClaim"
+          :disabled="!canClaim || claiming"
           @click="handleClaim"
         >
           {{ $t('activityPromotions.detail.claimNow') }}
@@ -222,17 +222,18 @@
       :title="t('rewardCenter.claimSuccessTitle')"
       :desc="t('rewardCenter.claimSuccessDesc')"
       :button-text="t('rewardCenter.ok')"
-      @confirm="handleClaimConfirm"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import Api from '@/api'
 import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
 import achievedStatusIcon from '@/static/svg/promotions/check1.png'
 import pendingStatusIcon from '@/static/svg/promotions/check.svg?url'
+import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { formatBalance, getCurrentCurrency } from '@/utils/locale'
 import type { PromotionRewardSummary, RechargePromotionDetailKind } from '../detail-presentation'
 import PromotionSectionTitle from './PromotionSectionTitle.vue'
@@ -240,16 +241,21 @@ import PromotionSectionTitle from './PromotionSectionTitle.vue'
 const props = defineProps<{
   kind: RechargePromotionDetailKind
   summary: PromotionRewardSummary
+  rowId?: string | number
   introHtml?: string
   introImage?: string
   isDesktop: boolean
+}>()
+
+const emit = defineEmits<{
+  claimed: []
 }>()
 
 const { t } = useI18n()
 const showClaimSuccess = ref(false)
 const claimAmount = ref('0.00')
 const claimCurrency = ref(getCurrentCurrency())
-const claimed = ref(false)
+const claiming = ref(false)
 
 const isRateReward = computed(() => props.summary.moneyType === 2)
 const isSingleDeposit = computed(() => props.kind === 'singleDeposit')
@@ -269,30 +275,32 @@ const rewardColumnLabel = computed(() =>
     ? t('activityPromotions.detail.rewardRate')
     : t('activityPromotions.detail.rewardAmount')
 )
-const pendingAmount = computed(() => (claimed.value ? 0 : props.summary.pendingAmount))
+const pendingAmount = computed(() => props.summary.pendingAmount)
 const pendingAmountText = computed(() => formatBalance(pendingAmount.value))
 const depositedAmountText = computed(() => formatBalance(props.summary.depositedAmount))
 const canClaim = computed(() => props.summary.selfClaim && pendingAmount.value > 0)
 
-watch(
-  () => [props.kind, props.summary.pendingAmount, props.summary.currency] as const,
-  () => {
-    claimed.value = false
-  }
-)
-
-const handleClaim = () => {
-  if (!canClaim.value) {
+const handleClaim = async () => {
+  if (!canClaim.value || claiming.value || props.rowId == null || props.rowId === '') {
     return
   }
 
-  claimAmount.value = formatBalance(props.summary.pendingAmount)
-  claimCurrency.value = props.summary.currency || getCurrentCurrency()
-  showClaimSuccess.value = true
-}
-
-const handleClaimConfirm = () => {
-  claimed.value = true
+  const amount = props.summary.pendingAmount
+  claiming.value = true
+  try {
+    const response = await Api.rewardCenter.obtainRechargeActivityReward({
+      rowId: props.rowId
+    })
+    ensureApiBusinessSuccess(response)
+    claimAmount.value = formatBalance(amount)
+    claimCurrency.value = props.summary.currency || getCurrentCurrency()
+    showClaimSuccess.value = true
+    emit('claimed')
+  } catch {
+    // 失败提示由请求层弹出
+  } finally {
+    claiming.value = false
+  }
 }
 </script>
 

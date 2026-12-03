@@ -49,9 +49,11 @@
       v-if="showRechargeTable"
       :kind="rechargeKind || 'firstDeposit'"
       :summary="rewardSummary"
+      :row-id="activity?.rowId"
       :intro-html="rechargeIntroHtml"
       :intro-image="rechargeIntroImage"
       :is-desktop="isDesktop"
+      @claimed="emit('claimed')"
     />
 
     <template v-if="!isOrdinaryActivity && activity && !rechargeKind">
@@ -141,6 +143,10 @@ import PromotionDetailBanner from './PromotionDetailBanner.vue'
 import PromotionSectionTitle from './PromotionSectionTitle.vue'
 import RechargeActivityDetail from './RechargeActivityDetail.vue'
 
+const emit = defineEmits<{
+  claimed: []
+}>()
+
 const props = withDefaults(
   defineProps<{
     activity: ActivityListItem | null
@@ -193,22 +199,11 @@ const matrixColumns = computed(() => {
 })
 const rewardSummary = computed(() => {
   void locale.value
-  const summary = getPromotionRewardSummary(
+  return getPromotionRewardSummary(
     props.activity,
     currentCurrencyCode.value,
     props.rechargeActivity
   )
-  if (showRechargeTable.value) {
-    console.log('充值表格数据', {
-      activityType: summary.activityType,
-      moneyType: summary.moneyType,
-      currency: summary.currency,
-      tiers: summary.tiers,
-      rechargeActivity: props.rechargeActivity,
-      activityRechargeActivity: props.activity?.rechargeActivity
-    })
-  }
-  return summary
 })
 
 const bannerIcons: Record<PromotionDetailKind, Component> = {

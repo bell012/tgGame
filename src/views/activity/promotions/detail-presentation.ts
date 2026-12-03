@@ -146,7 +146,9 @@ export interface PromotionRewardSummary {
   tiers: PromotionRewardTier[]
   currentRound: number
   totalRounds: number
+  /** 累计充值未领取次数，取 /ac/rechargeActivity 的 remainingTimes */
   unclaimedCount: number
+  /** 累计充值已充值金额，取 /ac/rechargeActivity 的 amountFinal */
   depositedAmount: number
   /** getType 为 1（派发）时不能点领取 */
   selfClaim: boolean
@@ -476,6 +478,25 @@ const readRechargeTiers = (payload: unknown, currencyCode?: string) => {
   }
 }
 
+/** 从 /ac/rechargeActivity 读取活动级数字，不使用档位行上的同名字段 */
+const readRechargeDetailNumber = (payload: unknown, key: string, currencyCode?: string) => {
+  const source = toRecord(unwrapApiResult(payload))
+  if (source && source[key] != null && !isRechargeTierRow(source)) {
+    return readNumber(source, [key]) ?? 0
+  }
+
+  const groups = readRechargeGroups(payload)
+  const preferred = readLanguageAmountGroup(groups, currencyCode)
+  const selected = readRechargeRows(preferred).rows.length
+    ? preferred
+    : groups.find(group => readRechargeRows(group).rows.length)
+  if (selected && selected[key] != null && selected.amountList != null) {
+    return readNumber(selected, [key]) ?? 0
+  }
+
+  return 0
+}
+
 /** 充值活动条件：0 首充，1 累计充值，2 单笔充值。对不上时按单笔充值展示。 */
 export const resolveRechargeDetailKind = (
   activity?: ActivityListItem | null,
@@ -516,14 +537,12 @@ export const getPromotionRewardSummary = (
 
   return {
     currency,
-    // 老接口 /ac/queryActivityPage 的活动金额是 amount。新接口没有这个字段，也没有 getType。
-    pendingAmount: readNumber(activityRecord, ['amount']) ?? 0,
+    pendingAmount: readRechargeDetailNumber(rechargeActivity, 'amount', currencyCode),
     tiers,
     currentRound: readNumber(extra, ['currentRound', 'currentTimes']) ?? 0,
     totalRounds,
-    unclaimedCount: readNumber(extra, ['unclaimedCount', 'waitReceiveCount']) ?? tiers.length,
-    depositedAmount:
-      readNumber(extra, ['totalRechargeAmount', 'rechargeTotal', 'depositedAmount']) ?? 0,
+    unclaimedCount: readRechargeDetailNumber(rechargeActivity, 'remainingTimes', currencyCode),
+    depositedAmount: readRechargeDetailNumber(rechargeActivity, 'amountFinal', currencyCode),
     selfClaim: Number(activity?.getType ?? 0) !== 1,
     activityType: rechargeTiers.activityType ?? readFiniteNumber(activityRecord?.activityType),
     moneyType: rechargeTiers.moneyType ?? readFiniteNumber(activityRecord?.moneyType)
