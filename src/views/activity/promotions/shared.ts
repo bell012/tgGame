@@ -143,10 +143,16 @@ export const findPromotionGroupByRouteKey = (groups: ActivityGroupItem[], routeK
   )
 }
 
-/** /activity/api/list 请求体 groupCode 取分组 rowId */
+/** 旧版 /ac/queryActivityPage 的 columnCode 取分组 groupCode */
 export const resolveActivityListGroupCode = (groups: ActivityGroupItem[], routeKey: string) => {
   const group = findPromotionGroupByRouteKey(groups, routeKey)
   return group?.groupCode != null ? String(group.groupCode) : ''
+}
+
+/** 新版 /activity/api/list 的 groupCode 取分组 rowId */
+export const resolveActivityGroupRowId = (groups: ActivityGroupItem[], routeKey: string) => {
+  const group = findPromotionGroupByRouteKey(groups, routeKey)
+  return group?.rowId != null ? String(group.rowId) : ''
 }
 
 export const isPromotionGroupActive = (group: ActivityGroupItem, routeKey?: string) =>
@@ -189,22 +195,51 @@ export const isSamePromotionLanguage = (itemCode?: string, currentCode?: string)
   normalizePromotionLanguageCode(itemCode) ===
   normalizePromotionLanguageCode(currentCode || getLanguageCode())
 
-/** channelId 里当前语言的 activityText。普通活动当详情图，充值活动当底部富文本 */
-export const getActivityChannelText = (activity?: ActivityListItem | null) => {
-  const items = Array.isArray(activity?.channelId) ? activity.channelId : []
+/** channelId 数组里的终端：3 是 PC，4 是 H5 */
+export type PromotionChannelTerminal = 'pc' | 'h5'
 
-  for (const item of items) {
-    if (!item || !isSamePromotionLanguage(item.languageCode || item.lang)) {
-      continue
-    }
-    const image = String(item.activityText ?? '').trim()
-    if (image && image !== '[object Object]') {
-      return image
-    }
+const PROMOTION_CHANNEL_PC = 3
+const PROMOTION_CHANNEL_H5 = 4
+
+const isPromotionChannelItem = (
+  item: { channelId?: number | string } | null | undefined,
+  terminal: PromotionChannelTerminal
+) => Number(item?.channelId) === (terminal === 'pc' ? PROMOTION_CHANNEL_PC : PROMOTION_CHANNEL_H5)
+
+const readPromotionChannelItems = (
+  activity: ActivityListItem | null | undefined,
+  terminal: PromotionChannelTerminal
+) => {
+  const items = Array.isArray(activity?.channelId) ? activity.channelId : []
+  return items.filter(
+    item =>
+      item &&
+      isPromotionChannelItem(item, terminal) &&
+      isSamePromotionLanguage(item.languageCode || item.lang)
+  )
+}
+
+/** 当前端、当前语言的 channelId 内容。channelId 为 3 是 PC，为 4 是 H5。 */
+export const getActivityChannelContent = (
+  activity?: ActivityListItem | null,
+  terminal: PromotionChannelTerminal = 'h5'
+) => {
+  const candidates = readPromotionChannelItems(activity, terminal)
+  const matched = candidates.find(item => String(item?.activityText ?? '').trim()) ?? candidates[0]
+  const content = String(matched?.activityText ?? '').trim()
+
+  if (!matched || !content || content === '[object Object]') {
+    return { isImage: 0, content: '' }
   }
 
-  return ''
+  return { isImage: Number(matched.isImage), content }
 }
+
+/** 当前端、当前语言的 activityText。普通活动当正文，充值活动当底部内容 */
+export const getActivityChannelText = (
+  activity?: ActivityListItem | null,
+  terminal: PromotionChannelTerminal = 'h5'
+) => getActivityChannelContent(activity, terminal).content
 
 /** 普通活动详情图：channelId 里当前语言的 activityText */
 export const getActivityChannelPreImage = getActivityChannelText
@@ -282,6 +317,37 @@ const readPromotionImageValue = (value: unknown): string => {
   }
 
   return ''
+}
+
+/** 普通活动顶部图。当前端 channelId 为 3 或 4 的那条，showPreImage 为 1 时用它的 preImage。 */
+export const getOrdinaryActivityTopImage = (
+  activity?: ActivityListItem | null,
+  terminal: PromotionChannelTerminal = 'h5'
+) => {
+  if (!activity || Number(activity.type) !== 0) {
+    return ''
+  }
+
+  const matched = readPromotionChannelItems(activity, terminal).find(
+    item => Number(item?.showPreImage) === 1
+  )
+  if (!matched) {
+    return ''
+  }
+
+  return readPromotionImageValue(matched.preImage)
+}
+
+/** 普通活动正文。当前端 channelId 为 3 或 4；isImage 为 1 是图片，为 2 是富文本。 */
+export const getOrdinaryActivityBody = (
+  activity?: ActivityListItem | null,
+  terminal: PromotionChannelTerminal = 'h5'
+) => {
+  if (!activity || Number(activity.type) !== 0) {
+    return { isImage: 0, content: '' }
+  }
+
+  return getActivityChannelContent(activity, terminal)
 }
 
 const toLanguageNameList = (value: QueryActivityPageRecord['activityName']) =>
@@ -408,18 +474,23 @@ const mergeActivityRecords = (primary: ActivityListItem[], extra: ActivityListIt
 
 /**
  * 活动中心同一页同时请求新版列表和旧版活动分页。
- * groupCode / columnCode 都取当前分组 groupCode；综合分组不传，表示查全部。
+ * 新版按分组 rowId 请求，请求体 groupCode 传 rowId。
+ * 旧版按分组 groupCode 请求，请求体 columnCode 传 groupCode。
+ * 分组已由请求参数限定，返回结果不再按分组本地筛选。
+ * 综合分组两个都不传，表示查全部。
  */
 export const fetchPromotionActivityRecords = async (options: {
   current: number
   size: number
   groupCode?: string
+  groupRowId?: string
 }) => {
   const groupCode = String(options.groupCode ?? '').trim()
+  const groupRowId = String(options.groupRowId ?? '').trim()
   const listForm = {
     current: options.current,
     size: options.size,
-    ...(groupCode ? { groupCode } : {})
+    ...(groupRowId ? { groupCode: groupRowId } : {})
   }
   const pageForm = {
     site: PROMOTION_ACTIVITY_PAGE_SITE,

@@ -13,8 +13,9 @@ import { isSamePromotionLanguage, resolvePromotionActivityConfig } from './share
 
 /**
  * 详情顶部固定图只有这 5 种。
- * 新版 type 5 是签到，老版 type 5 是充值、type 6 才是签到。
- * 首充、单笔、累计、电子靠名称区分。
+ * 充值活动条件用 activityType：0 首充，1 累计充值，2 单笔充值。
+ * 奖励方式用 moneyType：0 固定金额，1 随机金额，2 比例金额。
+ * 签到、电子仍按名称和 type 区分。
  */
 export type PromotionDetailKind =
   'firstDeposit' | 'singleDeposit' | 'cumulativeDeposit' | 'checkIn' | 'electronic'
@@ -26,18 +27,6 @@ const CURRENT_CHECK_IN_TYPE = 5
 const LEGACY_CHECK_IN_TYPE = 6
 
 const NAME_KIND_RULES: Array<{ kind: PromotionDetailKind; pattern: RegExp }> = [
-  {
-    kind: 'firstDeposit',
-    pattern: /首充|first\s*(deposit|top-?up|recharge)|nạp\s*(đầu|lần\s*đầu)/i
-  },
-  {
-    kind: 'singleDeposit',
-    pattern: /单笔|single\s*(deposit|top-?up|recharge|transaction)|nạp\s*(một\s*lần|đơn)/i
-  },
-  {
-    kind: 'cumulativeDeposit',
-    pattern: /累计充值|cumulative\s*(deposit|top-?up|recharge)|tích\s*lũy/i
-  },
   { kind: 'checkIn', pattern: /签到|check-?in|điểm\s*danh/i },
   { kind: 'electronic', pattern: /电子|闯关|slot|electronic/i }
 ]
@@ -97,8 +86,9 @@ export const isTypedRechargeActivity = (activity?: ActivityListItem | null) => {
 }
 
 /**
- * 固定图先按名称匹配首充、单笔、累计、电子、签到。
- * 名称对不上时，新版 type 5、老版 type 6 再兜底为签到。
+ * 固定图：普通活动仍走单笔图位，但页面不展示顶部图。
+ * 签到、电子按名称匹配，对不上时新版 type 5、老版 type 6 再兜底为签到。
+ * 首充、累计、单笔不在这里判断，充值活动用 activityType。
  */
 export const resolvePromotionVisualKind = (
   activity?: ActivityListItem | null
@@ -142,9 +132,9 @@ export interface PromotionRewardTier {
   reward: number
   /** 与 amountList.limit 原值一致 */
   depositText: string
-  /** activityType 为 1、2 时是 amount。为 0 时是 rate，并带百分号 */
+  /** moneyType 为 0、1 时是 amount。为 2 时是 rate，并带百分号 */
   rewardText: string
-  /** activityType 为 0 时的封顶金额，取 amount */
+  /** moneyType 为 2 时的封顶金额，取 amount */
   capText: string
   /** rate.get 或行上的 get 为 true 时，状态列打勾 */
   achieved: boolean
@@ -156,12 +146,16 @@ export interface PromotionRewardSummary {
   tiers: PromotionRewardTier[]
   currentRound: number
   totalRounds: number
+  /** 累计充值未领取次数，取 /ac/rechargeActivity 的 remainingTimes */
   unclaimedCount: number
+  /** 累计充值已充值金额，取 /ac/rechargeActivity 的 amountFinal */
   depositedAmount: number
   /** getType 为 1（派发）时不能点领取 */
   selfClaim: boolean
-  /** 0 比例加封顶，1 固定金额，2 随机金额 */
+  /** 活动条件：0 首充，1 累计充值，2 单笔充值 */
   activityType?: number
+  /** 奖励方式：0 固定金额，1 随机金额，2 比例金额 */
+  moneyType?: number
 }
 
 const readNumber = (source: Record<string, unknown> | undefined, keys: string[]) => {
@@ -276,7 +270,7 @@ const readRangePair = (value: unknown) => {
   return [rawAmountText(list[0]), rawAmountText(list[1])] as const
 }
 
-/** activityType 为 2 时奖励是随机金额，用区间展示 */
+/** moneyType 为 1 时奖励是随机金额，用区间展示 */
 const formatRandomRewardText = (record?: Record<string, unknown>) => {
   const maxValue = record?.maxAmount ?? record?.amountMax ?? record?.max
   const range =
@@ -318,12 +312,13 @@ const readRateValue = (record?: Record<string, unknown>) => {
 
 const toRechargeTier = (
   item: unknown,
-  activityType?: number,
+  moneyType?: number,
   rateEntry?: unknown
 ): PromotionRewardTier => {
   const record = toRecord(item)
-  const rowActivityType = Number(record?.activityType ?? activityType)
-  const isRateReward = rowActivityType === 0
+  const rowMoneyType = Number(record?.moneyType ?? moneyType)
+  const isRateReward = rowMoneyType === 2
+  const isRandomReward = rowMoneyType === 1
   const rateValue = readRateValue(record)
   const deposit = Number(record?.limit)
   const reward = Number(isRateReward ? rateValue : record?.amount)
@@ -333,7 +328,7 @@ const toRechargeTier = (
     depositText: rawAmountText(record?.limit),
     rewardText: isRateReward
       ? formatRateText(rateValue)
-      : rowActivityType === 2
+      : isRandomReward
         ? formatRandomRewardText(record)
         : rawAmountText(record?.amount),
     capText: isRateReward ? rawAmountText(record?.amount) : '',
@@ -383,16 +378,32 @@ const isRechargeTierRow = (item: Record<string, unknown>) =>
   (item.limit != null || item.amount != null || item.rate != null || 'get' in item)
 
 /** 接口直接返回档位行时，收成一份 amountList，避免被当成语言分组后读不到行 */
-const asTierGroup = (rows: Record<string, unknown>[], activityType?: unknown) => {
+const asTierGroup = (rows: Record<string, unknown>[], source?: Record<string, unknown>) => {
   if (!rows.length || !rows.every(isRechargeTierRow)) {
     return null
   }
   return [
     {
       amountList: rows,
-      activityType: activityType ?? rows.find(row => row.activityType != null)?.activityType
+      activityType:
+        source?.activityType ?? rows.find(row => row.activityType != null)?.activityType,
+      moneyType: source?.moneyType ?? rows.find(row => row.moneyType != null)?.moneyType
     }
   ]
+}
+
+const stampRechargeCondition = (
+  groups: Record<string, unknown>[],
+  source?: Record<string, unknown>
+) => {
+  if (!source) {
+    return groups
+  }
+  return groups.map(group => ({
+    ...group,
+    activityType: group.activityType ?? source.activityType,
+    moneyType: group.moneyType ?? source.moneyType
+  }))
 }
 
 /** /ac/rechargeActivity 的表格数据。兼容直接数组、result、rechargeActivity */
@@ -401,22 +412,22 @@ const readRechargeGroups = (payload: unknown): Record<string, unknown>[] => {
   const record = toRecord(source)
   if (record?.rechargeActivity != null) {
     const nested = toGroupRecords(record.rechargeActivity)
-    const tierGroup = asTierGroup(nested, record.activityType)
+    const tierGroup = asTierGroup(nested, record)
     if (tierGroup) {
       return tierGroup
     }
     if (nested.length) {
-      return nested
+      return stampRechargeCondition(nested, record)
     }
     const single = toRecord(record.rechargeActivity)
     if (single && (single.amountList != null || Array.isArray(single.rate))) {
-      return [single]
+      return stampRechargeCondition([single], record)
     }
   }
 
   const groups = toGroupRecords(source)
   if (groups.length) {
-    return asTierGroup(groups, record?.activityType) ?? groups
+    return asTierGroup(groups, record) ?? stampRechargeCondition(groups, record)
   }
 
   if (record && (record.amountList != null || Array.isArray(record.rate))) {
@@ -438,22 +449,72 @@ const readRechargeRows = (group?: Record<string, unknown>) => {
 /**
  * 充值表格只取 /ac/rechargeActivity。
  * 按当前语言、当前币种取 amountList。
- * activityType 为 1 显示固定金额，为 2 显示随机金额区间。
- * 为 0 时 limit 是充值金额，rate 是奖励比例，amount 是封顶。
+ * activityType：0 首充，1 累计充值，2 单笔充值。
+ * moneyType：0 固定金额，1 随机金额，2 比例金额。比例时 limit 是充值金额，rate 是奖励比例，amount 是封顶。
  * 状态取 rate.get，rate 为数字时取这一行的 get。get 只有 true、false。
  */
+const readFiniteNumber = (value: unknown) => {
+  if (value == null || value === '') {
+    return undefined
+  }
+  const number = Number(value)
+  return Number.isFinite(number) ? number : undefined
+}
+
 const readRechargeTiers = (payload: unknown, currencyCode?: string) => {
+  const source = toRecord(unwrapApiResult(payload))
   const groups = readRechargeGroups(payload)
   const preferred = readLanguageAmountGroup(groups, currencyCode)
   const selected = readRechargeRows(preferred).rows.length
     ? preferred
     : groups.find(group => readRechargeRows(group).rows.length)
-  const activityType = Number(selected?.activityType)
+  const activityType = readFiniteNumber(selected?.activityType ?? source?.activityType)
+  const moneyType = readFiniteNumber(selected?.moneyType ?? source?.moneyType)
   const { rows, rateRows } = readRechargeRows(selected)
   return {
-    activityType: Number.isFinite(activityType) ? activityType : undefined,
-    tiers: rows.map((item, index) => toRechargeTier(item, activityType, rateRows[index]))
+    activityType,
+    moneyType,
+    tiers: rows.map((item, index) => toRechargeTier(item, moneyType, rateRows[index]))
   }
+}
+
+/** 从 /ac/rechargeActivity 读取活动级数字，不使用档位行上的同名字段 */
+const readRechargeDetailNumber = (payload: unknown, key: string, currencyCode?: string) => {
+  const source = toRecord(unwrapApiResult(payload))
+  if (source && source[key] != null && !isRechargeTierRow(source)) {
+    return readNumber(source, [key]) ?? 0
+  }
+
+  const groups = readRechargeGroups(payload)
+  const preferred = readLanguageAmountGroup(groups, currencyCode)
+  const selected = readRechargeRows(preferred).rows.length
+    ? preferred
+    : groups.find(group => readRechargeRows(group).rows.length)
+  if (selected && selected[key] != null && selected.amountList != null) {
+    return readNumber(selected, [key]) ?? 0
+  }
+
+  return 0
+}
+
+/** 充值活动条件：0 首充，1 累计充值，2 单笔充值。对不上时按单笔充值展示。 */
+export const resolveRechargeDetailKind = (
+  activity?: ActivityListItem | null,
+  rechargeActivity?: unknown
+): RechargePromotionDetailKind => {
+  const activityRecord = toRecord(activity)
+  const value =
+    readFiniteNumber(toRecord(unwrapApiResult(rechargeActivity))?.activityType) ??
+    readFiniteNumber(activityRecord?.activityType) ??
+    readFiniteNumber(toRecord(activityRecord?.rechargeActivity)?.activityType)
+
+  if (value === 0) {
+    return 'firstDeposit'
+  }
+  if (value === 1) {
+    return 'cumulativeDeposit'
+  }
+  return 'singleDeposit'
 }
 
 export const getPromotionRewardSummary = (
@@ -463,14 +524,11 @@ export const getPromotionRewardSummary = (
 ): PromotionRewardSummary => {
   const config = resolvePromotionActivityConfig(activity ?? undefined, currencyCode)
   const extra = toRecord(config)
-  const activityExtra = toRecord(activity)
+  const activityRecord = toRecord(activity)
   const fromDetail = readRechargeTiers(rechargeActivity, currencyCode)
   const rechargeTiers = fromDetail.tiers.length
     ? fromDetail
-    : readRechargeTiers(
-        (activity as { rechargeActivity?: unknown } | null | undefined)?.rechargeActivity,
-        currencyCode
-      )
+    : readRechargeTiers(activityRecord?.rechargeActivity, currencyCode)
   const tiers = rechargeTiers.tiers
   const currency = String(config?.currency || currencyCode || '').toUpperCase()
   const totalRounds =
@@ -479,15 +537,14 @@ export const getPromotionRewardSummary = (
 
   return {
     currency,
-    // 老接口 /ac/queryActivityPage 的活动金额是 amount。新接口没有这个字段，也没有 getType。
-    pendingAmount: readNumber(activityExtra, ['amount']) ?? 0,
+    pendingAmount: readRechargeDetailNumber(rechargeActivity, 'amount', currencyCode),
     tiers,
     currentRound: readNumber(extra, ['currentRound', 'currentTimes']) ?? 0,
     totalRounds,
-    unclaimedCount: readNumber(extra, ['unclaimedCount', 'waitReceiveCount']) ?? tiers.length,
-    depositedAmount:
-      readNumber(extra, ['totalRechargeAmount', 'rechargeTotal', 'depositedAmount']) ?? 0,
+    unclaimedCount: readRechargeDetailNumber(rechargeActivity, 'remainingTimes', currencyCode),
+    depositedAmount: readRechargeDetailNumber(rechargeActivity, 'amountFinal', currencyCode),
     selfClaim: Number(activity?.getType ?? 0) !== 1,
-    activityType: rechargeTiers.activityType
+    activityType: rechargeTiers.activityType ?? readFiniteNumber(activityRecord?.activityType),
+    moneyType: rechargeTiers.moneyType ?? readFiniteNumber(activityRecord?.moneyType)
   }
 }

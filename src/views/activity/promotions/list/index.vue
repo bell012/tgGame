@@ -185,6 +185,7 @@ import {
   fetchPromotionActivityRecords,
   resolvePromotionCoverSource,
   replacePromotionsListUrl,
+  resolveActivityGroupRowId,
   resolveActivityListGroupCode,
   shouldOpenDetailPage
 } from '../shared'
@@ -299,7 +300,10 @@ const loadList = async (page: number, append: boolean) => {
   const listGroupCode = isComprehensive
     ? ''
     : resolveActivityListGroupCode(groups.value, activeGroupCode.value)
-  if (!isComprehensive && !listGroupCode) {
+  const groupRowId = isComprehensive
+    ? ''
+    : resolveActivityGroupRowId(groups.value, activeGroupCode.value)
+  if (!isComprehensive && !listGroupCode && !groupRowId) {
     list.value = []
     return
   }
@@ -324,7 +328,8 @@ const loadList = async (page: number, append: boolean) => {
     const response = await fetchPromotionActivityRecords({
       current: page,
       size: ACTIVITY_LIST_PAGE_SIZE,
-      groupCode: listGroupCode
+      groupCode: listGroupCode,
+      groupRowId
     })
 
     if (currentRequestId !== requestId) {
@@ -430,9 +435,11 @@ const openActivity = async (item: ActivityListItem) => {
 
   const detailGroupCode = isComprehensiveActive.value
     ? resolveActivityListGroupCode(groups.value, String(item.groupCode || '')) ||
-      (groups.value[0] ? getPromotionGroupRouteKey(groups.value[0]) : '')
+      (groups.value[0] ? getPromotionGroupRouteKey(groups.value[0]) : '') ||
+      PROMOTION_COMPREHENSIVE_GROUP_CODE
     : activeGroupCode.value ||
-      resolveActivityListGroupCode(groups.value, String(item.groupCode || ''))
+      resolveActivityListGroupCode(groups.value, String(item.groupCode || '')) ||
+      PROMOTION_COMPREHENSIVE_GROUP_CODE
   if (!detailGroupCode) {
     return
   }

@@ -13,6 +13,7 @@
       :activity="activeActivity"
       :recharge-activity="rechargeActivityDetail"
       variant="mobile"
+      @claimed="reloadRechargeActivity"
     />
   </section>
 
@@ -22,6 +23,7 @@
         :activity="activeActivity"
         :recharge-activity="rechargeActivityDetail"
         variant="desktop"
+        @claimed="reloadRechargeActivity"
       />
     </div>
   </PromotionsLayout>
@@ -44,9 +46,11 @@ import { isTypedRechargeActivity } from '../detail-presentation'
 import PromotionsLayout from '../layout.vue'
 import {
   getVisiblePromotionGroups,
+  isPromotionComprehensiveActive,
   PROMOTION_COMPREHENSIVE_GROUP_CODE,
   fetchPromotionActivityRecords,
   resolveActivityById,
+  resolveActivityGroupRowId,
   resolveActivityListGroupCode
 } from '../shared'
 
@@ -77,28 +81,25 @@ const rechargeActivityDetail = ref<unknown>(null)
 const isReady = ref(false)
 
 let rechargeActivityRequestKey = ''
+let rechargeActivityRequestId = 0
 
-watch(activeActivity, activity => {
-  const api =
-    activity?.activitySource === 'legacy'
-      ? '/ac/queryActivityPage'
-      : activity?.activitySource === 'current'
-        ? '/activity/api/list'
-        : ''
-  console.log('活动详情接口', api, activity)
-
+const loadRechargeActivity = (activity: ActivityListItem | null, force = false) => {
   if (!isTypedRechargeActivity(activity) || activity?.rowId == null) {
     rechargeActivityRequestKey = ''
+    rechargeActivityRequestId += 1
     rechargeActivityDetail.value = null
     return
   }
 
   const requestKey = `${activity.rowId}:${Number(activity.getType ?? 0)}`
-  if (requestKey === rechargeActivityRequestKey) {
+  if (!force && requestKey === rechargeActivityRequestKey) {
     return
   }
   rechargeActivityRequestKey = requestKey
-  rechargeActivityDetail.value = null
+  const requestId = ++rechargeActivityRequestId
+  if (!force) {
+    rechargeActivityDetail.value = null
+  }
 
   void Api.activity
     .queryRechargeActivity({
@@ -106,19 +107,25 @@ watch(activeActivity, activity => {
       getType: Number(activity.getType ?? 0)
     })
     .then(response => {
-      if (rechargeActivityRequestKey !== requestKey) {
+      if (requestId !== rechargeActivityRequestId) {
         return
       }
-      console.log('充值活动 /ac/rechargeActivity', response)
       rechargeActivityDetail.value = response
     })
-    .catch(error => {
-      if (rechargeActivityRequestKey !== requestKey) {
+    .catch(() => {
+      if (requestId !== rechargeActivityRequestId) {
         return
       }
-      console.log('充值活动 /ac/rechargeActivity', error)
       rechargeActivityDetail.value = null
     })
+}
+
+const reloadRechargeActivity = () => {
+  loadRechargeActivity(activeActivity.value, true)
+}
+
+watch(activeActivity, activity => {
+  loadRechargeActivity(activity)
 })
 
 usePageScrollLock(() => isMobile.value)
@@ -137,8 +144,12 @@ const loadActivity = async () => {
     return
   }
 
-  const listGroupCode = resolveActivityListGroupCode(groups.value, groupCode.value)
-  if (!listGroupCode) {
+  const isComprehensive = isPromotionComprehensiveActive(groupCode.value)
+  const listGroupCode = isComprehensive
+    ? ''
+    : resolveActivityListGroupCode(groups.value, groupCode.value)
+  const groupRowId = isComprehensive ? '' : resolveActivityGroupRowId(groups.value, groupCode.value)
+  if (!isComprehensive && !listGroupCode && !groupRowId) {
     activeActivity.value = null
     return
   }
@@ -151,7 +162,8 @@ const loadActivity = async () => {
       const response = await fetchPromotionActivityRecords({
         current: page,
         size: ACTIVITY_LIST_PAGE_SIZE,
-        groupCode: listGroupCode
+        groupCode: listGroupCode,
+        groupRowId
       })
 
       totalPages = Math.max(1, Number(response.pages ?? 1))
