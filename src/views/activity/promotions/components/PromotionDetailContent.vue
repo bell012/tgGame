@@ -129,7 +129,8 @@ import {
   PROMOTION_DETAIL_MOBILE_BANNERS,
   resolvePromotionDetailKind,
   resolveRechargeDetailKind,
-  type PromotionDetailKind
+  type PromotionDetailKind,
+  type RechargePromotionDetailKind
 } from '../detail-presentation'
 import {
   getActivityChannelContent,
@@ -174,16 +175,13 @@ const { currentCurrencyCode } = useDisplayCurrency()
 const isDesktop = computed(() => props.variant === 'desktop')
 const channelTerminal = computed(() => (isDesktop.value ? 'pc' : 'h5'))
 
-const detailKind = computed(() => {
-  if (isTypedRechargeActivity(props.activity)) {
-    return resolveRechargeDetailKind(props.activity, props.rechargeActivity)
-  }
-  return resolvePromotionDetailKind(props.activity)
-})
-const isOrdinaryActivity = computed(() => Number(props.activity?.type) === 0)
-const rechargeKind = computed(() =>
-  isTypedRechargeActivity(props.activity) ? detailKind.value : null
+const rechargeKind = computed((): RechargePromotionDetailKind | null =>
+  isTypedRechargeActivity(props.activity)
+    ? resolveRechargeDetailKind(props.activity, props.rechargeActivity)
+    : null
 )
+const detailKind = computed(() => rechargeKind.value ?? resolvePromotionDetailKind(props.activity))
+const isOrdinaryActivity = computed(() => Number(props.activity?.type) === 0)
 const showRechargeTable = computed(() => Boolean(rechargeKind.value))
 const isCheckInMatrix = computed(() => detailKind.value === 'checkIn')
 const isRewardMatrix = computed(() => isCheckInMatrix.value || detailKind.value === 'electronic')
