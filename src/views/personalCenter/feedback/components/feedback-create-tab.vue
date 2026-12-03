@@ -32,15 +32,18 @@
           @click="selectedTypeModel = item.value"
         >
           <span>{{ item.label }}</span>
-          <img
-            :src="
+          <component
+            :is="
               selectedTypeModel === item.value
-                ? feedbackRadioCheckedIcon
-                : feedbackRadioUncheckedIcon
+                ? FeedbackRadioCheckedIcon
+                : FeedbackRadioUncheckedIcon
             "
-            alt=""
+            aria-hidden="true"
             class="shrink-0"
-            :class="isPcMode ? 'h-4 w-4' : 'h-6 w-6'"
+            :class="[
+              isPcMode ? 'h-[16px] w-[16px]' : 'h-[20px] w-[20px]',
+              selectedTypeModel === item.value ? 'text-theme-primary' : 'text-opacity-10'
+            ]"
           />
         </button>
       </div>
@@ -157,8 +160,8 @@
 </template>
 
 <script setup lang="ts">
-import feedbackRadioCheckedIcon from '@/static/img/feedback/radio-checked.png'
-import feedbackRadioUncheckedIcon from '@/static/img/feedback/radio-unchecked.png'
+import FeedbackRadioCheckedIcon from '@/static/svg/feedback/radio-checked.svg?component'
+import FeedbackRadioUncheckedIcon from '@/static/svg/feedback/radio-unchecked.svg?component'
 import UploadPhotoIcon from '@/static/svg/feedback/upload-photo.svg?component'
 import { Uploader, type UploaderAfterRead, type UploaderFileListItem } from 'vant'
 import { computed } from 'vue'
