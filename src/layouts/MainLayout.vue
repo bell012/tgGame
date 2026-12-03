@@ -1,5 +1,5 @@
 <template>
-  <div class="flex min-h-screen">
+  <div class="flex min-h-screen" :style="documentBackgroundStyle">
     <!-- 顶部导航 -->
     <TopNav
       v-if="showTopNav"
@@ -25,8 +25,10 @@
     <!-- 主内容区 -->
     <main
       ref="mainContentRef"
-      class="main-layout-content flex-1 overflow-y-auto bg-bg-1 sm:bg-bg-1"
+      class="main-layout-content flex-1 bg-bg-1 sm:bg-bg-1"
       :class="{
+        'overflow-y-auto': !isDocumentScrollRoute(mainAreaRoute),
+        'overflow-visible': isDocumentScrollRoute(mainAreaRoute),
         'transition-all duration-300 ease-in-out': !isMobile,
         'invisible [&_*]:!invisible': isMainAreaCovered
       }"
@@ -139,25 +141,43 @@
           :appear="item.animate && item.transition === 'page-scale'"
           @before-enter="prepareDrawerEnter($event, item)"
           @after-enter="finishDrawerEnter(item)"
-          @before-leave="setPageScaleTransform($event, getReturnCardBounds(item.gameCard))"
+          @before-leave="prepareDrawerLeave($event, item)"
           @after-leave="removeClosedDrawer(item.path)"
         >
           <div
             v-if="item.showDrawer"
             data-route-drawer
-            class="fixed inset-0 overflow-hidden bg-bg-1"
-            :class="{ 'invisible [&_*]:!invisible': index < coveringDrawerIndex }"
+            class="bg-bg-1"
+            :class="{
+              'fixed inset-0 overflow-hidden': !isFlowDrawer(item),
+              'relative min-h-screen w-full': isFlowDrawer(item),
+              'invisible [&_*]:!invisible': index < coveringDrawerIndex
+            }"
             :inert="index < coveringDrawerIndex"
-            :style="{ zIndex: 99 + index }"
+            :style="{ zIndex: 99 + index, ...getDocumentDrawerStyle(item) }"
           >
-            <router-view :route="item.route" :key="item.path" />
+            <div
+              v-if="isDocumentScrollRoute(item.route)"
+              data-document-scroll-content
+              class="flow-root"
+              :style="getDocumentContentStyle(item)"
+            >
+              <router-view :route="item.route" :key="item.path" />
+            </div>
+            <router-view v-else :route="item.route" :key="item.path" />
           </div>
         </transition>
       </template>
     </teleport>
 
     <!-- 底部Tab栏 -->
-    <BottomTabBar class="sm:hidden" v-if="isMobile && !hideBottomBar" />
+    <Teleport to="body" :disabled="!documentScrollDrawer">
+      <BottomTabBar
+        v-if="isMobile && !hideBottomBar"
+        class="sm:hidden"
+        :style="documentScrollDrawer ? { zIndex: 100 + slideRouteStack.length } : undefined"
+      />
+    </Teleport>
 
     <CheckInPopup v-model="checkInVisible" auto-popup-only />
 
@@ -176,6 +196,7 @@
 
 <script setup lang="ts">
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { usePageScrollLockState } from '@/composables/usePageScrollLock'
 import { useNativeHistoryTransition } from '@/composables/useNativeHistoryTransition'
 import { useCheckInModalStore } from '@/stores/checkInModal'
 import { useLayoutStore } from '@/stores/layout'
@@ -206,6 +227,7 @@ import {
   ref,
   shallowRef,
   watch,
+  type CSSProperties,
   type WatchCallback,
   type Component as VueComponent
 } from 'vue'
@@ -248,6 +270,7 @@ interface NotificationPanelDetail {
 }
 
 interface MobileRouteMeta {
+  documentScroll?: boolean
   hideBottomBar?: boolean
   hideTopNav?: boolean
   transition?: 'page-scale'
@@ -291,11 +314,32 @@ const isMainAreaCovered = computed(() => coveringDrawerIndex.value >= 0)
 
 const prepareDrawerEnter = (element: Element, item: SlideRouteItem) => {
   item.entered = false
+  if (isDocumentScrollRoute(item.route) && element instanceof HTMLElement) {
+    // 快速返回又重新打开时，清除退场钩子添加的临时定位。
+    for (const property of ['position', 'inset', 'overflow', 'min-height']) {
+      element.style.removeProperty(property)
+    }
+  }
   setPageScaleTransform(element, item.gameCard?.bounds)
 }
 
 const finishDrawerEnter = (item: SlideRouteItem) => {
   if (item.showDrawer && slideRouteStack.value.includes(item)) item.entered = true
+}
+
+const prepareDrawerLeave = (element: Element, item: SlideRouteItem) => {
+  // v-if 退场保留旧节点，先固定当前画面，再让下层恢复自己的根文档位置。
+  if (isDocumentScrollRoute(item.route) && element instanceof HTMLElement) {
+    Object.assign(element.style, {
+      position: 'fixed',
+      inset: '0',
+      overflow: 'hidden',
+      minHeight: '0'
+    })
+    const content = element.querySelector<HTMLElement>('[data-document-scroll-content]')
+    if (content) content.style.marginTop = `-${getDocumentPosition(item.route).windowTop}px`
+  }
+  setPageScaleTransform(element, getReturnCardBounds(item.gameCard))
 }
 
 // 主区域当前应该显示的根背景页
@@ -387,6 +431,127 @@ const getMainRouteViewKey = (currentRoute: RouteLocationNormalizedLoaded) => {
   return currentRoute.fullPath
 }
 
+// 可选根文档滚动：只协调布局外壳，页面自行移除整页 fixed/内部滚动。
+const isDocumentScrollRoute = (currentRoute: RouteLocationNormalizedLoaded | null) =>
+  isMobile.value &&
+  (currentRoute?.meta.mobile as MobileRouteMeta | undefined)?.documentScroll === true
+
+const documentScrollPositions = ref(new Map<string, { windowTop: number; mainTop: number }>())
+let documentNavigationPending = false
+let documentRestorePending = false
+let documentScrollOwnerKey: string | undefined
+let previousScrollRestoration: History['scrollRestoration'] | undefined
+let documentHistoryManaged = false
+const manageDocumentHistoryScroll = () => {
+  if (documentHistoryManaged) return
+  // 历史记录会记住 manual；反复返回时仍需还原首次接管前的模式。
+  previousScrollRestoration ??= window.history.scrollRestoration
+  documentHistoryManaged = true
+  window.history.scrollRestoration = 'manual'
+}
+const releaseDocumentHistoryScroll = () => {
+  if (!documentHistoryManaged || previousScrollRestoration === undefined) return
+  window.history.scrollRestoration = previousScrollRestoration
+  documentHistoryManaged = false
+  documentScrollOwnerKey = undefined
+}
+const documentScrollContext = computed(
+  () =>
+    isMobile.value &&
+    (isDocumentScrollRoute(mainAreaRoute.value) ||
+      isDocumentScrollRoute(route) ||
+      slideRouteStack.value.some(item => isDocumentScrollRoute(item.route)))
+)
+const documentScrollDrawer = computed(() => {
+  if (!documentScrollContext.value) return undefined
+  return slideRouteStack.value[coveringDrawerIndex.value]
+})
+const isFlowDrawer = (item: SlideRouteItem) =>
+  documentScrollDrawer.value === item && isDocumentScrollRoute(item.route)
+
+const getDocumentPositionStore = (currentRoute: RouteLocationNormalizedLoaded) =>
+  isDocumentScrollRoute(currentRoute) ? documentScrollPositions.value : mobileScrollPositions
+
+const getDocumentPosition = (currentRoute: RouteLocationNormalizedLoaded) =>
+  getDocumentPositionStore(currentRoute).get(getMainRouteViewKey(currentRoute)) ?? {
+    windowTop: 0,
+    mainTop: 0
+  }
+
+const pageScrollLock = usePageScrollLockState()
+const readDocumentScrollTop = () =>
+  pageScrollLock.isLocked.value ? Math.max(0, pageScrollLock.scrollTop.value) : window.scrollY
+
+const documentBackgroundStyle = computed<CSSProperties | undefined>(() => {
+  if (!documentScrollDrawer.value || !mainAreaRoute.value) return undefined
+  const { windowTop } = getDocumentPosition(mainAreaRoute.value)
+  // 主区域保留实例和可见片段，但不再与 body 下的文档抽屉叠加高度。
+  return {
+    position: 'fixed',
+    top: `-${windowTop}px`,
+    width: '100%',
+    height: `calc(100vh + ${windowTop}px)`,
+    overflow: 'hidden'
+  }
+})
+
+const getDocumentDrawerStyle = (item: SlideRouteItem): CSSProperties | undefined => {
+  if (!isDocumentScrollRoute(item.route)) return undefined
+  const mobile = item.route.meta.mobile as MobileRouteMeta | undefined
+  return {
+    paddingBottom:
+      item.route.meta.fullScreen || mobile?.hideBottomBar
+        ? undefined
+        : 'var(--mobile-bottom-tab-space)'
+  }
+}
+
+const getDocumentContentStyle = (item: SlideRouteItem): CSSProperties => ({
+  marginTop: isFlowDrawer(item) ? undefined : `-${getDocumentPosition(item.route).windowTop}px`
+})
+
+const recordDocumentScroll: NavigationGuard = (to, from) => {
+  documentNavigationPending =
+    isMobile.value &&
+    (documentHistoryManaged ||
+      documentScrollContext.value ||
+      isDocumentScrollRoute(to as RouteLocationNormalizedLoaded))
+  if (!documentNavigationPending) return
+  // 根滚动由当前层恢复，避免浏览器历史位置覆盖弹窗锁定时保存的位置。
+  manageDocumentHistoryScroll()
+
+  const owner = documentScrollDrawer.value?.route ?? mainAreaRoute.value
+  const ownerKey = owner ? getMainRouteViewKey(owner) : undefined
+  // 等待解锁或转场的页面尚未接管根滚动，不能把上一层的位置写入它。
+  const canRecordPosition =
+    documentScrollOwnerKey === undefined || documentScrollOwnerKey === ownerKey
+  const position =
+    owner && !canRecordPosition
+      ? getDocumentPosition(owner)
+      : {
+          windowTop: readDocumentScrollTop(),
+          mainTop: mainContentRef.value?.scrollTop ?? 0
+        }
+  if (owner && ownerKey && canRecordPosition) {
+    getDocumentPositionStore(owner).set(ownerKey, position)
+    documentScrollOwnerKey = ownerKey
+  }
+
+  const target = to as RouteLocationNormalizedLoaded
+  const targetKey = getMainRouteViewKey(target)
+  if (isLocaleOnlyRouteChange(from as RouteLocationNormalizedLoaded, target)) {
+    getDocumentPositionStore(target).set(targetKey, position)
+  } else if (
+    router.options.history.location !== to.fullPath &&
+    !shouldCacheMobileRoute(target) &&
+    !slideRouteStack.value.some(item => item.path === to.fullPath) &&
+    mainAreaRoute.value?.fullPath !== to.fullPath
+  ) {
+    // 新打开的非缓存页从顶部开始；历史返回和仍在栈中的层恢复原位置。
+    getDocumentPositionStore(target).delete(targetKey)
+  }
+}
+
 // 主区域滚动与底部 Tab 转场状态。
 // 缓存页面各自保留滚动位置，在 DOM 更新后、浏览器绘制前恢复，避免先露出错误位置再跳动。
 const mobileScrollPositions = new Map<string, { windowTop: number; mainTop: number }>()
@@ -432,6 +597,7 @@ const finishBottomTabNavigation: NavigationHookAfter = (to, _from, failure) => {
   if (failure) isBottomTabTransition.value = false
   if (!failure && to.fullPath === returnHomePath) {
     mobileScrollPositions.delete(getMainRouteViewKey(to as RouteLocationNormalizedLoaded))
+    documentScrollPositions.value.delete(getMainRouteViewKey(to as RouteLocationNormalizedLoaded))
     void nextTick(() => {
       if (!layoutDisposed && route.fullPath === to.fullPath) scrollMainArea()
     })
@@ -449,6 +615,7 @@ const restoreMobilePageScroll: WatchCallback<string, string | undefined> = async
     cancelled = true
   })
   if (!key) return
+  if (documentScrollContext.value || documentNavigationPending || documentHistoryManaged) return
   const scope = layoutCacheScope.value
   if (scrollPositionScope !== scope) {
     mobileScrollPositions.clear()
@@ -730,6 +897,9 @@ const mainStyle = computed(() => {
   }
 
   if (isMobile.value) {
+    if (isDocumentScrollRoute(mainAreaRoute.value)) {
+      return { marginBottom: hideBottomBar.value ? '0px' : 'var(--mobile-bottom-tab-space)' }
+    }
     return {
       marginBottom: hideBottomBar.value
         ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
@@ -813,6 +983,9 @@ const openLanguageModal = () => {
 }
 
 const clearIdentityLayoutState = () => {
+  documentScrollPositions.value.clear()
+  documentNavigationPending = false
+  documentScrollOwnerKey = undefined
   mobileScrollPositions.clear()
   returnHomePath = null
   isBottomTabTransition.value = false
@@ -825,16 +998,32 @@ const clearIdentityLayoutState = () => {
 
 // 监听与生命周期：保持原有注册顺序。
 const removeBottomTabTransitionGuard = router.beforeEach(updateBottomTabTransition)
+const removeDocumentScrollGuard = router.beforeEach(recordDocumentScroll)
 const removeBottomTabTransitionAfterEach = router.afterEach(finishBottomTabNavigation)
+const removeDocumentScrollAfterEach = router.afterEach((_to, _from, failure) => {
+  if (failure && !isNavigationFailure(failure, NavigationFailureType.cancelled)) {
+    if (!documentRestorePending) {
+      documentNavigationPending = false
+      if (!documentScrollContext.value) releaseDocumentHistoryScroll()
+    }
+  }
+})
 const removeNavigationErrorHandler = router.onError(() => {
+  if (!documentRestorePending) {
+    documentNavigationPending = false
+    if (!documentScrollContext.value) releaseDocumentHistoryScroll()
+  }
   isBottomTabTransition.value = false
   returnHomePath = null
 })
 
 onBeforeUnmount(() => {
   layoutDisposed = true
+  releaseDocumentHistoryScroll()
   removeBottomTabTransitionGuard()
+  removeDocumentScrollGuard()
   removeBottomTabTransitionAfterEach()
+  removeDocumentScrollAfterEach()
   removeNavigationErrorHandler()
 })
 
@@ -946,6 +1135,74 @@ watch(
   },
   // 渲染前确定背景页与抽屉层，避免客服先在主区域挂载，再移到抽屉中挂载第二次。
   { immediate: true, flush: 'pre' }
+)
+
+// 转场完成、返回下层或原生历史切换后，只恢复当前拥有根文档的层。
+// 纯旧页面链路直接跳过；不监听每次滚动，也不修改其他弹窗持有的 body 锁。
+watch(
+  () => ({
+    context: documentScrollContext.value,
+    owner: documentScrollDrawer.value?.route ?? mainAreaRoute.value,
+    path: route.fullPath,
+    mobile: isMobile.value,
+    scope: layoutCacheScope.value
+  }),
+  async (state, previous, onCleanup) => {
+    let cancelled = false
+    let stopWaitingForUnlock: (() => void) | undefined
+    onCleanup(() => {
+      cancelled = true
+      stopWaitingForUnlock?.()
+      documentRestorePending = false
+    })
+    if (!state.mobile) {
+      documentScrollPositions.value.clear()
+      documentNavigationPending = false
+      documentScrollOwnerKey = undefined
+      releaseDocumentHistoryScroll()
+      return
+    }
+    // 离开标记页后仍可能在等解锁，后续普通页导航必须续接恢复和释放。
+    if (
+      !state.context &&
+      !previous?.context &&
+      !documentNavigationPending &&
+      !documentHistoryManaged
+    )
+      return
+    if (!state.owner) return
+    documentRestorePending = true
+    manageDocumentHistoryScroll()
+    const ownerKey = getMainRouteViewKey(state.owner)
+    const position = getDocumentPosition(state.owner)
+    await nextTick()
+    if (cancelled || layoutDisposed || !isMobile.value || state.scope !== layoutCacheScope.value)
+      return
+    const restore = () => {
+      if (cancelled || layoutDisposed || !isMobile.value || state.scope !== layoutCacheScope.value)
+        return
+      if (pageScrollLock.isLocked.value) return
+      stopWaitingForUnlock?.()
+      documentRestorePending = false
+      documentNavigationPending = false
+      scrollMainArea(position.mainTop, position.windowTop)
+      documentScrollOwnerKey = state.context ? ownerKey : undefined
+      if (!state.context) releaseDocumentHistoryScroll()
+    }
+    if (pageScrollLock.isLocked.value) {
+      // 等公共锁完成样式和位置恢复，不接管其他弹窗持有的锁。
+      stopWaitingForUnlock = watch(
+        pageScrollLock.isLocked,
+        locked => {
+          if (!locked) restore()
+        },
+        { flush: 'post' }
+      )
+    } else {
+      restore()
+    }
+  },
+  { immediate: true, flush: 'post' }
 )
 
 onMounted(() => {
