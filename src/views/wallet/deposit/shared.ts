@@ -526,8 +526,8 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
     return String(method.payChannelCode || resolvePayChannelTabKey(method.platformName) || '')
   })
   const wageringOptions = computed(() => createDepositWageringOptions(discountList.value))
-  // 只有一个选项时不展示选择区，仍默认选中该项；没有充值方式时保留不可用提示。
-  const showMethodSection = computed(() => methods.value.length !== 1)
+  // 有充值方式时展示方式卡片（含仅 1 条）；没有充值方式时保留不可用提示。
+  const showMethodSection = computed(() => methods.value.length > 0 || !methodsLoading.value)
   const showWageringSection = computed(() => wageringOptions.value.length > 1)
   const amountPlaceholder = computed(() =>
     isManualAmountAllowed.value
