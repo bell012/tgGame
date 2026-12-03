@@ -41,13 +41,13 @@
           >
             <img :src="emojiIcon" alt="" class="size-[24px]" />
           </button>
-          <button
+          <!-- <button
             type="submit"
             :disabled="!draft.trim() || busy"
             class="text-[12px] font-bold text-theme-primary disabled:opacity-40"
           >
             {{ t('hashGame.chatSend') }}
-          </button>
+          </button> -->
         </form>
         <template v-else>
           <div class="flex items-center gap-[10px] pr-[20px]">
@@ -144,6 +144,7 @@ const props = defineProps<{
   config: HashChatConfig | null
   errorMessage: string
 }>()
+const emit = defineEmits<{ sent: [] }>()
 const auth = useAuthModalStore()
 const user = useUserStore()
 const { t } = useI18n()
@@ -168,7 +169,7 @@ async function send(content: string, custom: boolean) {
     globalShowToast({ message: t('hashGame.chatTooFrequent'), type: 'fail' })
     return false
   }
-  if (!user.userInfo?.tradeToken && !user.acctInfo?.memberId) {
+  if (!user.userInfo?.traceId) {
     auth.openLoginModal()
     return false
   }
@@ -177,7 +178,9 @@ async function send(content: string, custom: boolean) {
   busy.value = true
   try {
     const response = await sendHashChatMessage({ gameCode: props.gameCode, content, custom })
-    return generation === roomGeneration && response.code === 'C2' && response.success
+    const accepted = generation === roomGeneration && response.code === 'C2' && response.success
+    if (accepted) emit('sent')
+    return accepted
   } catch {
     return false
   } finally {

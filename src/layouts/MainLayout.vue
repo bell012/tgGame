@@ -223,7 +223,11 @@ const redPacketPanelStyle = computed(() => ({
 const promotionsStore = usePromotionsStore()
 const checkInModalStore = useCheckInModalStore()
 const userStore = useUserStore()
-const mobileCacheScope = computed(() => userStore.userInfo?.tradeToken || 'guest')
+const mobileCacheScope = computed(() =>
+  userStore.userInfo?.traceId
+    ? `${userStore.userInfo.traceId}:${userStore.userInfo.tradeToken ?? ''}`
+    : 'guest'
+)
 const { visible: checkInVisible } = storeToRefs(checkInModalStore)
 const topNavRef = ref<InstanceType<typeof TopNav> | null>(null)
 const mainContentRef = ref<HTMLElement | null>(null)

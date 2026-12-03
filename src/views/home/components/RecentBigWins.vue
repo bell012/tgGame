@@ -133,8 +133,8 @@ const authModalStore = useAuthModalStore()
 const gameStore = useGameStore()
 
 const isLoggedIn = () => {
-  const { userInfo, acctInfo } = userStore.syncStoredUserData()
-  return Boolean(userInfo?.tradeToken || acctInfo?.memberId)
+  const { userInfo } = userStore.syncStoredUserData()
+  return Boolean(userInfo?.traceId)
 }
 const loading = ref(true)
 const list = ref<RecentBigWin[]>([])

@@ -1,31 +1,33 @@
 <template>
   <div class="mx-auto w-full max-w-[1296px] px-[14px] pt-[16px]">
-    <nav
-      ref="gameTabsRef"
-      class="scrollbar-none mb-[16px] flex select-none gap-[10px] overflow-x-auto overscroll-x-contain rounded-[12px] bg-bg-2 px-[20px] py-[14px]"
-      :class="isDraggingGameTabs ? 'cursor-grabbing' : 'cursor-grab'"
-      :aria-label="t('hashGame.games')"
-    >
-      <button
-        v-for="game in hashGames"
-        :key="game.gameCode"
-        data-scroll-center
-        type="button"
-        class="shrink-0 rounded-[6px] px-[12px] py-[10px] text-[14px]"
-        :class="
-          selectedHashGameCode === game.gameCode
-            ? 'bg-theme-primary font-bold text-text-4'
-            : 'bg-bg-3 text-text-1'
-        "
-        :aria-pressed="selectedHashGameCode === game.gameCode"
-        @click="selectHashGame(game.gameCode)"
+    <div class="mb-[16px] rounded-[12px] bg-bg-2 px-[20px] py-[14px]">
+      <nav
+        ref="gameTabsRef"
+        class="scrollbar-none flex select-none gap-[10px] overflow-x-auto overscroll-x-contain"
+        :class="isDraggingGameTabs ? 'cursor-grabbing' : 'cursor-grab'"
+        :aria-label="t('hashGame.games')"
       >
-        {{ game.gameName }}
-      </button>
-    </nav>
+        <button
+          v-for="game in hashGames"
+          :key="game.gameCode"
+          data-scroll-center
+          type="button"
+          class="shrink-0 rounded-[6px] px-[12px] py-[10px] text-[14px]"
+          :class="
+            selectedHashGameCode === game.gameCode
+              ? 'bg-theme-primary font-bold text-text-4'
+              : 'bg-bg-3 text-text-1'
+          "
+          :aria-pressed="selectedHashGameCode === game.gameCode"
+          @click="selectHashGame(game.gameCode)"
+        >
+          {{ game.gameName }}
+        </button>
+      </nav>
+    </div>
 
     <div class="grid grid-cols-[minmax(0,2.3fr)_minmax(280px,1fr)] gap-[16px]">
-      <main class="min-w-0 rounded-[12px] bg-bg-2 p-[24px]">
+      <main class="relative min-w-0 rounded-[12px] bg-bg-2 p-[24px]">
         <header class="mb-[36px] flex items-center justify-between">
           <div class="flex items-center gap-[10px]">
             <h1 class="text-[16px] font-bold text-text-1">{{ hashGameName }}</h1>
@@ -70,11 +72,12 @@
               >
             </div>
           </div>
-          <div
-            class="relative mx-auto grid size-[40px] place-items-center rounded-full border-[5px] border-secondary-10 border-l-bg-1 text-[16px] font-[700] text-text-1"
-          >
-            {{ round.countdown }}
-          </div>
+          <RoundCountdown
+            class="mx-auto size-[40px] text-[16px]"
+            :countdown="round.countdown"
+            :progress="round.progress"
+            :drawing="round.drawing"
+          />
           <div class="text-secondary-10">
             <p class="text-[14px] font-[700] text-secondary-10">
               {{ t('hashGame.currentBlock') }}
@@ -134,8 +137,7 @@
                 <i
                   class="grid size-[20px] place-items-center rounded-full text-[14px] not-italic text-white"
                   :style="{ background: entry.color }"
-                  >{{ entry.label }}</i
-                >{{ entry.count }}
+                  >{{ entry.label }}</i>{{ entry.count }}
               </span>
             </div>
             <div class="flex items-center">
@@ -376,6 +378,12 @@
             <ConfirmIcon class="size-[16px] text-icon-2" />{{ t('hashGame.confirmBet') }}
           </button>
         </footer>
+        <HashSettlementPopup
+          variant="pc"
+          :notice="props.page.currentSettlement.value"
+          :sound-enabled="musicEnabled"
+          @dismiss="props.page.dismissSettlement"
+        />
       </main>
 
       <!-- 聊天 -->
@@ -386,6 +394,7 @@
           <HashGameChat
             v-if="chatVisible"
             :messages="props.page.chatMessages.value"
+            :scroll-request="chatScrollRequest"
             variant="pc"
             class="mx-[6px]"
           />
@@ -394,6 +403,7 @@
           :game-code="selectedHashGameCode"
           :config="props.page.chatConfig.value"
           :error-message="props.page.chatConfigError.value"
+          @sent="chatScrollRequest++"
         />
       </aside>
     </div>
@@ -448,11 +458,6 @@
     </Teleport>
   </div>
   <CommonFooter class="mt-[55px]" />
-  <HashSettlementPopup
-    :notice="props.page.currentSettlement.value"
-    :sound-enabled="musicEnabled"
-    @dismiss="props.page.dismissSettlement"
-  />
 </template>
 
 <script setup lang="ts">
@@ -473,9 +478,9 @@ import SettingsIcon from '@/static/svg/hash_game/shezhi.svg?component'
 import musicOffIcon from '@/static/svg/hash_game/yinyue_guan.svg?url'
 import musicOnIcon from '@/static/svg/hash_game/yinyue_kai.svg?url'
 import ResultArrowIcon2 from '@/static/svg/hash_game/zhixiang2.svg?component'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import HashGameBetDetailPopup from './bet-detail.vue'
 import HashGameBetHistory from './bet-history.vue'
 import BetChip from './components/BetChip.vue'
@@ -488,12 +493,14 @@ import HashSettlementPopup from './components/HashSettlementPopup.vue'
 import HistoryPopup from './components/HistoryPopup.vue'
 import QuickBetPopupContent from './components/QuickBetPopupContent.vue'
 import RecentBetsPopup from './components/RecentBetsPopup.vue'
+import RoundCountdown from './components/RoundCountdown.vue'
 import { useBetChipAnimation } from './components/useBetChipAnimation'
 import type { HashGamePageState } from './index'
 import HashGameRules from './rules.vue'
 
 // PC 视图只保留聊天输入草稿；周期、路单、投注和开关都读写 index.ts 共享状态。
 const props = defineProps<{ page: HashGamePageState }>()
+const chatScrollRequest = ref(0)
 const {
   t,
   hashGames,
@@ -551,8 +558,8 @@ const userStore = useUserStore()
 const authModalStore = useAuthModalStore()
 
 const openBetHistory = () => {
-  const { userInfo, acctInfo } = userStore.syncStoredUserData()
-  if (!userInfo?.tradeToken && !acctInfo?.memberId) {
+  const { userInfo } = userStore.syncStoredUserData()
+  if (!userInfo?.traceId) {
     authModalStore.openLoginModal()
     return
   }

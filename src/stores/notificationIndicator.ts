@@ -62,7 +62,7 @@ const isUnreadNoticeRecord = (
 export const useNotificationIndicatorStore = defineStore('notificationIndicator', () => {
   const userStore = useUserStore()
   const tradeMessageSyncStore = useTradeMessageSyncStore()
-  const { acctInfo, userInfo } = storeToRefs(userStore)
+  const { userInfo } = storeToRefs(userStore)
   const {
     deletedMessageKeys: tradeDeletedMessageKeys,
     messageStream: tradeMessageStream,
@@ -77,7 +77,7 @@ export const useNotificationIndicatorStore = defineStore('notificationIndicator'
   let refreshPromise: Promise<void> | null = null
 
   const isLoggedIn = computed(() => {
-    return Boolean(userInfo.value?.tradeToken || acctInfo.value?.memberId)
+    return Boolean(userInfo.value?.traceId)
   })
   const activeMemberId = computed(() => String(userInfo.value?.memberId ?? '').trim())
 

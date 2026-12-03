@@ -127,9 +127,7 @@ const redirect = computed(() => {
   return stripLocalePrefix(value.split(/[?#]/)[0]) === '/login' ? '/' : value
 })
 
-const isLoggedIn = computed(() =>
-  Boolean(userStore.userInfo?.tradeToken || userStore.acctInfo?.memberId)
-)
+const isLoggedIn = computed(() => Boolean(userStore.userInfo?.traceId))
 
 const loginSetting = ref<LoginSetResult | null>(null)
 

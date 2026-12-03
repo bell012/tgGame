@@ -142,11 +142,11 @@ import {
   createBetHistoryTimeOptions,
   createBetHistoryWinlostOptions,
   createDefaultBetHistoryFilterValues,
-  mapRecordToItem,
+  mapBetHistoryRecords,
   type Item
 } from './shared'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const userStore = useUserStore()
 userStore.syncStoredUserData()
 const { currentCurrencyCode } = useDisplayCurrency()
@@ -161,18 +161,21 @@ const platformOptions = computed(() => createBetHistoryPlatformOptions(t))
 const winlostOptions = computed(() => createBetHistoryWinlostOptions(t))
 const statusOptions = computed(() => createBetHistoryStatusOptions(t))
 const gameTypeOptions = computed(() => createBetHistoryGameTypeOptions(t))
+let requestId = 0
 
 const fetchBetHistory = async (page = 1) => {
+  const currentRequestId = ++requestId
   loading.value = true
   error.value = null
 
   try {
+    const currency = currentCurrencyCode.value
     const response = await Api.record.queryOrderInfoPage(
       buildBetHistoryQueryForm({
         page,
         pageSize: BET_HISTORY_PAGE_SIZE,
         filterValues: filterValues.value,
-        currency: currentCurrencyCode.value
+        currency
       })
     )
 
@@ -180,13 +183,20 @@ const fetchBetHistory = async (page = 1) => {
       throw new Error(response.message || t('common.requestError'))
     }
 
-    dataList.value = response.result?.records?.map(record => mapRecordToItem(record, t)) ?? []
+    const items = await mapBetHistoryRecords(
+      response.result?.records ?? [],
+      t,
+      currency,
+      locale.value
+    )
+    if (currentRequestId !== requestId) return
+    dataList.value = items
     currentPage.value = response.result?.current || page
     totalPages.value = Math.max(1, response.result?.pages || 1)
   } catch (requestError) {
-    error.value = requestError
+    if (currentRequestId === requestId) error.value = requestError
   } finally {
-    loading.value = false
+    if (currentRequestId === requestId) loading.value = false
   }
 }
 

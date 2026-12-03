@@ -7,6 +7,7 @@
       :label="t('casino.sort')"
       :z-index="10001"
       desktop-backdrop
+      value-bold
       @update:selected="onSortChange"
     />
 
@@ -16,6 +17,7 @@
       :label="t('casino.providers')"
       :z-index="10001"
       desktop-backdrop
+      value-bold
       Multi
       search
       :clear-label="t('search.botClear')"

@@ -51,6 +51,7 @@ export type ApiResponseToastOptions = {
   showErrorToast?: boolean
   preserveResponseMessage?: boolean
   useSuccessFlag?: boolean
+  strictSuccessCode?: boolean
 }
 
 declare module 'axios' {
@@ -220,10 +221,13 @@ export function triggerAuthExpiredLogout() {
     })
 }
 
-function getResponseErrorMessage(data: unknown, fallback: string) {
+function getResponseErrorMessage(data: unknown, fallback: string, preserveResponseMessage = false) {
   if (data && typeof data === 'object' && 'message' in data && typeof data.message === 'string') {
     return (
-      translateApiMessageByCode('code' in data ? data.code : undefined, data.message) || fallback
+      (preserveResponseMessage
+        ? data.message
+        : translateApiMessageByCode('code' in data ? data.code : undefined, data.message)) ||
+      fallback
     )
   }
 
@@ -267,6 +271,7 @@ export function normalizeApiResponseMessage<T extends ApiResponsePayload>(payloa
 }
 
 function isApiResponseSuccess(payload: ApiResponsePayload, options?: ApiResponseToastOptions) {
+  if (options?.strictSuccessCode) return payload.code === 'C2'
   if (options?.useSuccessFlag) return payload.success === true
 
   if (typeof payload.code === 'string') {
@@ -324,7 +329,9 @@ function rejectAuthExpiredResponse(payload: unknown, options?: ApiResponseToastO
     'code' in payload &&
     shouldHandleAuthExpiredCode(payload.code)
   ) {
-    const normalizedPayload = normalizeApiResponseMessage(payload)
+    const normalizedPayload = options?.preserveResponseMessage
+      ? payload
+      : normalizeApiResponseMessage(payload)
     const message =
       'message' in normalizedPayload &&
       typeof normalizedPayload.message === 'string' &&
@@ -469,7 +476,8 @@ service.interceptors.response.use(
           globalShowToast({
             message: getResponseErrorMessage(
               error.response?.data,
-              translateToastMessage('common.internalServerError')
+              translateToastMessage('common.internalServerError'),
+              error.config?.preserveResponseMessage
             ),
             type: 'fail',
             zIndex: 999999
@@ -479,7 +487,8 @@ service.interceptors.response.use(
           globalShowToast({
             message: getResponseErrorMessage(
               error.response?.data,
-              translateToastMessage('common.unknownError')
+              translateToastMessage('common.unknownError'),
+              error.config?.preserveResponseMessage
             ),
             type: 'fail',
             zIndex: 999999

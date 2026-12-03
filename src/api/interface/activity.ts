@@ -127,7 +127,23 @@ export interface CheckInActivityCurrencyConfig {
  */
 export interface ActivityListItem {
   rowId?: number
+  /**
+   * 活动类型。activitySource 决定用哪套编号。
+   * 新版 /activity/api/list：0 普通，1 自定义，2 充值，3 打码，4 救援金，5 签到，6 返利，
+   * 7 推广，8 红包，9 代理，10 赛事，11 排行榜，12 幸运榜单，13 爆奖，14 充值优惠，
+   * 15 星级打码，16 登录，17 下载，18 注册，19 自定义仅展示，20 红利联动票券，21 红包联动票券。
+   * 老版 /ac/queryActivityPage：0 普通，1 申请自助，2 代理，3 兑换码，4 推广提交，5 充值，
+   * 6 签到，7 返利，8 救援金，9 代理返佣，10 短信彩金，11 彩票，12 赛事。
+   */
   type?: number
+  /** current 来自新版列表，legacy 来自老版分页 */
+  activitySource?: 'current' | 'legacy'
+  /** 老版是否开启：0 禁用，1 启用 */
+  enable?: number
+  /** 老版领取类型：0 自领，1 派发 */
+  getType?: number
+  /** 老版轮次，作用于所有类型 */
+  joinTimes?: number
   groupCode?: string
   activiName?: string
   activityDesc?: ActivityLanguageTextItem[]
@@ -136,6 +152,21 @@ export interface ActivityListItem {
   startDate?: number
   endDate?: number
   channel?: string
+  /**
+   * 各端展示。channelId 为 3 是 PC，为 4 是 H5。详情内容取当前语言项。
+   */
+  channelId?: Array<{
+    /** 3 PC，4 H5 */
+    channelId?: number | string
+    languageCode?: string
+    lang?: string
+    activityText?: string
+    preImage?: string
+    /** 0 不显示顶部图，1 显示 */
+    showPreImage?: number | string
+    /** 1 图片，2 富文本 */
+    isImage?: number | string
+  }>
   level?: number[]
   memberIds?: string[]
   vipLevel?: number[]
@@ -150,6 +181,14 @@ export interface ActivityListItem {
   homeLogo?: string
   homeLogoType?: number
   preImage?: string
+  /** 普通活动顶部图：0 不显示，1 显示 */
+  showPreImage?: number | string
+  /** 普通活动正文：1 图片，2 富文本 */
+  isImage?: number | string
+  /** 充值活动条件：0 首充，1 累计充值，2 单笔充值 */
+  activityType?: number
+  /** 充值奖励方式：0 固定金额，1 随机金额，2 比例金额 */
+  moneyType?: number
   /** "0"-关闭，"1"-开启 */
   applySwitch?: string
   config?: Record<string, CheckInActivityCurrencyConfig | undefined>
@@ -179,6 +218,86 @@ export interface QueryActivityListResult {
  * 查询活动列表响应
  */
 export interface QueryActivityListResponse extends ActivityApiResponse<QueryActivityListResult> {}
+
+/**
+ * 旧版活动分页（/ac/queryActivityPage）
+ * columnCode 传当前分组 groupCode，例如 GROUP_0F351FAE87874538
+ */
+/** 旧版充值活动详情 /ac/rechargeActivity */
+export interface QueryRechargeActivityForm {
+  rowId: number
+  getType: number
+}
+
+export interface QueryRechargeActivityResponse extends ActivityApiResponse<unknown> {}
+
+export interface QueryActivityPageForm {
+  site: string
+  columnCode?: string
+  page: {
+    records: unknown[]
+    total: number
+    size: number
+    current: number
+  }
+}
+
+/** 旧版活动多语言信息，字段名以后台实际返回为准 */
+export interface QueryActivityPageLanguageInfo {
+  languageCode?: string
+  activityName?: string
+  name?: string
+  activityDesc?: string
+  desc?: string
+  preImage?: string
+  showImage?: string
+  listImage?: string
+  bgImage?: string
+  bgLogo?: string
+  imageUrl?: string
+  detailImage?: string
+  isImage?: number
+}
+
+export interface QueryActivityPageRecord {
+  rowId?: number
+  site?: string
+  columnCode?: string
+  groupCode?: string
+  activityName?: string | ActivityLanguageTextItem[]
+  activiName?: string
+  activityDesc?: string | ActivityLanguageTextItem[]
+  activityInfo?: QueryActivityPageLanguageInfo[] | QueryActivityPageLanguageInfo
+  info?: QueryActivityPageLanguageInfo[] | QueryActivityPageLanguageInfo
+  preImage?: string | ActivityLanguageTextItem[]
+  homeLogo?: string | ActivityLanguageTextItem[]
+  showImage?: string
+  bgLogo?: string
+  jumpType?: number
+  jumpConfig?: ActivityJumpConfig
+  url?: string
+  linkUrl?: string
+  sortNo?: number
+  isTop?: number
+  startDate?: number
+  endDate?: number
+  channel?: string | QueryActivityPageLanguageInfo[]
+  channelId?: string | QueryActivityPageLanguageInfo[]
+  type?: number
+  status?: number
+  config?: ActivityListItem['config']
+  [key: string]: unknown
+}
+
+export interface QueryActivityPageResult {
+  current?: number
+  pages?: number
+  records?: QueryActivityPageRecord[]
+  size?: number
+  total?: number
+}
+
+export interface QueryActivityPageResponse extends ActivityApiResponse<QueryActivityPageResult> {}
 
 /**
  * 签到奖励票券语言信息

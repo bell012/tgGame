@@ -6,8 +6,28 @@
         : 'flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-3.5'
     "
   >
+    <img
+      v-if="showOrdinaryTopImage"
+      :src="ordinaryDetailImage"
+      :alt="pageTitle"
+      class="w-full"
+      :class="isDesktop ? 'rounded-[20px]' : 'rounded-[16px]'"
+    />
+    <img
+      v-if="ordinaryBodyImage"
+      :src="ordinaryBodyImage"
+      :alt="pageTitle"
+      class="w-full"
+      :class="isDesktop ? 'rounded-[20px]' : 'rounded-[16px]'"
+    />
+    <div
+      v-else-if="ordinaryBodyHtml"
+      class="promotion-detail-html text-sm leading-relaxed text-text-1"
+      v-html="ordinaryBodyHtml"
+    />
+
     <PromotionDetailBanner
-      v-if="detailKind"
+      v-if="!isOrdinaryActivity && detailKind"
       :background="banner"
       :icon="bannerIcon"
       :badge="bannerBadge"
@@ -16,7 +36,7 @@
       :extra="bannerExtra"
       :is-desktop="isDesktop"
     />
-    <section v-else-if="coverUrl">
+    <section v-else-if="!isOrdinaryActivity && coverUrl">
       <img
         :src="coverUrl"
         :alt="pageTitle"
@@ -26,13 +46,17 @@
     </section>
 
     <RechargeActivityDetail
-      v-if="rechargeKind"
-      :kind="rechargeKind"
+      v-if="showRechargeTable"
+      :kind="rechargeKind || 'firstDeposit'"
       :summary="rewardSummary"
+      :row-id="activity?.rowId"
+      :intro-html="rechargeIntroHtml"
+      :intro-image="rechargeIntroImage"
       :is-desktop="isDesktop"
+      @claimed="emit('claimed')"
     />
 
-    <template v-else-if="activity">
+    <template v-if="!isOrdinaryActivity && activity && !rechargeKind">
       <PromotionSectionTitle :is-desktop="isDesktop" />
 
       <template v-if="isRewardMatrix">
@@ -40,8 +64,14 @@
           <p class="font-[700]">{{ $t('activityPromotions.detail.matrix.greeting') }}</p>
           <p class="mt-2">{{ $t('activityPromotions.detail.matrix.lead') }}</p>
         </section>
-        <div class="overflow-x-auto">
-          <table class="promotion-reward-table">
+        <div :class="{ 'overflow-x-auto': isDesktop || !isCheckInMatrix }">
+          <table
+            class="promotion-reward-table"
+            :class="{
+              'is-h5-check-in': !isDesktop && isCheckInMatrix,
+              'is-pc-check-in': isDesktop && isCheckInMatrix
+            }"
+          >
             <thead>
               <tr>
                 <th v-for="column in matrixColumns" :key="column">{{ column }}</th>
@@ -72,7 +102,7 @@
     </template>
 
     <section
-      v-else
+      v-if="!isOrdinaryActivity && !activity"
       class="text-center text-sm text-text-2"
       :class="isDesktop ? 'px-6 py-16' : 'py-10'"
     >
@@ -92,21 +122,36 @@ import ElectronicIcon from '@/static/svg/promotions/electronic.svg?component'
 import TopUpIcon from '@/static/svg/promotions/top-up.svg?component'
 import { normalizeTimestamp } from '@/utils/date'
 import {
+  getCheckInRewardMatrixRows,
   getPromotionRewardSummary,
-  isRechargePromotionDetail,
+  isTypedRechargeActivity,
   PROMOTION_DETAIL_BANNERS,
   PROMOTION_DETAIL_MOBILE_BANNERS,
   resolvePromotionDetailKind,
-  type PromotionDetailKind
+  resolveRechargeDetailKind,
+  type PromotionDetailKind,
+  type RechargePromotionDetailKind
 } from '../detail-presentation'
-import { getActivityRuleDesc, getActivityTitle, toPromotionImageUrl } from '../shared'
+import {
+  getActivityChannelContent,
+  getActivityRuleDesc,
+  getActivityTitle,
+  getOrdinaryActivityBody,
+  getOrdinaryActivityTopImage,
+  toPromotionImageUrl
+} from '../shared'
 import PromotionDetailBanner from './PromotionDetailBanner.vue'
 import PromotionSectionTitle from './PromotionSectionTitle.vue'
 import RechargeActivityDetail from './RechargeActivityDetail.vue'
 
+const emit = defineEmits<{
+  claimed: []
+}>()
+
 const props = withDefaults(
   defineProps<{
     activity: ActivityListItem | null
+    rechargeActivity?: unknown
     variant?: 'mobile' | 'desktop'
   }>(),
   {
@@ -124,26 +169,40 @@ const REWARD_MATRIX_ROWS = [
   [7, 30, 40, 60, 80, 120]
 ]
 
-const { t, tm } = useI18n()
+const { t, tm, locale } = useI18n()
 const readMessage: (key: string) => unknown = tm
 const { currentCurrencyCode } = useDisplayCurrency()
 const isDesktop = computed(() => props.variant === 'desktop')
+const channelTerminal = computed(() => (isDesktop.value ? 'pc' : 'h5'))
 
-const detailKind = computed(() => resolvePromotionDetailKind(props.activity))
-const rechargeKind = computed(() =>
-  isRechargePromotionDetail(detailKind.value) ? detailKind.value : null
+const rechargeKind = computed((): RechargePromotionDetailKind | null =>
+  isTypedRechargeActivity(props.activity)
+    ? resolveRechargeDetailKind(props.activity, props.rechargeActivity)
+    : null
 )
-const isRewardMatrix = computed(
-  () => detailKind.value === 'checkIn' || detailKind.value === 'electronic'
-)
-const rewardMatrixRows = REWARD_MATRIX_ROWS
+const detailKind = computed(() => rechargeKind.value ?? resolvePromotionDetailKind(props.activity))
+const isOrdinaryActivity = computed(() => Number(props.activity?.type) === 0)
+const showRechargeTable = computed(() => Boolean(rechargeKind.value))
+const isCheckInMatrix = computed(() => detailKind.value === 'checkIn')
+const isRewardMatrix = computed(() => isCheckInMatrix.value || detailKind.value === 'electronic')
+const rewardMatrixRows = computed(() => {
+  void locale.value
+  return isCheckInMatrix.value
+    ? getCheckInRewardMatrixRows(props.activity, currentCurrencyCode.value)
+    : REWARD_MATRIX_ROWS
+})
 const matrixColumns = computed(() => {
   const columns = readMessage('activityPromotions.detail.matrix.columns')
   return Array.isArray(columns) ? columns.map((column: unknown) => String(column)) : []
 })
-const rewardSummary = computed(() =>
-  getPromotionRewardSummary(props.activity, currentCurrencyCode.value)
-)
+const rewardSummary = computed(() => {
+  void locale.value
+  return getPromotionRewardSummary(
+    props.activity,
+    currentCurrencyCode.value,
+    props.rechargeActivity
+  )
+})
 
 const bannerIcons: Record<PromotionDetailKind, Component> = {
   firstDeposit: TopUpIcon,
@@ -154,7 +213,7 @@ const bannerIcons: Record<PromotionDetailKind, Component> = {
 }
 
 const banner = computed(() => {
-  if (!detailKind.value) {
+  if (!detailKind.value || isOrdinaryActivity.value) {
     return ''
   }
   const banners = isDesktop.value ? PROMOTION_DETAIL_BANNERS : PROMOTION_DETAIL_MOBILE_BANNERS
@@ -185,11 +244,45 @@ const bannerExtra = computed(() => {
   if (detailKind.value === 'checkIn') {
     return t('activityPromotions.detail.longTerm')
   }
-  const endDate = rechargeKind.value ? formatEndDate(props.activity?.endDate) : ''
+  const endDate =
+    rechargeKind.value || detailKind.value === 'singleDeposit'
+      ? formatEndDate(props.activity?.endDate)
+      : ''
   return endDate ? t('checkIn.promoEndsAt', { date: endDate }) : ''
 })
 
 const coverUrl = computed(() => toPromotionImageUrl(props.activity?.preImage))
+const rechargeChannelContent = computed(() => {
+  void locale.value
+  if (!showRechargeTable.value) {
+    return { isImage: 0, content: '' }
+  }
+  return getActivityChannelContent(props.activity, channelTerminal.value)
+})
+const rechargeIntroImage = computed(() =>
+  rechargeChannelContent.value.isImage === 1
+    ? toPromotionImageUrl(rechargeChannelContent.value.content)
+    : ''
+)
+const rechargeIntroHtml = computed(() =>
+  rechargeChannelContent.value.isImage === 1 ? '' : rechargeChannelContent.value.content
+)
+const ordinaryDetailImage = computed(() => {
+  void locale.value
+  return toPromotionImageUrl(getOrdinaryActivityTopImage(props.activity, channelTerminal.value))
+})
+/** 顶部图取当前端 channelId：PC 为 3，H5 为 4。showPreImage 为 1 且有 preImage 才显示。 */
+const showOrdinaryTopImage = computed(() => Boolean(ordinaryDetailImage.value))
+const ordinaryBody = computed(() => {
+  void locale.value
+  return getOrdinaryActivityBody(props.activity, channelTerminal.value)
+})
+const ordinaryBodyImage = computed(() =>
+  ordinaryBody.value.isImage === 1 ? toPromotionImageUrl(ordinaryBody.value.content) : ''
+)
+const ordinaryBodyHtml = computed(() =>
+  ordinaryBody.value.isImage === 2 ? ordinaryBody.value.content : ''
+)
 
 const pageTitle = computed(() => (props.activity ? getActivityTitle(props.activity) : ''))
 
@@ -258,6 +351,46 @@ const descriptionText = computed(() => (isHtmlDescription.value ? '' : descripti
   background: var(--color-theme-level-3);
   color: var(--color-theme-level-1);
   font-weight: 700;
+}
+
+.promotion-reward-table.is-h5-check-in {
+  width: 100%;
+  border-radius: 12px;
+  table-layout: fixed;
+}
+
+.promotion-reward-table.is-h5-check-in th,
+.promotion-reward-table.is-h5-check-in td {
+  padding: 8px 2px;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.promotion-reward-table.is-h5-check-in th {
+  color: var(--color-theme-level-1);
+  background: var(--color-theme-level-3);
+}
+
+.promotion-reward-table.is-h5-check-in td {
+  color: var(--color-text-level-1);
+}
+
+.promotion-reward-table.is-pc-check-in th,
+.promotion-reward-table.is-pc-check-in td {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.promotion-reward-table.is-pc-check-in th {
+  color: var(--color-theme-level-1);
+  background: var(--color-theme-level-3);
+}
+
+.promotion-reward-table.is-pc-check-in td {
+  color: var(--color-text-level-1);
+  background: var(--color-background-level-4);
 }
 
 .promotion-reward-table td,

@@ -16,6 +16,13 @@ import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
 import { navigateTo } from '@/utils/router'
 import { globalShowToast } from '@/utils/toast'
+import { getDeviceTraceId } from '@/utils/deviceId'
+import {
+  HASH_GAME_QUICK_BET_STORAGE_KEY,
+  HASH_GAME_SELECTED_GAME_STORAGE_KEY,
+  hashGameChipsStorageKey,
+  syncHashGamePreferencesOwner
+} from '@/utils/hash-game-preferences'
 import { useHashGameChat } from './chat/useHashGameChat'
 import { useHashGameSockets } from './chat/useHashGameSockets'
 import { type HashChatConfig } from './chat/config'
@@ -69,20 +76,40 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const userStore = useUserStore()
   const authModalStore = useAuthModalStore()
   userStore.syncStoredUserData()
+  const currentMemberId = userStore.userInfo?.traceId
+    ? userStore.userInfo.memberId || userStore.acctInfo?.memberId
+    : undefined
+  if (currentMemberId) syncHashGamePreferencesOwner(String(currentMemberId), getDeviceTraceId())
   const account = computed(() => {
     const memberId = userStore.acctInfo?.memberId
-    const token = userStore.userInfo?.tradeToken
-    return memberId || token ? String(memberId || userStore.userInfo?.memberId || token) : ''
+    const traceId = userStore.userInfo?.traceId
+    return traceId ? String(memberId || userStore.userInfo?.memberId || traceId) : ''
   })
   const { isRefreshingBalance } = storeToRefs(userStore)
   const currencyOverride = ref<string>()
   const currency = useDisplayCurrency(currencyOverride)
   const hashGames = ref<HashGameLotteryGame[]>([])
   const selectedHashGameCode = ref('')
-  let preferredGameCode = requestedGameCode()
+  const initialRequestedGameCode = requestedGameCode()
+  let savedGameCode: string | null = null
+  try {
+    savedGameCode = window.localStorage.getItem(HASH_GAME_SELECTED_GAME_STORAGE_KEY)
+  } catch (error) {
+    console.error(error)
+  }
+  // 当前历史记录中切换过玩法时，刷新应恢复选择，而不是使用进入时的旧链接参数。
+  const savedHistorySelection = window.history.state?.hashGameSelection
+  const hasSavedHistorySelection =
+    savedGameCode &&
+    savedHistorySelection?.gameCode === savedGameCode &&
+    savedHistorySelection?.requestedGameCode === (initialRequestedGameCode ?? null)
+  let preferredGameCode = hasSavedHistorySelection
+    ? savedGameCode
+    : (initialRequestedGameCode ?? savedGameCode ?? undefined)
   const hashGameInfo = ref<HashGameLotteryInfo | null>(null)
   const hashGameInfoCurrency = ref('')
   const roadmapIssues = ref<HashGameLotteryIssue[]>([])
+  const socketIssues = ref<HashGameLotteryIssue[]>([])
   const roadmapStatus = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const recentBets = ref<RecentBetRecord[]>([])
   const recentBetSummary = ref<RecentBetSummary>(EMPTY_BET_SUMMARY)
@@ -121,6 +148,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     socketClockAnchor = 0
     hashGameInfoCurrency.value = ''
     roadmapIssues.value = []
+    socketIssues.value = []
     roadmapStatus.value = 'idle'
     clearRecentBets()
   }
@@ -129,7 +157,11 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const loadHashGameRoadmap = async (gameCode: string, requestId: number) => {
     roadmapStatus.value = 'loading'
     try {
-      const { result } = await Api.hashGame.getHashGameRoadmap(gameCode)
+      const { code, result } = await Api.hashGame.getHashGameRoadmap(gameCode)
+      if (code !== 'C2') {
+        if (requestId === gameInfoRequestId) roadmapStatus.value = 'error'
+        return
+      }
       if (requestId !== gameInfoRequestId) return
       if (!Array.isArray(result?.items)) throw new Error('路单响应缺少 items')
       roadmapIssues.value = result.items
@@ -152,7 +184,8 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     await Promise.allSettled([
       Api.hashGame
         .getHashGameInfo({ gameCode, currency: currencyCode })
-        .then(async ({ result }) => {
+        .then(async ({ code, result }) => {
+          if (code !== 'C2') return
           if (
             requestId !== gameInfoRequestId ||
             result?.gameCode !== gameCode ||
@@ -230,6 +263,18 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     periodsOpen.value = false
     if (!hashGames.value.some(game => game.gameCode === gameCode)) return
     preferredGameCode = gameCode
+    try {
+      window.localStorage.setItem(HASH_GAME_SELECTED_GAME_STORAGE_KEY, gameCode)
+      window.history.replaceState(
+        {
+          ...window.history.state,
+          hashGameSelection: { gameCode, requestedGameCode: requestedGameCode() ?? null }
+        },
+        ''
+      )
+    } catch (error) {
+      console.error(error)
+    }
     if (gameCode === selectedHashGameCode.value && hashGameInfo.value) {
       if (roadmapStatus.value === 'error') {
         await loadHashGameRoadmap(gameCode, gameInfoRequestId)
@@ -253,12 +298,11 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     if (!gameCode || !currencyCode || !account.value) return
     const requestId = ++recentBetsRequestId
     try {
-      const { result, success } = await Api.hashGame.getHashGameRecentBets({
+      const { code, result } = await Api.hashGame.getHashGameRecentBets({
         gameCode,
         currency: currencyCode
       })
-      if (requestId !== recentBetsRequestId || success === false || !Array.isArray(result?.list))
-        return
+      if (requestId !== recentBetsRequestId || code !== 'C2' || !Array.isArray(result?.list)) return
       const { records, summary } = recentGameBets(result.list, gameCode, currencyCode)
       recentBets.value = records
       recentBetSummary.value = summary
@@ -286,6 +330,21 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const gameCode = selectedHashGameCode
   const chat = useHashGameChat(gameCode)
   const acceptWsEvent = chat.acceptWsEvent
+  const acceptDraw = (issue: HashGameLotteryIssue) => {
+    if (!Number.isSafeInteger(issue.anchorBlockNum) || issue.anchorBlockNum <= 0) return
+    const previous = socketIssues.value.find(item => item.anchorBlockNum === issue.anchorBlockNum)
+    socketIssues.value = [
+      {
+        ...issue,
+        result: { ...previous?.result, ...issue.result },
+        blockHash: issue.blockHash || previous?.blockHash || '',
+        explorerUrl: issue.explorerUrl || previous?.explorerUrl
+      },
+      ...socketIssues.value.filter(item => item.anchorBlockNum !== issue.anchorBlockNum)
+    ]
+      .sort((a, b) => b.anchorBlockNum - a.anchorBlockNum)
+      .slice(0, 300)
+  }
   /** 优先使用请求层保存的认证令牌，缺失时回退用户资料中的交易令牌。 */
   const hashGameSocketToken = computed(() => {
     const storedToken =
@@ -296,7 +355,24 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   })
   // Hash 游戏同时建立默认业务通道和公共聊天室通道；连接重建时由聊天室重新加载当前可展示消息。
   useHashGameSockets(gameCode, currency.currentCurrencyCode, hashGameSocketToken, {
-    onChatEvent: acceptWsEvent,
+    onChatEvent: event => {
+      acceptWsEvent(event)
+      if (
+        event.code === 0 &&
+        event.type === 'CHAT_MESSAGE' &&
+        event.data?.kind === 'DRAW' &&
+        event.data.gameCode === gameCode.value &&
+        event.data.result &&
+        typeof event.data.result === 'object'
+      ) {
+        acceptDraw({
+          anchorBlockNum: event.data.anchorBlockNum,
+          blockHash: event.data.blockHash ?? '',
+          result: event.data.result,
+          explorerUrl: event.data.explorerUrl
+        })
+      }
+    },
     onChatReconnect: chat.reloadChatMessages,
     onChatSubscribed: chat.reloadChatMessages,
     onDefaultEvent: event => {
@@ -306,6 +382,31 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
         const info = hashGameInfo.value
         const data = event.data
         const block = data?.blockNum
+        const game = info ?? selectedHashGame.value
+        const period =
+          game &&
+          (data.periods?.[game.gameCode] as
+            | {
+                anchorBlockNum?: number
+                nextAnchorBlockNum?: number
+                nextAnchorEstimatedTime?: number | string
+              }
+            | undefined)
+        const result = game?.algorithm && data.results?.[game.algorithm]
+        if (
+          typeof block === 'number' &&
+          period?.anchorBlockNum === block &&
+          result &&
+          typeof result === 'object' &&
+          !Array.isArray(result)
+        ) {
+          acceptDraw({
+            anchorBlockNum: block,
+            blockHash: typeof data.blockHash === 'string' ? data.blockHash : '',
+            result,
+            explorerUrl: typeof data.explorerUrl === 'string' ? data.explorerUrl : undefined
+          })
+        }
         if (
           info &&
           typeof block === 'number' &&
@@ -315,13 +416,6 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
         ) {
           lastSocketBlock = block
           info.currentBlockNum = block
-          const period = data.periods?.[info.gameCode] as
-            | {
-                anchorBlockNum?: number
-                nextAnchorBlockNum?: number
-                nextAnchorEstimatedTime?: number | string
-              }
-            | undefined
           if (
             period?.anchorBlockNum === block &&
             typeof period.nextAnchorBlockNum === 'number' &&
@@ -354,6 +448,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const sendMockChatMessage = chat.acceptMockChatMessage
   const chatConfig = ref<HashChatConfig | null>(null)
   const chatConfigError = ref('')
+  const chatConfigLoading = ref(false)
   let chatConfigRequestId = 0
 
   /** 按当前游戏读取真实聊天配置及本人投注展示方式。 */
@@ -366,6 +461,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
       chat.betBroadcastMode.value = 'INDIVIDUAL'
     }
     chatConfigError.value = ''
+    chatConfigLoading.value = Boolean(code && currencyCode)
     if (!code || !currencyCode) return
     try {
       const response = await queryHashChatConfig(code, currencyCode)
@@ -375,9 +471,16 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
         currencyCode !== currency.currentCurrencyCode.value
       )
         return
-      if (!response.success || !response.result) {
+      if (response.code !== 'C2' || !response.result) {
         chatConfig.value = null
         chatConfigError.value = response.message || t('common.requestError')
+        globalShowToast({ message: chatConfigError.value, type: 'fail' })
+        return
+      }
+      if (response.result.enabled === false) {
+        chatConfig.value = null
+        chat.betBroadcastMode.value = 'INDIVIDUAL'
+        chatConfigError.value = t('hashGame.chatDisabled')
         globalShowToast({ message: chatConfigError.value, type: 'fail' })
         return
       }
@@ -402,6 +505,8 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
           (value): value is string => typeof value === 'string' && !!value.trim()
         ) || t('common.requestError')
       globalShowToast({ message: chatConfigError.value, type: 'fail' })
+    } finally {
+      if (requestId === chatConfigRequestId) chatConfigLoading.value = false
     }
   }
 
@@ -417,10 +522,8 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const roadmapVisible = ref(true)
   const roadmapMode = ref<RoadmapMode>('size')
   const presetChips = computed(() => getPresetChips(currency.currentCurrencyCode.value))
-  const savedChips = ref(new Map<string, ChipOption[]>())
-  const chipOptions = computed(
-    () => savedChips.value.get(currency.currentCurrencyCode.value) ?? presetChips.value
-  )
+  const savedChips = ref<ChipOption[]>()
+  const chipOptions = computed(() => savedChips.value ?? presetChips.value)
   const selectedChipId = ref<number | undefined>(0)
   const activeChip = computed(
     () => chipOptions.value.find(chip => chip.id === selectedChipId.value) ?? chipOptions.value[0]
@@ -428,6 +531,19 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const selectedChip = computed(() => activeChip.value?.value)
   const chipEditorOpen = ref(false)
   const quickBetEnabled = ref(false)
+  watch(
+    account,
+    () => {
+      try {
+        quickBetEnabled.value =
+          window.localStorage.getItem(HASH_GAME_QUICK_BET_STORAGE_KEY) === 'true'
+      } catch (error) {
+        quickBetEnabled.value = false
+        console.error(error)
+      }
+    },
+    { immediate: true, flush: 'sync' }
+  )
   const quickBetPopupOpen = ref(false)
   // 背景音乐和游戏音效默认关闭，由 H5 与 PC 共用开关状态。
   const backgroundMusicEnabled = ref(false)
@@ -441,13 +557,38 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const chipEditorError = ref('')
   const chatVisible = ref(true)
   watch(
-    currency.currentCurrencyCode,
-    () => {
+    [selectedHashGameCode, currency.currentCurrencyCode, account],
+    ([gameCode, currencyCode]) => {
+      savedChips.value = undefined
+      if (gameCode && currencyCode) {
+        try {
+          const raw = window.localStorage.getItem(hashGameChipsStorageKey(gameCode, currencyCode))
+          if (raw) {
+            const data = JSON.parse(raw) as { enabled?: unknown; custom?: unknown }
+            if (Array.isArray(data.enabled) && Array.isArray(data.custom)) {
+              const enabled = new Set(data.enabled)
+              const customChips: ChipOption[] = data.custom.flatMap((entry: unknown) => {
+                if (!Array.isArray(entry) || entry.length !== 2) return []
+                const [id, value] = entry
+                if (!CUSTOM_CHIP_IDS.includes(id) || !Number.isSafeInteger(value) || value < 1)
+                  return []
+                return [{ id, value, color: CUSTOM_CHIP_COLOR }]
+              })
+              savedChips.value = [
+                ...customChips,
+                ...presetChips.value.filter(chip => enabled.has(chip.id))
+              ]
+            }
+          }
+        } catch (error) {
+          console.error(error)
+        }
+      }
       selectedChipId.value = chipOptions.value[0]?.id
       chipEditorOpen.value = false
       keypadOpen.value = false
     },
-    { flush: 'sync' }
+    { flush: 'sync', immediate: true }
   )
 
   const algorithm = computed(
@@ -517,12 +658,24 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     for (const issue of roadmapIssues.value) {
       byBlock.set(issue.anchorBlockNum, issue)
     }
+    for (const issue of socketIssues.value) {
+      const previous = byBlock.get(issue.anchorBlockNum)
+      byBlock.set(issue.anchorBlockNum, {
+        ...previous,
+        ...issue,
+        result: { ...previous?.result, ...issue.result },
+        blockHash: issue.blockHash || previous?.blockHash || '',
+        explorerUrl: issue.explorerUrl || previous?.explorerUrl
+      })
+    }
     return [...byBlock.values()].sort((a, b) => b.anchorBlockNum - a.anchorBlockNum).slice(0, 300)
   })
   const latestIssue = computed(() => issues.value[0])
   const round = computed(() => {
     const info = hashGameInfo.value
     const deadline = timestampMillis(info?.nextAnchorEstimatedTime)
+    const remaining = deadline ? Math.max(0, deadline - now.value - clockOffset) : undefined
+    const duration = (info?.periodBlocks ?? 0) * 3000
     const online =
       chat.onlineCount.value ?? info?.onlineCount ?? selectedHashGame.value?.onlineCount
     return {
@@ -532,9 +685,12 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
       explorerUrl: latestIssue.value
         ? issueExplorerUrl(latestIssue.value.explorerUrl, latestIssue.value.anchorBlockNum)
         : undefined,
-      countdown: deadline
-        ? Math.max(0, Math.ceil((deadline - now.value - clockOffset) / 1000))
-        : '—'
+      countdown: remaining === undefined ? '—' : Math.ceil(remaining / 1000),
+      progress:
+        remaining === undefined || duration <= 0
+          ? 0
+          : Math.max(0, Math.min(1, 1 - remaining / duration)),
+      drawing: remaining !== undefined && remaining === 0
     }
   })
 
@@ -612,7 +768,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     latestIssue.value
       ? getIssueOutcomes(latestIssue.value)
           .map(key => t(`hashGame.${key}`))
-          .join('、')
+          .join(t('hashGame.outcomeSeparator'))
       : ''
   )
   const historyRecords = computed<HashGameHistoryRecord[]>(() => {
@@ -704,7 +860,15 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
 
   /** 切换快捷投注开关。 */
   const toggleQuickBet = () => {
-    if (!betting.busy.value) quickBetEnabled.value = !quickBetEnabled.value
+    if (betting.busy.value) return
+    const enabled = !quickBetEnabled.value
+    try {
+      window.localStorage.setItem(HASH_GAME_QUICK_BET_STORAGE_KEY, String(enabled))
+      quickBetEnabled.value = enabled
+    } catch (error) {
+      console.error(error)
+      globalShowToast({ message: t('common.requestError'), type: 'fail' })
+    }
   }
 
   /** 控制快捷投注弹层的开合，开关值与弹层显隐分别保存。 */
@@ -753,7 +917,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   /** 刷新余额；未登录时打开登录弹窗，失败时提示错误。 */
   const refreshBalance = async () => {
     if (isRefreshingBalance.value) return
-    if (!userStore.userInfo?.tradeToken && !userStore.acctInfo?.memberId) {
+    if (!userStore.userInfo?.traceId) {
       authModalStore.openLoginModal()
       return
     }
@@ -892,7 +1056,23 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     const enabledPresets = chipEditorItems.value
       .filter(chip => chip.enabled)
       .map(({ id, value, color }) => ({ id, value, color }))
-    savedChips.value.set(currency.currentCurrencyCode.value, [...customChips, ...enabledPresets])
+    const gameCode = selectedHashGameCode.value
+    const currencyCode = currency.currentCurrencyCode.value
+    if (!gameCode || !currencyCode) return
+    try {
+      window.localStorage.setItem(
+        hashGameChipsStorageKey(gameCode, currencyCode),
+        JSON.stringify({
+          enabled: enabledPresets.map(chip => chip.id),
+          custom: customChips.map(chip => [chip.id, chip.value])
+        })
+      )
+    } catch (error) {
+      console.error(error)
+      globalShowToast({ message: t('common.requestError'), type: 'fail' })
+      return
+    }
+    savedChips.value = [...customChips, ...enabledPresets]
     selectedChipId.value = activeChip.value?.id
     chipEditorOpen.value = false
   }
@@ -935,6 +1115,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     chatMessages,
     chatConfig,
     chatConfigError,
+    chatConfigLoading,
     refreshChatConfig,
     sendMockChatMessage,
     currentSettlement,

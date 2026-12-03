@@ -34,7 +34,7 @@ const buildGroups = (list: ActivityGroupItem[], languageCode: string) => {
 
   for (let i = 0; i < list.length; i++) {
     const item = list[i]
-    if (item.enable === 0 || item.legacyGroup === true) {
+    if (item.enable === 0) {
       continue
     }
 

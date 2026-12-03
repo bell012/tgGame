@@ -35,9 +35,7 @@ export const useSportsAuthStore = defineStore('sportsAuth', () => {
     return path === '/sports' || path.startsWith('/sports/')
   })
   const { currentCurrencyCode } = useDisplayCurrency()
-  const isLoggedIn = computed(() =>
-    Boolean(userStore.userInfo?.tradeToken || userStore.acctInfo?.memberId)
-  )
+  const isLoggedIn = computed(() => Boolean(userStore.userInfo?.traceId))
   const credentials = shallowRef<SportsCredentials | null>(null)
   const context = ref(0)
   const loading = ref(false)
@@ -82,6 +80,7 @@ export const useSportsAuthStore = defineStore('sportsAuth', () => {
 
   watch(
     [
+      () => userStore.userInfo?.traceId,
       () => userStore.userInfo?.tradeToken,
       () => userStore.userInfo?.memberId,
       () => userStore.acctInfo?.memberId,

@@ -5,7 +5,7 @@ import type { PopupFrequencyContext } from './popupFrequency'
 
 export const getPopupContext = (): PopupFrequencyContext => {
   const user = useUserStore()
-  const loggedIn = Boolean(user.userInfo?.tradeToken || user.acctInfo?.memberId)
+  const loggedIn = Boolean(user.userInfo?.traceId)
   const memberId = loggedIn ? String(user.userInfo?.memberId || user.acctInfo?.memberId || '') : ''
   return {
     memberId,
@@ -16,7 +16,7 @@ export const getPopupContext = (): PopupFrequencyContext => {
 
 export const isPopupContextCurrent = (context: PopupFrequencyContext) => {
   const current = getPopupContext()
-  if (useUserStore().userInfo?.tradeToken && !current.memberId) return false
+  if (useUserStore().userInfo?.traceId && !current.memberId) return false
   return (
     homePopVisitState.isHome &&
     Boolean(context.homeVisitId) &&

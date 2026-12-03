@@ -1,4 +1,5 @@
 import type { GameQueryOptions } from '@/stores/game'
+import { HASH_CASINO_TAB_CODE } from '@/stores/hashGameCatalog'
 
 export type ExploreCasinoPageMode = 'pageStyle2' | 'pageStyle3' | 'pageStyle4'
 
@@ -35,6 +36,7 @@ export const getExploreCasinoQueryOptions = (
   switch (normalizedTabCode) {
     case '':
     case 'providers':
+    case HASH_CASINO_TAB_CODE:
       return undefined
     case 'hot_games':
       return {

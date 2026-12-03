@@ -9,12 +9,22 @@
       :right-icon="CustomerServiceIcon"
       @sort="handleCustomerServiceClick"
     />
-    <PromotionDetailContent :activity="activeActivity" variant="mobile" />
+    <PromotionDetailContent
+      :activity="activeActivity"
+      :recharge-activity="rechargeActivityDetail"
+      variant="mobile"
+      @claimed="reloadRechargeActivity"
+    />
   </section>
 
   <PromotionsLayout v-else-if="isReady" :groups="menuGroups" :active-group-code="groupCode">
     <div class="min-h-[520px]">
-      <PromotionDetailContent :activity="activeActivity" variant="desktop" />
+      <PromotionDetailContent
+        :activity="activeActivity"
+        :recharge-activity="rechargeActivityDetail"
+        variant="desktop"
+        @claimed="reloadRechargeActivity"
+      />
     </div>
   </PromotionsLayout>
 </template>
@@ -32,14 +42,16 @@ import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { usePromotionsStore } from '@/stores/promotions'
 import { navigateTo } from '@/utils/router'
 import PromotionDetailContent from '../components/PromotionDetailContent.vue'
-import { getPromotionDetailMock } from '../detail-mock'
+import { isTypedRechargeActivity } from '../detail-presentation'
 import PromotionsLayout from '../layout.vue'
 import {
   getVisiblePromotionGroups,
+  isPromotionComprehensiveActive,
   PROMOTION_COMPREHENSIVE_GROUP_CODE,
+  fetchPromotionActivityRecords,
   resolveActivityById,
-  resolveActivityListGroupCode,
-  sortActivityList
+  resolveActivityGroupRowId,
+  resolveActivityListGroupCode
 } from '../shared'
 
 const ACTIVITY_LIST_PAGE_SIZE = 15
@@ -65,17 +77,61 @@ const groupCode = computed(() => {
 })
 const activityId = computed(() => String(route.params.activityId || ''))
 const activeActivity = ref<ActivityListItem | null>(null)
+const rechargeActivityDetail = ref<unknown>(null)
 const isReady = ref(false)
+
+let rechargeActivityRequestKey = ''
+let rechargeActivityRequestId = 0
+
+const loadRechargeActivity = (activity: ActivityListItem | null, force = false) => {
+  if (!isTypedRechargeActivity(activity) || activity?.rowId == null) {
+    rechargeActivityRequestKey = ''
+    rechargeActivityRequestId += 1
+    rechargeActivityDetail.value = null
+    return
+  }
+
+  const requestKey = `${activity.rowId}:${Number(activity.getType ?? 0)}`
+  if (!force && requestKey === rechargeActivityRequestKey) {
+    return
+  }
+  rechargeActivityRequestKey = requestKey
+  const requestId = ++rechargeActivityRequestId
+  if (!force) {
+    rechargeActivityDetail.value = null
+  }
+
+  void Api.activity
+    .queryRechargeActivity({
+      rowId: activity.rowId,
+      getType: Number(activity.getType ?? 0)
+    })
+    .then(response => {
+      if (requestId !== rechargeActivityRequestId) {
+        return
+      }
+      rechargeActivityDetail.value = response
+    })
+    .catch(() => {
+      if (requestId !== rechargeActivityRequestId) {
+        return
+      }
+      rechargeActivityDetail.value = null
+    })
+}
+
+const reloadRechargeActivity = () => {
+  loadRechargeActivity(activeActivity.value, true)
+}
+
+watch(activeActivity, activity => {
+  loadRechargeActivity(activity)
+})
 
 usePageScrollLock(() => isMobile.value)
 
 const loadActivity = async () => {
   const id = activityId.value
-  const mockedActivity = getPromotionDetailMock(id)
-  if (mockedActivity) {
-    activeActivity.value = mockedActivity
-    return
-  }
 
   if (!id) {
     activeActivity.value = null
@@ -88,8 +144,12 @@ const loadActivity = async () => {
     return
   }
 
-  const listGroupCode = resolveActivityListGroupCode(groups.value, groupCode.value)
-  if (!listGroupCode) {
+  const isComprehensive = isPromotionComprehensiveActive(groupCode.value)
+  const listGroupCode = isComprehensive
+    ? ''
+    : resolveActivityListGroupCode(groups.value, groupCode.value)
+  const groupRowId = isComprehensive ? '' : resolveActivityGroupRowId(groups.value, groupCode.value)
+  if (!isComprehensive && !listGroupCode && !groupRowId) {
     activeActivity.value = null
     return
   }
@@ -99,17 +159,17 @@ const loadActivity = async () => {
     let totalPages = 1
 
     while (page <= totalPages && page <= MAX_ACTIVITY_LOOKUP_PAGES) {
-      const response = await Api.activity.queryActivityList({
+      const response = await fetchPromotionActivityRecords({
         current: page,
         size: ACTIVITY_LIST_PAGE_SIZE,
-        groupCode: listGroupCode
+        groupCode: listGroupCode,
+        groupRowId
       })
 
-      totalPages = Math.max(1, Number(response.result?.pages ?? 1))
-      const records = sortActivityList(response.result?.records ?? [])
+      totalPages = Math.max(1, Number(response.pages ?? 1))
       const matched = resolveActivityById(
         id,
-        records,
+        response.records,
         promotionsStore.getActivityItem,
         promotionsStore.saveActivityItem
       )
@@ -133,12 +193,6 @@ watch(activityId, () => {
 })
 
 onMounted(async () => {
-  if (getPromotionDetailMock(activityId.value)) {
-    activeActivity.value = getPromotionDetailMock(activityId.value)
-    isReady.value = true
-    return
-  }
-
   await promotionsStore.loadGroups()
 
   const codeFromRoute = groupCode.value

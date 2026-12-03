@@ -1,16 +1,17 @@
 <template>
   <div
     class="fixed inset-0 z-[60] h-screen overflow-hidden bg-bg-1 text-text-1"
+    style="height: 100dvh"
     @keydown.esc.stop.prevent="handleEscape"
     @pointerdown.capture="handleOutsidePointerDown"
   >
     <div class="relative w-full h-full flex flex-col">
       <header
-        class="relative w-full h-[49px] z-[22] flex items-center justify-between bg-bg-2 px-[14px] gap-[10px]"
+        class="relative w-full h-[49px] shrink-0 z-[22] flex items-center justify-between bg-bg-2 px-[14px] gap-[10px]"
       >
         <button
           type="button"
-          class="flex items-center justify-center w-[33px] h-[33px] bg-opacity-6 rounded-[8px] mr-[10px]"
+          class="flex items-center justify-center w-[33px] h-[33px] bg-opacity-6 rounded-[8px]"
           :aria-label="t('hashGame.back')"
           @click="handleBack"
         >
@@ -20,15 +21,18 @@
         <button
           ref="periodTriggerRef"
           type="button"
-          class="flex min-w-0 flex-col gap-[1px] text-left mr-[28px]"
+          class="flex flex-1 min-w-0 flex-col gap-[1px] text-left"
           :aria-expanded="periodsOpen"
           aria-controls="hash-game-periods"
           @click="periodsOpen = !periodsOpen"
         >
           <span
-            class="flex items-center gap-[3px] whitespace-nowrap text-base font-bold text-text-1"
-          >
-            {{ hashGameName }} <ArrowDownIcon class="w-[10px] h-[10px] text-icon-1" />
+            ref="gameTitleRef"
+            class="flex w-full min-w-0 items-center gap-[3px] whitespace-nowrap text-[16px] font-bold text-text-1"
+            ><span ref="gameTitleTextRef" class="min-w-0 truncate">{{ hashGameName }}</span
+            ><ArrowDownIcon
+              class="min-w-[10px] max-w-[10px] min-h-[10px] max-h-[10px] shrink-0 text-icon-1"
+            />
           </span>
           <span class="flex items-center gap-[2px] whitespace-nowrap text-[11px] text-text-2">
             <i class="size-1.5 rounded-full bg-theme-primary" />{{ round.online }}
@@ -183,29 +187,12 @@
               </div>
             </div>
 
-            <div
-              class="relative flex w-[42px] h-[42px] mx-[5px] shrink-0"
-              :aria-label="String(round.countdown)"
-            >
-              <svg
-                viewBox="0 0 48 48"
-                aria-hidden="true"
-                class="block size-full fill-none [stroke-width:4]"
-              >
-                <circle cx="24" cy="24" r="20" class="stroke-bg-1" />
-                <circle
-                  cx="24"
-                  cy="24"
-                  r="20"
-                  stroke-linecap="round"
-                  class="origin-center -rotate-90 stroke-secondary-10 [stroke-dasharray:63_126]"
-                />
-              </svg>
-              <strong
-                class="absolute inset-0 grid place-items-center text-[20px] font-[600] text-text-1"
-                >{{ round.countdown }}</strong
-              >
-            </div>
+            <RoundCountdown
+              class="mx-[5px] size-[42px] text-[20px]"
+              :countdown="round.countdown"
+              :progress="round.progress"
+              :drawing="round.drawing"
+            />
 
             <div class="flex min-w-0 flex-1 flex-col items-center gap-[6px] text-secondary-10">
               <span class="text-[13px]">{{ t('hashGame.currentBlock') }}</span>
@@ -282,8 +269,7 @@
                     <i
                       class="flex size-[18px] shrink-0 items-center justify-center rounded-full text-[11px] not-italic text-text-1"
                       :style="{ background: entry.color }"
-                      >{{ entry.label }}</i
-                    >{{ entry.count }}
+                      >{{ entry.label }}</i>{{ entry.count }}
                   </span>
                 </div>
                 <span class="ml-auto min-w-0 whitespace-nowrap text-[11px] text-secondary-8">{{
@@ -413,11 +399,13 @@
         </section>
 
         <!-- 聊天区域 -->
-        <div class="relative min-h-[150px] flex-1">
+        <div class="relative mt-[12px] min-h-[180px] flex-[1_0_180px]">
           <!-- 当前游戏的聊天消息列表。 -->
-          <HashGameChat v-if="chatVisible" :messages="chatMessages" />
+          <div v-if="chatVisible" class="absolute inset-0">
+            <HashGameChat :messages="chatMessages" :scroll-request="chatScrollRequest" />
+          </div>
           <!-- 游戏页的音乐和音效开关，不属于聊天室数据组件。 -->
-          <div class="absolute right-0 top-[40px] flex gap-[8px]">
+          <div class="absolute right-0 top-[6px] flex gap-[8px]">
             <button
               v-for="sound in soundButtons"
               :key="sound.type"
@@ -446,9 +434,10 @@
           </div>
         </div>
       </main>
-
       <!-- 投注区 -->
-      <footer class="shrink-0 rounded-t-[13px] bg-bg-2 px-[12px] pt-[11px] pb-[24px]">
+      <footer
+        class="shrink-0 rounded-t-[13px] bg-bg-2 px-[12px] pt-[11px] pb-[calc(12px+env(safe-area-inset-bottom,0px))]"
+      >
         <div class="flex items-center gap-[20px]">
           <button
             type="button"
@@ -587,6 +576,7 @@
     <HashH5ChatComposerPopup
       :visible="chatComposerOpen"
       :config="chatConfig"
+      :loading="chatConfigLoading"
       :error-message="chatConfigError"
       :busy="chatSendBusy"
       @close="chatComposerOpen = false"
@@ -640,7 +630,7 @@ import ResultArrowIcon from '@/static/svg/hash_game/zhixiang.svg?component'
 import RecordsIcon from '@/static/svg/sift.svg?component'
 import { navigateTo } from '@/utils/router'
 import CurrencyPopup from '@/views/settings/preferences/currency-popup.vue'
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import BetChip from './components/BetChip.vue'
 import ChipEditorPopup from './components/ChipEditorPopup.vue'
 import ChipFace from './components/ChipFace.vue'
@@ -651,12 +641,14 @@ import HashSettlementPopup from './components/HashSettlementPopup.vue'
 import HistoryPopup from './components/HistoryPopup.vue'
 import QuickBetPopupContent from './components/QuickBetPopupContent.vue'
 import RecentBetsPopup from './components/RecentBetsPopup.vue'
+import RoundCountdown from './components/RoundCountdown.vue'
 import { useBetChipAnimation } from './components/useBetChipAnimation'
 import type { HashGamePageState } from './index'
 
 const props = defineProps<{ page: HashGamePageState }>()
 const chatComposerOpen = ref(false)
 const chatSendBusy = ref(false)
+const chatScrollRequest = ref(0)
 const sendChatMessage = async (content: string, custom: boolean) => {
   const gameCode = props.page.selectedHashGameCode.value
   if (props.page.chatConfigError.value) {
@@ -667,7 +659,13 @@ const sendChatMessage = async (content: string, custom: boolean) => {
   if (!gameCode || chatSendBusy.value) return
   chatSendBusy.value = true
   try {
-    await sendHashChatMessage({ gameCode, content, custom })
+    const response = await sendHashChatMessage({ gameCode, content, custom })
+    if (
+      response.success &&
+      response.code === 'C2' &&
+      gameCode === props.page.selectedHashGameCode.value
+    )
+      chatScrollRequest.value++
   } catch {
     // 请求层负责展示发送失败提示。
   } finally {
@@ -714,6 +712,7 @@ const {
   chatMessages,
   chatConfig,
   chatConfigError,
+  chatConfigLoading,
   refreshChatConfig,
   currentSettlement,
   dismissSettlement,
@@ -755,6 +754,40 @@ const {
   closeQuickBetPopup,
   handlePeriodOutsidePointerDown
 } = props.page
+
+const gameTitleRef = ref<HTMLElement | null>(null)
+const gameTitleTextRef = ref<HTMLElement | null>(null)
+let gameTitleResizeObserver: ResizeObserver | undefined
+
+const fitGameTitle = () => {
+  const title = gameTitleRef.value
+  const text = gameTitleTextRef.value
+  if (!title || !text || title.clientWidth === 0) return
+
+  for (let size = 16; size >= 10; size -= 1) {
+    title.style.fontSize = `${size}px`
+    if (text.scrollWidth <= text.clientWidth) break
+  }
+}
+
+watch(hashGameName, fitGameTitle, { flush: 'post' })
+
+onMounted(() => {
+  fitGameTitle()
+  if (typeof ResizeObserver !== 'undefined' && gameTitleRef.value) {
+    gameTitleResizeObserver = new ResizeObserver(fitGameTitle)
+    gameTitleResizeObserver.observe(gameTitleRef.value)
+  } else {
+    window.addEventListener('resize', fitGameTitle)
+  }
+  document.fonts?.addEventListener('loadingdone', fitGameTitle)
+})
+
+onBeforeUnmount(() => {
+  gameTitleResizeObserver?.disconnect()
+  window.removeEventListener('resize', fitGameTitle)
+  document.fonts?.removeEventListener('loadingdone', fitGameTitle)
+})
 
 const { viewport: chipTrackRef } = useHorizontalScroll({ centerOnClick: true })
 const { viewport: roadmapViewport } = useHorizontalScroll({

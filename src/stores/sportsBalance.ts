@@ -23,9 +23,7 @@ export const useSportsBalanceStore = defineStore('sportsBalance', () => {
   const userStore = useUserStore()
   const siteConfigStore = useSiteConfigStore()
   const { currentCurrencyCode } = useDisplayCurrency()
-  const isLoggedIn = computed(() =>
-    Boolean(userStore.userInfo?.tradeToken || userStore.acctInfo?.memberId)
-  )
+  const isLoggedIn = computed(() => Boolean(userStore.userInfo?.traceId))
   // 独立 Pinia 单例，与凭证 Store 同生命周期；仅保存当前标签页内存状态。
   const sportsBalance = ref<number | null>(null)
   const sportsBalanceLoading = ref(false)

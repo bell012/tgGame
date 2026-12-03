@@ -152,6 +152,7 @@ const baseRoutes: RouteRecordRaw[] = [
     }),
     meta: {
       title: 'Hash Games',
+      requiresAuth: true, // 需要登录后才能进入路由
       slideTransition: true, // 启用滑动动画
       mobile: {
         hideBottomBar: true,
@@ -169,6 +170,7 @@ const baseRoutes: RouteRecordRaw[] = [
     }),
     meta: {
       title: 'Game Rules',
+      requiresAuth: true, // 需要登录后才能进入路由
       slideTransition: true, // 启用滑动动画
       mobile: {
         hideBottomBar: true,
@@ -1115,15 +1117,12 @@ router.beforeEach((to, _from, next) => {
   }
 
   const requiresAuth = to.matched.some(record => record.meta?.requiresAuth === true)
-  const isPromotionMockPreview =
-    /\/promotions\/mock\/mock-[^/]+$/.test(to.path) ||
-    /\/promotions(?:\/comprehensive)?$/.test(to.path)
 
-  if (requiresAuth && !isPromotionMockPreview) {
+  if (requiresAuth) {
     const userStore = useUserStore()
     const authModalStore = useAuthModalStore()
-    const { userInfo, acctInfo } = userStore.syncStoredUserData()
-    const isLoggedIn = Boolean(userInfo?.tradeToken || acctInfo?.memberId)
+    const { userInfo } = userStore.syncStoredUserData()
+    const isLoggedIn = Boolean(userInfo?.traceId)
 
     if (!isLoggedIn) {
       if (_from.matched.length > 0) {

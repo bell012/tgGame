@@ -5,6 +5,10 @@ import type {
   QueryActivityGroupPageResponse,
   QueryActivityListForm,
   QueryActivityListResponse,
+  QueryActivityPageForm,
+  QueryActivityPageResponse,
+  QueryRechargeActivityForm,
+  QueryRechargeActivityResponse,
   QueryCheckInStatusForm,
   QueryCheckInStatusResponse,
   TicketProgressForm,
@@ -41,6 +45,34 @@ export const queryActivityList = (
 ): Promise<QueryActivityListResponse> => {
   return request({
     url: '/activity/api/list',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: options?.showErrorToast ?? false
+  })
+}
+
+// 旧版活动分页，活动中心与 /activity/api/list 一起请求
+export const queryActivityPage = (
+  data: QueryActivityPageForm,
+  options?: ApiResponseToastOptions
+): Promise<QueryActivityPageResponse> => {
+  return request({
+    url: '/ac/queryActivityPage',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: options?.showErrorToast ?? false
+  })
+}
+
+// 旧版充值活动详情，只在老接口的充值活动详情里请求
+export const queryRechargeActivity = (
+  data: QueryRechargeActivityForm,
+  options?: ApiResponseToastOptions
+): Promise<QueryRechargeActivityResponse> => {
+  return request({
+    url: '/ac/rechargeActivity',
     method: 'post',
     data,
     showSuccessToast: false,

@@ -7,6 +7,9 @@
       :selected="currentType"
       :popup-width="280"
       :z-index="10001"
+      option-label-class="sm:text-[13px]"
+      selected-option-label-class="sm:font-extrabold"
+      radio-icon-class="sm:h-4 sm:w-4"
       desktop-backdrop
       @update:selected="handleTypeConfirm"
     >
@@ -58,7 +61,7 @@
       >
         <CloseIcon class="h-2.5 w-2.5 text-text-2" />
       </div>
-      <div class="text-xs text-[var(--color-text-level-2)]">
+      <div class="text-xs text-text-2 sm:font-bold">
         {{ t('casino.search_tips') }}
       </div>
       <template v-if="history.length > 0">
@@ -66,7 +69,7 @@
         <div class="relative w-full text-xs my-2.5">
           <div class="font-bold">{{ t('search.history') }}</div>
           <div
-            class="absolute right-[-10px] top-1/2 -translate-y-1/2 text-[var(--color-text-level-2)] cursor-pointer"
+            class="absolute -right-2.5 top-1/2 -translate-y-1/2 text-text-2 cursor-pointer sm:font-bold"
             @click="clearHistory"
           >
             {{ t('search.clear') }}（{{ history.length }}）
@@ -78,7 +81,7 @@
             <div
               v-for="(item, inx) in history"
               :key="inx"
-              class="history-item px-1.5 py-1 rounded bg-[var(--color-opacity-10)] inline-flex items-center cursor-pointer max-w-full"
+              class="history-item px-1.5 py-1 rounded bg-bg-3 inline-flex items-center cursor-pointer max-w-full"
             >
               <div
                 class="text-xs text-[var(--color-text-level-2)] mr-0.5 truncate min-w-0 cursor-pointer"
@@ -87,7 +90,7 @@
                 {{ item }}
               </div>
               <CloseIcon
-                class="h-2.5 w-2.5 shrink-0 cursor-pointer text-text-2"
+                class="h-2.5 w-2.5 shrink-0 cursor-pointer text-icon-1"
                 @click.stop="deleteItem(item)"
               />
             </div>
@@ -103,7 +106,7 @@
           <div
             v-for="(item, inx) in suggestedList"
             :key="inx"
-            class="px-1.5 py-1 rounded bg-[var(--color-opacity-10)] flex items-center cursor-pointer"
+            class="px-1.5 py-1 rounded bg-bg-3 flex items-center cursor-pointer"
           >
             <div
               class="text-xs text-[var(--color-text-level-2)] break-words max-w-full cursor-pointer"
@@ -278,6 +281,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+.top-search-type {
+  font-weight: 700;
+}
+
 .top-search-input {
   background: var(--color-input-level-1);
   border-color: var(--color-input-level-2);

@@ -230,7 +230,7 @@ export function useHashGameBetting(options: {
         }
         try {
           const response = await placeHashGameBet(request)
-          if (response.success !== true) {
+          if (response.code !== 'C2') {
             if (!response.message && sameRound(account, key)) options.notify('common.requestError')
             break
           }
@@ -327,7 +327,7 @@ export function useHashGameBetting(options: {
     busy.value = true
     try {
       const response = await cancelHashGameBet({ gameCode, currency, orderNo })
-      if (response.success !== true) {
+      if (response.code !== 'C2') {
         if (!response.message && sameAccount(account)) options.notify('common.requestError')
         return
       }

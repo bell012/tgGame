@@ -114,12 +114,12 @@
             style="width: 260px"
             @click="openLoggedInCurrencyPopup"
           >
-            <div class="flex items-center justify-center ml-1">
-              <div class="w-10 h-10 mr-1">
+            <div class="ml-1 flex items-center justify-center">
+              <div class="mr-1 h-6 w-6">
                 <img
                   :src="currentCurrencyIcon"
                   :alt="currentCurrencyCode"
-                  class="w-full h-full object-cover"
+                  class="h-full w-full object-cover"
                 />
               </div>
               <!-- 金额 -->
@@ -131,7 +131,7 @@
             <div class="flex items-center">
               <button type="button" class="top-nav-currency-arrow-bg mr-1 cursor-pointer">
                 <svg
-                  class="top-nav-currency-arrow"
+                  class="top-nav-currency-arrow top-nav-currency-arrow-pc"
                   viewBox="0 0 20 20"
                   aria-hidden="true"
                   focusable="false"
@@ -241,11 +241,7 @@
               class="relative mr-3 flex h-[40px] w-[40px] cursor-pointer items-center justify-center rounded-lg search"
               @click.stop="openRewardClaimPopup"
             >
-              <SmartImage
-                :src="giftImage"
-                alt=""
-                class="pointer-events-none absolute inset-0 size-full"
-              />
+              <SmartImage :src="giftImage" alt="" class="pointer-events-none h-6 w-6" />
               <!-- PC 暂无独立稿：按 H5 角标比例略放大 -->
               <span
                 v-if="pendingClaimBadgeText"
@@ -315,21 +311,23 @@
           ref="guestLocaleRef"
           class="relative flex h-[40px] w-auto items-center justify-center rounded-lg"
         >
-          <div
-            class="search hidden h-[40px] w-[40px] cursor-pointer items-center justify-center sm:flex"
-            @click="toggleGuestLocalePopup"
-          >
-            <LanguageIcon class="h-6 w-6 fill-none" />
-          </div>
-          <template v-if="localeStore.currentCurrency !== 'none'">
-            <div class="absolute left-10 top-2 h-6 w-[1px] bg-opacity-10"></div>
+          <div class="relative flex items-center rounded-lg overflow-hidden">
             <div
-              class="search hidden h-[40px] w-auto cursor-pointer items-center justify-center px-2 sm:flex"
+              class="search hidden h-[40px] w-[40px] cursor-pointer items-center justify-center sm:flex"
               @click="toggleGuestLocalePopup"
             >
-              <span class="text">{{ localeStore.currentCurrency }}</span>
+              <LanguageIcon class="h-6 w-6 fill-none" />
             </div>
-          </template>
+            <template v-if="localeStore.currentCurrency !== 'none'">
+              <div class="absolute left-10 top-2 h-6 w-[1px] bg-opacity-10"></div>
+              <div
+                class="search hidden h-[40px] w-auto cursor-pointer items-center justify-center px-2 sm:flex"
+                @click="toggleGuestLocalePopup"
+              >
+                <span class="text">{{ localeStore.currentCurrency }}</span>
+              </div>
+            </template>
+          </div>
           <GuestLocaleCurrencyPopup v-model="showGuestLocalePopup" />
         </div>
       </div>
@@ -417,7 +415,7 @@ const router = useRouter()
 const userStore = useUserStore()
 const isMobile = useIsMobile()
 useUserBalancePolling()
-const { acctInfo, userInfo } = storeToRefs(userStore)
+const { userInfo } = storeToRefs(userStore)
 const { visible: showLoginModal } = storeToRefs(authModalStore)
 const { hasUnread } = storeToRefs(notificationIndicatorStore)
 const { pendingClaimCount } = storeToRefs(rewardCenterStore)
@@ -471,7 +469,7 @@ type RewardClaimPopupExpose = {
 
 // 是否已登录
 const isLoggedIn = computed(() => {
-  return Boolean(userInfo.value?.tradeToken || acctInfo.value?.memberId)
+  return Boolean(userInfo.value?.traceId)
 })
 
 // sy/dlicgh: channelId 3 为 PC，4 为 H5；logo 需要跟随当前语言切换。
@@ -1015,6 +1013,10 @@ defineExpose({
   stroke-linecap: round;
   stroke-linejoin: round;
   shape-rendering: geometricPrecision;
+}
+.top-nav-currency-arrow-pc {
+  width: 16px;
+  height: 16px;
 }
 .text {
   font-size: 14px;

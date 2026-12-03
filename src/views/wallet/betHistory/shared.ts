@@ -2,6 +2,8 @@ import type { QueryOrderInfoPageForm, QueryOrderInfoResult } from '@/api/interfa
 import { getCurrentCurrency, formatBalance } from '@/utils/locale'
 import { formatTimestamp, getHistoryTimeRange } from '@/utils/date'
 import { getGameImage, getGameName, getGameTypeList, getPlatformList } from '@/utils/global-dic'
+import { resolveGameImageUrl } from '@/utils/image'
+import { requestHashGames } from '@/views/hash_game/gameList'
 import bet from '@/static/img/personalCenter/bet.png'
 
 type TranslateFn = (key: string) => string
@@ -153,11 +155,18 @@ const resolveBetHistoryItemId = (record: QueryRecord) => {
 /**
  * 页面展示数据。
  */
-export const mapRecordToItem = (record: QueryRecord, t: TranslateFn): Item => {
+export const mapRecordToItem = (
+  record: QueryRecord,
+  t: TranslateFn,
+  hashImages?: ReadonlyMap<string, string>
+): Item => {
   const gameType = getBetHistoryGameTypeLabel(record.sysGameTypeCode, t)
   const currency = record.currency || getCurrentCurrency()
   const gameName = getGameName('game_code', `${record.platformCode}|${record.gameCode}`) || '-'
-  const gameIcon = getGameImage(record.platformCode, record.gameCode) || bet
+  const gameIcon =
+    (record.platformCode === 'HASH' && hashImages
+      ? hashImages.get(record.gameCode)
+      : getGameImage(record.platformCode, record.gameCode)) || bet
 
   return {
     id: resolveBetHistoryItemId(record),
@@ -173,6 +182,26 @@ export const mapRecordToItem = (record: QueryRecord, t: TranslateFn): Item => {
     time: formatTimestamp(record.createTime || record.betTime),
     rawData: record
   }
+}
+
+export const mapBetHistoryRecords = async (
+  records: QueryRecord[],
+  t: TranslateFn,
+  currency: string,
+  locale: string
+): Promise<Item[]> => {
+  const hashImages = new Map<string, string>()
+
+  if (records.some(record => record.platformCode === 'HASH')) {
+    try {
+      const games = await requestHashGames(currency, locale)
+      games.forEach(game => hashImages.set(game.gameCode, resolveGameImageUrl(game.imageUrl)))
+    } catch (error) {
+      console.error('Failed to load HASH game images', error)
+    }
+  }
+
+  return records.map(record => mapRecordToItem(record, t, hashImages))
 }
 
 export const buildBetHistoryQueryForm = (params: {
