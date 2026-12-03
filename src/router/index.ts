@@ -255,6 +255,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // H5 仍使用滑动进入，PC 在主内容区打开
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -508,6 +509,7 @@ const baseRoutes: RouteRecordRaw[] = [
       // requiresAuth: true,
       mobile: {
         transition: 'page-scale',
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
