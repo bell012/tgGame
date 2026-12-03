@@ -19,17 +19,33 @@
         handleConfirmPasswordInput
       }"
     >
-      <teleport to="body">
-        <transition name="drawer-mask">
+      <teleport to="body" disabled>
+        <transition
+          name="drawer-mask"
+          @before-enter="prepareDrawerEnter"
+          @before-leave="freezeLeavingDrawer"
+        >
           <div
             v-if="visible"
-            class="auth-mobile-overlay fixed inset-0 bg-mask-60-1 z-[10000] overflow-hidden"
+            class="auth-mobile-overlay z-[10002]"
+            :class="
+              documentScroll ? 'relative min-h-dvh' : 'fixed inset-0 bg-mask-60-1 overflow-hidden'
+            "
             @click="handleClose"
           >
-            <transition name="drawer-slide">
+            <transition
+              name="drawer-slide"
+              @before-enter="prepareDrawerEnter"
+              @before-leave="freezeLeavingDrawer"
+            >
               <div
                 v-if="showDrawer"
-                class="auth-mobile-drawer absolute right-0 top-0 h-full w-full overflow-y-auto shadow-2xl container_bg"
+                class="auth-mobile-drawer w-full border-solid border-transparent border-t-[length:env(safe-area-inset-top,0rem)] border-b-[length:env(safe-area-inset-bottom,0rem)] shadow-2xl"
+                :class="
+                  documentScroll
+                    ? 'relative min-h-dvh'
+                    : 'absolute right-0 top-0 h-full overflow-y-auto bg-bg-1 bg-[image:var(--auth-page-gradient)]'
+                "
                 @click.stop
               >
                 <div class="w-full relative h-50 box-content">
@@ -250,6 +266,7 @@ import { navigateTo } from '@/utils/router'
 const { t } = useI18n()
 interface Props {
   visible: boolean
+  documentScroll?: boolean
   logoUrl?: string
   backgroundImageUrl?: string
   backgroundLoading?: boolean
@@ -268,7 +285,17 @@ const isH5BackgroundLoaded = ref(false)
 const isResetAreaCodeDropdownOpen = ref(false)
 const resetAreaCodeAnchorRef = ref<HTMLElement | null>(null)
 
-usePageScrollLock(() => props.visible)
+usePageScrollLock(() => props.visible && isResetAreaCodeDropdownOpen.value)
+
+const freezeLeavingDrawer = (element: Element) => {
+  if (!props.documentScroll || !(element instanceof HTMLElement)) return
+  Object.assign(element.style, { position: 'fixed', top: `${-window.scrollY}px`, width: '100%' })
+}
+
+const prepareDrawerEnter = (element: Element) => {
+  if (!(element instanceof HTMLElement)) return
+  for (const property of ['position', 'top', 'width']) element.style.removeProperty(property)
+}
 
 // 登录/注册弹窗背景图
 const h5BackgroundImage = computed(() => {
@@ -292,12 +319,19 @@ watch(
 
 watch(
   () => props.visible,
-  async newVal => {
+  async (newVal, _, onCleanup) => {
+    let cancelled = false
+    let drawerTimer: ReturnType<typeof setTimeout> | undefined
+    onCleanup(() => {
+      cancelled = true
+      clearTimeout(drawerTimer)
+    })
     if (newVal) {
       isH5BackgroundLoaded.value = false
       await nextTick()
-      setTimeout(() => {
-        showDrawer.value = true
+      if (cancelled) return
+      drawerTimer = setTimeout(() => {
+        if (props.visible) showDrawer.value = true
       }, 50)
     } else {
       showDrawer.value = false
@@ -440,26 +474,11 @@ const handleResetPasswordSuccess = () => {
 }
 
 .auth-mobile-overlay {
-  height: 100vh;
-  height: 100dvh;
-  overscroll-behavior: none;
+  min-height: 100dvh;
 }
 
 .auth-mobile-drawer {
   padding-top: var(--app-shell-auth-top-safe-offset);
-  overscroll-behavior: contain;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-}
-
-.container_bg {
-  background:
-    radial-gradient(
-      102.8% 51.58% at 100% 0%,
-      rgba(35, 238, 136, 0.06) 0%,
-      rgba(35, 238, 136, 0) 100%
-    ),
-    var(--color-background-level-1, #242626);
 }
 </style>

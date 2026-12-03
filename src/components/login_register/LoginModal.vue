@@ -1,44 +1,54 @@
 ﻿<template>
-  <!-- H5 端登录 -->
-  <LoginFormMobile
+  <MobileAuthDocument
     v-if="isMobile"
-    :visible="modelValue && !showResetPassword && activeTab === 'login'"
-    default-tab="signin"
-    :login-setting="loginRegisterSetting"
-    :logo-url="authLogoUrl"
-    :background-image-url="mobileBackgroundImage"
-    :background-loading="isAuthBannerLoading"
-    :overlay-z-index="activeTab === 'login' ? 10001 : 10000"
-    @update:visible="handleClose"
-    @open-reset-password="openResetPassword"
-    @switch-tab="handleMobileAuthTabSwitch"
-  />
+    :visible="modelValue"
+    :panel="`${activeTab}:${showResetPassword}`"
+    v-slot="{ documentScroll }"
+  >
+    <!-- H5 端登录 -->
+    <LoginFormMobile
+      v-if="isMobile"
+      :visible="modelValue && !showResetPassword && activeTab === 'login'"
+      default-tab="signin"
+      :document-scroll="documentScroll"
+      :login-setting="loginRegisterSetting"
+      :logo-url="authLogoUrl"
+      :background-image-url="mobileBackgroundImage"
+      :background-loading="isAuthBannerLoading"
+      :overlay-z-index="activeTab === 'login' ? 10001 : 10000"
+      @update:visible="handleClose"
+      @open-reset-password="openResetPassword"
+      @switch-tab="handleMobileAuthTabSwitch"
+    />
 
-  <!-- H5 端注册 -->
-  <LoginFormMobile
-    v-if="isMobile"
-    :visible="modelValue && !showResetPassword && activeTab === 'register'"
-    default-tab="signup"
-    :login-setting="loginRegisterSetting"
-    :logo-url="authLogoUrl"
-    :background-image-url="mobileBackgroundImage"
-    :background-loading="isAuthBannerLoading"
-    :overlay-z-index="activeTab === 'register' ? 10001 : 10000"
-    @update:visible="handleClose"
-    @open-reset-password="openResetPassword"
-    @switch-tab="handleMobileAuthTabSwitch"
-  />
+    <!-- H5 端注册 -->
+    <LoginFormMobile
+      v-if="isMobile"
+      :visible="modelValue && !showResetPassword && activeTab === 'register'"
+      default-tab="signup"
+      :document-scroll="documentScroll"
+      :login-setting="loginRegisterSetting"
+      :logo-url="authLogoUrl"
+      :background-image-url="mobileBackgroundImage"
+      :background-loading="isAuthBannerLoading"
+      :overlay-z-index="activeTab === 'register' ? 10001 : 10000"
+      @update:visible="handleClose"
+      @open-reset-password="openResetPassword"
+      @switch-tab="handleMobileAuthTabSwitch"
+    />
 
-  <!-- H5 端忘记密码 -->
-  <ResetPasswordMobile
-    v-if="isMobile"
-    :visible="showResetPassword"
-    :logo-url="authLogoUrl"
-    :background-image-url="mobileBackgroundImage"
-    :background-loading="isAuthBannerLoading"
-    @update:visible="handleResetPasswordClose"
-    @reset-success="handleResetPasswordSuccess"
-  />
+    <!-- H5 端忘记密码 -->
+    <ResetPasswordMobile
+      v-if="isMobile"
+      :visible="showResetPassword"
+      :document-scroll="documentScroll"
+      :logo-url="authLogoUrl"
+      :background-image-url="mobileBackgroundImage"
+      :background-loading="isAuthBannerLoading"
+      @update:visible="handleResetPasswordClose"
+      @reset-success="handleResetPasswordSuccess"
+    />
+  </MobileAuthDocument>
 
   <!-- PC 端登录 -->
   <teleport v-if="!isMobile" to="body">
@@ -262,6 +272,7 @@ import { storeToRefs } from 'pinia'
 import CloseIcon from '@/static/svg/close.svg?component'
 import LoginFormDesktop from './LoginFormDesktop.vue'
 import LoginFormMobile from './LoginFormMobile.vue'
+import MobileAuthDocument from './MobileAuthDocument.vue'
 import ResetPasswordMobile from './ResetPasswordMobile.vue'
 import ResetPasswordDesktop from './ResetPasswordDesktop.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
