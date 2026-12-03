@@ -291,6 +291,7 @@ const baseRoutes: RouteRecordRaw[] = [
       title: 'About Us',
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -304,6 +305,7 @@ const baseRoutes: RouteRecordRaw[] = [
       title: 'Legal Terms',
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
