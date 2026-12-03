@@ -154,10 +154,10 @@ export const useLocaleStore = defineStore('locale', () => {
     localStorage.setItem('currency', code)
   }
 
-  // 目前英语和PHP币种没有绑定关系，保留另一项的当前选择。
-  // 中文和CNY  越南语和VND 联动
+  // 中文和 CNY、越南语和 VND、英语和 PHP 联动。
   const setLanguage = async (code: Locale) => {
-    const currency = code === 'zh' ? 'CNY' : code === 'vn' ? 'VND' : undefined
+    const currency =
+      code === 'zh' ? 'CNY' : code === 'vn' ? 'VND' : code === 'eng' ? 'PHP' : undefined
     if (currency) {
       const userStore = useUserStore()
       const accountCurrency = String(
@@ -182,7 +182,14 @@ export const useLocaleStore = defineStore('locale', () => {
   const selectCurrency = (code: string) => {
     setCurrency(code)
     const normalized = code.trim().toUpperCase()
-    const language = normalized === 'CNY' ? 'zh' : normalized === 'VND' ? 'vn' : undefined
+    const language =
+      normalized === 'CNY'
+        ? 'zh'
+        : normalized === 'VND'
+          ? 'vn'
+          : normalized === 'PHP'
+            ? 'eng'
+            : undefined
     if (language) void applyLanguage(language)
   }
 
