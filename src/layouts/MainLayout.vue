@@ -1,5 +1,9 @@
 <template>
-  <div class="flex min-h-screen" :style="documentBackgroundStyle">
+  <div
+    class="flex min-h-screen"
+    :data-document-scroll-background="documentScrollDrawer ? '' : undefined"
+    :style="documentBackgroundStyle"
+  >
     <!-- 顶部导航 -->
     <TopNav
       v-if="showTopNav"
@@ -464,7 +468,13 @@ const documentScrollContext = computed(
 )
 const documentScrollDrawer = computed(() => {
   if (!documentScrollContext.value) return undefined
-  return slideRouteStack.value[coveringDrawerIndex.value]
+  // 根文档从入场开始就交给最上层，避免 fixed 裁切在 Safari 中残留。
+  // 下层显隐仍由 coveringDrawerIndex 等待动画完成后处理。
+  for (let index = slideRouteStack.value.length - 1; index >= 0; index--) {
+    const item = slideRouteStack.value[index]
+    if (item.showDrawer) return item
+  }
+  return undefined
 })
 const isFlowDrawer = (item: SlideRouteItem) =>
   documentScrollDrawer.value === item && isDocumentScrollRoute(item.route)
@@ -1239,6 +1249,16 @@ watch(
 </script>
 
 <style scoped>
+/* 文档抽屉入场横移时只裁横向溢出，保留 Safari 工具栏下方的纵向绘制。 */
+:global(html:has([data-document-scroll-background])) {
+  overflow-x: clip;
+}
+
+/* 文档抽屉已承载整页高度，根挂载点不再额外占据一屏。 */
+:global(#app:has([data-document-scroll-background])) {
+  min-height: 0;
+}
+
 /* 横向入场时裁掉溢出的边缘，避免出现横向滚动条。 */
 .mobile-tab-stage {
   overflow-x: clip;

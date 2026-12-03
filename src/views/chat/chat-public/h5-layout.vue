@@ -1,15 +1,17 @@
 <template>
-  <!-- H5 客服页面根容器。 -->
   <div
-    class="chat-public-h5 fixed inset-x-0 top-0 flex flex-col overflow-hidden bg-bg-1 sm:hidden"
-    :class="activeConversation ? 'bottom-auto z-[60]' : 'chat-public-h5-with-tab z-20'"
-    :style="activeConversation ? chatViewportStyle : undefined"
+    ref="listPageRef"
+    class="chat-public-h5 flex flex-col bg-bg-1 sm:hidden"
+    :style="activeConversation ? { minHeight: `${listPageHeight}px` } : undefined"
   >
-    <!-- 未选择会话时的客服列表页面。 -->
-    <template v-if="!activeConversation">
+    <!-- 列表保持文档流，与对话固定层使用独立节点，避免 Safari 残留裁切。 -->
+    <div
+      v-if="!activeConversation"
+      class="relative flex min-h-[calc(100svh-var(--mobile-bottom-tab-space))] flex-col"
+    >
       <!-- 客服列表头部。 -->
       <header
-        class="chat-public-h5-list-header flex h-[49px] shrink-0 items-center bg-bg-2 px-[10px]"
+        class="chat-public-h5-list-header fixed inset-x-0 top-0 z-10 flex h-[49px] items-center bg-bg-2 px-[10px]"
       >
         <button
           type="button"
@@ -23,75 +25,83 @@
         </h1>
         <span class="size-[33px] shrink-0" />
       </header>
+      <div class="h5-header-spacer h-[49px] shrink-0" aria-hidden="true" />
       <ConversationList
+        document-scroll
         :conversations="conversations"
         :loading="loadingConversations"
         @refresh="loadConversations({ silent: true })"
         @select="handleConversationSelect"
       />
-    </template>
+    </div>
 
     <!-- 已选择会话时的对话内容层。 -->
-    <div v-else class="absolute inset-0 z-[60] bg-bg-1">
-      <!-- 当前客服的会话内容。 -->
-      <ConversationView
-        ref="conversationViewRef"
-        :conversation="activeConversation"
-        :messages="messages"
-        :issues="quickIssues"
-        :claimed-red-packet-ids="claimedRedPacketIds"
-        :has-more-cached-messages="hasMoreCachedMessages"
-        :loading-older-messages="loadingOlderMessages"
-        :red-packet-claiming-message-ids="redPacketClaimingMessageIds"
-        :uploading-media="uploadingImage"
-        :highlight-message-id="highlightMessageId"
-        :highlight-keyword="highlightKeyword"
-        :mode="mode"
-        :draft="draft"
-        :reply-target="replyTarget"
-        :keyboard-covered-distance="keyboardCoveredDistance"
-        @back="handleConversationBack"
-        @search="searchVisible = true"
-        @reply="startReply"
-        @claim-red-packet="handleRedPacketClaim"
-        @view-claimed-red-packet="handleViewClaimedRedPacket"
-        @load-older="handleLoadOlderMessages"
-        @issue="handleIssueSelect"
-        @retry="handleRetryMessage"
-        @update:draft="setDraft"
-        @send="handleSend"
-        @emoji="toggleEmoji"
-        @emoji-close="handleEmojiPanelClose"
-        @media="toggleMedia"
-        @composer-keyboard-intent="beginKeyboardViewportSession(true)"
-        @composer-focus="handleComposerFocus"
-        @composer-interact="closeQuickIssue"
-        @cancel-reply="cancelReply"
-        @emoji-select="handleEmojiSelect"
-        @emoji-delete="handleEmojiDelete"
-        @photo="sendSelectedMedia"
-        @camera="sendSelectedMedia"
-        @view-image="openImageViewer"
-        @view-video="openVideoViewer"
-      />
+    <div
+      v-else
+      class="chat-public-h5-conversation fixed inset-x-0 top-0 bottom-auto z-[60] flex flex-col overflow-hidden bg-bg-1"
+      :style="chatViewportStyle"
+    >
+      <div class="absolute inset-0 z-[60] bg-bg-1">
+        <!-- 当前客服的会话内容。 -->
+        <ConversationView
+          ref="conversationViewRef"
+          :conversation="activeConversation"
+          :messages="messages"
+          :issues="quickIssues"
+          :claimed-red-packet-ids="claimedRedPacketIds"
+          :has-more-cached-messages="hasMoreCachedMessages"
+          :loading-older-messages="loadingOlderMessages"
+          :red-packet-claiming-message-ids="redPacketClaimingMessageIds"
+          :uploading-media="uploadingImage"
+          :highlight-message-id="highlightMessageId"
+          :highlight-keyword="highlightKeyword"
+          :mode="mode"
+          :draft="draft"
+          :reply-target="replyTarget"
+          :keyboard-covered-distance="keyboardCoveredDistance"
+          @back="handleConversationBack"
+          @search="searchVisible = true"
+          @reply="startReply"
+          @claim-red-packet="handleRedPacketClaim"
+          @view-claimed-red-packet="handleViewClaimedRedPacket"
+          @load-older="handleLoadOlderMessages"
+          @issue="handleIssueSelect"
+          @retry="handleRetryMessage"
+          @update:draft="setDraft"
+          @send="handleSend"
+          @emoji="toggleEmoji"
+          @emoji-close="handleEmojiPanelClose"
+          @media="toggleMedia"
+          @composer-keyboard-intent="beginKeyboardViewportSession(true)"
+          @composer-focus="handleComposerFocus"
+          @composer-interact="closeQuickIssue"
+          @cancel-reply="cancelReply"
+          @emoji-select="handleEmojiSelect"
+          @emoji-delete="handleEmojiDelete"
+          @photo="sendSelectedMedia"
+          @camera="sendSelectedMedia"
+          @view-image="openImageViewer"
+          @view-video="openVideoViewer"
+        />
 
-      <!-- 红包领取成功提示。 -->
-      <RedPacketSuccessPopup
-        v-if="redPacketSuccessAmount !== null"
-        :amount="redPacketSuccessAmount"
-        :currency="redPacketSuccessCurrency"
-        @close="closeRedPacketSuccess"
-      />
+        <!-- 红包领取成功提示。 -->
+        <RedPacketSuccessPopup
+          v-if="redPacketSuccessAmount !== null"
+          :amount="redPacketSuccessAmount"
+          :currency="redPacketSuccessCurrency"
+          @close="closeRedPacketSuccess"
+        />
 
-      <!-- 会话页内触发的快捷问题弹层。 -->
-      <QuickIssueSheet
-        :visible="quickIssueVisible"
-        :active-issue="activeIssue"
-        :items="autoReplyItems"
-        :loading="loadingAutoReplies"
-        @close="quickIssueVisible = false"
-        @send="handleQuickIssueSend"
-      />
+        <!-- 会话页内触发的快捷问题弹层。 -->
+        <QuickIssueSheet
+          :visible="quickIssueVisible"
+          :active-issue="activeIssue"
+          :items="autoReplyItems"
+          :loading="loadingAutoReplies"
+          @close="quickIssueVisible = false"
+          @send="handleQuickIssueSend"
+        />
+      </div>
     </div>
 
     <!-- 消息搜索覆盖层。 -->
@@ -207,6 +217,8 @@ const previewMode = ref<'compose' | 'viewer'>('viewer')
 const pendingMediaFiles = ref<File[]>([])
 const previewVideo = ref('')
 const conversationViewRef = ref<InstanceType<typeof ConversationView> | null>(null)
+const listPageRef = ref<HTMLElement | null>(null)
+const listPageHeight = ref(0)
 const visualViewportHeight = ref<number | null>(null)
 const layoutViewportHeight = ref<number | null>(null)
 const layoutViewportWidth = ref<number | null>(null)
@@ -350,6 +362,8 @@ const handleListBack = () => {
 
 /** 选择客服会话，读取本地消息缓存并建立当前客服的 Socket 连接。 */
 const handleConversationSelect = async (conversation: ConversationItem) => {
+  // 会话仍为固定层；保留列表的文档高度，让公共锁能原位恢复列表滚动。
+  listPageHeight.value = listPageRef.value?.offsetHeight ?? 0
   highlightMessageId.value = ''
   highlightKeyword.value = ''
   await selectConversation(conversation)
@@ -545,14 +559,8 @@ watch(
 </script>
 
 <style scoped>
-.chat-public-h5-with-tab {
-  bottom: var(--mobile-bottom-tab-space);
-}
-</style>
-
-<style scoped>
-/* 客服列表由抽屉承载时底栏仍可点击；进入具体会话后恢复层级，由会话覆盖底栏。 */
-:global(body:has(.chat-public-h5-with-tab) .bottom-tab-bar) {
-  z-index: 200;
+/* 列表底栏由布局层承载；固定会话展开时不显示底栏，返回列表后恢复。 */
+:global(body:has(.chat-public-h5-conversation) .bottom-tab-bar) {
+  visibility: hidden;
 }
 </style>

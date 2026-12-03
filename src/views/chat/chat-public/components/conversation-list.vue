@@ -1,12 +1,13 @@
 <template>
   <!-- 客服会话列表滚动容器。 -->
   <div
-    class="flex min-h-0 flex-1 flex-col overflow-y-auto"
-    :class="
+    class="flex min-h-0 flex-1 flex-col"
+    :class="[
+      props.documentScroll ? 'overflow-visible' : 'overflow-y-auto',
       props.displayMode === 'pc'
         ? 'items-center gap-[10px] px-[12px] py-[12px]'
         : 'px-[14px] py-[14px]'
-    "
+    ]"
   >
     <!-- 在线客服接口请求期间的会话列表骨架。 -->
     <div
@@ -68,8 +69,9 @@ const props = withDefaults(
     conversations: ConversationItemType[]
     loading?: boolean
     displayMode?: 'h5' | 'pc'
+    documentScroll?: boolean
   }>(),
-  { loading: false, displayMode: 'h5' }
+  { loading: false, displayMode: 'h5', documentScroll: false }
 )
 const emit = defineEmits<{
   refresh: []

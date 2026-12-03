@@ -552,6 +552,7 @@ const baseRoutes: RouteRecordRaw[] = [
       desktopOverlay: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideTopNav: true
       }
     }

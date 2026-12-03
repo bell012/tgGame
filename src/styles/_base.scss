@@ -44,6 +44,22 @@ body {
   display: none;
 }
 
+// 与 useIsMobile 的 width < 640px 一致；只隐藏根文档滚动条，保留滚动能力。
+@media not all and (min-width: 640px) {
+  html,
+  body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
 // 链接样式
 a {
   color: var(--color-theme-level-1);
