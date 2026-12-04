@@ -96,7 +96,11 @@
           :disabled="!canClaim || claiming"
           @click="handleClaim"
         >
-          {{ $t('activityPromotions.detail.claimNow') }}
+          {{
+            summary.rewardClaimed
+              ? $t('activityPromotions.detail.claimed')
+              : $t('activityPromotions.detail.claimNow')
+          }}
         </button>
       </div>
 
