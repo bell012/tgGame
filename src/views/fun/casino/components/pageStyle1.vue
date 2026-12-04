@@ -52,6 +52,7 @@
           <LatestBetTable
             :key="latestBetIndex"
             :type="latestBetIndex === 0 ? 1 : 2"
+            animate-latest-bets
             class="filter-slide-pane"
           />
         </Transition>

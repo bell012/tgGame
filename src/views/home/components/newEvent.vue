@@ -26,7 +26,12 @@
       class="table-viewport filter-slide-stage mt-3 rounded-lg h-[430px] sm:h-[430px] sm:rounded-xl"
     >
       <Transition :name="slideName">
-        <LatestBetTable :key="activeType" :type="activeType" class="filter-slide-pane" />
+        <LatestBetTable
+          :key="activeType"
+          :type="activeType"
+          animate-latest-bets
+          class="filter-slide-pane"
+        />
       </Transition>
     </div>
   </div>
