@@ -12,7 +12,8 @@ function isMediaQueryMatched(query: string) {
 // 获取项目统一的移动端媒体查询条件
 function getMobileMediaQuery() {
   const layoutStore = useLayoutStore()
-  return `(width < ${layoutStore.MOBILE_BREAKPOINT}px)`
+  // 使用旧版 Safari 支持的语法，保持严格小于断点（含小数宽度）。
+  return `not all and (min-width: ${layoutStore.MOBILE_BREAKPOINT}px)`
 }
 
 // 检测是否是 PWA / 添加到桌面
