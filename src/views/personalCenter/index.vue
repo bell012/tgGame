@@ -1,8 +1,6 @@
 <template>
-  <div
-    class="personal-center-mobile-page flex h-full min-h-0 w-full flex-col overflow-hidden bg-bg-1"
-  >
-    <div class="shrink-0">
+  <div class="personal-center-mobile-page w-full bg-bg-1">
+    <div class="sticky top-0 z-10 bg-bg-1">
       <div class="personal-center-mobile-header flex items-center h-[49px] px-3.5">
         <button
           @click="handleBack"
@@ -42,7 +40,7 @@
       </div>
     </div>
 
-    <div class="personal-center-mobile-content min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <div>
       <div class="px-3.5 pb-3.5">
         <!-- VIP 模块 -->
         <div
@@ -795,10 +793,3 @@ onMounted(() => {
   void initializePersonalCenter()
 })
 </script>
-
-<style scoped>
-.personal-center-mobile-content {
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-}
-</style>
