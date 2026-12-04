@@ -117,6 +117,7 @@ import { type ComponentPublicInstance, computed, nextTick, onMounted, ref } from
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { usePaymentMethodsFlow } from '@/components/paymentMethods/shared/usePaymentMethodsFlow'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import AddPlusIcon from '@/static/svg/withdraw/add-plus.svg?component'
 import defaultImgDark from '@/static/img/explore/default.png'
 import defaultImgLight from '@/static/img/explore/default_white.png'
@@ -181,6 +182,16 @@ const {
   closeAccountDetailsPop,
   initialization
 } = usePaymentMethodsFlow({ taskCenterAccountType: taskCenterAccountType.value })
+usePageScrollLock(
+  () =>
+    kindReminderVisible.value ||
+    addAccountOptionVisible.value ||
+    deleteNotificationVisible.value ||
+    paymentPasswordVisible.value ||
+    smsVerificationVisible.value ||
+    accountDetailsPopVisible.value,
+  { preventTouchMove: true }
+)
 const { t } = useI18n()
 
 const methodTabsRef = ref<HTMLElement | null>(null)

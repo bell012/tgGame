@@ -133,6 +133,7 @@
 import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import H5Header from '@/components/common/H5Header.vue'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createRebateRuleSections } from './constants'
@@ -180,6 +181,8 @@ const {
   targetValidBetsText,
   todayValidBetsText
 } = useRebatePage()
+
+usePageScrollLock(() => isMobile.value && showClaimSuccessPopup.value, { preventTouchMove: true })
 </script>
 
 <style scoped lang="scss">

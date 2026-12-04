@@ -1,8 +1,10 @@
 import {
+  computed,
   onActivated,
   onBeforeUnmount,
   onDeactivated,
   onScopeDispose,
+  shallowRef,
   toValue,
   watch,
   type WatchSource
@@ -16,6 +18,15 @@ interface ScrollLockOptions {
 const owners = new Map<symbol, boolean>()
 let touchGuardAttached = false
 let lockedScrollY = 0
+
+const scrollLockState = shallowRef({ isLocked: false, scrollTop: 0 })
+const readonlyScrollLockState = {
+  isLocked: computed(() => scrollLockState.value.isLocked),
+  scrollTop: computed(() => scrollLockState.value.scrollTop)
+} as const
+
+/** 只读取公共锁状态，不申请锁；scrollTop 为最近一次首次加锁时的位置。 */
+export const usePageScrollLockState = () => readonlyScrollLockState
 
 let previousHtmlOverflow = ''
 let previousHtmlOverscrollBehavior = ''
@@ -77,6 +88,9 @@ const lockPageScroll = (owner: symbol, preventTouchMove: boolean) => {
 
   owners.set(owner, preventTouchMove)
   syncTouchGuard()
+  if (owners.size === 1) {
+    scrollLockState.value = { isLocked: true, scrollTop: lockedScrollY }
+  }
 }
 
 const unlockPageScroll = (owner: symbol) => {
@@ -94,6 +108,8 @@ const unlockPageScroll = (owner: symbol) => {
   body.style.width = previousBodyWidth
   body.style.overscrollBehavior = previousBodyOverscrollBehavior
   window.scrollTo(0, lockedScrollY)
+  // 样式和位置恢复后再通知使用方，避免布局恢复被解锁流程覆盖。
+  scrollLockState.value = { isLocked: false, scrollTop: lockedScrollY }
 }
 
 /** 页面或弹窗可见时锁住背景；停用、卸载时释放。 */

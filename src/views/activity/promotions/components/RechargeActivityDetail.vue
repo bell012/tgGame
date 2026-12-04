@@ -112,89 +112,94 @@
       </div>
     </section>
 
-    <section :class="isDesktop ? 'rounded-[20px] bg-bg-2 p-6' : 'flex flex-col gap-2.5'">
-      <h3 v-if="isDesktop" class="mb-6 text-sm font-[700] text-text-1">
-        {{ $t(`activityPromotions.detail.section.${kind}`) }}
-      </h3>
-      <template v-else>
-        <PromotionSectionTitle :is-desktop="false" />
-        <p class="text-sm leading-[1.2] text-text-1">
+    <section
+      v-if="summary.tiers.length || (isDesktop && (introImage || introHtml))"
+      :class="isDesktop ? 'rounded-[20px] bg-bg-2 p-6' : 'flex flex-col gap-2.5'"
+    >
+      <template v-if="summary.tiers.length">
+        <h3 v-if="isDesktop" class="mb-6 text-sm font-[700] text-text-1">
           {{ $t(`activityPromotions.detail.section.${kind}`) }}
-        </p>
-      </template>
-      <div
-        class="overflow-hidden"
-        :class="isDesktop ? 'rounded-2xl' : 'rounded-xl border border-opacity-10'"
-      >
-        <table
-          class="recharge-tier-table w-full border-separate border-spacing-0 text-center"
-          :class="{ 'text-sm': isDesktop }"
+        </h3>
+        <template v-else>
+          <PromotionSectionTitle :is-desktop="false" />
+          <p class="text-sm leading-[1.2] text-text-1">
+            {{ $t(`activityPromotions.detail.section.${kind}`) }}
+          </p>
+        </template>
+        <div
+          class="overflow-hidden"
+          :class="isDesktop ? 'rounded-2xl' : 'rounded-xl border border-opacity-10'"
         >
-          <thead>
-            <tr
-              class="bg-theme-3 text-theme-primary"
-              :class="isDesktop ? 'font-[700]' : 'text-[11px] font-[400]'"
-            >
-              <th :class="headCellClass">
-                {{ depositColumnLabel }}
-              </th>
-              <th :class="headCellClass">
-                {{ rewardColumnLabel }}
-              </th>
-              <th v-if="isRateReward" :class="headCellClass">
-                {{ $t('activityPromotions.detail.capAmount') }}
-              </th>
-              <th :class="headCellClass">
-                {{ $t('activityPromotions.detail.status') }}
-              </th>
-            </tr>
-          </thead>
-          <tbody class="bg-bg-4" :class="{ 'text-text-1': !isDesktop }">
-            <tr v-for="(tier, index) in summary.tiers" :key="index">
-              <td
-                :class="[
-                  bodyCellClass,
-                  isDesktop ? 'font-[700] text-text-1' : 'text-xs font-[700]'
-                ]"
+          <table
+            class="recharge-tier-table w-full border-separate border-spacing-0 text-center"
+            :class="{ 'text-sm': isDesktop }"
+          >
+            <thead>
+              <tr
+                class="bg-theme-3 text-theme-primary"
+                :class="isDesktop ? 'font-[700]' : 'text-[11px] font-[400]'"
               >
-                {{ tier.depositText }}
-              </td>
-              <td :class="[bodyCellClass, { 'font-[700] text-text-1': isDesktop }]">
-                <span :class="{ 'inline-flex items-center gap-0.5': !isDesktop }">
-                  <span :class="{ 'text-xs font-[700]': !isDesktop }">{{ tier.rewardText }}</span>
-                  <span
-                    v-if="summary.currency && !isRateReward"
-                    :class="isDesktop ? 'text-xs font-[400] text-text-2' : 'text-[10px]'"
-                  >
-                    {{ summary.currency }}
+                <th :class="headCellClass">
+                  {{ depositColumnLabel }}
+                </th>
+                <th :class="headCellClass">
+                  {{ rewardColumnLabel }}
+                </th>
+                <th v-if="isRateReward" :class="headCellClass">
+                  {{ $t('activityPromotions.detail.capAmount') }}
+                </th>
+                <th :class="headCellClass">
+                  {{ $t('activityPromotions.detail.status') }}
+                </th>
+              </tr>
+            </thead>
+            <tbody class="bg-bg-4" :class="{ 'text-text-1': !isDesktop }">
+              <tr v-for="(tier, index) in summary.tiers" :key="index">
+                <td
+                  :class="[
+                    bodyCellClass,
+                    isDesktop ? 'font-[700] text-text-1' : 'text-xs font-[700]'
+                  ]"
+                >
+                  {{ tier.depositText }}
+                </td>
+                <td :class="[bodyCellClass, { 'font-[700] text-text-1': isDesktop }]">
+                  <span :class="{ 'inline-flex items-center gap-0.5': !isDesktop }">
+                    <span :class="{ 'text-xs font-[700]': !isDesktop }">{{ tier.rewardText }}</span>
+                    <span
+                      v-if="summary.currency && !isRateReward"
+                      :class="isDesktop ? 'text-xs font-[400] text-text-2' : 'text-[10px]'"
+                    >
+                      {{ summary.currency }}
+                    </span>
                   </span>
-                </span>
-              </td>
-              <td
-                v-if="isRateReward"
-                :class="[bodyCellClass, { 'font-[700] text-text-1': isDesktop }]"
-              >
-                <span :class="{ 'inline-flex items-center gap-0.5': !isDesktop }">
-                  <span :class="{ 'text-xs font-[700]': !isDesktop }">{{ tier.capText }}</span>
-                  <span
-                    v-if="summary.currency && tier.capText"
-                    :class="isDesktop ? 'text-xs font-[400] text-text-2' : 'text-[10px]'"
-                  >
-                    {{ summary.currency }}
+                </td>
+                <td
+                  v-if="isRateReward"
+                  :class="[bodyCellClass, { 'font-[700] text-text-1': isDesktop }]"
+                >
+                  <span :class="{ 'inline-flex items-center gap-0.5': !isDesktop }">
+                    <span :class="{ 'text-xs font-[700]': !isDesktop }">{{ tier.capText }}</span>
+                    <span
+                      v-if="summary.currency && tier.capText"
+                      :class="isDesktop ? 'text-xs font-[400] text-text-2' : 'text-[10px]'"
+                    >
+                      {{ summary.currency }}
+                    </span>
                   </span>
-                </span>
-              </td>
-              <td :class="[bodyCellClass, 'text-text-2']">
-                <img
-                  :src="tier.achieved ? achievedStatusIcon : pendingStatusIcon"
-                  alt=""
-                  class="mx-auto h-4 w-4"
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+                </td>
+                <td :class="[bodyCellClass, 'text-text-2']">
+                  <img
+                    :src="tier.achieved ? achievedStatusIcon : pendingStatusIcon"
+                    alt=""
+                    class="mx-auto h-4 w-4"
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </template>
       <img
         v-if="introImage && isDesktop"
         :src="introImage"

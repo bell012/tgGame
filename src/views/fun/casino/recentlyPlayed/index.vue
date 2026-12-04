@@ -1,11 +1,8 @@
 <template>
   <div>
-    <div v-if="isMobile" class="fixed inset-0 z-[60] flex min-h-0 flex-col overflow-hidden bg-bg-1">
+    <div v-if="isMobile" class="min-h-svh bg-bg-1">
       <H5Header :title="t('menu.recently-played')" />
-      <div
-        ref="mobileScrollRef"
-        class="casino-fullpage-scroll-y flex-1 min-h-0 overflow-y-auto px-[14px] pt-2.5 pb-4"
-      >
+      <div class="px-[14px] pt-2.5 pb-4">
         <div
           v-if="isPlayedLoading && playedGames.length === 0"
           class="grid w-full grid-cols-3 gap-2.5"
@@ -108,7 +105,6 @@ const route = useRoute()
 const router = useRouter()
 const isMobile = useIsMobile()
 const { gridClass } = usePcGameCardLayout()
-const mobileScrollRef = ref<HTMLElement | null>(null)
 
 const gameStore = useGameStore()
 const playedGames = ref<GameDataItem[]>([])
@@ -137,11 +133,6 @@ const handleBack = () => {
 
 const scrollPageToTop = () => {
   nextTick(() => {
-    mobileScrollRef.value?.scrollTo({
-      top: 0,
-      behavior: 'auto'
-    })
-
     window.scrollTo({
       top: 0,
       behavior: 'auto'
@@ -162,29 +153,3 @@ watch(
   }
 )
 </script>
-
-<style scoped lang="scss">
-.casino-fullpage-scroll-y {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
-}
-
-.casino-fullpage-scroll-y::-webkit-scrollbar {
-  display: block !important;
-  width: 4px;
-  height: 4px;
-}
-
-.casino-fullpage-scroll-y::-webkit-scrollbar-track {
-  background-color: var(--color-scrollbar-track);
-}
-
-.casino-fullpage-scroll-y::-webkit-scrollbar-thumb {
-  background-color: var(--color-scrollbar-thumb);
-  border-radius: 4px;
-
-  &:hover {
-    background-color: var(--color-scrollbar-thumb-hover);
-  }
-}
-</style>

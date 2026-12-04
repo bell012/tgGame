@@ -1,4 +1,4 @@
-import { nextTick, onBeforeUnmount, ref, watch, type Ref } from 'vue'
+import { nextTick, onBeforeUnmount, ref, watch, type CSSProperties, type Ref } from 'vue'
 
 const EXPAND_DURATION = 260
 const COLLAPSE_DURATION = 220
@@ -9,6 +9,7 @@ type ExpandAnimationOptions = {
   fullscreen: Ref<boolean>
   placeholder: Ref<HTMLElement | null>
   player: Ref<HTMLElement | null>
+  isMobile: Ref<boolean>
   onFullscreenChange: (value: boolean) => void
 }
 
@@ -36,8 +37,26 @@ function waitForFrame() {
 
 export function useGameExpandAnimation(options: ExpandAnimationOptions) {
   const displayFullscreen = ref(false)
+  const fullscreenStyle = ref<CSSProperties>()
   let animation: Animation | undefined
   let generation = 0
+
+  // H5 保持播放器为 absolute，避免 Safari 在 fixed 收起后残留视口裁切。
+  // 公共滚动锁固定 body 后，按原占位框坐标扩展；不搬动或重建 iframe。
+  const updateFullscreenPosition = () => {
+    if (!options.isMobile.value || !displayFullscreen.value) {
+      fullscreenStyle.value = undefined
+      return
+    }
+    const bounds = options.placeholder.value?.getBoundingClientRect()
+    if (!bounds) return
+    fullscreenStyle.value = {
+      top: `${-bounds.top}px`,
+      left: `${-bounds.left}px`
+    }
+  }
+  watch([displayFullscreen, options.isMobile], updateFullscreenPosition, { flush: 'post' })
+  window.addEventListener('resize', updateFullscreenPosition)
 
   const cancelAnimation = () => {
     const current = animation
@@ -111,6 +130,11 @@ export function useGameExpandAnimation(options: ExpandAnimationOptions) {
         options.onFullscreenChange(true)
         await nextTick()
         if (current !== generation) return
+        if (options.isMobile.value) {
+          updateFullscreenPosition()
+          await nextTick()
+          if (current !== generation) return
+        }
         const frame = options.player.value?.getBoundingClientRect()
         if (!origin || !frame || origin.width <= 0 || origin.height <= 0) return
         const played = await play(clipInset(origin, frame), FULLSCREEN_CLIP, EXPAND_DURATION)
@@ -145,10 +169,11 @@ export function useGameExpandAnimation(options: ExpandAnimationOptions) {
   )
 
   onBeforeUnmount(() => {
+    window.removeEventListener('resize', updateFullscreenPosition)
     generation += 1
     cancelAnimation()
     clearClip()
   })
 
-  return { displayFullscreen }
+  return { displayFullscreen, fullscreenStyle }
 }

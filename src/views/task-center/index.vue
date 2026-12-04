@@ -1,12 +1,12 @@
 <template>
   <div>
     <!-- H5 任务页 -->
-    <div v-if="isMobile" class="fixed inset-0 flex flex-col overflow-hidden bg-bg-1 sm:hidden">
+    <div v-if="isMobile" class="min-h-svh bg-bg-1 sm:hidden">
       <!-- Figma 顶部导航栏 -->
       <H5Header :title="t('taskCenter.pageTitle')" />
 
       <!-- H5 页面滚动内容 -->
-      <div class="flex-1 overflow-y-auto">
+      <div>
         <TaskPageContent
           mode="mobile"
           :tabs="taskTabs"
@@ -104,6 +104,7 @@ import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
 import H5Header from '@/components/common/H5Header.vue'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useLocaleStore } from '@/stores/locale'
 import { useUserStore } from '@/stores/user'
 import { getLanguageCode } from '@/utils/locale'
@@ -200,6 +201,14 @@ const activityClaimingValue = ref<string | null>(null)
 
 /** 控制活动度宝箱领取成功弹窗。 */
 const showActivityClaimSuccessPopup = ref(false)
+usePageScrollLock(
+  () =>
+    isMobile.value &&
+    ((showTaskInfoPopup.value && selectedTaskInfo.value !== null) ||
+      showTierClaimReminder.value ||
+      showActivityClaimSuccessPopup.value),
+  { preventTouchMove: true }
+)
 
 /** 传入成功弹窗的宝箱奖励金额，包含当前账户币种符号。 */
 const activityClaimSuccessAmount = ref('')

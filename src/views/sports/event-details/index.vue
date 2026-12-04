@@ -10,8 +10,8 @@
   </PcStickyNavigation>
   <div
     ref="pageRootRef"
-    class="min-h-[200px] w-full min-w-0 bg-bg-1 font-inter text-text-1"
-    :class="isMobile ? 'h-full min-h-0 overflow-y-auto overscroll-contain' : 'px-5 pb-6'"
+    class="w-full min-w-0 bg-bg-1 font-inter text-text-1"
+    :class="!isMobile && 'min-h-[200px] px-5 pb-6'"
   >
     <template v-if="isMobile">
       <MatchHeader

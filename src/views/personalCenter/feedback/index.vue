@@ -1,6 +1,6 @@
 <template>
   <div :class="feedbackPageContainerClass">
-    <div class="flex h-full flex-col bg-bg-1">
+    <div class="bg-bg-1" :class="isDocumentScrollMode ? '' : 'flex h-full flex-col'">
       <H5Header
         :title="t('personalCenter.feedback.pageTitle')"
         :show-back="!isEmbeddedMode"
@@ -10,8 +10,11 @@
       />
 
       <main
-        class="feedback-page-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
-        :class="isEmbeddedMode ? 'pb-0' : 'pb-8'"
+        class="feedback-page-scroll"
+        :class="[
+          isDocumentScrollMode ? '' : 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
+          isEmbeddedMode ? 'pb-0' : 'pb-8'
+        ]"
       >
         <FeedbackTabs
           :active-tab="activeTab"
@@ -79,6 +82,8 @@ import type { QueryFeedbackItem } from '@/api/interface/user'
 import { useUserStore } from '@/stores/user'
 import H5Header from '@/components/common/H5Header.vue'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
+import { useIsMobile } from '@/composables/useMediaQuery'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import deleteIcon from '@/static/img/payment/upload_delete.png'
 import feedbackRewardIcon from '@/static/svg/feedback/dl.svg?url'
 import feedbackEllipseIcon from '@/static/svg/feedback/ellipse.svg?url'
@@ -147,12 +152,14 @@ const feedbackCurrencyRequest = computed(() =>
 // 页面基础状态
 const activeTab = ref<FeedbackTab>('create')
 const isEmbeddedMode = computed(() => Boolean(props.embedded))
+const isMobile = useIsMobile()
+const isDocumentScrollMode = computed(() => isMobile.value && !isEmbeddedMode.value)
 const feedbackPageContainerClass = computed(() => {
   if (isEmbeddedMode.value) {
     return 'relative h-full overflow-hidden bg-bg-1'
   }
 
-  return 'fixed inset-0 overflow-hidden bg-bg-1'
+  return isDocumentScrollMode.value ? 'min-h-svh bg-bg-1' : 'fixed inset-0 overflow-hidden bg-bg-1'
 })
 
 // 创建反馈表单状态
@@ -174,6 +181,9 @@ const isReceivingAllFeedback = ref(false)
 
 // 领取奖励弹窗状态
 const showClaimSuccessPopup = ref(false)
+usePageScrollLock(() => isDocumentScrollMode.value && showClaimSuccessPopup.value, {
+  preventTouchMove: true
+})
 const claimAmountCurrencySymbol = computed(() =>
   getCurrencySymbol(feedbackMemberCurrencyCode.value || undefined)
 )

@@ -1,9 +1,6 @@
 <template>
   <div>
-    <div
-      v-if="isReady && isMobile"
-      class="myVouchers-mobile-page fixed inset-0 bg-bg-1 sm:hidden flex flex-col overflow-hidden"
-    >
+    <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
       <H5Header
         :title="$t('vouchers.myVouchers')"
         :show-sort="true"
@@ -11,7 +8,7 @@
         @sort="handleVoucherHistoryClick"
       />
 
-      <div class="flex-1 min-h-0 overflow-y-auto px-3.5 py-3.5">
+      <div class="px-3.5 py-3.5">
         <div
           v-if="error && dataList.length === 0"
           class="flex flex-col items-center justify-center mt-[100px] gap-3"
@@ -124,11 +121,3 @@ onMounted(() => {
   isReady.value = true
 })
 </script>
-
-<style scoped lang="scss">
-.myVouchers-mobile-page {
-  height: 100vh;
-  height: 100dvh;
-  overscroll-behavior: none;
-}
-</style>

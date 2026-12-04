@@ -1,6 +1,14 @@
 <template>
   <!-- H5 详情滚动区域 -->
-  <div :class="props.mode === 'pc' ? 'w-full px-4' : 'flex-1 overflow-y-auto bg-bg-1'">
+  <div
+    :class="
+      props.mode === 'pc'
+        ? 'w-full px-4'
+        : props.documentScroll
+          ? 'bg-bg-1'
+          : 'flex-1 overflow-y-auto bg-bg-1'
+    "
+  >
     <!-- H5 详情内容区域 -->
     <div
       :class="
@@ -261,6 +269,7 @@ interface Props {
   order: QueryMemberPayOrderPageRecord
   tab: OrderTab
   mode?: 'mobile' | 'pc'
+  documentScroll?: boolean
   orderTypeIconMap?: OrderTypeIconMap
 }
 
