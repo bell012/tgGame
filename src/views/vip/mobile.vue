@@ -1,5 +1,5 @@
 <template>
-  <section class="fixed inset-0 flex min-h-0 flex-col overflow-hidden bg-bg-1">
+  <section class="min-h-svh bg-bg-1">
     <H5Header
       :title="$t('sidebar_menu.links.vip.prefix')"
       :show-sort="true"
@@ -7,7 +7,7 @@
       @sort="openKefuPopup"
     />
 
-    <div class="vip-mobile-page flex-1 min-h-0 overflow-y-auto overscroll-contain bg-bg-1">
+    <div class="bg-bg-1">
       <div class="min-h-full bg-bg-1">
         <main class="px-[14px] py-[20px]">
           <div
@@ -229,6 +229,7 @@
 import { computed, nextTick, onMounted, ref, watch, type ComponentPublicInstance } from 'vue'
 import { useI18n } from 'vue-i18n'
 import H5Header from '@/components/common/H5Header.vue'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import { useVipStore } from '@/stores/vip'
 import KefuIcon from '@/static/svg/vip/kefu.svg?component'
@@ -253,6 +254,13 @@ const { open: openOnlineCustomer } = useOnlineCustomerService()
 const showBenefitExplainPopup = ref(false)
 const showLevelUpConfirmationPopup = ref(false)
 const showClaimSuccessPopup = ref(false)
+usePageScrollLock(
+  () =>
+    showBenefitExplainPopup.value ||
+    showLevelUpConfirmationPopup.value ||
+    showClaimSuccessPopup.value,
+  { preventTouchMove: true }
+)
 const claimSuccessAmount = ref('0.00')
 const claimingCardKey = ref<VipBenefitCard['key'] | null>(null)
 const pendingLevelUpCard = ref<VipBenefitCard | null>(null)
@@ -481,12 +489,6 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.vip-mobile-page {
-  overscroll-behavior: contain;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
 .vip-mobile-carousel {
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;

@@ -33,6 +33,7 @@
       :class="{
         'overflow-y-auto': !isDocumentScrollRoute(mainAreaRoute),
         'overflow-visible': isDocumentScrollRoute(mainAreaRoute),
+        'min-w-0': isDocumentScrollRoute(mainAreaRoute),
         'transition-all duration-300 ease-in-out': !isMobile,
         'invisible [&_*]:!invisible': isMainAreaCovered
       }"

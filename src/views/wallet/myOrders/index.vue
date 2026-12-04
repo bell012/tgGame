@@ -1,10 +1,7 @@
 <template>
   <div>
     <!-- H5 端页面容器 -->
-    <div
-      v-if="isReady && isMobile"
-      class="fixed inset-0 flex flex-col overflow-hidden bg-bg-1 sm:hidden"
-    >
+    <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
       <!-- H5 订单详情页面 -->
       <template v-if="selectedMobileOrder">
         <!-- H5 详情头部 -->
@@ -22,6 +19,7 @@
         />
 
         <OrderDetailScrollPanel
+          document-scroll
           :order="selectedMobileOrder"
           :tab="activeTopTab"
           :order-type-icon-map="orderTypeIconMap"
@@ -35,10 +33,7 @@
         <H5Header :title="t('wallet.myOrders')" :show-sort="true" @sort="handleOpenMobileFilter" />
 
         <!-- H5 列表滚动区域 -->
-        <div
-          ref="scrollRoot"
-          class="my-orders-scroll-root flex-1 min-h-0 overflow-y-auto overscroll-contain"
-        >
+        <div>
           <!-- H5 列表内容区域 -->
           <div class="px-3.5 pb-4 pt-3.5">
             <!-- H5 顶部切换栏 -->
@@ -239,6 +234,7 @@ import FilterPopup, { type FilterGroup } from '@/components/common/FilterPopup.v
 import H5Header from '@/components/common/H5Header.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import defaultImgDark from '@/static/img/explore/default.png'
@@ -247,7 +243,8 @@ import ArrowRightIcon from '@/static/svg/arrow_right.svg?component'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { navigateTo } from '@/utils/router'
 import { globalShowToast } from '@/utils/toast'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import WalletLayout from '../index.vue'
 import OrderDetailScrollPanel from './OrderDetailScrollPanel.vue'
@@ -277,6 +274,7 @@ import {
 
 const { t, locale } = useI18n()
 const isMobile = useIsMobile()
+const route = useRoute()
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 const isReady = ref(false)
 
@@ -284,9 +282,24 @@ const activeTopTab = ref<OrderTab>('deposits')
 const selectedMobileOrder = ref<QueryMemberPayOrderPageRecord | null>(null)
 const orderTypeIconMap = ref<OrderTypeIconMap>({})
 
-const scrollRoot = ref<HTMLElement | null>(null)
 const loadMoreSentinel = ref<HTMLElement | null>(null)
 const showMobileFilterPopup = ref(false)
+usePageScrollLock(() => isMobile.value && showMobileFilterPopup.value, { preventTouchMove: true })
+
+// 列表与详情共用同一路由，位置切换由页面负责；跨路由返回仍由布局处理。
+let mobileListScrollTop = 0
+watch(selectedMobileOrder, async (order, previousOrder, onCleanup) => {
+  if (!isMobile.value) return
+  let cancelled = false
+  onCleanup(() => {
+    cancelled = true
+  })
+  const currentPath = route.fullPath
+  if (order && !previousOrder) mobileListScrollTop = window.scrollY
+  await nextTick()
+  if (cancelled || !isMobile.value || route.fullPath !== currentPath) return
+  window.scrollTo({ top: order ? 0 : mobileListScrollTop, behavior: 'instant' })
+})
 const mobileFilterValues = ref<Record<string, string | string[]>>({
   ...createDefaultMyOrdersFilterValues()
 })
@@ -366,7 +379,6 @@ const {
   refresh
 } = useInfiniteScroll<QueryMemberPayOrderPageRecord, Awaited<ReturnType<typeof loadMobileOrders>>>({
   sentinel: loadMoreSentinel,
-  root: scrollRoot,
   enabled: () => isReady.value && isMobile.value && !selectedMobileOrder.value,
   pageSize: MY_ORDERS_PAGE_SIZE,
   load: async ({ page, pageSize }) => loadMobileOrders(page, pageSize),
@@ -506,9 +518,3 @@ onMounted(() => {
   isReady.value = true
 })
 </script>
-
-<style scoped lang="scss">
-.my-orders-scroll-root {
-  -webkit-overflow-scrolling: touch;
-}
-</style>

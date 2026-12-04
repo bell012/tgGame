@@ -1,66 +1,68 @@
 <template>
   <div>
-    <div
-      v-if="isReady && isMobile"
-      class="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-bg-1 sm:hidden"
-    >
-      <H5Header
-        :title="$t('activityPromotions.title')"
-        :show-sort="true"
-        :right-icon="PromotionRecordIcon"
-        @sort="handlePromotionRecordClick"
-      />
-      <div class="flex items-center gap-2 px-[14px] py-3.5">
-        <button
-          type="button"
-          data-group-code="comprehensive"
-          class="shrink-0"
-          :class="getPromotionGroupMobileTabClass(isComprehensiveActive)"
-          @click="switchGroup(PROMOTION_COMPREHENSIVE_GROUP_CODE)"
-        >
-          <PromotionGroupIcon
-            :src="comprehensiveIcon"
-            :active="isComprehensiveActive"
-            class="h-5 w-5"
-          />
-          <span :class="getPromotionGroupMobileTabTextClass(isComprehensiveActive)">
-            {{ $t('activityPromotions.comprehensive') }}
-          </span>
-        </button>
-        <div
-          ref="mobileTabScrollRef"
-          class="flex min-w-0 flex-1 gap-2 overflow-x-auto no-scrollbar"
-        >
+    <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
+      <div class="fixed inset-x-0 top-0 z-[99] bg-bg-1">
+        <H5Header
+          :fixed-top="false"
+          :title="$t('activityPromotions.title')"
+          :show-sort="true"
+          :right-icon="PromotionRecordIcon"
+          @sort="handlePromotionRecordClick"
+        />
+        <div class="flex items-center gap-2 px-[14px] py-3.5">
           <button
-            v-for="group in groups"
-            :key="group.rowId"
             type="button"
-            :data-group-code="getPromotionGroupRouteKey(group)"
-            :class="getPromotionGroupMobileTabClass(isPromotionGroupActive(group, activeGroupCode))"
-            @click="switchGroup(getPromotionGroupRouteKey(group))"
+            data-group-code="comprehensive"
+            class="shrink-0"
+            :class="getPromotionGroupMobileTabClass(isComprehensiveActive)"
+            @click="switchGroup(PROMOTION_COMPREHENSIVE_GROUP_CODE)"
           >
             <PromotionGroupIcon
-              v-if="getPromotionGroupIcon(group, activeGroupCode)"
-              :src="getPromotionGroupIcon(group, activeGroupCode)"
-              :active="isPromotionGroupActive(group, activeGroupCode)"
+              :src="comprehensiveIcon"
+              :active="isComprehensiveActive"
               class="h-5 w-5"
             />
-            <span
-              :class="
-                getPromotionGroupMobileTabTextClass(isPromotionGroupActive(group, activeGroupCode))
-              "
-            >
-              {{ getLanguageName(group.groupName) }}
+            <span :class="getPromotionGroupMobileTabTextClass(isComprehensiveActive)">
+              {{ $t('activityPromotions.comprehensive') }}
             </span>
           </button>
+          <div
+            ref="mobileTabScrollRef"
+            class="flex min-w-0 flex-1 gap-2 overflow-x-auto no-scrollbar"
+          >
+            <button
+              v-for="group in groups"
+              :key="group.rowId"
+              type="button"
+              :data-group-code="getPromotionGroupRouteKey(group)"
+              :class="
+                getPromotionGroupMobileTabClass(isPromotionGroupActive(group, activeGroupCode))
+              "
+              @click="switchGroup(getPromotionGroupRouteKey(group))"
+            >
+              <PromotionGroupIcon
+                v-if="getPromotionGroupIcon(group, activeGroupCode)"
+                :src="getPromotionGroupIcon(group, activeGroupCode)"
+                :active="isPromotionGroupActive(group, activeGroupCode)"
+                class="h-5 w-5"
+              />
+              <span
+                :class="
+                  getPromotionGroupMobileTabTextClass(
+                    isPromotionGroupActive(group, activeGroupCode)
+                  )
+                "
+              >
+                {{ getLanguageName(group.groupName) }}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
+      <div class="h5-header-spacer h-[49px]" />
+      <div class="h-16" />
 
-      <div
-        ref="mobileScrollRef"
-        class="flex-1 min-h-0 overflow-y-auto px-[14px] pb-4"
-        @scroll="onMobileScroll"
-      >
+      <div ref="mobileScrollRef" class="px-[14px] pb-4">
         <PromotionsListSkeleton v-if="loading && list.length === 0" variant="mobile" />
 
         <div v-else-if="list.length > 0" class="flex flex-col gap-3">
@@ -149,7 +151,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import type { ActivityListItem } from '@/api/interface/activity'
@@ -157,7 +159,6 @@ import DesktopPagination from '@/components/common/DesktopPagination.vue'
 import H5Header from '@/components/common/H5Header.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { usePromotionsStore } from '@/stores/promotions'
 import { useUserStore } from '@/stores/user'
 import comprehensiveIcon from '@/static/img/explore/comprehensive.svg?url'
@@ -243,8 +244,6 @@ const justRestoredFromDetail = ref(false)
 
 let requestId = 0
 let skipNextRouteReload = false
-
-usePageScrollLock(() => isMobile.value)
 
 const getPromotionCover = (item: ActivityListItem) =>
   toPromotionImageUrl(resolvePromotionCoverSource(item))
@@ -372,7 +371,16 @@ const scrollActiveTabIntoView = (groupCode: string) => {
   }
 
   const tab = container.querySelector<HTMLElement>(`[data-group-code="${groupCode}"]`)
-  tab?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
+  if (!tab) return
+  // 只滚动分类栏，避免文档滚动模式下 scrollIntoView 连带改变页面位置。
+  container.scrollTo({
+    left:
+      container.scrollLeft +
+      tab.getBoundingClientRect().left -
+      container.getBoundingClientRect().left -
+      (container.clientWidth - tab.clientWidth) / 2,
+    behavior: 'smooth'
+  })
 }
 
 const switchGroup = (groupCode?: string) => {
@@ -385,7 +393,7 @@ const switchGroup = (groupCode?: string) => {
   if (isMobile.value) {
     promotionsStore.setH5ListGroupCode(groupCode)
     replacePromotionsListUrl(groupCode)
-    mobileScrollRef.value?.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0 })
     currentPage.value = 1
     // 切到综合时由分组状态监听拉全量列表，避免和这里重复请求。
     if (!isPromotionComprehensiveActive(groupCode)) {
@@ -403,7 +411,7 @@ const onPageChange = (page: number) => {
 }
 
 const onMobileScroll = () => {
-  if (!isMobile.value || loading.value || loadingMore.value) {
+  if (!isMobile.value || !isPromotionsListRoute() || loading.value || loadingMore.value) {
     return
   }
   if (currentPage.value >= totalPages.value) {
@@ -411,15 +419,25 @@ const onMobileScroll = () => {
   }
 
   const el = mobileScrollRef.value
-  if (!el) {
+  if (!el || el.closest('[inert]')) {
     return
   }
 
-  const nearBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 80
+  const nearBottom = el.getBoundingClientRect().bottom <= window.innerHeight + 80
   if (nearBottom) {
     loadList(currentPage.value + 1, true)
   }
 }
+
+watch(
+  isMobile,
+  mobile => {
+    if (mobile) window.addEventListener('scroll', onMobileScroll, { passive: true })
+    else window.removeEventListener('scroll', onMobileScroll)
+  },
+  { immediate: true }
+)
+onBeforeUnmount(() => window.removeEventListener('scroll', onMobileScroll))
 
 const openActivity = async (item: ActivityListItem) => {
   if (!item.rowId) {
@@ -477,7 +495,7 @@ const handleMobileListRouteChange = () => {
   promotionsStore.setH5ListGroupCode(code)
 
   if (previousCode !== code) {
-    mobileScrollRef.value?.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0 })
     reloadList()
   }
 
@@ -548,7 +566,7 @@ watch(
     }
 
     replacePromotionsListUrl(PROMOTION_COMPREHENSIVE_GROUP_CODE)
-    mobileScrollRef.value?.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0 })
     reloadList()
   }
 )

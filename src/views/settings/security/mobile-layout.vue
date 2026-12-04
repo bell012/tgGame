@@ -1,8 +1,8 @@
 <template>
-  <div class="fixed inset-0 flex flex-col bg-bg-1 overflow-hidden">
+  <div class="min-h-svh bg-bg-1">
     <H5Header :title="t('securitySettings.menu.security')" />
 
-    <div class="flex-1 overflow-y-auto px-3.5 py-3.5">
+    <div class="px-3.5 py-3.5">
       <div class="flex flex-col pb-8 bg-bg-2 rounded-lg">
         <div class="flex p-3.5 items-center self-stretch border-b text-sm border-opacity-10">
           {{ t('securitySettings.pageTitle') }}

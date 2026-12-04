@@ -1,20 +1,19 @@
 <template>
   <div>
     <!-- PC 端布局 -->
-    <WalletLayout current-tab="rollover" class="hidden sm:block">
-      <div class="bg-bg-2 rounded-xl overflow-hidden">
-        <PcLayout />
-      </div>
-    </WalletLayout>
+    <div class="hidden sm:block">
+      <WalletLayout current-tab="rollover">
+        <div class="bg-bg-2 rounded-xl overflow-hidden">
+          <PcLayout />
+        </div>
+      </WalletLayout>
+    </div>
 
     <!-- H5 端布局 -->
-    <div class="rollover-mobile-page fixed inset-0 bg-bg-1 sm:hidden flex flex-col overflow-hidden">
+    <div class="min-h-svh bg-bg-1 sm:hidden">
       <H5Header :title="$t('wallet.rollover')" :show-sort="true" @sort="handleSort" />
 
-      <div
-        ref="scrollRoot"
-        class="rollover-scroll-root flex-1 min-h-0 overflow-y-auto overscroll-contain"
-      >
+      <div>
         <div class="py-3.5 px-3.5">
           <!-- 无数据状态 -->
           <div
@@ -173,11 +172,9 @@ const userStore = useUserStore()
 userStore.syncStoredUserData()
 const { currentCurrencyCode } = useDisplayCurrency()
 
-usePageScrollLock(() => isMobile.value)
-
-const scrollRoot = ref<HTMLElement | null>(null)
 const loadMoreSentinel = ref<HTMLElement | null>(null)
 const showFilterPopup = ref(false)
+usePageScrollLock(() => isMobile.value && showFilterPopup.value, { preventTouchMove: true })
 
 const filterValues = ref<Record<string, string | string[]>>({
   ...createDefaultRolloverFilterValues()
@@ -226,7 +223,6 @@ const {
   refresh
 } = useInfiniteScroll<Item, Awaited<ReturnType<typeof Api.record.queryInspectPage>>>({
   sentinel: loadMoreSentinel,
-  root: scrollRoot,
   enabled: () => isMobile.value,
   pageSize: ROLLOVER_PAGE_SIZE,
   load: async ({ page, pageSize }) => fetchRollover(page, pageSize),
@@ -270,20 +266,3 @@ watch(currentCurrencyCode, async () => {
   await refresh()
 })
 </script>
-
-<style scoped>
-.rollover-mobile-page {
-  height: 100vh;
-  height: 100dvh;
-  overscroll-behavior: none;
-}
-
-.rollover-scroll-root {
-  overscroll-behavior: contain;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-}
-</style>
-
-<style scoped lang="scss"></style>
