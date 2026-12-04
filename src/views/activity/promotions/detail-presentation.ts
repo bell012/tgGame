@@ -449,7 +449,10 @@ const readMoneyTypeValue = (value: unknown) => {
 }
 
 /** 把一份充值档位收成当前语言可用的分组 */
-const readTierGroups = (record: Record<string, unknown>, value: unknown) => {
+const readTierGroups = (
+  record: Record<string, unknown>,
+  value: unknown
+): Record<string, unknown>[] => {
   const parsed = parseStructuredValue(value)
   const items = toGroupRecords(parsed)
   if (items.length) {
