@@ -2,7 +2,8 @@
   <Teleport to="body">
     <div
       ref="overlayRoot"
-      class="fixed inset-0 z-[10004] flex items-center justify-center bg-mask-60-1 sm:p-4"
+      class="fixed inset-0 z-[10004] flex items-center justify-center sm:p-4"
+      :class="isMobile ? 'bg-bg-2' : 'bg-mask-60-1'"
       @keydown.esc.stop.prevent="handleBack"
     >
       <section
@@ -11,22 +12,28 @@
         :aria-label="t('deposit.title')"
         class="relative flex h-full w-full flex-col overflow-hidden bg-bg-1 text-text-1 sm:h-[min(760px,calc(100dvh-32px))] sm:max-w-[640px] sm:rounded-xl"
       >
-        <template v-if="!hidden">
-          <div
-            class="relative flex h-12 shrink-0 items-center justify-between bg-bg-2 px-3.5 sm:h-14"
-          >
-            <button
-              type="button"
-              class="flex size-8 items-center justify-center rounded-md bg-opacity-10"
-              :aria-label="t('common.cancel')"
-              @click="handleBack"
+        <div
+          v-if="!hidden"
+          class="shrink-0 bg-bg-2"
+          :class="isMobile && 'pt-[var(--app-shell-top-safe-offset,0px)]'"
+        >
+          <div :class="isMobile && 'pt-[env(safe-area-inset-top,0px)]'">
+            <div
+              class="relative flex h-12 shrink-0 items-center justify-between bg-bg-2 px-3.5 sm:h-14"
             >
-              <BackIcon class="size-4" />
-            </button>
-            <h2 class="text-base font-bold">{{ t('deposit.title') }}</h2>
-            <span class="size-8" aria-hidden="true" />
+              <button
+                type="button"
+                class="flex size-8 items-center justify-center rounded-md bg-opacity-10"
+                :aria-label="t('common.cancel')"
+                @click="handleBack"
+              >
+                <BackIcon class="size-4" />
+              </button>
+              <h2 class="text-base font-bold">{{ t('deposit.title') }}</h2>
+              <span class="size-8" aria-hidden="true" />
+            </div>
           </div>
-        </template>
+        </div>
         <DepositPageContent
           ref="content"
           v-show="!hidden"

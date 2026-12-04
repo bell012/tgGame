@@ -1,27 +1,20 @@
 <template>
-  <div
-    :class="
-      isMobile
-        ? 'game-detail-mobile fixed inset-0 z-[60] flex min-h-0 flex-col overflow-hidden bg-bg-1'
-        : ''
-    "
-  >
-    <h5-header v-if="isMobile" v-show="!isGameFullscreen" class="shrink-0">
+  <div :class="isMobile ? 'game-detail-mobile relative z-[60] bg-bg-1' : ''">
+    <h5-header v-if="isMobile" :fullscreen="isGameFullscreen">
       {{ currentGameDetail?.itemName ?? '' }}
     </h5-header>
     <div
       ref="detailPageRef"
       class="detail-page w-full max-w-[1248px] mx-auto pt-[14px] sm:pt-[20px] px-[12px] pb-[20px] sm:pb-[24px]"
-      :class="[
-        isMobile && 'min-h-0 min-w-0 flex-1',
-        isMobile &&
-          (isGameFullscreen
-            ? 'overflow-visible overscroll-none ![-webkit-overflow-scrolling:auto]'
-            : 'overflow-x-hidden overflow-y-auto overscroll-contain')
-      ]"
     >
       <!-- Loading -->
-      <div v-if="isGameDataLoading" class="detail-loading-mask" aria-live="polite" aria-busy="true">
+      <div
+        v-if="isGameDataLoading"
+        class="detail-loading-mask"
+        :class="isMobile ? 'fixed' : 'absolute'"
+        aria-live="polite"
+        aria-busy="true"
+      >
         <div class="detail-loading-spinner" />
       </div>
       <!-- Currency Info -->
@@ -124,16 +117,9 @@ const { currentLanguage } = storeToRefs(localeStore)
 // ===== 基础状态 =====
 const detailPageRef = ref<HTMLElement | null>(null)
 const isGameFullscreen = ref(false)
-let detailScrollTopBeforeFullscreen = 0
-const handleGameFullscreenChange = async (fullscreen: boolean) => {
-  if (isGameFullscreen.value === fullscreen) return
-  if (fullscreen) detailScrollTopBeforeFullscreen = detailPageRef.value?.scrollTop ?? 0
+const handleGameFullscreenChange = (fullscreen: boolean) => {
+  // 文档位置由 GamePlayer 的公共滚动锁恢复，标题占位保持不变。
   isGameFullscreen.value = fullscreen
-  if (!fullscreen) {
-    await nextTick()
-    if (isMobile.value && !isGameFullscreen.value && detailPageRef.value)
-      detailPageRef.value.scrollTop = detailScrollTopBeforeFullscreen
-  }
 }
 const gameData = ref<GameDataItem[]>([])
 const isGameDataLoading = ref(false)
@@ -303,7 +289,6 @@ const fetchCurrentGameDetail = async () => {
   } finally {
     await nextTick()
     hideParentScrollbar()
-    if (isMobile.value && detailPageRef.value) detailPageRef.value.scrollTop = 0
     if (targetRowId) {
       void syncFavoriteFromCommentSubject(targetRowId)
     }
@@ -402,7 +387,6 @@ onUnmounted(() => {
 }
 
 .detail-loading-mask {
-  position: absolute;
   inset: 0;
   z-index: 30;
   display: flex;

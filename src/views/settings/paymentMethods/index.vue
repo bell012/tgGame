@@ -1,7 +1,7 @@
 <template>
   <div>
-    <section v-if="isMobile" class="fixed inset-0 overflow-y-auto bg-bg-1">
-      <div class="min-h-screen bg-bg-1">
+    <section v-if="isMobile" class="min-h-svh bg-bg-1">
+      <div>
         <H5Header :title="pageTitle" />
 
         <main class="px-3.5">

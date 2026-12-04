@@ -1,11 +1,17 @@
 ﻿<template>
-  <div class="bottom-tab-bar">
-    <div class="h-full flex items-center justify-around px-[14px] gap-[6px]">
+  <div
+    class="bottom-tab-bar pointer-events-none fixed inset-x-3 bottom-[var(--mobile-bottom-tab-offset)] z-50 h-[var(--mobile-bottom-tab-height)] rounded-full"
+  >
+    <LiquidGlass
+      class="forced-colors:![--glass-solid-bg:Canvas] forced-colors:![--glass-solid-text:CanvasText]"
+      :style="glassStyle"
+    />
+    <div class="pointer-events-auto relative flex h-full items-center rounded-full px-2.5">
       <button
         v-for="menu in menus"
         :key="menu.id"
         type="button"
-        class="tab-item"
+        class="tab-item pointer-events-auto flex h-full min-w-0 flex-1 touch-manipulation flex-col items-center justify-center rounded-full text-[#E3EEE2] [-webkit-tap-highlight-color:transparent] [&.active]:text-[#00FF7A]"
         @pointerdown.passive="prepareTab(menu)"
         @focus="prepareTab(menu)"
         @click="handleTabClick(menu)"
@@ -13,9 +19,14 @@
       >
         <component
           :is="bottomTabBarIcons[menu.icon]"
-          class="tab-icon mb-[6px] h-[20px] w-[20px] fill-current [&_path]:fill-current"
+          class="tab-icon mb-1 h-5 w-5 shrink-0 fill-current text-inherit [&_path]:fill-current"
         />
-        <p class="text-xs font-[700]">{{ menu.name }}</p>
+        <p
+          class="max-w-full text-center text-xs font-medium leading-[16.667px]"
+          :class="{ 'font-semibold': menu.active }"
+        >
+          {{ menu.name }}
+        </p>
       </button>
     </div>
   </div>
@@ -27,13 +38,17 @@ import { computed, onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { bottomTabBarIcons } from '@/static/svg/bottom_tab_bar'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
-import { useLayoutStore } from '@/stores/layout'
+import LiquidGlass from '@/components/common/LiquidGlass.vue'
 import { navigateBottomTab, preloadBottomTabRoute } from '@/utils/bottomTabTransition'
 import { stripLocalePrefix } from '@/utils/locale'
 
 const { t } = useI18n()
 const route = useRoute()
-const layoutStore = useLayoutStore()
+const glassStyle = computed(() => ({
+  '--glass-bg': 'rgba(80, 80, 86, 0.66)',
+  '--glass-solid-bg': '#505056',
+  '--glass-solid-text': '#E3EEE2'
+}))
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 // 图标与文字共用同一份路由选中态，避免各自计算和切换颜色。
 const currentPath = computed(() => stripLocalePrefix(route.path))
@@ -176,39 +191,3 @@ const isActive = (path: string, exact = false) => {
   return currentPath.value === path || currentPath.value.startsWith(path + '/')
 }
 </script>
-
-<style scoped>
-.bottom-tab-bar {
-  position: fixed;
-  bottom: -2px;
-  left: 0;
-  right: 0;
-  height: calc(v-bind('layoutStore.BOTTOM_TAB_HEIGHT + "px"'));
-  padding-bottom: 16px;
-  border-radius: 12px 12px 0 0;
-  background: var(--color-background-level-2);
-  border-top: 1px solid var(--color-background-level-3);
-  z-index: 50;
-}
-
-.tab-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-  padding: 6px;
-  color: var(--color-text-level-2);
-  /* 图标与文字从按钮继承颜色，并在同一帧更新，避免一方渐变、一方立即变色。 */
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-
-.tab-icon {
-  color: inherit;
-}
-
-.tab-item.active {
-  color: var(--color-theme-level-1);
-}
-</style>

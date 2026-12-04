@@ -1,5 +1,5 @@
 <template>
-  <explore class="px-3.5" />
+  <explore class="px-3.5 max-sm:!pb-5" />
 </template>
 
 <script setup lang="ts">

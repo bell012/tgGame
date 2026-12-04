@@ -89,6 +89,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -103,6 +104,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -255,6 +257,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // H5 仍使用滑动进入，PC 在主内容区打开
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -290,6 +293,7 @@ const baseRoutes: RouteRecordRaw[] = [
       title: 'About Us',
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -303,6 +307,7 @@ const baseRoutes: RouteRecordRaw[] = [
       title: 'Legal Terms',
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -317,6 +322,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -345,6 +351,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -508,6 +515,7 @@ const baseRoutes: RouteRecordRaw[] = [
       // requiresAuth: true,
       mobile: {
         transition: 'page-scale',
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -552,6 +560,7 @@ const baseRoutes: RouteRecordRaw[] = [
       desktopOverlay: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideTopNav: true
       }
     }
@@ -566,6 +575,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -598,6 +608,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true, //pc中路由不可见 H5中路由可见
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -613,6 +624,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -660,6 +672,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -692,6 +705,7 @@ const baseRoutes: RouteRecordRaw[] = [
       slideTransition: true,
       keepAlive: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -738,6 +752,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -769,6 +784,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -799,6 +815,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -844,6 +861,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -922,6 +940,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -937,6 +956,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -967,6 +987,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -997,6 +1018,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }

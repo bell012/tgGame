@@ -1,15 +1,9 @@
 <template>
   <div>
-    <div
-      v-if="isReady && isMobile"
-      class="bet-history-mobile-page fixed inset-0 bg-bg-1 sm:hidden flex flex-col overflow-hidden"
-    >
+    <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
       <H5Header :title="$t('betHistory.title')" :show-sort="true" @sort="handleSort" />
 
-      <div
-        ref="scrollRoot"
-        class="bet-history-scroll-root flex-1 min-h-0 overflow-y-auto overscroll-contain"
-      >
+      <div>
         <div class="py-3.5 px-3.5">
           <!-- 无数据状态 -->
           <div
@@ -176,9 +170,6 @@ const userStore = useUserStore()
 userStore.syncStoredUserData()
 const { currentCurrencyCode } = useDisplayCurrency()
 
-usePageScrollLock(() => isMobile.value)
-
-const scrollRoot = ref<HTMLElement | null>(null)
 const loadMoreSentinel = ref<HTMLElement | null>(null)
 
 const filterValues = ref<Record<string, string | string[]>>({
@@ -245,7 +236,6 @@ const {
   refresh
 } = useInfiniteScroll<Item, Awaited<ReturnType<typeof fetchBetHistory>>>({
   sentinel: loadMoreSentinel,
-  root: scrollRoot,
   enabled: () => isReady.value && isMobile.value,
   pageSize: BET_HISTORY_PAGE_SIZE,
   load: async ({ page, pageSize }) => fetchBetHistory(page, pageSize),
@@ -271,6 +261,7 @@ const handleBetClick = (item: Item) => {
 
 // 筛选弹窗
 const showFilterPopup = ref(false)
+usePageScrollLock(() => isMobile.value && showFilterPopup.value, { preventTouchMove: true })
 
 const handleSort = () => {
   showFilterPopup.value = true
@@ -297,20 +288,3 @@ onMounted(() => {
   isReady.value = true
 })
 </script>
-
-<style scoped>
-.bet-history-mobile-page {
-  height: 100vh;
-  height: 100dvh;
-  overscroll-behavior: none;
-}
-
-.bet-history-scroll-root {
-  overscroll-behavior: contain;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-}
-</style>
-
-<style scoped lang="scss"></style>

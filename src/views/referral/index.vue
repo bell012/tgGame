@@ -1,10 +1,7 @@
 <template>
   <div>
     <!-- H5 推荐页容器 -->
-    <div
-      v-if="isReady && isMobile"
-      class="fixed inset-0 flex flex-col overflow-hidden bg-bg-1 sm:hidden"
-    >
+    <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
       <!-- H5 推荐页头部 -->
       <H5Header
         :title="t('referral.title')"
@@ -14,7 +11,7 @@
       />
 
       <!-- H5 推荐页滚动区域 -->
-      <div class="flex-1 overflow-y-auto">
+      <div>
         <!-- H5 推荐页内容 -->
         <ReferralPageContent
           mode="mobile"
@@ -167,6 +164,7 @@ import type { QueryNoticeMsgItem } from '@/api/interface/home.interface'
 import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
 import H5Header from '@/components/common/H5Header.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { useAuthModalStore } from '@/stores/authModal'
@@ -230,6 +228,12 @@ const showReferralMessagePopup = ref(false)
 const showInvitePosterPopup = ref(false)
 const showClaimConfirmPopup = ref(false)
 const showGuideVideoPopup = ref(false)
+usePageScrollLock(
+  () =>
+    isMobile.value &&
+    (showReferralMessagePopup.value || showInvitePosterPopup.value || showClaimConfirmPopup.value),
+  { preventTouchMove: true }
+)
 const claimingCommission = ref(false)
 const currentShareChannel = ref<ReferralSocialChannel | null>(null)
 const customReferralMessage = ref('')

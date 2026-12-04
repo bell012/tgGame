@@ -9,6 +9,11 @@
     --app-shell-auth-top-safe-offset: 0px;
     --app-shell-bottom-safe-offset: 0px;
     --app-shell-payment-tabs-gap: 0px;
+    --mobile-bottom-tab-height: calc(184px / 3);
+    --mobile-bottom-tab-offset: max(calc(70px / 3), env(safe-area-inset-bottom, 0px));
+    --mobile-bottom-tab-space: calc(
+      var(--mobile-bottom-tab-height) + var(--mobile-bottom-tab-offset)
+    );
   }
 
   html.android-app-shell,
@@ -17,6 +22,15 @@
     --app-shell-auth-top-safe-offset: 8px;
     --app-shell-bottom-safe-offset: 12px;
     --app-shell-payment-tabs-gap: 8px;
+    /* 只在套壳下合并该偏移，避免普通浏览器的无单位 0 使 max() 失效。 */
+    --mobile-bottom-tab-offset: max(
+      calc(70px / 3),
+      env(safe-area-inset-bottom, 0px),
+      var(--app-shell-bottom-safe-offset)
+    );
+    --mobile-bottom-tab-space: calc(
+      var(--mobile-bottom-tab-height) + var(--mobile-bottom-tab-offset)
+    );
   }
 
   html.android-app-shell .top-nav {

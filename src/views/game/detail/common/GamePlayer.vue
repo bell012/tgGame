@@ -10,9 +10,12 @@
         class="overflow-hidden bg-bg-1"
         :class="
           displayFullscreen
-            ? 'fixed inset-0 z-[10000] h-dvh w-full'
+            ? isMobile
+              ? 'absolute z-[10000] h-dvh w-screen'
+              : 'fixed inset-0 z-[10000] h-dvh w-full'
             : 'absolute inset-0 rounded-t-[10px] sm:rounded-t-xl'
         "
+        :style="fullscreenStyle"
       >
         <GameDetailPreview
           class="size-full"
@@ -179,7 +182,8 @@ watch(
 )
 const placeholderRef = ref<HTMLElement | null>(null)
 const playerRef = ref<HTMLElement | null>(null)
-const { displayFullscreen } = useGameExpandAnimation({
+const { displayFullscreen, fullscreenStyle } = useGameExpandAnimation({
+  isMobile,
   fullscreen,
   placeholder: placeholderRef,
   player: playerRef,
