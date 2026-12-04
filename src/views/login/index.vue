@@ -1,11 +1,12 @@
 <template>
-  <div class="relative flex h-screen min-h-[720px] w-full overflow-hidden bg-bg-1 text-text-1">
+  <div :class="shellClass">
     <header
-      class="pointer-events-none absolute inset-x-20 top-[54px] z-10 flex items-center justify-between"
+      class="pointer-events-none absolute inset-x-0 z-10 flex items-center justify-between"
+      :class="headerClass"
     >
       <button type="button" class="pointer-events-auto flex items-center" @click="goHome">
-        <SmartImage v-if="logoUrl" :src="logoUrl" alt="" class="h-8 w-auto object-contain" />
-        <MainLogoIcon v-else class="h-8 w-auto text-text-1" />
+        <SmartImage v-if="logoUrl" :src="logoUrl" alt="" :class="logoClass" />
+        <MainLogoIcon v-else :class="[logoClass, 'text-text-1']" />
       </button>
       <button
         type="button"
@@ -16,7 +17,7 @@
       </button>
     </header>
 
-    <section class="flex w-[58%] min-w-0 flex-col pb-[70px]">
+    <section v-if="isPcLogin" class="flex w-[58%] min-w-0 flex-col pb-[70px]">
       <div class="relative min-h-0 flex-1">
         <LoginHeroScene class="absolute inset-0" />
       </div>
@@ -44,10 +45,32 @@
       </ul>
     </section>
 
-    <section class="flex w-[42%] min-w-0 items-center justify-center px-6">
-      <div
-        class="login-card w-[412px] max-w-full rounded-[18px] border border-[color:var(--color-login-card-border)] bg-[var(--color-login-card-bg)] px-[26px] py-[30px] backdrop-blur-[2px]"
-      >
+    <section
+      v-else-if="isIpadLandscape"
+      class="flex w-[54.24%] min-w-0 flex-col items-center justify-center px-6 pb-8 pt-20"
+    >
+      <div class="flex w-full max-w-[640px] flex-col items-center">
+        <div class="aspect-[640/469] w-full">
+          <LottiePlayer
+            path="/lottie/login/ipad-landscape/data.json"
+            class="pointer-events-none h-full w-full"
+          />
+        </div>
+        <LoginIpadHeroCopy class="mt-0 w-full max-w-[469px]" />
+      </div>
+    </section>
+
+    <section v-else class="relative aspect-[820/600] w-full shrink-0">
+      <LottiePlayer
+        path="/lottie/login/ipad-portrait/data.json"
+        class="pointer-events-none h-full w-full"
+      />
+      <div class="ipad-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-[44%]"></div>
+      <LoginIpadHeroCopy class="absolute inset-x-0 bottom-0 z-[1] px-6 pb-2" />
+    </section>
+
+    <section :class="formSectionClass">
+      <div :class="isIpadPortrait ? 'w-full' : cardClass">
         <template v-if="panel === 'resetPassword'">
           <ResetPasswordDesktop @reset-success="switchPanel('login')" />
           <div class="mt-6 text-center text-sm font-[700] text-text-2">
@@ -77,8 +100,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Api from '@/api'
 import type { LoginSetResult } from '@/api/interface/login_register'
+import LottiePlayer from '@/components/LottiePlayer.vue'
 import ResetPasswordDesktop from '@/components/login_register/ResetPasswordDesktop.vue'
-import { useIsMobile } from '@/composables/useMediaQuery'
+import { useIsMobile, useMediaQuery } from '@/composables/useMediaQuery'
 import MainLogoIcon from '@/static/svg/main-logo.svg?component'
 import ReturnHomeIcon from '@/static/svg/login-page/return-home.svg?component'
 import rewardGiftIcon from '@/static/svg/login-page/reward-gift.svg?url'
@@ -91,6 +115,7 @@ import { useUserStore } from '@/stores/user'
 import { stripLocalePrefix } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
 import LoginHeroScene from './components/LoginHeroScene.vue'
+import LoginIpadHeroCopy from './components/LoginIpadHeroCopy.vue'
 import LoginPageForm from './components/LoginPageForm.vue'
 import './colors.css'
 
@@ -100,12 +125,20 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const isMobile = useIsMobile()
+const isPcLogin = useMediaQuery('(min-width: 1366px)')
+const isIpadLandscape = useMediaQuery('(min-width: 1024px) and (max-width: 1365px)')
+const isIpadPortrait = computed(() => !isPcLogin.value && !isIpadLandscape.value)
 const authModalStore = useAuthModalStore()
 const userStore = useUserStore()
 const siteConfigStore = useSiteConfigStore()
 const { currentLanguage } = storeToRefs(useLocaleStore())
 
 const logoUrl = computed(() => siteConfigStore.getHomeTopLogoUrl(3, currentLanguage.value))
+const logoClass = computed(() =>
+  isIpadPortrait.value
+    ? 'h-9 w-[150px] object-contain object-left'
+    : 'h-12 w-[150px] object-contain object-left'
+)
 
 const rewards = computed(() => [
   { icon: rewardGiftIcon, value: '470%', label: t('common.welcome_deposit_bonus') },
@@ -116,6 +149,31 @@ const rewards = computed(() => [
     label: t('common.daily_free_rewards_bonuses')
   }
 ])
+
+const cardClass =
+  'login-card w-[412px] max-w-full rounded-[18px] border border-[color:var(--color-login-card-border)] bg-[var(--color-login-card-bg)] px-[26px] py-[30px] backdrop-blur-[2px]'
+
+const shellClass = computed(() => {
+  if (isIpadPortrait.value) {
+    return 'relative flex min-h-dvh w-full flex-col overflow-x-hidden overflow-y-auto bg-bg-1 text-text-1'
+  }
+  if (isIpadLandscape.value) {
+    return 'relative flex h-dvh min-h-[640px] w-full overflow-hidden bg-bg-1 text-text-1'
+  }
+  return 'relative flex h-screen min-h-[720px] w-full overflow-hidden bg-bg-1 text-text-1'
+})
+
+const headerClass = computed(() => {
+  if (isPcLogin.value) return 'top-[54px] px-20'
+  if (isIpadLandscape.value) return 'top-12 px-12'
+  return 'top-8 px-8'
+})
+
+const formSectionClass = computed(() => {
+  if (isPcLogin.value) return 'flex w-[42%] min-w-0 items-center justify-center px-6'
+  if (isIpadLandscape.value) return 'flex min-w-0 flex-1 items-center justify-center px-6'
+  return 'mx-auto w-full max-w-[580px] px-8 pb-10'
+})
 
 const queryTab = () => (route.query.tab === 'register' ? 'register' : 'login')
 const panel = ref<Panel>(queryTab())
@@ -183,5 +241,15 @@ onMounted(() => {
 <style scoped>
 .login-card {
   box-shadow: var(--color-login-card-shadow);
+}
+
+.ipad-hero-fade {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--color-background-level-1) 70%, transparent) 36%,
+    color-mix(in srgb, var(--color-background-level-1) 94%, transparent) 71%,
+    var(--color-background-level-1) 100%
+  );
 }
 </style>
