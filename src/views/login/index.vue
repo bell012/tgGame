@@ -134,11 +134,7 @@ const siteConfigStore = useSiteConfigStore()
 const { currentLanguage } = storeToRefs(useLocaleStore())
 
 const logoUrl = computed(() => siteConfigStore.getHomeTopLogoUrl(3, currentLanguage.value))
-const logoClass = computed(() =>
-  isIpadPortrait.value
-    ? 'h-9 w-[150px] object-contain object-left'
-    : 'h-12 w-[150px] object-contain object-left'
-)
+const logoClass = 'h-12 w-[150px] object-contain object-left'
 
 const rewards = computed(() => [
   { icon: rewardGiftIcon, value: '470%', label: t('common.welcome_deposit_bonus') },
@@ -172,7 +168,7 @@ const headerClass = computed(() => {
 const formSectionClass = computed(() => {
   if (isPcLogin.value) return 'flex w-[42%] min-w-0 items-center justify-center px-6'
   if (isIpadLandscape.value) return 'flex min-w-0 flex-1 items-center justify-center px-6'
-  return 'mx-auto w-full max-w-[580px] px-8 pb-10'
+  return 'mx-auto w-full max-w-[580px] px-8 pb-10 pt-6'
 })
 
 const queryTab = () => (route.query.tab === 'register' ? 'register' : 'login')
