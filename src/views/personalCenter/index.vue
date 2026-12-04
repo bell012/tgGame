@@ -580,13 +580,13 @@ const settingsMenus = computed(() => [
     name: t('personalCenter.rebate'),
     icon: getIcon(3),
     handler: () => navigateTo('/personal-center/rebate')
-  },
-  {
-    id: 'affiliate',
-    name: t('personalCenter.affiliate'),
-    icon: getIcon(11),
-    handler: () => console.log('Affiliate clicked')
   }
+  // {
+  //   id: 'affiliate',
+  //   name: t('personalCenter.affiliate'),
+  //   icon: getIcon(11),
+  //   handler: () => console.log('Affiliate clicked')
+  // }
 ])
 
 // 复制推荐链接
