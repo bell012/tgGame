@@ -56,7 +56,7 @@
           >
             <div class="flex w-full items-center gap-[10px]">
               <div class="size-[44px] shrink-0 overflow-hidden rounded-[7px] bg-common-100">
-                <img :src="recordAvatar" alt="" class="size-full object-cover" />
+                <img :src="userAvatar" alt="" class="size-full object-cover" />
               </div>
               <div class="flex min-w-0 flex-1 items-center justify-between gap-[8px]">
                 <div class="flex min-w-0 flex-col gap-[4px]">
@@ -99,7 +99,6 @@ import {
   type RedEnvelopeShowState
 } from '@/api/interface/red-envelope'
 import MyRecordsIcon from '@/static/svg/red-packet/my-records.svg?component'
-import recordAvatar from '@/static/svg/red-packet/record-avatar.png'
 import { useUserStore } from '@/stores/user'
 import { getStorageLanguageCode } from '@/utils/locale'
 import { resolveProfileAvatarUrl } from '@/utils/profile-customization'
