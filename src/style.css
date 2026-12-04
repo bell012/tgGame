@@ -9,11 +9,19 @@
     --app-shell-auth-top-safe-offset: 0px;
     --app-shell-bottom-safe-offset: 0px;
     --app-shell-payment-tabs-gap: 0px;
-    --mobile-bottom-tab-height: calc(184px / 3);
+    --mobile-bottom-tab-unit: calc(1rem / 16);
+    --mobile-bottom-tab-height: calc(var(--mobile-bottom-tab-unit) * 184 / 3);
     --mobile-bottom-tab-offset: max(calc(70px / 3), env(safe-area-inset-bottom, 0px));
     --mobile-bottom-tab-space: calc(
       var(--mobile-bottom-tab-height) + var(--mobile-bottom-tab-offset)
     );
+  }
+
+  /* H5 按 375px 设计基准缩放内部尺寸，底部距离与安全区保持独立。 */
+  @media not all and (min-width: 640px) {
+    :root {
+      --mobile-bottom-tab-unit: calc(100vw / 375);
+    }
   }
 
   html.android-app-shell,
