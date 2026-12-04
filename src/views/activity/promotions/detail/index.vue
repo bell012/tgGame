@@ -107,12 +107,14 @@ const loadRechargeActivity = (activity: ActivityListItem | null, force = false) 
       getType: Number(activity.getType ?? 0)
     })
     .then(response => {
+      console.log('/ac/rechargeActivity', response)
       if (requestId !== rechargeActivityRequestId) {
         return
       }
       rechargeActivityDetail.value = response
     })
-    .catch(() => {
+    .catch(error => {
+      console.log('/ac/rechargeActivity', error)
       if (requestId !== rechargeActivityRequestId) {
         return
       }
@@ -125,6 +127,7 @@ const reloadRechargeActivity = () => {
 }
 
 watch(activeActivity, activity => {
+  console.log('活动详情', activity)
   loadRechargeActivity(activity)
 })
 
