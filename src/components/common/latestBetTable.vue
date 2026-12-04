@@ -52,7 +52,11 @@
           </td>
         </tr>
       </tbody>
-      <tbody v-else-if="displayRows.length > 0">
+      <tbody
+        v-else-if="displayRows.length > 0"
+        ref="rowsBody"
+        :class="{ 'latest-bet-animated-rows': animateLatestBets && !isHighRoller }"
+      >
         <tr
           v-for="(item, index) in displayRows"
           :key="`row-${index}`"
@@ -113,7 +117,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import Api from '@/api'
 import type { LatestListItem } from '@/api/interface/game'
 import placeholderImg from '@/static/img/home/errimg.png'
@@ -147,6 +151,7 @@ const HIGH_ROLLER_SCROLL_MAX_SEC = 60
 const props = withDefaults(
   defineProps<{
     type?: 1 | 2
+    animateLatestBets?: boolean
   }>(),
   {
     type: 1
@@ -158,6 +163,7 @@ const { currentCurrency } = storeToRefs(localeStore)
 
 const sourceRows = ref<LiveBetRow[]>([])
 const displayRows = ref<LiveBetRow[]>([])
+const rowsBody = ref<HTMLTableSectionElement | null>(null)
 const loading = ref(false)
 const shouldShowLoadingSkeleton = ref(true)
 let autoScrollTimer: number | null = null
@@ -180,7 +186,7 @@ const getScrollInterval = () => {
   if (isHighRoller.value) {
     return getHighRollerScrollInterval()
   }
-  return Math.floor(Math.random() * 800) + 300
+  return Math.floor(Math.random() * 1000) + 1500
 }
 
 const formatMultiplier = (value: number) => {
@@ -311,6 +317,16 @@ const scheduleNextScroll = () => {
     }
 
     displayRows.value = [nextRow, ...displayRows.value.slice(0, MAX_VISIBLE_ROWS - 1)]
+    if (props.animateLatestBets && !isHighRoller.value) {
+      void nextTick(() => {
+        rowsBody.value?.querySelectorAll('tr').forEach(row => {
+          row.animate([{ transform: 'translateY(-100%)' }, { transform: 'translateY(0)' }], {
+            duration: 450,
+            easing: 'ease-out'
+          })
+        })
+      })
+    }
     nextScrollIndex = (nextScrollIndex + 1) % rows.value.length
     scheduleNextScroll()
   }, delay)
@@ -356,3 +372,9 @@ onUnmounted(() => {
   stopLatestListRefresh()
 })
 </script>
+
+<style scoped>
+.latest-bet-animated-rows {
+  clip-path: inset(0);
+}
+</style>
