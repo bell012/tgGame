@@ -27,7 +27,7 @@
       </div>
     </div> -->
     <!-- 应用程式 -->
-    <div v-if="!isCollapsed" class="mt-1.5">
+    <!-- <div v-if="!isCollapsed" class="mt-1.5">
       <div
         class="block app-download-card rounded-lg cursor-pointer"
         @click="handleAppDownloadClick"
@@ -52,7 +52,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </div> -->
     <div class="flex flex-col">
       <div
         v-for="(menuGroup, groupIndex) in sidebarMenuGroups"
@@ -686,9 +686,9 @@ const openLanguagePopup = () => {
   emit('open-language-modal')
 }
 // 应用程式下载点击
-const handleAppDownloadClick = () => {
-  navigateTo('/app-download')
-}
+// const handleAppDownloadClick = () => {
+//   navigateTo('/app-download')
+// }
 
 // 切换菜单展开/折叠的通用方法
 const toggleMenu = (menuId: string) => {
