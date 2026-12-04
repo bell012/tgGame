@@ -6,7 +6,9 @@
       class="forced-colors:![--glass-solid-bg:Canvas] forced-colors:![--glass-solid-text:CanvasText]"
       :style="glassStyle"
     />
-    <div class="pointer-events-auto relative flex h-full items-center rounded-full px-2.5">
+    <div
+      class="pointer-events-auto relative flex h-full items-center rounded-full px-[calc(var(--mobile-bottom-tab-unit)*10)]"
+    >
       <button
         v-for="menu in menus"
         :key="menu.id"
@@ -19,10 +21,10 @@
       >
         <component
           :is="bottomTabBarIcons[menu.icon]"
-          class="tab-icon mb-1 h-5 w-5 shrink-0 fill-current text-inherit [&_path]:fill-current"
+          class="tab-icon mb-[calc(var(--mobile-bottom-tab-unit)*4)] h-[calc(var(--mobile-bottom-tab-unit)*20)] w-[calc(var(--mobile-bottom-tab-unit)*20)] shrink-0 fill-current text-inherit [&_path]:fill-current"
         />
         <p
-          class="max-w-full text-center text-xs font-medium leading-[16.667px]"
+          class="max-w-full text-center text-[length:calc(var(--mobile-bottom-tab-unit)*12)] font-medium leading-[calc(var(--mobile-bottom-tab-unit)*16.667)]"
           :class="{ 'font-semibold': menu.active }"
         >
           {{ menu.name }}
