@@ -560,11 +560,13 @@ const readRechargeDetailNumber = (payload: unknown, key: string, currencyCode?: 
 
   const groups = readRechargeGroups(payload)
   const preferred = readLanguageAmountGroup(groups, currencyCode)
-  const selected = readRechargeRows(preferred).rows.length
-    ? preferred
-    : groups.find(group => readRechargeRows(group).rows.length)
-  if (selected && selected[key] != null && selected.amountList != null) {
-    return readNumber(selected, [key]) ?? 0
+  const selectedGroup = toRecord(
+    readRechargeRows(preferred).rows.length
+      ? preferred
+      : groups.find(group => readRechargeRows(group).rows.length)
+  )
+  if (selectedGroup && selectedGroup[key] != null && selectedGroup.amountList != null) {
+    return readNumber(selectedGroup, [key]) ?? 0
   }
 
   return 0
