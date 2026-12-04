@@ -152,6 +152,8 @@ export interface PromotionRewardSummary {
   depositedAmount: number
   /** getType 为 1（派发）时不能点领取 */
   selfClaim: boolean
+  /** amount 为 0 且 get 中有 true 时，按钮显示已领取 */
+  rewardClaimed: boolean
   /** 活动条件：0 首充，1 累计充值，2 单笔充值 */
   activityType?: number
   /** 奖励方式：0 固定金额，1 随机金额，2 比例金额 */
@@ -575,6 +577,25 @@ const readRechargeDetailNumber = (payload: unknown, key: string, currencyCode?: 
   return 0
 }
 
+/** amount 为 0 且任意 get 为 true 时，领取按钮显示已领取 */
+const hasTrueGetValue = (value: unknown, seen = new Set<unknown>()): boolean => {
+  if (!value || typeof value !== 'object') {
+    return false
+  }
+  if (seen.has(value)) {
+    return false
+  }
+  seen.add(value)
+  if (Array.isArray(value)) {
+    return value.some(item => hasTrueGetValue(item, seen))
+  }
+  const record = value as Record<string, unknown>
+  if (record.get === true) {
+    return true
+  }
+  return Object.values(record).some(item => hasTrueGetValue(item, seen))
+}
+
 /** 充值活动条件：0 首充，1 累计充值，2 单笔充值。对不上时按单笔充值展示。 */
 export const resolveRechargeDetailKind = (
   activity?: ActivityListItem | null,
@@ -623,6 +644,9 @@ export const getPromotionRewardSummary = (
     unclaimedCount: readRechargeDetailNumber(rechargeActivity, 'remainingTimes', currencyCode),
     depositedAmount: readRechargeDetailNumber(rechargeActivity, 'inAmount', currencyCode),
     selfClaim: Number(activity?.getType ?? 0) !== 1,
+    rewardClaimed:
+      readRechargeDetailNumber(rechargeActivity, 'amount', currencyCode) === 0 &&
+      hasTrueGetValue(unwrapApiResult(rechargeActivity)),
     activityType: rechargeTiers.activityType ?? readFiniteNumber(activityRecord?.activityType),
     moneyType: rechargeTiers.moneyType ?? readFiniteNumber(activityRecord?.moneyType)
   }

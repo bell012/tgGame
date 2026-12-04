@@ -2157,6 +2157,7 @@
       "endsAt": "Sự kiện kết thúc: {date}",
       "pendingReward": "Thưởng chờ nhận:",
       "claimNow": "Nhận ngay",
+      "claimed": "Đã nhận",
       "currentRound": "Lượt hiện tại: {current}/{total}",
       "currentRoundLabel": "Lượt hiện tại: ",
       "unclaimedCount": "Chưa nhận",

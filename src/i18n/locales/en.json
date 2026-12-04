@@ -2170,6 +2170,7 @@
       "endsAt": "Event ends: {date}",
       "pendingReward": "Reward to claim:",
       "claimNow": "Claim Now",
+      "claimed": "Claimed",
       "currentRound": "Current round: {current}/{total}",
       "currentRoundLabel": "Current round: ",
       "unclaimedCount": "Unclaimed",
