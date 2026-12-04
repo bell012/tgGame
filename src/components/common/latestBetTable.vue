@@ -186,7 +186,7 @@ const getScrollInterval = () => {
   if (isHighRoller.value) {
     return getHighRollerScrollInterval()
   }
-  return Math.floor(Math.random() * 800) + 300
+  return Math.floor(Math.random() * 1000) + 1500
 }
 
 const formatMultiplier = (value: number) => {
@@ -321,7 +321,7 @@ const scheduleNextScroll = () => {
       void nextTick(() => {
         rowsBody.value?.querySelectorAll('tr').forEach(row => {
           row.animate([{ transform: 'translateY(-100%)' }, { transform: 'translateY(0)' }], {
-            duration: 200,
+            duration: 450,
             easing: 'ease-out'
           })
         })
