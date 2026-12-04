@@ -262,20 +262,29 @@ const rawAmountText = (value: unknown) => {
   return '0'
 }
 
+const isObjectList = (value: unknown) =>
+  Array.isArray(value) && value.some(item => item && typeof item === 'object')
+
+/** 数字区间。档位对象数组不是区间 */
 const readRangePair = (value: unknown) => {
   const list = toList(value)
-  if (list.length < 2) {
+  if (list.length < 2 || list.some(item => item && typeof item === 'object')) {
     return null
   }
   return [rawAmountText(list[0]), rawAmountText(list[1])] as const
 }
 
-/** moneyType 为 1 时奖励是随机金额，用区间展示 */
+/** moneyType 为 1 时奖励是随机金额，用区间展示。amount 本身可以是 [最小, 最大] */
 const formatRandomRewardText = (record?: Record<string, unknown>) => {
-  const maxValue = record?.maxAmount ?? record?.amountMax ?? record?.max
+  const minValue = record?.amountStart ?? record?.minAmount ?? record?.amountMin ?? record?.min
+  const maxValue = record?.amountEnd ?? record?.maxAmount ?? record?.amountMax ?? record?.max
   const range =
     readRangePair(record?.amountRange) ??
     readRangePair(record?.amountInterval) ??
+    readRangePair(record?.amount) ??
+    (minValue != null && maxValue != null
+      ? ([rawAmountText(minValue), rawAmountText(maxValue)] as const)
+      : null) ??
     (maxValue != null ? ([rawAmountText(record?.amount), rawAmountText(maxValue)] as const) : null)
 
   if (!range) {
@@ -375,7 +384,20 @@ const toGroupRecords = (value: unknown) =>
 
 const isRechargeTierRow = (item: Record<string, unknown>) =>
   item.amountList == null &&
-  (item.limit != null || item.amount != null || item.rate != null || 'get' in item)
+  !isObjectList(item.amount) &&
+  !isObjectList(item.limit) &&
+  !isObjectList(item.rate) &&
+  !isObjectList(item.random) &&
+  (item.limit != null ||
+    item.amount != null ||
+    item.rate != null ||
+    'get' in item ||
+    item.amountRange != null ||
+    item.amountInterval != null ||
+    item.amountStart != null ||
+    item.amountEnd != null ||
+    item.minAmount != null ||
+    item.maxAmount != null)
 
 const parseStructuredValue = (value: unknown) => {
   if (typeof value !== 'string') {
@@ -407,17 +429,36 @@ const groupFixedTierRows = (rows: Record<string, unknown>[], source?: Record<str
   }))
 }
 
-/** /ac/rechargeActivity 的充值列表就是 fixed */
-const readFixedGroups = (record: Record<string, unknown>) => {
-  const fixed = parseStructuredValue(record.fixed)
-  const items = toGroupRecords(fixed)
+/** 0 固定金额 fixed，1 随机金额 random，2 比例金额 rate */
+const rechargeListField = (moneyType?: number) => {
+  if (moneyType === 1) {
+    return 'random'
+  }
+  if (moneyType === 2) {
+    return 'rate'
+  }
+  return 'fixed'
+}
+
+const readMoneyTypeValue = (value: unknown) => {
+  if (value == null || value === '') {
+    return undefined
+  }
+  const number = Number(value)
+  return Number.isFinite(number) ? number : undefined
+}
+
+/** 把一份充值档位收成当前语言可用的分组 */
+const readTierGroups = (record: Record<string, unknown>, value: unknown) => {
+  const parsed = parseStructuredValue(value)
+  const items = toGroupRecords(parsed)
   if (items.length) {
     return items.every(isRechargeTierRow)
       ? groupFixedTierRows(items, record)
       : stampRechargeCondition(items, record)
   }
 
-  const single = toRecord(fixed)
+  const single = toRecord(parsed)
   if (!single) {
     return []
   }
@@ -440,25 +481,46 @@ const stampRechargeCondition = (
   }))
 }
 
-/** /ac/rechargeActivity 的表格数据只在 fixed。没有 fixed 时表格不显示 */
-const readRechargeGroups = (payload: unknown): Record<string, unknown>[] => {
+/**
+ * 表格档位按 moneyType 取字段。
+ * 0 用 fixed，1 用 random，2 用 rate。字段为空时表格不显示。
+ * 返回里没有对应字段时，再看 fixed。
+ */
+const readRechargeGroups = (payload: unknown, fallbackMoneyType?: number) => {
   const record = toRecord(unwrapApiResult(payload))
-  if (!record || !('fixed' in record) || record.fixed == null) {
+  if (!record) {
     return []
   }
-  return readFixedGroups(record)
+  const field = rechargeListField(readMoneyTypeValue(record.moneyType) ?? fallbackMoneyType)
+  const fromField = record[field] != null ? readTierGroups(record, record[field]) : []
+  if (fromField.some(group => readRechargeRows(group).rows.length)) {
+    return fromField
+  }
+  if (field !== 'fixed' && record.fixed != null) {
+    return readTierGroups(record, record.fixed)
+  }
+  return fromField
 }
+
+const readNestedTierRows = (value: unknown) => (isObjectList(value) ? (value as unknown[]) : [])
 
 const readRechargeRows = (group?: Record<string, unknown>) => {
   const amountList = toList(group?.amountList)
+  const nestedRows = readNestedTierRows(group?.amount).length
+    ? readNestedTierRows(group?.amount)
+    : readNestedTierRows(group?.limit).length
+      ? readNestedTierRows(group?.limit)
+      : readNestedTierRows(group?.rate).length
+        ? readNestedTierRows(group?.rate)
+        : readNestedTierRows(group?.random)
   return {
-    rows: amountList,
-    rateRows: Array.isArray(group?.rate) ? group.rate : []
+    rows: amountList.length ? amountList : nestedRows,
+    rateRows: Array.isArray(group?.rate) && !isObjectList(group.rate) ? group.rate : []
   }
 }
 
 /**
- * 充值表格只取 /ac/rechargeActivity 的 fixed。
+ * 充值表格按 moneyType 取 /ac/rechargeActivity 的 fixed、random、rate。
  * 按当前语言、当前币种取其中一份。
  * activityType：0 首充，1 累计充值，2 单笔充值。
  * moneyType：0 固定金额，1 随机金额，2 比例金额。比例时 limit 是充值金额，rate 是奖励比例，amount 是封顶。
@@ -472,15 +534,15 @@ const readFiniteNumber = (value: unknown) => {
   return Number.isFinite(number) ? number : undefined
 }
 
-const readRechargeTiers = (payload: unknown, currencyCode?: string) => {
+const readRechargeTiers = (payload: unknown, currencyCode?: string, fallbackMoneyType?: number) => {
   const source = toRecord(unwrapApiResult(payload))
-  const groups = readRechargeGroups(payload)
+  const groups = readRechargeGroups(payload, fallbackMoneyType)
   const preferred = readLanguageAmountGroup(groups, currencyCode)
   const selected = readRechargeRows(preferred).rows.length
     ? preferred
     : groups.find(group => readRechargeRows(group).rows.length)
   const activityType = readFiniteNumber(selected?.activityType ?? source?.activityType)
-  const moneyType = readFiniteNumber(selected?.moneyType ?? source?.moneyType)
+  const moneyType = readFiniteNumber(selected?.moneyType ?? source?.moneyType) ?? fallbackMoneyType
   const { rows, rateRows } = readRechargeRows(selected)
   return {
     activityType,
@@ -536,7 +598,11 @@ export const getPromotionRewardSummary = (
   const config = resolvePromotionActivityConfig(activity ?? undefined, currencyCode)
   const extra = toRecord(config)
   const activityRecord = toRecord(activity)
-  const rechargeTiers = readRechargeTiers(rechargeActivity, currencyCode)
+  const rechargeTiers = readRechargeTiers(
+    rechargeActivity,
+    currencyCode,
+    readFiniteNumber(activityRecord?.moneyType)
+  )
   const tiers = rechargeTiers.tiers
   const currency = String(config?.currency || currencyCode || '').toUpperCase()
   const totalRounds =
