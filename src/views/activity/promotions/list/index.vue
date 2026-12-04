@@ -73,7 +73,7 @@
             class="w-full overflow-hidden rounded-lg bg-bg-2 text-left"
             @click="openActivity(item)"
           >
-            <div class="aspect-[347/150] w-full overflow-hidden bg-bg-3">
+            <div class="aspect-[1039/450] w-full overflow-hidden bg-bg-3">
               <img
                 v-if="getPromotionCover(item)"
                 :src="getPromotionCover(item)"
@@ -116,14 +116,15 @@
               class="w-full cursor-pointer overflow-hidden rounded-[20px] bg-bg-3 text-left"
               @click="openActivity(item)"
             >
-              <img
-                v-if="hasPromotionCover(item)"
-                :src="getPromotionCover(item)"
-                :alt="getActivityTitle(item)"
-                class="block h-auto w-full"
-                @error="markPromotionImageFailed(item.rowId)"
-              />
-              <div v-else class="aspect-[1032/250] w-full" />
+              <div class="aspect-[1032/265] w-full overflow-hidden bg-bg-3">
+                <img
+                  v-if="hasPromotionCover(item)"
+                  :src="getPromotionCover(item)"
+                  :alt="getActivityTitle(item)"
+                  class="h-full w-full object-cover"
+                  @error="markPromotionImageFailed(item.rowId)"
+                />
+              </div>
             </button>
           </div>
 

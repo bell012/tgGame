@@ -6,7 +6,7 @@
       :key="`promotions-skeleton-mobile-${index}`"
       class="overflow-hidden rounded-lg bg-bg-2 animate-pulse"
     >
-      <div class="aspect-[347/150] w-full bg-bg-3" />
+      <div class="aspect-[1039/450] w-full bg-bg-3" />
     </div>
   </div>
 
@@ -18,7 +18,7 @@
         :key="`promotions-skeleton-desktop-${index}`"
         class="overflow-hidden rounded-[20px] bg-bg-2 animate-pulse"
       >
-        <div class="aspect-[1032/250] w-full bg-bg-3" />
+        <div class="aspect-[1032/265] w-full bg-bg-3" />
       </div>
     </div>
     <!-- 分页 -->
