@@ -498,7 +498,11 @@ import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService
 
 import { useCasinoTabButtons, type CasinoTabButtonItem } from '@/composables/useCasinoTabButtons'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import { isSidebarRouteMenu, useSidebarMenuState } from '@/composables/useSidebarMenuState'
+import {
+  isSidebarRouteMenu,
+  syncSidebarMenuForRoute,
+  useSidebarMenuState
+} from '@/composables/useSidebarMenuState'
 import Arrow_down from '@/static/svg/arrow_down.svg?component'
 import Arrow_right from '@/static/svg/arrow_right.svg?component'
 import CloseIcon from '@/static/svg/close.svg?component'
@@ -511,7 +515,13 @@ import { useLocaleStore } from '@/stores/locale'
 import { usePromotionsStore } from '@/stores/promotions'
 import { useRedPacketPanelStore } from '@/stores/redPacketPanel'
 import { useThemeStore } from '@/stores/theme'
-import { getLocaleLabel, getLocaleOptions, type Locale, type LocaleOption } from '@/utils/locale'
+import {
+  getLocaleLabel,
+  getLocaleOptions,
+  stripLocalePrefix,
+  type Locale,
+  type LocaleOption
+} from '@/utils/locale'
 import { openLuckySpin } from '@/utils/openLuckySpin'
 import { openTicketActivity } from '@/utils/openTicketActivity'
 import { navigateTo } from '@/utils/router'
@@ -529,6 +539,7 @@ import LanguagePopup from '@/views/settings/preferences/language-popup.vue'
 import type { Component } from 'vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 interface Props {
@@ -547,6 +558,7 @@ const emit = defineEmits<{
 const themeStore = useThemeStore()
 const localeStore = useLocaleStore()
 const layoutStore = useLayoutStore()
+const route = useRoute()
 const isMobile = useIsMobile()
 
 // const showBcToken = computed(() => !props.isCollapsed || isMobile.value)
@@ -759,6 +771,7 @@ const handleLeaveFeedbackClick = () => {
 
 const handleCloseLeaveFeedbackModal = () => {
   showLeaveFeedbackModal.value = false
+  syncSidebarMenuForRoute(stripLocalePrefix(route.fullPath))
 }
 
 // 子菜单悬浮
