@@ -38,13 +38,15 @@
         <!-- 活动横幅 -->
         <div
           class="overflow-hidden"
-          :class="props.mode === 'pc' ? 'rounded-[16px]' : 'rounded-[10px]'"
+          :class="
+            props.mode === 'pc' ? 'mx-auto w-full max-w-[1032px] rounded-[16px]' : 'rounded-[10px]'
+          "
         >
           <!-- 横幅骨架占位 -->
           <div
             v-if="props.bannerLoading || props.bannerSlides.length === 0"
             class="w-full animate-pulse bg-bg-2"
-            :class="props.mode === 'pc' ? 'h-[180px]' : 'h-[100px]'"
+            :class="props.mode === 'pc' ? 'aspect-[1032/180]' : 'aspect-[1041/300]'"
           ></div>
 
           <!-- 横幅轮播区域 -->
@@ -66,8 +68,12 @@
                   <img
                     :src="slide.url"
                     alt="referral banner"
-                    class="w-full object-cover"
-                    :class="props.mode === 'pc' ? 'h-[180px]' : 'h-[100px]'"
+                    class="block w-full"
+                    :class="
+                      props.mode === 'pc'
+                        ? 'aspect-[1032/180] object-contain'
+                        : 'aspect-[1041/300] object-fill'
+                    "
                   />
                 </button>
               </SwipeItem>
