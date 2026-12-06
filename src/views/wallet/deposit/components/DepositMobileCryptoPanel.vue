@@ -220,6 +220,7 @@
 <script setup lang="ts">
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import defaultImgDark from '@/static/img/explore/default.png'
 import defaultImgLight from '@/static/img/explore/default_white.png'
 import DepositTokenIcon from '@/static/svg/deposit/deposit-token.svg?component'
@@ -239,6 +240,7 @@ const isMobile = useIsMobile()
 const props = defineProps<{
   initialMethodCode?: string
   embedded?: boolean
+  documentScroll?: boolean
   teleportTarget?: HTMLElement | null
 }>()
 const emit = defineEmits<{
@@ -273,9 +275,12 @@ const {
   handleHidden
 } = useDepositCryptoFlow({
   isMobile,
+  documentScroll: props.documentScroll,
   initialMethodCode: props.initialMethodCode,
   emitHidden: value => emit('hidden', value)
 })
+
+usePageScrollLock(() => Boolean(props.documentScroll && orderPopShow.value))
 
 const coinListRef = ref<HTMLDivElement | null>(null)
 const channelListRef = ref<HTMLDivElement | null>(null)

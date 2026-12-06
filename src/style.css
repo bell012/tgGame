@@ -21,6 +21,7 @@
   @media not all and (min-width: 640px) {
     :root {
       --mobile-bottom-tab-unit: calc(100vw / 375);
+      --mobile-bottom-tab-height: calc(var(--mobile-bottom-tab-unit) * 54);
     }
   }
 

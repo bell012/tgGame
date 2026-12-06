@@ -519,6 +519,11 @@
     "system": "System"
   },
   "bottom_tab_bar": {
+    "home": "Home",
+    "offers": "Offers",
+    "deposit": "Deposit",
+    "inbox": "Inbox",
+    "me": "Me",
     "menu": "Menu",
     "explore": "Explore",
     "casino": "Casino",

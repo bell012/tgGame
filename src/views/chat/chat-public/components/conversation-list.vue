@@ -59,7 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted } from 'vue'
+import { watch } from 'vue'
 import type { ConversationItem as ConversationItemType } from '../types'
 import ConversationItem from './conversation-item.vue'
 import EmptyState from './empty-state.vue'
@@ -70,29 +70,25 @@ const props = withDefaults(
     loading?: boolean
     displayMode?: 'h5' | 'pc'
     documentScroll?: boolean
+    polling?: boolean
   }>(),
-  { loading: false, displayMode: 'h5', documentScroll: false }
+  { loading: false, displayMode: 'h5', documentScroll: false, polling: true }
 )
 const emit = defineEmits<{
   refresh: []
   select: [conversation: ConversationItemType]
 }>()
 
-let refreshTimer: ReturnType<typeof setInterval> | undefined
-
-/** 停留在客服列表期间，每两秒刷新一次在线客服列表。 */
-onMounted(() => {
-  refreshTimer = setInterval(() => {
-    if (!props.loading) {
-      emit('refresh')
-    }
-  }, 3_000)
-})
-
-/** 切换至会话详情或离开客服页面时停止轮询。 */
-onBeforeUnmount(() => {
-  if (refreshTimer) {
-    clearInterval(refreshTimer)
-  }
-})
+/** 仅在列表可见时每三秒刷新，隐藏或卸载时清理定时器。 */
+watch(
+  () => props.polling,
+  (enabled, _, onCleanup) => {
+    if (!enabled) return
+    const timer = setInterval(() => {
+      if (!props.loading) emit('refresh')
+    }, 3_000)
+    onCleanup(() => clearInterval(timer))
+  },
+  { immediate: true }
+)
 </script>

@@ -507,6 +507,11 @@
     "system": "跟随系统"
   },
   "bottom_tab_bar": {
+    "home": "首页",
+    "offers": "活动",
+    "deposit": "充值",
+    "inbox": "消息",
+    "me": "我的",
     "menu": "选单",
     "explore": "搜索",
     "casino": "娱乐城",

@@ -233,6 +233,7 @@
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import defaultImgDark from '@/static/img/explore/default.png'
 import defaultImgLight from '@/static/img/explore/default_white.png'
 import DropdownChevron from '@/static/svg/casino/dropdown_chevron.svg?component'
@@ -254,6 +255,7 @@ const isMobile = useIsMobile()
 const props = defineProps<{
   initialMethodCode?: string
   embedded?: boolean
+  documentScroll?: boolean
   teleportTarget?: HTMLElement | null
 }>()
 
@@ -297,11 +299,15 @@ const {
   handleHidden
 } = useDepositFiatFlow({
   isMobile,
+  documentScroll: props.documentScroll,
   initialMethodCode: props.initialMethodCode,
   emitHidden: value => emit('hidden', value)
 })
 
 const currencyPopupShow = ref(false)
+usePageScrollLock(() =>
+  Boolean(props.documentScroll && (currencyPopupShow.value || orderPopShow.value))
+)
 const presetsRef = ref<HTMLDivElement | null>(null)
 const { expanded, canExpand } = usePresetGrid(presetsRef, presetAmounts, 3)
 

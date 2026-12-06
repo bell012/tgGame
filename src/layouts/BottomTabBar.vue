@@ -1,57 +1,61 @@
-﻿<template>
+<template>
   <div
-    class="bottom-tab-bar pointer-events-none fixed inset-x-3 bottom-[var(--mobile-bottom-tab-offset)] z-50 h-[var(--mobile-bottom-tab-height)] rounded-full"
+    class="bottom-tab-bar pointer-events-none fixed inset-x-[calc(var(--mobile-bottom-tab-unit)*12)] bottom-[var(--mobile-bottom-tab-offset)] z-50 h-[var(--mobile-bottom-tab-height)] rounded-full"
   >
-    <LiquidGlass
-      class="forced-colors:![--glass-solid-bg:Canvas] forced-colors:![--glass-solid-text:CanvasText]"
-      :style="glassStyle"
-    />
     <div
-      class="pointer-events-auto relative flex h-full items-center rounded-full px-[calc(var(--mobile-bottom-tab-unit)*10)]"
+      ref="track"
+      class="tab-track pointer-events-auto relative h-full touch-pan-y touch-pinch-zoom select-none rounded-full"
+      @pointerdown="startPointer"
+      @pointermove="movePointer"
+      @pointerup="endPointer"
+      @pointercancel="cancelPointer"
+      @lostpointercapture="handleLostCapture"
+      @click.capture="guardClick"
     >
-      <button
-        v-for="menu in menus"
-        :key="menu.id"
-        type="button"
-        class="tab-item pointer-events-auto flex h-full min-w-0 flex-1 touch-manipulation flex-col items-center justify-center rounded-full text-[#E3EEE2] [-webkit-tap-highlight-color:transparent] [&.active]:text-[#00FF7A]"
-        @pointerdown.passive="prepareTab(menu)"
-        @focus="prepareTab(menu)"
-        @click="handleTabClick(menu)"
-        :class="{ active: menu.active }"
-      >
-        <component
-          :is="bottomTabBarIcons[menu.icon]"
-          class="tab-icon mb-[calc(var(--mobile-bottom-tab-unit)*4)] h-[calc(var(--mobile-bottom-tab-unit)*20)] w-[calc(var(--mobile-bottom-tab-unit)*20)] shrink-0 fill-current text-inherit [&_path]:fill-current"
-        />
-        <p
-          class="max-w-full text-center text-[length:calc(var(--mobile-bottom-tab-unit)*12)] font-medium leading-[calc(var(--mobile-bottom-tab-unit)*16.667)]"
-          :class="{ 'font-semibold': menu.active }"
+      <BottomNavMaterial
+        :items="menus"
+        :active-index="activeIndex"
+        :x="currentX"
+        :progress="progress"
+        :aspect="aspect"
+        :glass-alpha="glassAlpha"
+      />
+      <div class="relative z-10 flex h-full px-[calc(var(--mobile-bottom-tab-unit)*6)]">
+        <button
+          v-for="menu in menus"
+          :key="menu.id"
+          type="button"
+          class="tab-item h-full min-w-0 flex-1 touch-pan-y touch-pinch-zoom rounded-full outline-offset-[-2px] [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 focus-visible:outline-theme-primary"
+          :aria-label="menu.name"
+          :aria-current="menu.active ? 'page' : undefined"
+          @pointerdown.passive="prepareTab(menu)"
+          @focus="prepareTab(menu)"
+          @click="handleTabClick(menu, $event.detail === 0)"
         >
-          {{ menu.name }}
-        </p>
-      </button>
+          <span class="sr-only">{{ menu.name }}</span>
+        </button>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { bottomTabBarIcons } from '@/static/svg/bottom_tab_bar'
-import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
-import LiquidGlass from '@/components/common/LiquidGlass.vue'
+import homeIcon from '@/static/svg/bottom_tab_bar/nav-home.svg?component'
+import offersIcon from '@/static/svg/bottom_tab_bar/nav-offers.svg?component'
+import depositIcon from '@/static/svg/bottom_tab_bar/nav-deposit.svg?component'
+import inboxIcon from '@/static/svg/bottom_tab_bar/nav-inbox.svg?component'
+import meIcon from '@/static/svg/bottom_tab_bar/nav-me.svg?component'
+import BottomNavMaterial from './components/BottomNavMaterial.vue'
+import { tabWidth, useBottomNavMotion } from './components/useBottomNavMotion'
+import { openByOnlineCustomerMode } from '@/composables/useOnlineCustomerService'
 import { navigateBottomTab, preloadBottomTabRoute } from '@/utils/bottomTabTransition'
 import { stripLocalePrefix } from '@/utils/locale'
 
 const { t } = useI18n()
 const route = useRoute()
-const glassStyle = computed(() => ({
-  '--glass-bg': 'rgba(80, 80, 86, 0.66)',
-  '--glass-solid-bg': '#505056',
-  '--glass-solid-text': '#E3EEE2'
-}))
-const { open: openOnlineCustomer } = useOnlineCustomerService()
 // 图标与文字共用同一份路由选中态，避免各自计算和切换颜色。
 const currentPath = computed(() => stripLocalePrefix(route.path))
 
@@ -62,9 +66,13 @@ let cancelScheduledPreload: (() => void) | undefined
 let preloadInFlight = false
 let preloadResumeAt = 0
 // 优先预加载聊天路由，避免首次点击时等待组件模块加载。
-const pendingPreloadPaths = ['/chat-public', '/', '/explore', '/casino', '/sports'].filter(
-  path => path !== currentPath.value
-)
+const pendingPreloadPaths = [
+  '/chat-public',
+  '/',
+  '/promotions/comprehensive',
+  '/deposit',
+  '/personal-center'
+].filter(path => path !== currentPath.value)
 
 const scheduleNextPreload = () => {
   if (stopPreloading || cancelScheduledPreload || preloadInFlight || !pendingPreloadPaths.length)
@@ -119,52 +127,207 @@ onBeforeUnmount(() => {
 const menus = computed(() => [
   {
     id: 'home',
-    name: t('home.home'),
-    icon: 'home',
+    name: t('bottom_tab_bar.home'),
+    icon: homeIcon,
     route: '/',
-    handler: () => navigateBottomTab('/'),
     active: isActive('/', true)
   },
   {
-    id: 'explore',
-    name: t('bottom_tab_bar.explore'),
-    icon: 'explore',
-    route: '/explore',
-    handler: () => navigateBottomTab('/explore'),
-    active: isActive('/explore', true)
+    id: 'offers',
+    name: t('bottom_tab_bar.offers'),
+    icon: offersIcon,
+    route: '/promotions/comprehensive',
+    active: isActive('/promotions')
   },
   {
-    id: 'casino',
-    name: t('bottom_tab_bar.casino'),
-    icon: 'casino',
-    route: '/casino',
-    handler: () => navigateBottomTab('/casino'),
-    active: isActive('/casino')
+    id: 'deposit',
+    name: t('bottom_tab_bar.deposit'),
+    icon: depositIcon,
+    route: '/deposit',
+    active: isActive('/deposit', true)
   },
   {
-    id: 'sports',
-    name: t('bottom_tab_bar.sports'),
-    icon: 'sports',
-    route: '/sports',
-    handler: () => navigateBottomTab('/sports'),
-    active: isActive('/sports')
-  },
-  {
-    id: 'chat-public',
-    name: t('bottom_tab_bar.chat'),
-    icon: 'chat',
+    id: 'inbox',
+    name: t('bottom_tab_bar.inbox'),
+    icon: inboxIcon,
     route: '/chat-public',
-    handler: handleChatClick,
     active: isActive('/chat-public', true)
+  },
+  {
+    id: 'me',
+    name: t('bottom_tab_bar.me'),
+    icon: meIcon,
+    route: '/personal-center',
+    active: isActive('/personal-center')
   }
 ])
-
-/**
- * 处理 H5 底部客服入口，根据后台客服模式打开第三方 iframe 或原生客服。
- */
-function handleChatClick() {
-  openOnlineCustomer()
+const track = ref<HTMLElement | null>(null)
+const activeIndex = computed(() => menus.value.findIndex(menu => menu.active))
+const motion = useBottomNavMotion()
+const { x: currentX, progress, aspect, glassAlpha } = motion
+let pointer:
+  | {
+      id: number
+      x: number
+      y: number
+      firstCenterX: number
+      unit: number
+      tapIndex: number | null
+      dragging: boolean
+      button: HTMLButtonElement
+    }
+  | undefined
+let clickTimer: ReturnType<typeof setTimeout> | undefined
+let suppressClick = false
+let resizeObserver: ResizeObserver | undefined
+let motionPreference: MediaQueryList | undefined
+let navigationId = 0
+let pendingNavigation: { id: number; path: string } | undefined
+const destinationX = () => Math.max(0, activeIndex.value) * tabWidth
+function pointerPosition(clientX: number, firstCenterX: number, unit: number) {
+  return Math.max(0, Math.min((menus.value.length - 1) * tabWidth, (clientX - firstCenterX) / unit))
 }
+
+function startPointer(event: PointerEvent) {
+  if (!event.isPrimary || event.button !== 0 || pointer || !track.value) return
+  const button = event.target instanceof Element ? event.target.closest('button') : null
+  if (!button) return
+  clearTimeout(clickTimer)
+  suppressClick = false
+  const rect = track.value.getBoundingClientRect()
+  const unit = rect.width / 351
+  const firstCenterX = rect.left + (6 + tabWidth / 2) * unit
+  const position = pointerPosition(event.clientX, firstCenterX, unit)
+  const index = Math.round(position / tabWidth)
+  const tabs = Math.abs(index - Math.max(0, activeIndex.value))
+  pointer = {
+    id: event.pointerId,
+    button,
+    x: event.clientX,
+    y: event.clientY,
+    firstCenterX,
+    unit,
+    tapIndex: tabs ? index : null,
+    dragging: false
+  }
+  motion.down(tabs ? index * tabWidth : position, tabs)
+}
+
+function movePointer(event: PointerEvent) {
+  if (!pointer || event.pointerId !== pointer.id) return
+  const dx = event.clientX - pointer.x
+  const dy = event.clientY - pointer.y
+  if (!pointer.dragging) {
+    if (Math.abs(dy) > Math.abs(dx)) {
+      if (Math.abs(dy) >= 6) cancelPointer()
+      return
+    }
+    // 只有跨 Tab 的点击保留 4 CSS px 容差，当前 Tab 从首次横移就跟随手指。
+    if (dx === 0 || (pointer.tapIndex !== null && Math.abs(dx) <= 4)) return
+    pointer.dragging = true
+    pointer.tapIndex = null
+    if (event.type === 'pointermove') track.value?.setPointerCapture(event.pointerId)
+  }
+  motion.move(pointerPosition(event.clientX, pointer.firstCenterX, pointer.unit))
+}
+
+function blockNextClick() {
+  suppressClick = true
+  clearTimeout(clickTimer)
+  clickTimer = setTimeout(() => {
+    suppressClick = false
+  }, 500)
+}
+
+function resetPointer() {
+  const id = pointer?.id
+  pointer = undefined
+  if (id !== undefined && track.value?.hasPointerCapture(id)) track.value.releasePointerCapture(id)
+}
+
+function endPointer(event: PointerEvent) {
+  if (!pointer || event.pointerId !== pointer.id) return
+  if (pointer.dragging || Math.abs(event.clientX - pointer.x) > 4) {
+    movePointer(event)
+    if (!pointer) return
+  }
+  const position = pointerPosition(event.clientX, pointer.firstCenterX, pointer.unit)
+  const index = pointer.tapIndex ?? Math.round(position / tabWidth)
+  const releasedOn = document.elementFromPoint(event.clientX, event.clientY)?.closest('button')
+  if (!pointer.dragging && (!releasedOn || !track.value?.contains(releasedOn))) {
+    cancelPointer()
+    return
+  }
+  // 点击容差内越过按钮边界时，仍落在按下时选定的 Tab，避免浏览器再派发一次点击。
+  const target = pointer.dragging || releasedOn !== pointer.button ? menus.value[index] : undefined
+  if (target) blockNextClick()
+  resetPointer()
+  motion.release(index * tabWidth)
+  if (target) handleTabClick(target)
+}
+
+function cancelPointer() {
+  if (!pointer) return
+  blockNextClick()
+  resetPointer()
+  motion.release(destinationX(), true)
+}
+
+function handleLostCapture(event: PointerEvent) {
+  // Safari 转移图标的隐式捕获时，旧目标事件会冒泡；只处理轨道自身失去捕获。
+  if (event.target === track.value) cancelPointer()
+}
+
+function guardClick(event: MouseEvent) {
+  if (suppressClick && event.detail !== 0) {
+    event.preventDefault()
+    event.stopPropagation()
+    suppressClick = false
+    return
+  }
+}
+
+function syncSize() {
+  if (!track.value || !track.value.clientHeight) return
+  cancelPointer()
+  motion.snap(destinationX())
+}
+
+function syncMotionPreference() {
+  motion.setReduced(motionPreference?.matches ?? false)
+}
+
+watch(currentPath, path => {
+  // 上一次底栏导航确认时，手指可能已经按在下一个 Tab 上。
+  if (path !== pendingNavigation?.path) {
+    navigationId++
+    cancelPointer()
+  }
+  if (!pointer) motion.sync(destinationX())
+})
+onMounted(() => {
+  motionPreference = window.matchMedia(
+    '(prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active)'
+  )
+  syncMotionPreference()
+  motionPreference.addEventListener('change', syncMotionPreference)
+  resizeObserver = new ResizeObserver(syncSize)
+  if (track.value) resizeObserver.observe(track.value)
+  syncSize()
+  window.addEventListener('blur', cancelPointer)
+  window.addEventListener('pointerup', endPointer)
+  window.addEventListener('pointercancel', cancelPointer)
+})
+onBeforeUnmount(() => {
+  navigationId++
+  resetPointer()
+  clearTimeout(clickTimer)
+  resizeObserver?.disconnect()
+  motionPreference?.removeEventListener('change', syncMotionPreference)
+  window.removeEventListener('blur', cancelPointer)
+  window.removeEventListener('pointerup', endPointer)
+  window.removeEventListener('pointercancel', cancelPointer)
+})
 
 function prepareTab(menu: (typeof menus.value)[number]) {
   if (menu.active) return
@@ -176,11 +339,30 @@ function prepareTab(menu: (typeof menus.value)[number]) {
   void preloadBottomTabRoute(menu.route).catch(() => {})
 }
 
-function handleTabClick(menu: (typeof menus.value)[number]) {
-  // 重复点击当前 Tab 不再导航，也不重复请求客服模式。
-  if (menu.active) return
+async function handleTabClick(menu: (typeof menus.value)[number], keyboard = false) {
+  const id = ++navigationId
+  // 重复点击当前 Tab 不再导航，也不重复触发路由守卫。
+  if (menu.active && !pendingNavigation) return
+  const index = menus.value.indexOf(menu)
+  if (keyboard) {
+    motion.down(index * tabWidth, Math.abs(index - Math.max(0, activeIndex.value)))
+    motion.release(index * tabWidth)
+  }
   prepareTab(menu)
-  menu.handler()
+  const navigate = () => {
+    pendingNavigation = { id, path: menu.route }
+    return navigateBottomTab(menu.route)
+  }
+  try {
+    if (menu.id === 'inbox') {
+      await openByOnlineCustomerMode(() => id === navigationId, navigate)
+    } else {
+      await navigate()
+    }
+  } finally {
+    if (pendingNavigation?.id === id) pendingNavigation = undefined
+    if (id === navigationId && !pointer) motion.sync(destinationX())
+  }
 }
 
 /**
