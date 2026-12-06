@@ -37,6 +37,7 @@
 
         <!-- 活动横幅 -->
         <div
+          ref="bannerContainerRef"
           class="overflow-hidden"
           :class="
             props.mode === 'pc' ? 'mx-auto w-full max-w-[1032px] rounded-[16px]' : 'rounded-[10px]'
@@ -53,6 +54,7 @@
           <div v-else class="relative">
             <!-- 横幅轮播组件 -->
             <Swipe
+              ref="bannerSwipeRef"
               class="w-full"
               :autoplay="props.bannerSlides.length > 1 ? bannerAutoplayInterval : 0"
               :show-indicators="false"
@@ -1081,7 +1083,7 @@ import HowToShareIcon from '@/static/svg/referral/how-to-share.svg?component'
 import ReferralMessageIcon from '@/static/svg/referral/referral-message.svg?component'
 import CommissionOverviewPcIcon from '@/static/svg/referral/yongjin 1.svg?component'
 import { Swipe, SwipeItem } from 'vant'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type {
   ReferralBannerSlide,
@@ -1182,6 +1184,22 @@ const getCommissionBoostLevelPcClass = (item: ReferralCommissionBoostLevelView) 
 
 const bannerAutoplayInterval = 3000
 const bannerActiveIndex = ref(0)
+const bannerContainerRef = ref<HTMLElement | null>(null)
+const bannerSwipeRef = ref<{ resize: () => void } | null>(null)
+let bannerResizeObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  if (!bannerContainerRef.value) return
+
+  bannerResizeObserver = new ResizeObserver(() => {
+    void nextTick(() => bannerSwipeRef.value?.resize())
+  })
+  bannerResizeObserver.observe(bannerContainerRef.value)
+})
+
+onBeforeUnmount(() => {
+  bannerResizeObserver?.disconnect()
+})
 
 /**
  * 处理横幅轮播切换。
