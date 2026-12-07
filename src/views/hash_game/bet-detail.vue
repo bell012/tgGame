@@ -6,7 +6,7 @@
         :class="
           variant === 'pc'
             ? 'fixed inset-0 z-[1100] grid place-items-center bg-mask-60-1 p-[12px]'
-            : 'fixed inset-0 flex min-h-0 flex-col overflow-hidden bg-bg-1'
+            : 'min-h-svh bg-bg-1 sm:fixed sm:inset-0 sm:flex sm:min-h-0 sm:flex-col sm:overflow-hidden'
         "
         @click.self="close"
       >
@@ -14,7 +14,7 @@
           :class="
             variant === 'pc'
               ? 'bottom-sheet-panel flex max-h-[85vh] w-full max-w-[480px] flex-col overflow-hidden rounded-[8px] bg-bg-1'
-              : 'flex min-h-0 flex-1 flex-col overflow-hidden bg-bg-1'
+              : 'sm:flex sm:min-h-0 sm:flex-1 sm:flex-col sm:overflow-hidden'
           "
           :role="variant === 'pc' ? 'dialog' : undefined"
           :aria-modal="variant === 'pc' ? 'true' : undefined"
@@ -40,7 +40,7 @@
           <H5Header
             v-else
             :title="t('betDetails.title')"
-            :fixed-top="false"
+            :fixed-top="mobile"
             :right-icon="KefuIcon"
             show-sort
             @sort="openOnlineCustomer()"
@@ -50,7 +50,7 @@
             :class="
               variant === 'pc'
                 ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain p-[16px]'
-                : 'min-h-0 flex-1 overflow-y-auto overscroll-contain p-[14px]'
+                : 'p-[14px] sm:min-h-0 sm:flex-1 sm:overflow-y-auto sm:overscroll-contain'
             "
           >
             <!-- 加载中 -->
@@ -203,7 +203,6 @@ import H5Header from '@/components/common/H5Header.vue'
 import SmartImage from '@/components/common/SmartImage.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
-import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import fallbackGameIcon from '@/static/img/personalCenter/bet.png'
 import CloseIcon from '@/static/svg/close.svg?component'
 import CopyIcon from '@/static/svg/copy.svg?component'
@@ -239,7 +238,6 @@ const userStore = useUserStore()
 const catalog = useHashGameCatalogStore()
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 const mobile = useIsMobile()
-usePageScrollLock(() => props.variant === 'h5' && mobile.value)
 
 const detail = shallowRef<HashGameLotteryBetDetail>()
 const loading = ref(false)

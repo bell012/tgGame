@@ -1,3 +1,4 @@
+import { installEarlyPopStateListener } from '@/composables/earlyPopState'
 import { recordGameSelectionPath } from '@/composables/useGameSelectionReturn'
 import { syncSidebarMenuForRoute } from '@/composables/useSidebarMenuState'
 import i18n from '@/i18n'
@@ -177,6 +178,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true, // 需要登录后才能进入路由
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -194,6 +196,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true, // 需要登录后才能进入路由
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -208,6 +211,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true, // 需要登录后才能进入路由
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -1093,6 +1097,8 @@ const routes: RouteRecordRaw[] = [
     children: localeChildren
   }
 ]
+
+installEarlyPopStateListener()
 
 const router = createRouter({
   history: createWebHistory(),

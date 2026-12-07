@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import homeIcon from '@/static/svg/bottom_tab_bar/nav-home.svg?component'
@@ -51,11 +51,13 @@ import meIcon from '@/static/svg/bottom_tab_bar/nav-me.svg?component'
 import BottomNavMaterial from './components/BottomNavMaterial.vue'
 import { tabWidth, useBottomNavMotion } from './components/useBottomNavMotion'
 import { openByOnlineCustomerMode } from '@/composables/useOnlineCustomerService'
+import { navigateMainTab } from '@/composables/useMainTabNavigation'
 import { navigateBottomTab, preloadBottomTabRoute } from '@/utils/bottomTabTransition'
 import { stripLocalePrefix } from '@/utils/locale'
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 // 图标与文字共用同一份路由选中态，避免各自计算和切换颜色。
 const currentPath = computed(() => stripLocalePrefix(route.path))
 
@@ -183,6 +185,12 @@ let resizeObserver: ResizeObserver | undefined
 let motionPreference: MediaQueryList | undefined
 let navigationId = 0
 let pendingNavigation: { id: number; path: string } | undefined
+const removePendingNavigationGuard = router.beforeEach(to => {
+  if (pendingNavigation && stripLocalePrefix(to.path) !== pendingNavigation.path) {
+    navigationId++
+    pendingNavigation = undefined
+  }
+})
 const destinationX = () => Math.max(0, activeIndex.value) * tabWidth
 function pointerPosition(clientX: number, firstCenterX: number, unit: number) {
   return Math.max(0, Math.min((menus.value.length - 1) * tabWidth, (clientX - firstCenterX) / unit))
@@ -320,6 +328,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   navigationId++
+  removePendingNavigationGuard()
   resetPointer()
   clearTimeout(clickTimer)
   resizeObserver?.disconnect()
@@ -351,7 +360,11 @@ async function handleTabClick(menu: (typeof menus.value)[number], keyboard = fal
   prepareTab(menu)
   const navigate = () => {
     pendingNavigation = { id, path: menu.route }
-    return navigateBottomTab(menu.route)
+    return navigateMainTab(
+      router,
+      () => navigateBottomTab(menu.route),
+      () => id === navigationId
+    )
   }
   try {
     if (menu.id === 'inbox') {

@@ -4,22 +4,24 @@
     <Transition name="bottom-sheet">
       <div
         v-if="isVisible"
-        :class="
-          variant === 'pc'
-            ? 'fixed inset-0 z-[1000] grid place-items-center bg-mask-60-1 p-[12px]'
-            : 'fixed inset-0 z-[1000] flex h-full w-full items-end bg-mask-60-1'
-        "
+        :class="{
+          'min-h-svh bg-bg-1': documentScroll,
+          'fixed inset-0 z-[1000] bg-mask-60-1': !documentScroll,
+          'grid place-items-center p-[12px]': variant === 'pc',
+          'flex h-full w-full items-end': variant === 'h5' && !documentScroll
+        }"
         :inert="betDetailOpen"
         @click.self="close"
         @keydown.esc="handleEscape"
       >
         <section
-          class="flex min-h-0 w-full flex-col overflow-hidden bg-bg-1"
-          :class="
-            variant === 'pc'
-              ? 'bottom-sheet-panel max-h-[85vh] min-h-[85vh] w-full max-w-[480px] rounded-[8px]'
-              : 'relative h-full'
-          "
+          class="w-full bg-bg-1"
+          :class="{
+            'flex min-h-0 flex-col overflow-hidden': !documentScroll,
+            'bottom-sheet-panel max-h-[85vh] min-h-[85vh] max-w-[480px] rounded-[8px]':
+              variant === 'pc',
+            'relative h-full': variant === 'h5' && !documentScroll
+          }"
           :role="variant === 'pc' ? 'dialog' : undefined"
           :aria-modal="variant === 'pc' ? 'true' : undefined"
           :aria-labelledby="variant === 'pc' ? 'hash-bet-history-title' : undefined"
@@ -45,7 +47,7 @@
           <H5Header
             v-else
             :title="t('betHistory.title')"
-            :fixed-top="false"
+            :fixed-top="documentScroll"
             show-sort
             @sort="openFilters"
           />
@@ -67,8 +69,10 @@
           </div>
           <div
             ref="scrollRoot"
-            class="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-            :class="variant === 'pc' ? 'px-[16px] pb-[16px]' : 'p-[14px]'"
+            :class="[
+              !documentScroll && 'min-h-0 flex-1 overflow-y-auto overscroll-contain',
+              variant === 'pc' ? 'px-[16px] pb-[16px]' : 'p-[14px]'
+            ]"
           >
             <div class="flex flex-col" :class="variant === 'pc' ? 'gap-[16px]' : 'gap-[7px]'">
               <button
@@ -194,9 +198,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { routerViewLocationKey, useRouter } from 'vue-router'
 import type {
   HashGameBetPageResult,
   HashGameBetStatus,
@@ -249,6 +253,11 @@ const requestStatuses: Record<string, HashGameBetStatus[]> = {
 const { t } = useI18n()
 const router = useRouter()
 const isMobile = useIsMobile()
+const documentScroll = computed(() => props.variant === 'h5' && isMobile.value)
+const viewRoute = inject(routerViewLocationKey, router.currentRoute)
+const isCurrentPage = computed(
+  () => viewRoute.value.fullPath === router.currentRoute.value.fullPath
+)
 const { currentCurrencyCode } = useDisplayCurrency()
 const catalog = useHashGameCatalogStore()
 const user = useUserStore()
@@ -266,7 +275,15 @@ const getInitialFilters = (): FilterValues => ({
 })
 const filterValues = ref(getInitialFilters())
 
-usePageScrollLock(() => (props.variant === 'pc' ? isVisible.value : isMobile.value))
+watch(isCurrentPage, current => {
+  if (!current && documentScroll.value) showFilters.value = false
+})
+
+usePageScrollLock(() =>
+  props.variant === 'pc'
+    ? isVisible.value
+    : documentScroll.value && showFilters.value && isCurrentPage.value
+)
 
 const filterGroups = computed<(FilterGroup & { key: string })[]>(() => [
   {
@@ -312,8 +329,8 @@ const { list, loading, finished, error, refresh, retry, reset } = useInfiniteScr
   HashGameLotteryBet,
   HashGameBetPageResult
 >({
-  sentinel: loadMoreSentinel,
-  root: scrollRoot,
+  sentinel: () => (documentScroll.value && !isCurrentPage.value ? null : loadMoreSentinel.value),
+  root: () => (documentScroll.value ? null : scrollRoot.value),
   enabled: isVisible,
   immediate: false,
   pageSize: 20,
@@ -369,12 +386,21 @@ const openFilters = () => {
   if (catalog.failed) void catalog.load()
 }
 
+const scrollListToTop = () => {
+  if (documentScroll.value) {
+    if (isCurrentPage.value) window.scrollTo({ top: 0, behavior: 'instant' })
+  } else {
+    scrollRoot.value?.scrollTo({ top: 0 })
+  }
+}
+
 const applyFilters = (values: FilterValues) => {
+  showFilters.value = false
   filterValues.value = values
   if (props.variant === 'h5') {
     window.history.replaceState({ ...window.history.state, hashGameBetHistoryFilters: values }, '')
   }
-  scrollRoot.value?.scrollTo({ top: 0 })
+  scrollListToTop()
   void refresh()
 }
 
@@ -398,7 +424,7 @@ watch(
     } else if (currency !== previousCurrency) {
       filterValues.value = { ...filterValues.value, gameCode: gameCode || 'all' }
     }
-    scrollRoot.value?.scrollTo({ top: 0 })
+    if (wasOpen || !documentScroll.value) scrollListToTop()
     void refresh()
   },
   { immediate: true }

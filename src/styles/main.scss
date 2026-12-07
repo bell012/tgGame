@@ -81,6 +81,12 @@
   transform: scale(1.01);
 }
 
+// 首页底部tab栏锁住一级页面手势滑动
+html.main-tab-swipe-locked,
+html.main-tab-swipe-locked body {
+  overscroll-behavior-x: none;
+}
+
 /* 标签切换滑动：点右侧向左滑出，点左侧向右滑出 */
 .filter-slide-stage {
   display: grid;

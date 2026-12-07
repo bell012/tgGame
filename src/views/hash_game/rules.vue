@@ -7,7 +7,7 @@
         :class="
           variant === 'pc'
             ? 'fixed inset-0 z-[1100] grid place-items-center bg-mask-60-1 p-[12px]'
-            : 'fixed inset-0 flex min-h-0 flex-col overflow-hidden bg-bg-1'
+            : 'min-h-svh bg-bg-1 sm:fixed sm:inset-0 sm:flex sm:min-h-0 sm:flex-col sm:overflow-hidden'
         "
         @click.self="close"
         @keydown.esc.stop.prevent="close"
@@ -16,7 +16,7 @@
           :class="
             variant === 'pc'
               ? 'bottom-sheet-panel flex max-h-[85vh] min-h-[85vh] w-full max-w-[480px] flex-col overflow-hidden rounded-[8px] bg-bg-1 text-text-1'
-              : 'flex min-h-0 flex-1 flex-col overflow-hidden bg-bg-1'
+              : 'sm:flex sm:min-h-0 sm:flex-1 sm:flex-col sm:overflow-hidden'
           "
           :role="variant === 'pc' ? 'dialog' : undefined"
           :aria-modal="variant === 'pc' ? 'true' : undefined"
@@ -42,8 +42,11 @@
           <H5Header v-else :title="t('hashGame.gameRules')" />
 
           <main
-            class="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-            :class="variant === 'pc' ? 'px-[16px] py-[16px]' : 'px-[12px] py-[12px]'"
+            :class="
+              variant === 'pc'
+                ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain p-[16px]'
+                : 'p-[12px] sm:min-h-0 sm:flex-1 sm:overflow-y-auto sm:overscroll-contain'
+            "
           >
             <div
               v-if="games.length"
@@ -72,26 +75,27 @@
                     : 'bg-bg-2 font-[400] text-text-2'
                 ]"
                 :aria-selected="selectedGame?.gameCode === game.gameCode"
-                @click="selectedGameCode = game.gameCode"
+                @click="switchGame(game.gameCode)"
               >
                 {{ game.gameName }}
               </button>
             </div>
 
-            <div v-if="selectedGame" class="overflow-hidden">
-              <img
-                v-if="rulesImageUrl"
-                :key="rulesImageUrl"
-                :src="rulesImageUrl"
-                :alt="selectedGame.gameName"
-                class="block h-auto w-full rounded-[8px] object-contain"
-              />
-              <p
-                v-else-if="!rulesImageLoading"
-                class="py-[20px] text-center text-[14px] text-text-2"
-              >
-                {{ t('hashGame.rulesImageNotConfigured') }}
-              </p>
+            <div v-if="renderedRules" class="filter-slide-stage">
+              <Transition :name="slideName">
+                <div :key="renderedRules.gameCode" class="filter-slide-pane w-full">
+                  <img
+                    v-if="renderedRules.imageUrl"
+                    :key="renderedRules.imageUrl"
+                    :src="renderedRules.imageUrl"
+                    :alt="renderedRules.gameName"
+                    class="block h-auto w-full rounded-[8px] object-contain"
+                  />
+                  <p v-else class="py-[20px] text-center text-[14px] text-text-2">
+                    {{ t('hashGame.rulesImageNotConfigured') }}
+                  </p>
+                </div>
+              </Transition>
             </div>
           </main>
         </section>
@@ -161,6 +165,11 @@ const selectedGameCode = ref(props.initialGameCode)
 const selectedGame = computed(
   () => games.value.find(game => game.gameCode === selectedGameCode.value) ?? games.value[0]
 )
+const slideName = ref<'filter-slide-left' | 'filter-slide-right'>('filter-slide-left')
+
+const switchGame = (gameCode: string) => {
+  if (gameCode !== selectedGame.value?.gameCode) selectedGameCode.value = gameCode
+}
 
 watch([() => props.initialGameCode, visible], ([gameCode, isVisible], [, wasVisible]) => {
   if (props.variant === 'h5' || (isVisible && !wasVisible)) selectedGameCode.value = gameCode
@@ -221,6 +230,30 @@ watch(
     rulesImageUrl.value = resolveGameImageUrl(imagePath)
   },
   { immediate: true }
+)
+
+// 等待规则数据，然后再滑入下一个面板。
+const renderedRules = shallowRef<{ gameCode: string; gameName: string; imageUrl: string } | null>(
+  null
+)
+watch(
+  [selectedGame, rulesImageLoading, rulesImageUrl],
+  ([game, loading, imageUrl]) => {
+    if (!game) {
+      renderedRules.value = null
+      return
+    }
+    if (loading) return
+    const previousIndex = games.value.findIndex(
+      item => item.gameCode === renderedRules.value?.gameCode
+    )
+    const nextIndex = games.value.findIndex(item => item.gameCode === game.gameCode)
+    if (previousIndex >= 0 && nextIndex >= 0 && previousIndex !== nextIndex) {
+      slideName.value = nextIndex > previousIndex ? 'filter-slide-left' : 'filter-slide-right'
+    }
+    renderedRules.value = { gameCode: game.gameCode, gameName: game.gameName, imageUrl }
+  },
+  { immediate: true, flush: 'post' }
 )
 
 const close = () => {
