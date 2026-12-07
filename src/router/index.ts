@@ -1,3 +1,4 @@
+import { installEarlyPopStateListener } from '@/composables/earlyPopState'
 import { recordGameSelectionPath } from '@/composables/useGameSelectionReturn'
 import { syncSidebarMenuForRoute } from '@/composables/useSidebarMenuState'
 import i18n from '@/i18n'
@@ -1096,6 +1097,8 @@ const routes: RouteRecordRaw[] = [
     children: localeChildren
   }
 ]
+
+installEarlyPopStateListener()
 
 const router = createRouter({
   history: createWebHistory(),

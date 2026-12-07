@@ -1038,9 +1038,17 @@ onBeforeUnmount(() => {
   removeNavigationErrorHandler()
 })
 
+const mainTabPaths = new Set([
+  '/',
+  '/promotions/comprehensive',
+  '/deposit',
+  '/chat-public',
+  '/personal-center'
+])
 const consumeNativeHistoryTransition = useNativeHistoryTransition(
   router,
-  () => isMobile.value && route.meta?.slideTransition === true
+  () => isMobile.value && route.meta?.slideTransition === true,
+  () => isMobile.value && mainTabPaths.has(stripLocalePrefix(route.path).replace(/\/+$/, '') || '/')
 )
 
 useCheckInAutoPopup()
