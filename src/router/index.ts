@@ -46,7 +46,8 @@ const baseRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/fun/casino/index.vue'),
     meta: {
       title: '娱乐城',
-      keepAlive: true
+      keepAlive: true,
+      mobile: { hideBottomBar: true }
     },
     props: route => ({
       tabKey: route.params.tabKey as string | undefined
@@ -58,7 +59,8 @@ const baseRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/fun/casino/index.vue'),
     meta: {
       title: '娱乐城',
-      keepAlive: true
+      keepAlive: true,
+      mobile: { hideBottomBar: true }
     },
     props: route => ({
       tabKey: route.params.tabKey as string
@@ -216,7 +218,8 @@ const baseRoutes: RouteRecordRaw[] = [
     name: 'sports',
     component: () => import('@/views/sports/index.vue'),
     meta: {
-      title: '体育'
+      title: '体育',
+      mobile: { hideBottomBar: true }
     }
   },
   {
@@ -501,7 +504,8 @@ const baseRoutes: RouteRecordRaw[] = [
     name: 'explore',
     component: () => import('@/views/explore/index.vue'),
     meta: {
-      title: '搜索'
+      title: '搜索',
+      mobile: { hideBottomBar: true }
     }
   },
   {
@@ -609,7 +613,6 @@ const baseRoutes: RouteRecordRaw[] = [
       slideTransition: true, // 启用滑动动画
       mobile: {
         documentScroll: true,
-        hideBottomBar: true,
         hideTopNav: true
       }
     }
@@ -800,7 +803,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
-        hideBottomBar: true,
+        documentScroll: true,
         hideTopNav: true
       }
     }
@@ -1019,7 +1022,6 @@ const baseRoutes: RouteRecordRaw[] = [
       slideTransition: true,
       mobile: {
         documentScroll: true,
-        hideBottomBar: true,
         hideTopNav: true
       }
     }

@@ -1,22 +1,32 @@
 <template>
   <div class="flex flex-1 min-h-0 flex-col">
-    <div :class="tabHeaderWrapperClass">
-      <div :class="tabHeaderClass">
-        <button
-          v-for="tab in depositTabs"
-          :key="tab"
-          class="relative flex-1 transition-all duration-200 tab-button-new"
-          :class="getTabClass(tab)"
-          @click.stop="setActiveTab(tab)"
-        >
-          <span>{{ getTabLabel(tab) }}</span>
-        </button>
+    <div v-if="useDocumentScroll" class="shrink-0" aria-hidden="true">
+      <div class="h5-header-spacer h-[49px]" />
+      <div class="pt-4"><div class="h-[39px]" /></div>
+    </div>
+    <div :class="useDocumentScroll ? 'fixed inset-x-0 top-0 z-[99] bg-bg-1' : 'contents'">
+      <slot v-if="useDocumentScroll" name="header" />
+      <div :class="tabHeaderWrapperClass">
+        <div :class="tabHeaderClass">
+          <button
+            v-for="tab in depositTabs"
+            :key="tab"
+            class="relative flex-1 transition-all duration-200 tab-button-new"
+            :class="getTabClass(tab)"
+            @click.stop="setActiveTab(tab)"
+          >
+            <span>{{ getTabLabel(tab) }}</span>
+          </button>
+        </div>
       </div>
     </div>
 
     <div
-      class="w-full flex-1 min-h-0 relative overflow-y-auto overscroll-contain"
-      :class="contentClass"
+      class="w-full flex-1 min-h-0 relative"
+      :class="[
+        contentClass,
+        useDocumentScroll ? 'overflow-visible' : 'overflow-y-auto overscroll-contain'
+      ]"
     >
       <template v-if="props.mode === 'pc'">
         <DepositPcCryptoPanel
@@ -42,6 +52,7 @@
           v-if="props.modelValue === 'Crypto'"
           ref="activePanel"
           :embedded="embedded"
+          :document-scroll="useDocumentScroll"
           :teleport-target="teleportTarget"
           :initial-method-code="props.initialMethodCode"
           @hidden="handleHidden"
@@ -50,6 +61,7 @@
           v-else-if="props.modelValue === 'Fiat'"
           ref="activePanel"
           :embedded="embedded"
+          :document-scroll="useDocumentScroll"
           :teleport-target="teleportTarget"
           :initial-method-code="props.initialMethodCode"
           @hidden="handleHidden"
@@ -85,6 +97,7 @@ interface Props {
   initialMethodCode?: string
   embedded?: boolean
   teleportTarget?: HTMLElement | null
+  documentScroll?: boolean
 }
 
 const props = defineProps<Props>()
@@ -96,6 +109,9 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const depositTabs = DEPOSIT_TABS
+const useDocumentScroll = computed(
+  () => props.documentScroll && props.mode === 'mobile' && !props.embedded
+)
 
 const panelMaxHeightClass = computed(() =>
   props.modelValue === 'Crypto' ? 'sm:max-h-[598px]' : 'sm:max-h-[499px]'
@@ -116,7 +132,10 @@ const tabHeaderClass = computed(() =>
 const contentClass = computed(() =>
   props.mode === 'pc'
     ? 'mt-4 bg-bg-1 rounded-lg'
-    : [panelMaxHeightClass.value, 'p-4 bg-bg-1 rounded-bl-lg rounded-br-lg']
+    : [
+        !useDocumentScroll.value && panelMaxHeightClass.value,
+        'p-4 bg-bg-1 rounded-bl-lg rounded-br-lg'
+      ]
 )
 
 const getTabClass = (tab: DepositTabType) => {
@@ -135,7 +154,11 @@ const getTabClass = (tab: DepositTabType) => {
 const getTabLabel = (tab: DepositTabType) => t(getDepositTabI18nKey(tab))
 
 const setActiveTab = (tab: DepositTabType) => {
+  const resetDocumentScroll = useDocumentScroll.value && tab !== props.modelValue
   emit('update:modelValue', tab)
+  if (resetDocumentScroll) {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
 }
 
 const handleHidden = (val: boolean) => {

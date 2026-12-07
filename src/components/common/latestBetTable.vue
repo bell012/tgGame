@@ -316,14 +316,33 @@ const scheduleNextScroll = () => {
       return
     }
 
+    const animatedRowsBody = rowsBody.value
+    const exitingRow =
+      props.animateLatestBets &&
+      !isHighRoller.value &&
+      window.matchMedia('(max-width: 639px)').matches
+        ? (animatedRowsBody?.lastElementChild?.cloneNode(true) as HTMLTableRowElement | undefined)
+        : undefined
+
     displayRows.value = [nextRow, ...displayRows.value.slice(0, MAX_VISIBLE_ROWS - 1)]
     if (props.animateLatestBets && !isHighRoller.value) {
       void nextTick(() => {
+        if (exitingRow && rowsBody.value === animatedRowsBody) {
+          exitingRow.setAttribute('aria-hidden', 'true')
+          animatedRowsBody?.appendChild(exitingRow)
+        }
         rowsBody.value?.querySelectorAll('tr').forEach(row => {
-          row.animate([{ transform: 'translateY(-100%)' }, { transform: 'translateY(0)' }], {
-            duration: 450,
-            easing: 'ease-out'
-          })
+          const animation = row.animate(
+            [{ transform: 'translateY(-100%)' }, { transform: 'translateY(0)' }],
+            {
+              duration: 450,
+              easing: 'ease-out'
+            }
+          )
+          if (row === exitingRow) {
+            animation.onfinish = () => exitingRow.remove()
+            animation.oncancel = () => exitingRow.remove()
+          }
         })
       })
     }

@@ -97,9 +97,12 @@ const requestOnlineCustomerMode = () => {
 }
 
 /** 根据服务端客服模式打开第三方 iframe 或原生客服页面。 */
-const openByOnlineCustomerMode = async () => {
+export const openByOnlineCustomerMode = async (
+  isCurrent?: () => boolean,
+  openNative = () => navigateTo('/chat-public')
+) => {
   const mode = await requestOnlineCustomerMode()
-  if (mode.type === 'cancelled') return
+  if (mode.type === 'cancelled' || (isCurrent && !isCurrent())) return
 
   if (mode.type === 'request-error') {
     globalShowToast({ message: mode.message, type: 'fail' })
@@ -109,7 +112,7 @@ const openByOnlineCustomerMode = async () => {
   if (mode.type === 'native') {
     url.value = ''
     visible.value = false
-    void navigateTo('/chat-public')
+    await openNative()
     return
   }
 

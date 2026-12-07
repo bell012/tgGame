@@ -176,11 +176,11 @@
     </teleport>
 
     <!-- 底部Tab栏 -->
-    <Teleport to="body" :disabled="!documentScrollDrawer">
+    <Teleport to="body" :disabled="!isMobile || slideRouteStack.length === 0">
       <BottomTabBar
         v-if="isMobile && !hideBottomBar"
         class="sm:hidden"
-        :style="documentScrollDrawer ? { zIndex: 100 + slideRouteStack.length } : undefined"
+        :style="slideRouteStack.length > 0 ? { zIndex: 100 + slideRouteStack.length } : undefined"
       />
     </Teleport>
 

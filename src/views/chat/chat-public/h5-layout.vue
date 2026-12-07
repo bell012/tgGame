@@ -28,6 +28,7 @@
       <div class="h5-header-spacer h-[49px] shrink-0" aria-hidden="true" />
       <ConversationList
         document-scroll
+        :polling="isCurrentPage"
         :conversations="conversations"
         :loading="loadingConversations"
         @refresh="loadConversations({ silent: true })"
@@ -135,6 +136,7 @@ import { useUserStore } from '@/stores/user'
 import { storeToRefs } from 'pinia'
 import {
   computed,
+  inject,
   nextTick,
   onActivated,
   onBeforeUnmount,
@@ -144,7 +146,7 @@ import {
   watch
 } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { routerViewLocationKey, useRouter } from 'vue-router'
 import ChatImagePreview from './components/chat-image-preview.vue'
 import ChatVideoPreview from './components/chat-video-preview.vue'
 import ChatSearchOverlay from './components/chat-search-overlay.vue'
@@ -158,6 +160,12 @@ import type { ChatMessage, ConversationItem, QuickIssue } from './types'
 
 const { t } = useI18n()
 const router = useRouter()
+// 抽屉覆盖列表时，RouterView 仍然渲染自己的路由，当前路由已指向上层页面。
+const viewRoute = inject(routerViewLocationKey, router.currentRoute)
+const pageActive = ref(true)
+const isCurrentPage = computed(
+  () => pageActive.value && viewRoute.value.fullPath === router.currentRoute.value.fullPath
+)
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 const isLoggedIn = computed(() => Boolean(userInfo.value?.traceId))
@@ -534,13 +542,15 @@ onBeforeUnmount(() => {
 // 再次进入时先展示已缓存的客服列表，后台静默更新，避免整页重新显示加载占位。
 let hasActivated = false
 onActivated(() => {
-  if (hasActivated) {
+  pageActive.value = true
+  if (hasActivated && isCurrentPage.value) {
     void loadConversations({ silent: true })
   }
   hasActivated = true
 })
 
 onDeactivated(() => {
+  pageActive.value = false
   // 页面进入缓存也要结束当前会话，提交已读并断开 Socket、心跳，避免后台持续运行。
   leaveConversation()
   closeRedPacketSuccess()

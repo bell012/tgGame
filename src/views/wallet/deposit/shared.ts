@@ -17,8 +17,19 @@ import { formatTimestamp } from '@/utils/date'
 import { resolveGameImageUrl } from '@/utils/image'
 import { getCurrentCurrency, getLanguageCode } from '@/utils/locale'
 import { globalShowToast } from '@/utils/toast'
-import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
+import {
+  computed,
+  inject,
+  onActivated,
+  onBeforeUnmount,
+  onDeactivated,
+  onMounted,
+  ref,
+  watch,
+  type Ref
+} from 'vue'
 import { useI18n } from 'vue-i18n'
+import { routerViewLocationKey, useRouter } from 'vue-router'
 import { defaultFiatOrder, type FiatOrderType } from './components/order/orderType'
 
 export type DepositTabType = 'Fiat' | 'Crypto'
@@ -93,6 +104,7 @@ export const createDepositChannelOptions = (
 
 interface DepositFlowOptions {
   isMobile: Ref<boolean> | boolean
+  documentScroll?: boolean
   initialMethodCode?: string
   emitHidden?: (value: boolean) => void
   emitHiddenOnOrderOpen?: boolean
@@ -101,6 +113,42 @@ interface DepositFlowOptions {
 
 const resolveFlowBoolean = (value: Ref<boolean> | boolean) =>
   typeof value === 'boolean' ? value : value.value
+
+function useDepositOrderDialog(
+  orderDialogRequested: Ref<boolean>,
+  documentScroll: boolean | undefined,
+  startPolling: () => void,
+  stopPolling: () => void
+): Ref<boolean> {
+  if (!documentScroll) return orderDialogRequested
+
+  // H5 抽屉被覆盖时仍然挂载。保留订单，回到原充值页后再展示和刷新。
+  const router = useRouter()
+  const viewRoute = inject(routerViewLocationKey, router.currentRoute)
+  const active = ref(true)
+  const foreground = computed(
+    () => active.value && viewRoute.value.fullPath === router.currentRoute.value.fullPath
+  )
+  onActivated(() => {
+    active.value = true
+  })
+  onDeactivated(() => {
+    active.value = false
+  })
+  onBeforeUnmount(() => {
+    active.value = false
+  })
+  watch(foreground, visible => {
+    if (!visible) stopPolling()
+    else if (orderDialogRequested.value && !document.hidden) startPolling()
+  })
+  return computed({
+    get: () => foreground.value && orderDialogRequested.value,
+    set: value => {
+      orderDialogRequested.value = value
+    }
+  })
+}
 
 // 数字币充值只展示这几种渠道：5/44 是 USDT，64 USDC，65 BTC，66 ETH。
 const CRYPTO_DEPOSIT_CHANNEL_CODES = ['5', '44', '64', '65', '66']
@@ -121,7 +169,6 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
   const discountList = computed(() => selectedSubColumn.value?.quickAmountConfigs ?? [])
   const selectedDiscountItem = ref<QueryPayQuickAmountConfig | null>(null)
   const amount = ref<number>()
-  const orderPopShow = ref(false)
   const orderInfo = ref<Partial<QueryPayOrderByOrderIdResult>>({})
   const currentOrderId = ref('')
   const currentCreateTime = ref<number | null>(null)
@@ -232,10 +279,13 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
   }
 
   const queryOrderDetail = async () => {
-    if (!currentOrderId.value) return
+    const orderId = currentOrderId.value
+    if (!orderId) return
 
     try {
-      const response = await Api.wallet.queryPayOrderByOrderId({ orderId: currentOrderId.value })
+      const response = await Api.wallet.queryPayOrderByOrderId({ orderId })
+      if (options.documentScroll && (!orderPopShow.value || orderId !== currentOrderId.value))
+        return
       ensureApiBusinessSuccess(response)
       const detail = response.result
       if (!detail) return
@@ -252,12 +302,21 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
 
   const startOrderPolling = () => {
     if (!currentOrderId.value || pollTimer.value !== null) return
+    if (options.documentScroll && !orderPopShow.value) return
 
     void queryOrderDetail()
     pollTimer.value = window.setInterval(() => {
       void queryOrderDetail()
     }, 3000)
   }
+
+  const orderDialogRequested = ref(false)
+  const orderPopShow = useDepositOrderDialog(
+    orderDialogRequested,
+    options.documentScroll,
+    startOrderPolling,
+    stopOrderPolling
+  )
 
   const handleVisibilityChange = () => {
     if (!currentOrderId.value) return
@@ -386,7 +445,8 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
       currentOrderId.value = submitResult?.orderId !== undefined ? String(submitResult.orderId) : ''
       currentCreateTime.value = submitResult?.createTime ?? null
       applyOrderDetail()
-      orderPopShow.value = true
+      orderDialogRequested.value = true
+      if (!orderPopShow.value) return
 
       if (options.emitHiddenOnOrderOpen ?? true) {
         emitHidden(true)
@@ -496,7 +556,6 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
   const presetAmounts = ref<number[]>([...defaultPresetAmounts])
   const amount = ref<number>()
   const orderInfo = ref<FiatOrderType>({ ...defaultFiatOrder })
-  const orderPopShow = ref(false)
   const currentOrderId = ref('')
   const pollTimer = ref<number | null>(null)
   let methodsRequestId = 0
@@ -676,10 +735,13 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
   }
 
   const queryOrderDetail = async () => {
-    if (!currentOrderId.value) return
+    const orderId = currentOrderId.value
+    if (!orderId) return
 
     try {
-      const response = await Api.wallet.queryPayOrderByOrderId({ orderId: currentOrderId.value })
+      const response = await Api.wallet.queryPayOrderByOrderId({ orderId })
+      if (options.documentScroll && (!orderPopShow.value || orderId !== currentOrderId.value))
+        return
       ensureApiBusinessSuccess(response)
       const detail = response.result
       if (!detail) return
@@ -696,12 +758,21 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
 
   const startOrderPolling = () => {
     if (!currentOrderId.value || pollTimer.value !== null) return
+    if (options.documentScroll && !orderPopShow.value) return
 
     void queryOrderDetail()
     pollTimer.value = window.setInterval(() => {
       void queryOrderDetail()
     }, 3000)
   }
+
+  const orderDialogRequested = ref(false)
+  const orderPopShow = useDepositOrderDialog(
+    orderDialogRequested,
+    options.documentScroll,
+    startOrderPolling,
+    stopOrderPolling
+  )
 
   const handleVisibilityChange = () => {
     if (!currentOrderId.value) return
@@ -748,7 +819,8 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
         type: 'Fiat',
         status: '3'
       }
-      orderPopShow.value = true
+      orderDialogRequested.value = true
+      if (!orderPopShow.value) return
 
       if (options.emitHiddenOnOrderOpen ?? true) {
         emitHidden(true)

@@ -1,20 +1,22 @@
 <template>
   <div>
-    <div v-if="isMobile" class="fixed inset-0 z-[60] flex min-h-0 flex-col overflow-hidden bg-bg-1">
-      <H5Header
-        :title="t('deposit.title')"
-        showSort
-        :rightIcon="DetailsIcon"
-        @sort="openDepositOrder"
-      />
-      <div class="flex-1 min-h-0">
-        <DepositPageContent
-          v-model="tabType"
-          mode="mobile"
-          class="h-full"
-          :initial-method-code="initialMethodCode"
-        />
-      </div>
+    <div v-if="isMobile" class="min-h-[calc(100svh-var(--mobile-bottom-tab-space))] bg-bg-1">
+      <DepositPageContent
+        v-model="tabType"
+        mode="mobile"
+        document-scroll
+        :initial-method-code="initialMethodCode"
+      >
+        <template #header>
+          <H5Header
+            :fixed-top="false"
+            :title="t('deposit.title')"
+            showSort
+            :rightIcon="DetailsIcon"
+            @sort="openDepositOrder"
+          />
+        </template>
+      </DepositPageContent>
     </div>
     <PcLayout
       v-else
