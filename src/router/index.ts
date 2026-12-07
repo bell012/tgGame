@@ -177,6 +177,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true, // 需要登录后才能进入路由
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -194,6 +195,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true, // 需要登录后才能进入路由
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -208,6 +210,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true, // 需要登录后才能进入路由
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }

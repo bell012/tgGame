@@ -324,8 +324,11 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
 
   // 与首页共用余额请求及进行中的查询，进入路由时刷新，离开时停止监听。
   useUserBalancePolling()
-  // H5 使用全屏内滚动，需要锁定背景页面；PC 交由主布局滚动，保持 CommonFooter 可达。
-  usePageScrollLock(() => isMobile.value)
+  // 游戏仍挂在投注记录下层时，把根滚动交给上层文档流路由。
+  usePageScrollLock(() => {
+    const mobile = router.currentRoute.value.meta.mobile as { documentScroll?: boolean } | undefined
+    return isMobile.value && mobile?.documentScroll !== true
+  })
 
   const gameCode = selectedHashGameCode
   const chat = useHashGameChat(gameCode)

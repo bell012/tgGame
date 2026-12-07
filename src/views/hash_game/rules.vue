@@ -7,7 +7,7 @@
         :class="
           variant === 'pc'
             ? 'fixed inset-0 z-[1100] grid place-items-center bg-mask-60-1 p-[12px]'
-            : 'fixed inset-0 flex min-h-0 flex-col overflow-hidden bg-bg-1'
+            : 'min-h-svh bg-bg-1 sm:fixed sm:inset-0 sm:flex sm:min-h-0 sm:flex-col sm:overflow-hidden'
         "
         @click.self="close"
         @keydown.esc.stop.prevent="close"
@@ -16,7 +16,7 @@
           :class="
             variant === 'pc'
               ? 'bottom-sheet-panel flex max-h-[85vh] min-h-[85vh] w-full max-w-[480px] flex-col overflow-hidden rounded-[8px] bg-bg-1 text-text-1'
-              : 'flex min-h-0 flex-1 flex-col overflow-hidden bg-bg-1'
+              : 'sm:flex sm:min-h-0 sm:flex-1 sm:flex-col sm:overflow-hidden'
           "
           :role="variant === 'pc' ? 'dialog' : undefined"
           :aria-modal="variant === 'pc' ? 'true' : undefined"
@@ -42,8 +42,11 @@
           <H5Header v-else :title="t('hashGame.gameRules')" />
 
           <main
-            class="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-            :class="variant === 'pc' ? 'px-[16px] py-[16px]' : 'px-[12px] py-[12px]'"
+            :class="
+              variant === 'pc'
+                ? 'min-h-0 flex-1 overflow-y-auto overscroll-contain p-[16px]'
+                : 'p-[12px] sm:min-h-0 sm:flex-1 sm:overflow-y-auto sm:overscroll-contain'
+            "
           >
             <div
               v-if="games.length"
