@@ -41,6 +41,7 @@ export interface WithdrawManagerItem {
   logoSelect?: string
   defaultOrderIcon?: string
   quickAmts?: string
+  currency?: string
   [key: string]: unknown
 }
 
@@ -163,6 +164,9 @@ export interface FastAmountItem {
   minAmount?: string | number
   maxAmount?: string | number
   sort?: number
+  currency?: string
+  paymentCode?: string | number
+  quickAmts?: string
   [key: string]: unknown
 }
 

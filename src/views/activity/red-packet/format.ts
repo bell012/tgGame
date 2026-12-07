@@ -37,6 +37,24 @@ export const formatFullDateTime = (timestamp?: number) => {
 /** 去掉 toFixed 末尾多余的 0，digits 为保留的小数位。 */
 export const formatAmount = (value: number, digits: number) => String(Number(value.toFixed(digits)))
 
+/** 金额只舍不入，保留 digits 位小数。 */
+export const floorAmount = (value: number, digits: number) => {
+  if (!Number.isFinite(value)) return 0
+  const factor = 10 ** digits
+  return Math.floor(Math.max(0, value) * factor + 1e-8) / factor
+}
+
+/** 只舍不入后的展示文案，去掉末尾多余的 0。 */
+export const formatFloorAmount = (value: number, digits: number) => {
+  const factor = 10 ** digits
+  const scaled = Math.floor(Math.max(0, Number.isFinite(value) ? value : 0) * factor + 1e-8)
+  const whole = Math.trunc(scaled / factor)
+  const fraction = String(scaled % factor)
+    .padStart(digits, '0')
+    .replace(/0+$/, '')
+  return fraction ? `${whole}.${fraction}` : String(whole)
+}
+
 /** 币种符号加金额。传入 digits 时先按 formatAmount 收口。 */
 export const formatMoney = (currency: string | undefined, amount: number, digits?: number) => {
   const value = digits === undefined ? amount : formatAmount(amount, digits)

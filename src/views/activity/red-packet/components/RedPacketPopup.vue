@@ -68,7 +68,9 @@
               v-if="isSingleCondition && activeCondition"
               class="relative mb-[4px] rounded-[8px] bg-secondary-9 px-[7px] text-[10px] font-[700] leading-[16px]"
             >
-              <span class="text-secondary-2">{{ formatAmount(activeCondition.gather, 2) }}</span>
+              <span class="text-secondary-2">{{
+                formatFloorAmount(activeCondition.gather, 2)
+              }}</span>
               <span class="text-text-4">/{{ formatAmount(activeCondition.cond, 2) }}</span>
               <span
                 class="absolute left-1/2 top-full -translate-x-1/2 border-x-[4.5px] border-t-[4px] border-x-transparent border-t-secondary-9"
@@ -106,7 +108,9 @@
                 <p v-for="condition in conditions" :key="condition.key" class="text-common-100">
                   {{ t(`redPacketPanel.conditionLabel.${condition.key}`) }}
                   <span class="text-secondary-6">
-                    {{ formatAmount(condition.gather, 2) }}/{{ formatAmount(condition.cond, 2) }}
+                    {{ formatFloorAmount(condition.gather, 2) }}/{{
+                      formatAmount(condition.cond, 2)
+                    }}
                   </span>
                 </p>
               </div>
@@ -207,9 +211,11 @@ import popupBg from '@/static/svg/red-packet/popup-bg.svg?url'
 import popupCloseIcon from '@/static/svg/red-packet/popup-close.svg?url'
 import { getStorageLanguageCode } from '@/utils/locale'
 import {
+  floorAmount,
   formatAmount,
   formatCountdown,
   formatDateTime,
+  formatFloorAmount,
   formatMoney,
   isDailyRedEnvelope,
   resolveRedPacketName
@@ -412,12 +418,13 @@ const activeCondition = computed<RedPacketCondition | undefined>(() => {
   return [bet, loss].find(isUnmet) ?? bet ?? loss ?? conditions.value[0]
 })
 
-/** 按实际任务数均分：每项完成度封顶为 1，全部达标后总进度才是 100%。 */
+/** 按实际任务数均分。单项只有原始进度大于等于目标才算 100%，展示金额只舍不入。 */
 const progressPercent = computed(() => {
   const tasks = conditions.value.filter(condition => condition.cond > 0)
   if (tasks.length === 0) return 0
   const completed = tasks.reduce((sum, condition) => {
-    const ratio = Math.min(1, condition.gather / condition.cond)
+    if (condition.gather >= condition.cond) return sum + 1
+    const ratio = floorAmount(condition.gather, 2) / condition.cond
     return sum + Math.max(0, ratio)
   }, 0)
   return Math.min(100, (completed / tasks.length) * 100)

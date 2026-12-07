@@ -140,6 +140,12 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
     await requestMemberCards()
   }
 
+  const clearSelectedPaymentMethod = () => {
+    selectPaymentMethodsOption.value = undefined
+    selectAccountCardOption.value = undefined
+    accountOptions.value = []
+  }
+
   const requestMemberCards = async () => {
     if (selectPaymentMethodsOption.value && selectPaymentMethodsOption.value.paymentCode) {
       await loadMemberCards(currentCurrency.value, selectPaymentMethodsOption.value.paymentCode)
@@ -371,6 +377,7 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
     confirmDeleteAccountCard,
     coloseDeleteNotification,
     handleMethodTabClick,
+    clearSelectedPaymentMethod,
     handleKindReminderSettings,
     handleKindReminderSkid,
     closeSmsVerification,

@@ -263,6 +263,8 @@ export const useWithdrawFlow = () => {
     closePaymentPasswordVerification,
     handleAddAccountOptionPaymentPasswordVerificationConfirm,
     handleMethodTabClick,
+    clearSelectedPaymentMethod,
+    hasLoadedPaymentMethodsOptions,
     openAddAcountCard,
     handleKindReminderSettings,
     handleKindReminderSkid,
@@ -373,6 +375,19 @@ export const useWithdrawFlow = () => {
 
     return nextCurrency
   })
+
+  const matchesWithdrawCurrency = (currency?: string) => {
+    const current = resolvedCurrency.value.trim().toLowerCase()
+    return (
+      String(currency ?? '')
+        .trim()
+        .toLowerCase() === current
+    )
+  }
+
+  const visibleFiatPaymentMethods = computed(() =>
+    fiatPaymentMethodsOptions.value.filter(item => matchesWithdrawCurrency(item.currency))
+  )
   const balanceAmount = computed(() => getBalanceByCurrency(acctInfo.value, resolvedCurrency.value))
 
   const formattedBalance = computed(() =>
@@ -453,13 +468,15 @@ export const useWithdrawFlow = () => {
     try {
       const response = await Api.withdraw.queryFastAmount(requestParams)
       const result = Array.isArray(response.result) ? response.result : []
+      const paymentCode = String(selectPaymentMethodsOption.value?.paymentCode ?? '')
+      const matched = result.find(item => {
+        if (!matchesWithdrawCurrency(item.currency)) return false
+        if (item.paymentCode == null || item.paymentCode === '') return true
+        return String(item.paymentCode) === paymentCode
+      })
+      const quickAmts = matched?.quickAmts ?? selectPaymentMethodsOption.value?.quickAmts
 
-      if (result.length) {
-        quickAmounts.value = result
-        return
-      }
-
-      quickAmounts.value = parseQuickAmounts(selectPaymentMethodsOption.value?.quickAmts as string)
+      quickAmounts.value = parseQuickAmounts(typeof quickAmts === 'string' ? quickAmts : undefined)
     } catch (error) {
       console.error(error)
       quickAmounts.value = parseQuickAmounts(selectPaymentMethodsOption.value?.quickAmts as string)
@@ -834,11 +851,15 @@ export const useWithdrawFlow = () => {
   }
 
   const fiatTabClick = async () => {
-    if (!fiatPaymentMethodsOptions.value.length) {
+    const methods = visibleFiatPaymentMethods.value
+    if (!methods.length) {
+      clearSelectedPaymentMethod()
+      quickAmounts.value = []
+      amount.value = undefined
       return
     }
 
-    await handleWithdrawMethodTabClick(fiatPaymentMethodsOptions.value[0])
+    await handleWithdrawMethodTabClick(methods[0])
   }
 
   const resetWithdrawState = ({
@@ -889,6 +910,28 @@ export const useWithdrawFlow = () => {
     }
   )
 
+  watch(visibleFiatPaymentMethods, methods => {
+    if (selectWithdrawTab.value?.value !== 'Fiat' || !hasLoadedPaymentMethodsOptions.value) return
+
+    const selected = selectPaymentMethodsOption.value
+    const stillVisible =
+      matchesWithdrawCurrency(selected?.currency) &&
+      methods.some(
+        item =>
+          selected?.paymentCode != null && String(item.paymentCode) === String(selected.paymentCode)
+      )
+    if (stillVisible) return
+
+    if (methods[0]) {
+      void handleWithdrawMethodTabClick(methods[0])
+      return
+    }
+
+    clearSelectedPaymentMethod()
+    quickAmounts.value = []
+    amount.value = undefined
+  })
+
   watch(accountCardOptions, () => {
     syncSelectedAccountCardOption()
   })
@@ -934,7 +977,7 @@ export const useWithdrawFlow = () => {
     withdrawTabs,
     selectWithdrawTab,
     cryptoWithdrawMethodsOptions,
-    fiatPaymentMethodsOptions,
+    fiatPaymentMethodsOptions: visibleFiatPaymentMethods,
     selectPaymentMethodsOption,
     accountCardOptions,
     selectAccountCardOption,

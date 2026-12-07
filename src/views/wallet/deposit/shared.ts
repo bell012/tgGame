@@ -196,7 +196,7 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
   )
   const wageringOptions = computed(() => createDepositWageringOptions(discountList.value))
   const showWageringSection = computed(() => wageringOptions.value.length > 1)
-  const showChannelSection = computed(() => paySubColumns.value.length > 1)
+  const showChannelSection = computed(() => paySubColumns.value.length > 0)
   const isManualAmountAllowed = computed(() => selectedSubColumn.value?.manualAmountIn !== 0)
   const selectedPayChannelCode = computed(() => resolveColumnPayChannelCode(selectedMethod.value))
   const amountPlaceholder = computed(() =>
