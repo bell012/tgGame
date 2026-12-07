@@ -475,6 +475,11 @@ const scrollTabIntoView = (index: number, behavior: 'auto' | 'smooth' = 'smooth'
 }
 
 const onTabButton = async (tab: CasinoTabButtonItem) => {
+  if (tab.path) {
+    await navigateTo(tab.path)
+    return
+  }
+
   clearSearch()
 
   if (tab.sysGameTypeCode === '') {

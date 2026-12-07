@@ -205,7 +205,9 @@ const isExploreRoute = computed(() => String(route.name || '').replace(/^Locale/
 const currentTabCode = ref(getRouteTabCode())
 
 const hashCatalog = useHashGameCatalogStore()
-const { tabButtons, loadCasinoTabButtons } = useCasinoTabButtons()
+const { tabButtons: casinoTabButtons, loadCasinoTabButtons } = useCasinoTabButtons()
+// 搜索分类只保留可检索的游戏列表，跳转型入口由娱乐城和侧边栏展示。
+const tabButtons = computed(() => casinoTabButtons.value.filter(tab => !tab.path))
 
 const getCurrentTab = computed(() => {
   if (!tabButtons.value.length) {

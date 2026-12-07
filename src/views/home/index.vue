@@ -29,7 +29,7 @@
                 class="relative aspect-[507/333] flex-1 overflow-hidden rounded-xl bg-[image:var(--home-card-bg-h5)] bg-cover bg-center text-white sm:min-w-0 sm:aspect-[364/111] sm:bg-right sm:[container-type:inline-size] sm:bg-[image:var(--home-card-bg-md)] lg:aspect-[662/176] sm:max-lg:rounded-lg lg:bg-[image:var(--home-card-bg-pc)] xl:aspect-[662/176] xl:bg-[image:var(--home-card-bg-xl)] 2xl:aspect-[662/176]"
                 :style="getCardBgStyle(card)"
                 type="button"
-                @click="navigateTo(card.path)"
+                @click="navigateToCasinoCategory(card.path)"
               >
                 <img
                   :src="card.art"
@@ -486,7 +486,7 @@ const featureCards = computed(() => [
     xlArtClass: 'xl:w-[34.7432%]',
     h5Img: sportsCardH5Img,
     icon: sportsIcon,
-    path: '/sports'
+    path: '/casino/TY'
   }
 ])
 
@@ -575,7 +575,7 @@ const listImg = computed(() => [
 
 const navigateToCasinoCategory = (path: string) => {
   const hasTab = casinoTabsStore.tabButtons.some(tab => path === `/casino/${tab.sysGameTypeCode}`)
-  if (!hasTab) return
+  if (path !== '/casino' && !hasTab) return
   navigateTo(path)
 }
 

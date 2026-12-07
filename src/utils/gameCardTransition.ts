@@ -1,5 +1,5 @@
 import router from '@/router'
-import { navigateToName } from './router'
+import { navigateTo, navigateToName } from './router'
 
 export type GameCardAnchor = {
   fromPath: string
@@ -9,7 +9,19 @@ export type GameCardAnchor = {
 
 let pending: (GameCardAnchor & { rowId: string }) | undefined
 
-export function openGameFromCard(rowId: string | number, event: MouseEvent) {
+export function openGameFromCard(
+  game: { rowId?: string | number; platformCode?: string },
+  event?: MouseEvent
+) {
+  if (game.platformCode === 'TG_TY') {
+    return navigateTo('/sports')
+  }
+
+  const { rowId } = game
+  if (!event) {
+    return navigateToName('gameDetail', { params: { rowId } })
+  }
+
   const element = event.currentTarget
   const anchor =
     element instanceof HTMLElement

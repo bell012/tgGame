@@ -19,7 +19,7 @@
           :responsive-pc="!isMobile"
           fade-caption-on-hover
           :game="game"
-          @click="handleClick(game.rowId)"
+          @click="handleClick(game)"
         />
       </div>
     </div>
@@ -47,7 +47,7 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { navigateToName } from '@/utils/router'
+import { openGameFromCard } from '@/utils/gameCardTransition'
 import { useGameStore } from '@/stores/game'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import type { GameDataItem } from '@/api/interface/game'
@@ -155,13 +155,13 @@ const closeDesktopModal = () => {
   }
 }
 
-const handleClick = (rowId?: string | number) => {
-  if (!rowId) {
+const handleClick = (game: GameDataItem) => {
+  if (!game.rowId) {
     return
   }
 
   closeDesktopModal()
-  navigateToName('gameDetail', { params: { rowId } })
+  void openGameFromCard(game)
 }
 
 const getGameData = async () => {

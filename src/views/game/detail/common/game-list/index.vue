@@ -100,7 +100,7 @@ import { useI18n } from 'vue-i18n'
 import SmartImage from '@/components/common/SmartImage.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePcGameCardLayout } from '@/composables/usePcGameCardLayout'
-import { navigateToName } from '@/utils/router'
+import { openGameFromCard } from '@/utils/gameCardTransition'
 import viewAllDarkIcon from '@/static/img/casino/all_view_dark.png'
 import viewAllLightIcon from '@/static/img/casino/all_view_light.png'
 import CasinoGameCard from '@/components/common/CasinoGameCard.vue'
@@ -217,11 +217,7 @@ const handleGameClick = (item: GameDataItem) => {
     return
   }
 
-  navigateToName('gameDetail', {
-    params: {
-      rowId
-    }
-  })
+  void openGameFromCard({ rowId, platformCode: item.platformCode })
 }
 </script>
 

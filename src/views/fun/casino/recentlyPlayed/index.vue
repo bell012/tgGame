@@ -19,7 +19,7 @@
             :key="game.rowId ?? index"
             class="aspect-[330/438]"
           >
-            <CasinoGameCard :game="game" @click="handleClick(game.rowId)" />
+            <CasinoGameCard :game="game" @click="handleClick(game)" />
           </div>
         </div>
         <ThemedEmptyState
@@ -65,7 +65,7 @@
           :key="game.rowId ?? index"
           class="min-w-0 aspect-[330/438]"
         >
-          <CasinoGameCard responsive-pc :game="game" @click="handleClick(game.rowId)" />
+          <CasinoGameCard responsive-pc :game="game" @click="handleClick(game)" />
         </div>
       </div>
       <ThemedEmptyState
@@ -93,7 +93,7 @@ import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePcGameCardLayout } from '@/composables/usePcGameCardLayout'
 import { useGameStore } from '@/stores/game'
-import { navigateToName } from '@/utils/router'
+import { openGameFromCard } from '@/utils/gameCardTransition'
 import { readPlayedRowIdsFromStorage } from '@/utils/played-games-cache'
 import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 import defaultImgDark from '@/static/img/explore/default.png'
@@ -122,9 +122,9 @@ const loadPlayedGames = async () => {
   }
 }
 
-const handleClick = (rowId?: number | string) => {
-  if (!rowId) return
-  navigateToName('gameDetail', { params: { rowId } })
+const handleClick = (game: GameDataItem) => {
+  if (!game.rowId) return
+  void openGameFromCard(game)
 }
 
 const handleBack = () => {

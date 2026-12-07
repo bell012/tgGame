@@ -581,7 +581,7 @@ const casinoLinks = computed<FooterLink[]>(() =>
         return
       }
 
-      navigateTo(`/casino/${item.sysGameTypeCode}`)
+      navigateTo(item.path ?? `/casino/${item.sysGameTypeCode}`)
     }
   }))
 )

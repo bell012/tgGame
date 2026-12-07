@@ -33,7 +33,7 @@
         class="aspect-[330/438]"
         :class="{ 'min-w-0': !isMobile }"
       >
-        <CasinoGameCard responsive-pc :game="game" @click="handleClick(game.rowId, $event)" />
+        <CasinoGameCard responsive-pc :game="game" @click="handleClick(game, $event)" />
       </div>
     </div>
     <div
@@ -354,13 +354,13 @@ const closeDesktopModal = () => {
   }
 }
 
-const handleClick = (rowId: string | number | undefined, event: MouseEvent) => {
-  if (!rowId) {
+const handleClick = (game: GameDataItem, event: MouseEvent) => {
+  if (!game.rowId) {
     return
   }
 
   closeDesktopModal()
-  void openGameFromCard(rowId, event)
+  void openGameFromCard(game, event)
 }
 
 const getGameData = async () => {
