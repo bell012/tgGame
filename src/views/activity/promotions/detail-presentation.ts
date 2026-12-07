@@ -144,7 +144,9 @@ export interface PromotionRewardSummary {
   currency: string
   pendingAmount: number
   tiers: PromotionRewardTier[]
+  /** 单笔充值目前场次：表格里 get 为 true 的行数 */
   currentRound: number
+  /** 目前场次总次数，取 /ac/rechargeActivity 的 totalTimes */
   totalRounds: number
   /** 累计充值未领取次数，取 /ac/rechargeActivity 的 remainingTimes */
   unclaimedCount: number
@@ -175,7 +177,59 @@ const readNumber = (source: Record<string, unknown> | undefined, keys: string[])
   return undefined
 }
 
-/** 签到表 VIP 列，与文案列 VIP1-7 … VIP31-36 对应 */
+const parseVipLevels = (value: unknown): number[] => {
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return [value]
+  }
+  if (typeof value === 'string') {
+    const range = value.match(/(\d+)\s*[-~～]\s*(\d+)/)
+    if (range) {
+      return [Number(range[1]), Number(range[2])]
+    }
+    return value
+      .split(/[,，]/)
+      .map(item => Number(item))
+      .filter(item => Number.isFinite(item))
+  }
+  if (Array.isArray(value)) {
+    return value.flatMap(item => parseVipLevels(item))
+  }
+  const record = toRecord(value)
+  if (!record) {
+    return []
+  }
+  const nested = record.vipLevel ?? record.vipIds ?? record.levels ?? record.vipList
+  if (nested != null) {
+    return parseVipLevels(nested)
+  }
+  const min = Number(record.min ?? record.start ?? record.startLevel ?? record.minVip)
+  const max = Number(record.max ?? record.end ?? record.endLevel ?? record.maxVip ?? min)
+  return [min, max].filter(item => Number.isFinite(item))
+}
+
+/**
+ * vipLevelGroup 的等级落在哪一列：VIP1-7、VIP8-15、VIP16-22、VIP23-30、VIP31-36。
+ * "0,1,2,3" 拆成 0、1、2、3。0 算进 VIP1-7，所以整组进第一列。
+ */
+const vipLevelGroupBandIndex = (value: unknown) => {
+  const levels = parseVipLevels(value)
+  if (!levels.length) {
+    return -1
+  }
+  let bestIndex = -1
+  let bestCount = 0
+  CHECK_IN_VIP_BANDS.forEach(([min, max], index) => {
+    const count = levels.filter(level => {
+      const normalized = level === 0 ? 1 : level
+      return normalized >= min && normalized <= max
+    }).length
+    if (count > bestCount) {
+      bestCount = count
+      bestIndex = index
+    }
+  })
+  return bestIndex
+}
 const CHECK_IN_VIP_BANDS: Array<[number, number]> = [
   [1, 7],
   [8, 15],
@@ -206,29 +260,212 @@ const isVipBandSelected = (
   return configured.size === 0 || configured.has(level) || (level === 0 && configured.has(1))
 }
 
-/** 签到表：当前币种 config.sign，未选中的 VIP 档显示 - */
+/** config.vipLevelGroup 与 sign 分段对齐时，按原顺序把同一批天数拆开 */
+const splitCheckInSignGroups = <T extends { day?: number }>(sign: T[]) => {
+  const uniqueDays = [...new Set(sign.map(item => Number(item.day)))].filter(day =>
+    Number.isFinite(day)
+  )
+  const dayCount = uniqueDays.length
+  if (!dayCount || sign.length <= dayCount || sign.length % dayCount !== 0) {
+    return [sign]
+  }
+
+  const groupCount = sign.length / dayCount
+  const firstCycleDayCount = new Set(sign.slice(0, dayCount).map(item => Number(item.day))).size
+  if (firstCycleDayCount === dayCount) {
+    return Array.from({ length: groupCount }, (_, index) =>
+      sign.slice(index * dayCount, (index + 1) * dayCount)
+    )
+  }
+
+  const itemsByDay = new Map<number, T[]>()
+  sign.forEach(item => {
+    const day = Number(item.day)
+    const items = itemsByDay.get(day) ?? []
+    items.push(item)
+    itemsByDay.set(day, items)
+  })
+  const orderedDays = uniqueDays.slice().sort((left, right) => left - right)
+  return Array.from({ length: groupCount }, (_, groupIndex) =>
+    orderedDays.flatMap(day => {
+      const item = itemsByDay.get(day)?.[groupIndex]
+      return item ? [item] : []
+    })
+  )
+}
+
+const checkInDayAmount = <T extends { day?: number; rewardAmount?: number; rewardText?: string }>(
+  group: T[] | undefined,
+  day: number
+) => {
+  const item = group?.find(entry => Number(entry.day) === day)
+  if (!item) return '-'
+  return item.rewardText ?? formatRewardAmount(item.rewardAmount)
+}
+
+type CheckInSignRow = {
+  day?: number
+  rewardAmount?: number
+  rewardText?: string
+  vipLevelGroup?: unknown
+}
+
+const hasVipLevelGroupValue = (value: unknown) => value != null && value !== ''
+
+const formatAmountRange = (value: unknown) => {
+  if (!Array.isArray(value)) return undefined
+  const amounts = value.map(item => Number(item)).filter(item => Number.isFinite(item))
+  if (!amounts.length) return undefined
+  if (amounts.length === 1 || amounts[0] === amounts[1]) return String(amounts[0])
+  return `${amounts[0]}~${amounts[1]}`
+}
+
+/** 固定金额用 rewardAmount，随机金额用 amountRange */
+const readSignRewardText = (record: Record<string, unknown>, fallbackRewardType?: unknown) => {
+  const rewardType = Number(record.rewardType ?? fallbackRewardType)
+  if (rewardType === 1) {
+    const rangeText = formatAmountRange(record.amountRange)
+    if (rangeText) return rangeText
+  }
+  if (record.rewardAmount != null && record.rewardAmount !== '') {
+    return formatRewardAmount(Number(record.rewardAmount))
+  }
+  return formatAmountRange(record.amountRange)
+}
+
+/**
+ * 把 sign 收成「一天 + 一个 vipLevelGroup + 一个金额」。
+ * vipLevelGroup 在子列表上时，沿用外层的天数。
+ */
+const collectCheckInSignRows = (
+  sign: unknown[],
+  inheritedGroup?: unknown,
+  inheritedDay?: number,
+  fallbackRewardType?: unknown
+): CheckInSignRow[] => {
+  const rows: CheckInSignRow[] = []
+  sign.forEach(item => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return
+    const record = item as Record<string, unknown>
+    const group = hasVipLevelGroupValue(record.vipLevelGroup)
+      ? record.vipLevelGroup
+      : inheritedGroup
+    const ownDay = Number(record.day ?? record.signDay ?? record.signDays)
+    const day = Number.isFinite(ownDay) ? ownDay : inheritedDay
+    const nested = Object.entries(record).flatMap(([key, value]) => {
+      if (key === 'amountRange' || !Array.isArray(value)) return []
+      return collectCheckInSignRows(value, group, day, record.rewardType ?? fallbackRewardType)
+    })
+    if (nested.length) rows.push(...nested)
+    const rewardText = readSignRewardText(record, fallbackRewardType)
+    if (day == null || rewardText == null) return
+    const duplicated = nested.some(
+      row => row.day === day && row.vipLevelGroup === group && row.rewardText === rewardText
+    )
+    if (!duplicated) {
+      rows.push({
+        day,
+        rewardAmount: Number(record.rewardAmount),
+        rewardText,
+        vipLevelGroup: group
+      })
+    }
+  })
+  return rows
+}
+
+/** 签到表：joinType 为 0 时一天一行，只有天数和奖励金额；为 1 时按 vipLevelGroup 填 VIP 列 */
 export const getCheckInRewardMatrixRows = (
   activity: ActivityListItem | null | undefined,
   currencyCode?: string,
   currentVipLevel?: number
 ) => {
-  const sign = resolvePromotionActivityConfig(activity ?? undefined, currencyCode)?.sign
-  if (!Array.isArray(sign)) {
+  const config = resolvePromotionActivityConfig(activity ?? undefined, currencyCode)
+  const rawSign = config?.sign
+  if (!Array.isArray(rawSign) || !rawSign.length) {
     return []
   }
 
-  return sign
-    .slice()
-    .sort((left, right) => Number(left.day ?? 0) - Number(right.day ?? 0))
-    .map(item => {
-      const amount = formatRewardAmount(item.rewardAmount)
+  const sign = collectCheckInSignRows(rawSign, undefined, undefined, config?.rewardType)
+  if (!sign.length) {
+    return []
+  }
+
+  const days = [...new Set(sign.map(item => Number(item.day)))]
+    .filter(day => Number.isFinite(day))
+    .sort((left, right) => left - right)
+  const joinType = Number(
+    config?.joinType ??
+      (activity as (ActivityListItem & { joinType?: unknown }) | null | undefined)?.joinType
+  )
+  if (joinType === 0) {
+    return days.map(day => [String(day), checkInDayAmount(sign, day)])
+  }
+
+  const cells = new Map<string, string>()
+  const writeCell = (day: number, bandIndex: number, amount: string) => {
+    if (!Number.isFinite(day) || bandIndex < 0 || amount === '-') {
+      return
+    }
+    const key = `${day}:${bandIndex}`
+    const current = cells.get(key)
+    if (current == null || current === '0') {
+      cells.set(key, amount)
+    }
+  }
+
+  const configGroup =
+    config?.vipLevelGroup ??
+    (activity as (ActivityListItem & { vipLevelGroup?: unknown }) | null | undefined)?.vipLevelGroup
+  const sharedGroup = Array.isArray(configGroup) ? undefined : configGroup
+  const configGroups = Array.isArray(configGroup) ? configGroup : []
+  const itemHasGroup = sign.some(item => hasVipLevelGroupValue(item.vipLevelGroup))
+
+  if (itemHasGroup) {
+    sign.forEach(item => {
+      const group = hasVipLevelGroupValue(item.vipLevelGroup) ? item.vipLevelGroup : sharedGroup
+      writeCell(
+        Number(item.day),
+        vipLevelGroupBandIndex(group),
+        item.rewardText ?? formatRewardAmount(item.rewardAmount)
+      )
+    })
+  } else if (configGroups.length) {
+    splitCheckInSignGroups(sign).forEach((group, index) => {
+      const bandIndex = vipLevelGroupBandIndex(configGroups[index])
+      group.forEach(item => {
+        writeCell(
+          Number(item.day),
+          bandIndex,
+          item.rewardText ?? formatRewardAmount(item.rewardAmount)
+        )
+      })
+    })
+  } else if (hasVipLevelGroupValue(sharedGroup)) {
+    const bandIndex = vipLevelGroupBandIndex(sharedGroup)
+    sign.forEach(item => {
+      writeCell(
+        Number(item.day),
+        bandIndex,
+        item.rewardText ?? formatRewardAmount(item.rewardAmount)
+      )
+    })
+  } else {
+    return days.map(day => {
+      const amount = checkInDayAmount(sign, day)
       return [
-        String(item.day ?? ''),
+        String(day),
         ...CHECK_IN_VIP_BANDS.map(([min, max]) =>
           isVipBandSelected(activity?.vipLevel, currentVipLevel, min, max) ? amount : '-'
         )
       ]
     })
+  }
+
+  return days.map(day => [
+    String(day),
+    ...CHECK_IN_VIP_BANDS.map((_, bandIndex) => cells.get(`${day}:${bandIndex}`) ?? '-')
+  ])
 }
 
 const toRecord = (value: unknown) =>
@@ -630,7 +867,6 @@ export const getPromotionRewardSummary = (
   rechargeActivity?: unknown
 ): PromotionRewardSummary => {
   const config = resolvePromotionActivityConfig(activity ?? undefined, currencyCode)
-  const extra = toRecord(config)
   const activityRecord = toRecord(activity)
   const rechargeTiers = readRechargeTiers(
     rechargeActivity,
@@ -639,15 +875,13 @@ export const getPromotionRewardSummary = (
   )
   const tiers = rechargeTiers.tiers
   const currency = String(config?.currency || currencyCode || '').toUpperCase()
-  const totalRounds =
-    readNumber(extra, ['signCycle', 'maxRound', 'totalRound']) ??
-    (Number(activity?.joinTimes) > 0 ? Number(activity?.joinTimes) : tiers.length)
+  const totalRounds = readRechargeDetailNumber(rechargeActivity, 'totalTimes', currencyCode)
 
   return {
     currency,
     pendingAmount: readRechargeDetailNumber(rechargeActivity, 'amount', currencyCode),
     tiers,
-    currentRound: readNumber(extra, ['currentRound', 'currentTimes']) ?? 0,
+    currentRound: tiers.filter(tier => tier.achieved).length,
     totalRounds,
     unclaimedCount: readRechargeDetailNumber(rechargeActivity, 'remainingTimes', currencyCode),
     depositedAmount: readRechargeDetailNumber(rechargeActivity, 'inAmount', currencyCode),

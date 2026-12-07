@@ -59,7 +59,9 @@
               <p class="m-0 mt-1 text-[12px] leading-[15px] text-text-2">
                 {{
                   config?.unlockMode === 'amount'
-                    ? t('hashGame.chatUnlockAmountHint', { amount: config.unlockAmount })
+                    ? t('hashGame.chatUnlockAmountHint', {
+                        amount: config.unlockAmount
+                      })
                     : t('hashGame.chatUnlockHint')
                 }}
               </p>
@@ -91,12 +93,14 @@
     <Transition name="hash-pc-panel" mode="out-in">
       <section
         v-if="panel === 'phrases'"
-        class="mt-[12px] h-[288px] overflow-hidden rounded-[10px] bg-bg-3 px-[12px] pt-[12px]"
+        class="mt-[12px] flex h-[288px] flex-col overflow-hidden rounded-[10px] bg-bg-3 px-[12px] pt-[12px] pb-[12px]"
         :aria-label="t('hashGame.chatCommonExpressions')"
       >
-        <p class="m-0 text-[12px] text-text-2">{{ t('hashGame.chatCommonExpressions') }}</p>
+        <p class="m-0 shrink-0 text-[12px] text-text-2">
+          {{ t('hashGame.chatCommonExpressions') }}
+        </p>
         <div
-          class="mt-[12px] flex h-[249px] flex-col items-start gap-[12px] overflow-y-auto pb-[12px]"
+          class="mt-[12px] flex min-h-0 flex-1 touch-pan-y flex-col items-start gap-[12px] overflow-y-auto overscroll-y-contain"
         >
           <button
             v-for="(phrase, index) in config?.phrases ?? []"
@@ -177,7 +181,11 @@ async function send(content: string, custom: boolean) {
   const generation = roomGeneration
   busy.value = true
   try {
-    const response = await sendHashChatMessage({ gameCode: props.gameCode, content, custom })
+    const response = await sendHashChatMessage({
+      gameCode: props.gameCode,
+      content,
+      custom
+    })
     const accepted = generation === roomGeneration && response.code === 'C2' && response.success
     if (accepted) emit('sent')
     return accepted

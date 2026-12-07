@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :class="{ 'bottom-tab-fixed-header': isMobile }">
     <div v-if="isMobile" class="min-h-[calc(100svh-var(--mobile-bottom-tab-space))] bg-bg-1">
       <DepositPageContent
         v-model="tabType"
@@ -10,6 +10,7 @@
         <template #header>
           <H5Header
             :fixed-top="false"
+            :show-back="false"
             :title="t('deposit.title')"
             showSort
             :rightIcon="DetailsIcon"

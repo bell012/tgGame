@@ -200,7 +200,7 @@
         :currency="message.currency"
       />
     </template>
-    <template #overlay="{ scrollToBottom, scrolledFromTop }">
+    <template #overlay="{ scrollToBottom, scrolledFromTop, atBottom, unreadCount }">
       <div
         v-if="currentJoin"
         :key="currentJoin.id"
@@ -234,12 +234,13 @@
       />
       <!-- 返回最新消息的浮动按钮。 -->
       <button
+        v-if="!atBottom && unreadCount > 0"
         type="button"
-        class="absolute bottom-[21px] right-0 grid size-[34px] place-items-center rounded-full bg-bg-4"
+        class="absolute bottom-[21px] right-0 rounded-[40px] bg-theme-3 px-[7px] py-[5px] text-center font-pingfang text-[11px] leading-normal whitespace-nowrap text-theme-primary"
         :aria-label="t('hashGame.chatScrollLatest')"
         @click="scrollToBottom"
       >
-        <img :src="scrollBottomIcon" alt="" class="size-[18px]" />
+        {{ t('hashGame.chatNewMessages', { count: unreadCount }) }}
       </button>
     </template>
   </GameChatList>
@@ -248,12 +249,11 @@
 <script setup lang="ts">
 import GameChatList from '@/components/game-chat/GameChatList.vue'
 import joinAvatar from '@/static/img/hash_game/join-avatar.png'
-import scrollBottomIcon from '@/static/svg/hash_game/chat/scroll-bottom.svg?url'
 import topFadeLightIcon from '@/static/svg/hash_game/chat/top-fade-light.svg?url'
 import topFadeIcon from '@/static/svg/hash_game/chat/top-fade.svg?url'
 import { useThemeStore } from '@/stores/theme'
-import { getCurrencySymbol } from '@/utils/locale'
 import { resolveGameImageUrl } from '@/utils/image'
+import { getCurrencySymbol } from '@/utils/locale'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { chatOptionCode, chatOptionColor, chatOptionMarkKey } from '../betOptions'

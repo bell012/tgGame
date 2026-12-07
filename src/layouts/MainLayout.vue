@@ -394,17 +394,25 @@ const layoutCacheScope = computed(() =>
 )
 
 const BOTTOM_TAB_ROUTE_NAMES = ['Home', 'explore', 'casino', 'sports', 'chat-public']
+// 一级 Tab 动效与缓存分别配置，活动、充值和个人中心不加入缓存。
+const BOTTOM_TAB_TRANSITION_ROUTE_NAMES = [
+  ...BOTTOM_TAB_ROUTE_NAMES,
+  'promotionsList',
+  'deposit',
+  'personal-center',
+  'menu'
+]
 
-const getBottomTabIndex = (currentRoute: RouteLocationNormalizedLoaded) => {
+const getBottomTabIndex = (
+  currentRoute: RouteLocationNormalizedLoaded,
+  routeNames = BOTTOM_TAB_ROUTE_NAMES
+) => {
   const name = String(currentRoute.name || '').replace(/^Locale/, '')
-  return BOTTOM_TAB_ROUTE_NAMES.indexOf(name === 'casinoTabKey' ? 'casino' : name)
+  return routeNames.indexOf(name === 'casinoTabKey' ? 'casino' : name)
 }
 
 const isBottomTabRoute = (currentRoute: RouteLocationNormalizedLoaded) =>
   getBottomTabIndex(currentRoute) >= 0
-
-const isMobileMenuRoute = (currentRoute: RouteLocationNormalizedLoaded) =>
-  String(currentRoute.name || '').replace(/^Locale/, '') === 'menu'
 
 const shouldCacheMobileRoute = (currentRoute: RouteLocationNormalizedLoaded) =>
   isBottomTabRoute(currentRoute) || currentRoute.meta?.keepAlive === true
@@ -593,12 +601,14 @@ const finishBottomTabTransition = () => {
 const updateBottomTabTransition: NavigationGuard = (to, from) => {
   const fromRoute = from as RouteLocationNormalizedLoaded
   const toRoute = to as RouteLocationNormalizedLoaded
+  const fromIndex = getBottomTabIndex(fromRoute, BOTTOM_TAB_TRANSITION_ROUTE_NAMES)
+  const toIndex = getBottomTabIndex(toRoute, BOTTOM_TAB_TRANSITION_ROUTE_NAMES)
   isBottomTabTransition.value =
     isMobile.value &&
     to.fullPath !== returnHomePath &&
-    (isBottomTabRoute(fromRoute) || isMobileMenuRoute(fromRoute)) &&
-    (isBottomTabRoute(toRoute) || isMobileMenuRoute(toRoute)) &&
-    getBottomTabIndex(fromRoute) !== getBottomTabIndex(toRoute) &&
+    fromIndex >= 0 &&
+    toIndex >= 0 &&
+    fromIndex !== toIndex &&
     fromRoute.meta?.slideTransition !== true &&
     toRoute.meta?.slideTransition !== true
 }
@@ -899,7 +909,17 @@ const showTopNav = computed(() => {
     return false
   }
 
-  return !hideTopNav.value || (isMobile.value && slideRouteStack.value.length > 0)
+  if (!hideTopNav.value) return true
+
+  // 抽屉进出期间仅保留下层页面原本需要的导航，避免无导航页面之间切换时闪现。
+  const backgroundRoute = mainAreaRoute.value
+  return (
+    isMobile.value &&
+    slideRouteStack.value.length > 0 &&
+    !!backgroundRoute &&
+    backgroundRoute.meta.fullScreen !== true &&
+    (backgroundRoute.meta.mobile as MobileRouteMeta | undefined)?.hideTopNav !== true
+  )
 })
 
 const mainStyle = computed(() => {

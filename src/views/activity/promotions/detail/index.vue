@@ -125,6 +125,7 @@ const reloadRechargeActivity = () => {
 }
 
 watch(activeActivity, activity => {
+  console.log('活动详情', activity)
   loadRechargeActivity(activity)
 })
 

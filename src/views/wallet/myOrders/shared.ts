@@ -1,8 +1,8 @@
 import Api from '@/api'
 import type {
-  QueryPaySubColumnItem,
   QueryMemberPayOrderPageForm,
-  QueryMemberPayOrderPageRecord
+  QueryMemberPayOrderPageRecord,
+  QueryPaySubColumnItem
 } from '@/api/interface/wallet'
 import { getOrderStatusColorClass, getOrderStatusText } from '@/constants/orderStatus'
 import usdtIcon from '@/static/img/crypto/USDT.png'
@@ -140,12 +140,17 @@ export const parseOrderMethodName = (subColumnName?: unknown, localeKey = 'eng')
 
   try {
     const parsedName = JSON.parse(subColumnName)
+    const onlyValue =
+      parsedName && typeof parsedName === 'object' && !Array.isArray(parsedName)
+        ? Object.values(parsedName)
+        : []
 
     return (
       parsedName?.[localeKey] ||
       parsedName?.eng ||
       parsedName?.en ||
       parsedName?.zh ||
+      (onlyValue.length === 1 && typeof onlyValue[0] === 'string' ? onlyValue[0] : '') ||
       subColumnName
     )
   } catch {
@@ -180,7 +185,7 @@ export const getMyOrderTypeLabel = (
   localeKey = 'eng',
   orderTypeIconMap: OrderTypeIconMap = {}
 ) => {
-  const columnLabel = orderTypeIconMap[`${record.categoryId}:${record.columnCode}`]?.label
+  const columnLabel = orderTypeIconMap[`${record.categoryId}:${record.subColumnCode}`]?.label
 
   if (String(record.orderType) === '1' && columnLabel) {
     return columnLabel
@@ -197,7 +202,7 @@ export const getMyOrderTypeIcon = (
   localeKey = 'eng',
   orderTypeIconMap: OrderTypeIconMap = {}
 ) => {
-  const matchedIcon = orderTypeIconMap[`${record.categoryId}:${record.columnCode}`]?.icon
+  const matchedIcon = orderTypeIconMap[`${record.categoryId}:${record.subColumnCode}`]?.icon
   if (matchedIcon) return matchedIcon
 
   const methodName = parseOrderMethodName(record.subColumnName, localeKey).trim().toLowerCase()
@@ -243,7 +248,7 @@ export const loadMyOrderTypeIconMap = async (
       : []
     for (const item of items) {
       const icon = toOrderTypeImageUrl(item.logoImg)
-      if (icon) iconMap[`${categoryIds[index]}:${item.columnCode}`] = { icon, label: '' }
+      if (icon) iconMap[`${categoryIds[index]}:${item.rowId}`] = { icon, label: '' }
     }
     return iconMap
   }, {})
