@@ -145,6 +145,7 @@ export interface PromotionRewardSummary {
   pendingAmount: number
   tiers: PromotionRewardTier[]
   currentRound: number
+  /** 目前场次总次数，取 /ac/rechargeActivity 的 totalTimes */
   totalRounds: number
   /** 累计充值未领取次数，取 /ac/rechargeActivity 的 remainingTimes */
   unclaimedCount: number
@@ -865,7 +866,6 @@ export const getPromotionRewardSummary = (
   rechargeActivity?: unknown
 ): PromotionRewardSummary => {
   const config = resolvePromotionActivityConfig(activity ?? undefined, currencyCode)
-  const extra = toRecord(config)
   const activityRecord = toRecord(activity)
   const rechargeTiers = readRechargeTiers(
     rechargeActivity,
@@ -874,15 +874,14 @@ export const getPromotionRewardSummary = (
   )
   const tiers = rechargeTiers.tiers
   const currency = String(config?.currency || currencyCode || '').toUpperCase()
-  const totalRounds =
-    readNumber(extra, ['signCycle', 'maxRound', 'totalRound']) ??
-    (Number(activity?.joinTimes) > 0 ? Number(activity?.joinTimes) : tiers.length)
+  const totalRounds = readRechargeDetailNumber(rechargeActivity, 'totalTimes', currencyCode)
+  const remainingTimes = readRechargeDetailNumber(rechargeActivity, 'remainingTimes', currencyCode)
 
   return {
     currency,
     pendingAmount: readRechargeDetailNumber(rechargeActivity, 'amount', currencyCode),
     tiers,
-    currentRound: readNumber(extra, ['currentRound', 'currentTimes']) ?? 0,
+    currentRound: totalRounds - remainingTimes,
     totalRounds,
     unclaimedCount: readRechargeDetailNumber(rechargeActivity, 'remainingTimes', currencyCode),
     depositedAmount: readRechargeDetailNumber(rechargeActivity, 'inAmount', currencyCode),
