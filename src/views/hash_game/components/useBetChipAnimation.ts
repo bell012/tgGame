@@ -1,4 +1,4 @@
-import { computed, ref, watch, type Ref } from 'vue'
+import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
 import chipSoundUrl from '@/static/mp3/hash/chouma.mp3?url'
 import type { HashGameBetChip } from '../useHashGameBetting'
 import type { ChipOrigin } from './chipMotion'
@@ -18,6 +18,7 @@ export function useBetChipAnimation(options: {
   betGrid: Ref<HTMLElement | null>
   soundEnabled: Readonly<Ref<boolean>>
   slotSize: number
+  onFlightFinished: (id: number, finished?: boolean) => void
 }) {
   const maxVisibleChips = 6
   const chipStackStep = (8 / 60) * options.slotSize
@@ -55,10 +56,11 @@ export function useBetChipAnimation(options: {
     const source =
       track?.querySelector(`[data-chip-value="${chip.amount}"]`) ??
       track?.querySelector('[data-chip-value][aria-pressed="true"]')
-    if (!stack || !source) return
+    if (!stack || !source) return false
     const stackRect = stack.getBoundingClientRect()
     const sourceRect = source.getBoundingClientRect()
-    if (!stackRect.width || !stackRect.height || !sourceRect.width || !sourceRect.height) return
+    if (!stackRect.width || !stackRect.height || !sourceRect.width || !sourceRect.height)
+      return false
     chipFlights.value.push({
       id: chip.id,
       origin: {
@@ -73,6 +75,7 @@ export function useBetChipAnimation(options: {
         stackRect.top + stackRect.height / 2 - Math.min(layer, maxVisibleChips - 1) * chipStackStep,
       size: stackRect.width
     })
+    return true
   }
 
   watch(
@@ -85,7 +88,7 @@ export function useBetChipAnimation(options: {
       for (const chip of chips) {
         const layer = layers[chip.option] ?? 0
         if (chip.id > latestChipId) {
-          animateChip(chip, layer)
+          if (!animateChip(chip, layer)) options.onFlightFinished(chip.id)
           added = true
         }
         layers[chip.option] = layer + 1
@@ -100,7 +103,12 @@ export function useBetChipAnimation(options: {
 
   const finishChipFlight = (id: number) => {
     chipFlights.value = chipFlights.value.filter(flight => flight.id !== id)
+    options.onFlightFinished(id)
   }
+
+  onScopeDispose(() => {
+    for (const flight of chipFlights.value) options.onFlightFinished(flight.id, false)
+  })
 
   return { chipStackStep, landedChips, chipFlights, getChipStackOffset, finishChipFlight }
 }

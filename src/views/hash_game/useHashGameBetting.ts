@@ -14,7 +14,7 @@ type Stake = { option: BetKey; amount: number; color: ChipColor }
 export type HashGameBetChip = Stake & { id: number }
 
 type Round = Pick<HashGamePlaceBetParams, 'gameCode' | 'currency' | 'anchorBlockNum'>
-type PlacedBet = Round & { orderNo?: string; chips: HashGameBetChip[] }
+type PlacedBet = Round & { orderNo?: string; chips: HashGameBetChip[]; showChips: boolean }
 type Value<T> = Readonly<Ref<T>>
 
 const sumChips = (chips: readonly Stake[]) => chips.reduce((total, chip) => total + chip.amount, 0)
@@ -53,6 +53,13 @@ export function useHashGameBetting(options: {
   let accountVersion = 0
   let balanceNeedsRefresh = false
   let disposed = false
+  const pendingFlights = new Map<number, (finished: boolean) => void>()
+
+  const finishChipFlight = (id: number, finished = true) => {
+    const resolve = pendingFlights.get(id)
+    pendingFlights.delete(id)
+    resolve?.(finished)
+  }
 
   const round = computed<Round | null>(() => {
     const info = options.info.value
@@ -79,9 +86,14 @@ export function useHashGameBetting(options: {
     placed.value.filter(bet => roundKey(bet) === currentRoundKey.value)
   )
   const cancellableBets = computed(() => activeBets.value.filter(bet => bet.orderNo))
+  const visibleChips = computed(() => [
+    ...activeBets.value.filter(bet => bet.showChips).flatMap(bet => bet.chips),
+    ...draft.value
+  ])
   const betTotals = computed(() => {
     const totals: Partial<Record<BetKey, number>> = {}
-    for (const { option, amount } of draft.value) totals[option] = (totals[option] ?? 0) + amount
+    for (const { option, amount } of visibleChips.value)
+      totals[option] = (totals[option] ?? 0) + amount
     return totals
   })
   const canConfirm = computed(() => !busy.value && marketOpen.value && draft.value.length > 0)
@@ -94,6 +106,16 @@ export function useHashGameBetting(options: {
       (draft.value.length > 0 || (marketOpen.value && cancellableBets.value.length > 0))
   )
 
+  watch(
+    draft,
+    chips => {
+      const ids = new Set(chips.map(chip => chip.id))
+      for (const id of pendingFlights.keys()) {
+        if (!ids.has(id)) finishChipFlight(id, false)
+      }
+    },
+    { flush: 'sync' }
+  )
   watch(
     [currentRoundKey, options.quickBet],
     () => {
@@ -127,6 +149,7 @@ export function useHashGameBetting(options: {
   )
   onScopeDispose(() => {
     disposed = true
+    for (const id of pendingFlights.keys()) finishChipFlight(id, false)
   })
 
   const requireAccount = () => {
@@ -190,7 +213,7 @@ export function useHashGameBetting(options: {
     draft.value = draft.value.filter(chip => !ids.has(chip.id))
   }
 
-  const submitDraft = async () => {
+  const submitDraft = async (flights?: Promise<boolean>[]) => {
     const activeRound = round.value
     if (!activeRound || !canConfirm.value || !requireAccount()) return
     const account = accountVersion
@@ -205,6 +228,8 @@ export function useHashGameBetting(options: {
     }
     busy.value = true
     try {
+      if (flights && (!(await Promise.all(flights)).every(Boolean) || !options.quickBet.value))
+        return
       if (balanceNeedsRefresh && !(await syncBalance(account))) {
         options.notify('common.requestError')
         return
@@ -242,7 +267,10 @@ export function useHashGameBetting(options: {
               ? result.orderNo
               : undefined
           balanceNeedsRefresh = true
-          placed.value = [...placed.value, { ...activeRound, orderNo, chips: entries }]
+          placed.value = [
+            ...placed.value,
+            { ...activeRound, orderNo, chips: entries, showChips: quick }
+          ]
           removeDraftChips(entries)
           if (!notified) {
             notified = true
@@ -297,8 +325,12 @@ export function useHashGameBetting(options: {
       !hasBalance(sumChips(next))
     )
       return
-    draft.value = [...draft.value, ...stakes.map(stake => ({ ...stake, id: ++nextChipId }))]
-    if (options.quickBet.value) await submitDraft()
+    const chips = stakes.map(stake => ({ ...stake, id: ++nextChipId }))
+    const flights = options.quickBet.value
+      ? chips.map(chip => new Promise<boolean>(resolve => pendingFlights.set(chip.id, resolve)))
+      : undefined
+    draft.value = [...draft.value, ...chips]
+    if (flights) await submitDraft(flights)
   }
 
   const repeatBets = () => {
@@ -354,7 +386,8 @@ export function useHashGameBetting(options: {
   }
 
   return {
-    chips: draft,
+    chips: visibleChips,
+    finishChipFlight,
     betTotals,
     busy,
     canCancel,
