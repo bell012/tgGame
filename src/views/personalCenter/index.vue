@@ -1,15 +1,6 @@
 <template>
   <div class="personal-center-mobile-page w-full bg-bg-1">
     <div class="sticky top-0 z-10 bg-bg-1">
-      <div class="personal-center-mobile-header flex items-center h-[49px] px-3.5">
-        <button
-          @click="handleBack"
-          class="w-[33px] h-[33px] bg-opacity-5 rounded-lg flex items-center justify-center"
-        >
-          <ArrowLeftIcon class="w-4 h-4 text-text-1" />
-        </button>
-      </div>
-
       <!-- 用户信息区域 -->
       <div class="px-3.5 pt-3.5">
         <div class="mb-3.5 flex items-center cursor-pointer" @click="goToMyProfile">
@@ -333,7 +324,6 @@ import vipIcon from '@/static/img/personalCenter/vip.png'
 import vipLeft from '@/static/img/personalCenter/vip_left.png'
 import vipRight from '@/static/img/personalCenter/vip_right.png'
 import referralIcon from '@/static/img/personalCenter/yaoqing.png'
-import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 import ArrowRightIcon from '@/static/svg/arrow_right.svg?component'
 import CopyIcon from '@/static/svg/copy.svg?component'
 import DepositIocn from '@/static/svg/personalCenter/icon1.svg?component'
@@ -363,9 +353,7 @@ import ReferralPopup from '@/views/personalCenter/components/ReferralPopup.vue'
 import { storeToRefs } from 'pinia'
 import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 
-const router = useRouter()
 const { t } = useI18n()
 const localeStore = useLocaleStore()
 const notificationIndicatorStore = useNotificationIndicatorStore()
@@ -527,11 +515,6 @@ const currentLanguage = computed(() => {
 })
 
 const languageOptions = computed<LocaleOption[]>(() => getLocaleOptions())
-
-// 返回
-const handleBack = () => {
-  router.back()
-}
 
 // 快捷操作
 const quickActions = computed(() => [

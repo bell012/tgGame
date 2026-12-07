@@ -25,6 +25,7 @@
       class="w-full flex-1 min-h-0 relative"
       :class="[
         contentClass,
+        { 'bottom-tab-content': useDocumentScroll },
         useDocumentScroll ? 'overflow-visible' : 'overflow-y-auto overscroll-contain'
       ]"
     >
