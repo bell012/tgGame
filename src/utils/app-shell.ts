@@ -1,3 +1,4 @@
+// 历史类名继续沿用，Android 和 iOS 套壳共用现有安全区样式。
 const ANDROID_APP_SHELL_CLASS = 'android-app-shell'
 const ANDROID_APP_SHELL_TOP_OFFSET = '40px'
 const ANDROID_APP_SHELL_AUTH_TOP_OFFSET = '8px'
@@ -6,7 +7,7 @@ const APP_SHELL_STORAGE_KEY = 'tg.androidAppShell'
 const APP_SHELL_SESSION_KEY = 'tg.androidAppShell.session'
 const APP_SHELL_COOKIE_KEY = 'tg_android_app_shell'
 const APP_SHELL_QUERY_KEYS = ['app_shell', 'appShell', 'tg_app_shell']
-const APP_SHELL_QUERY_VALUES = new Set(['1', 'true', 'android', 'apk', 'webview'])
+const APP_SHELL_QUERY_VALUES = new Set(['1', 'true', 'android', 'ios', 'apk', 'webview'])
 const APP_SHELL_QUERY_DISABLED_VALUES = new Set(['0', 'false', 'off', 'browser'])
 const APP_SHELL_USER_AGENT_PATTERN = /TGGameApp|TG\.GAME App|TG_APP_SHELL|AndroidAppShell/i
 
@@ -31,6 +32,14 @@ function isAndroidWebViewUserAgent(userAgent: string) {
     /;\s*wv\)/i.test(userAgent) ||
     /\bwv\b/i.test(userAgent) ||
     /Version\/[\d.]+.*Chrome\/[\d.]+.*Mobile Safari/i.test(userAgent)
+  )
+}
+
+function isIosWebViewUserAgent(userAgent: string) {
+  return (
+    /iPhone|iPad|iPod/i.test(userAgent) &&
+    /AppleWebKit/i.test(userAgent) &&
+    !/Safari/i.test(userAgent)
   )
 }
 
@@ -201,11 +210,13 @@ function resolveAppShellMatchState() {
   const customUaMatched =
     isAndroidUserAgent(userAgent) && APP_SHELL_USER_AGENT_PATTERN.test(userAgent)
   const androidWebViewUaMatched = isAndroidWebViewUserAgent(userAgent)
+  const iosWebViewUaMatched = isIosWebViewUserAgent(userAgent)
   const sessionStoredMatched = hasSessionAppShellFlag()
   const persistentStoredMatched = hasPersistentAppShellFlag()
   const storedMatched = sessionStoredMatched || persistentStoredMatched
   const persistentStoredMatchedInShellLikeEnv =
-    persistentStoredMatched && (nativeSignalMatched || customUaMatched || androidWebViewUaMatched)
+    persistentStoredMatched &&
+    (nativeSignalMatched || customUaMatched || androidWebViewUaMatched || iosWebViewUaMatched)
   const shellMatched =
     !disabledByQuery &&
     (queryMatched ||
@@ -239,14 +250,10 @@ export function isAppShell() {
   const state = resolveAppShellMatchState()
   if (state.disabledByQuery) return false
 
-  const isIosWebView =
-    /iPhone|iPad|iPod/i.test(state.userAgent) &&
-    /AppleWebKit/i.test(state.userAgent) &&
-    !/Safari/i.test(state.userAgent)
-  return state.shellMatched || isIosWebView
+  return state.shellMatched || isIosWebViewUserAgent(state.userAgent)
 }
 
-export function initAndroidAppShellSafeArea() {
+export function initAppShellSafeArea() {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') {
     return
   }
