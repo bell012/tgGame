@@ -183,8 +183,11 @@ const loadCheckInData = async () => {
       channelId: currentChannelId.value,
       currencyCode: activeCurrencyCode.value,
       languageCode: locale.value,
+      currentVipLevel: userInfo.value?.vipId,
       isLoggedIn: true,
-      requireAutoPopup: props.autoPopupOnly,
+      // 自动弹窗的活动集合已由 useCheckInAutoPopup 确定并保存到 openedActivityIds。
+      // 这里不能再次按高频规则筛选，否则刚写入的 shownVisits 会把活动排除。
+      requireAutoPopup: false,
       excludeTodaySigned: props.autoPopupOnly
     })
     const nextQueue = props.autoPopupOnly ? filterOpenedCheckInActivities(loadedQueue) : loadedQueue
@@ -236,7 +239,8 @@ const validateCurrentCheckInRequirements = async () => {
 
   const refreshedCheckInData = await loadCheckInActivityData(currentCheckInData.activity, {
     currencyCode: activeCurrencyCode.value,
-    languageCode: locale.value
+    languageCode: locale.value,
+    currentVipLevel: userInfo.value?.vipId
   })
 
   if (!refreshedCheckInData) {
@@ -302,7 +306,8 @@ const handleAction = async () => {
     const refreshedCheckInData = currentCheckInData
       ? await loadCheckInActivityData(currentCheckInData.activity, {
           currencyCode: activeCurrencyCode.value,
-          languageCode: locale.value
+          languageCode: locale.value,
+          currentVipLevel: userInfo.value?.vipId
         })
       : null
 

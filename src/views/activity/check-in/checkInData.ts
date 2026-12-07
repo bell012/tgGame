@@ -8,6 +8,7 @@ export interface LoadActiveCheckInOptions {
   channelId?: string
   currencyCode?: string
   languageCode?: string
+  currentVipLevel?: number
   requireAutoPopup?: boolean
   excludeTodaySigned?: boolean
   isLoggedIn?: boolean
@@ -154,7 +155,8 @@ export const loadCheckInActivityData = async (
     status,
     viewData: createCheckInViewData(activity, status, {
       currencyCode: options.currencyCode,
-      languageCode: options.languageCode
+      languageCode: options.languageCode,
+      currentVipLevel: options.currentVipLevel
     })
   }
 }

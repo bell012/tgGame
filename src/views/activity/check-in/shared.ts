@@ -775,6 +775,7 @@ export const createCheckInViewData = (
   options?: {
     currencyCode?: string
     languageCode?: string
+    currentVipLevel?: number
   }
 ): CheckInViewData => {
   if (!activity || !status) {
@@ -785,7 +786,40 @@ export const createCheckInViewData = (
   const resolvedConfig = resolvedCurrencyContext.config
   const activityDesc = resolveCheckInActivityDesc(activity, options?.languageCode)
   const promoDateMeta = resolvePromoDateMeta(activity, status)
-  const signConfigs = resolvedConfig?.sign ?? []
+  const allSignConfigs = resolvedConfig?.sign ?? []
+  const currentVipLevel = toNumber(options?.currentVipLevel)
+  const signConfigsWithExplicitVip = allSignConfigs.filter(item => {
+    if (currentVipLevel === null) return false
+    const record = item as CheckInActivitySignConfigItem & Record<string, unknown>
+    const configuredLevels = [record.vipLevel, record.vipId, record.level, record.levels]
+      .flatMap(value => (Array.isArray(value) ? value : value == null ? [] : [value]))
+      .map(value => toNumber(value))
+      .filter((value): value is number => value !== null)
+    if (configuredLevels.length > 0) return configuredLevels.includes(currentVipLevel)
+    const activityLevels = (activity.vipLevel ?? [])
+      .map(level => toNumber(level))
+      .filter((value): value is number => value !== null)
+    return activityLevels.length === 0 || activityLevels.includes(currentVipLevel)
+  })
+  const hasExplicitVip = allSignConfigs.some(item => {
+    const record = item as CheckInActivitySignConfigItem & Record<string, unknown>
+    return [record.vipLevel, record.vipId, record.level, record.levels].some(value => value != null)
+  })
+  const signConfigs = hasExplicitVip
+    ? signConfigsWithExplicitVip
+    : (() => {
+        const configuredLevels = (activity.vipLevel ?? [])
+          .map(level => toNumber(level))
+          .filter((value): value is number => value !== null)
+        const daysPerGroup = new Set(allSignConfigs.map(item => toNumber(item.day))).size
+        const groupCount = daysPerGroup > 0 ? Math.ceil(allSignConfigs.length / daysPerGroup) : 1
+        const levelsPerGroup = groupCount > 0 ? Math.ceil(configuredLevels.length / groupCount) : 0
+        const matchedLevelIndex = configuredLevels.findIndex(level => level === currentVipLevel)
+        const groupIndex =
+          levelsPerGroup > 0 && matchedLevelIndex >= 0 ? matchedLevelIndex / levelsPerGroup : 0
+        const start = Math.max(0, Math.floor(groupIndex)) * daysPerGroup
+        return allSignConfigs.slice(start, start + daysPerGroup)
+      })()
   const historySign = status.historySign ?? []
   // mbSign.historySign[].signDays 与签到配置 sign[].day 一一对应；
   // 只要某一天出现在 historySign 里，就把对应奖励卡标记为已领取。

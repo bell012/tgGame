@@ -246,6 +246,12 @@ interface PopupButton {
   to?: string
 }
 
+/** 将接口可能返回的数字字符串统一转换为可计算的有限数字。 */
+const toFiniteNumber = (value: unknown, fallback = 0) => {
+  const number = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(number) ? number : fallback
+}
+
 /** 金币图相对布局 coinTop 上移，和原先模板里的 -10 一致。 */
 const COIN_VISUAL_OFFSET = 10
 
@@ -377,14 +383,18 @@ const amountText = computed(() => {
 
 const conditions = computed<RedPacketCondition[]>(() => {
   const schedule = currentSchedule.value
-  const entries: [ConditionKey, number | undefined, number | undefined][] = [
+  const entries: [ConditionKey, unknown, unknown][] = [
     ['recharge', schedule.rechargeGather, schedule.rechargeCond],
     ['loss', schedule.lossGather, schedule.lossCond],
     ['bet', schedule.betGather, schedule.betCond]
   ]
   return entries
     .filter(([, , cond]) => cond !== undefined && cond !== null)
-    .map(([key, gather, cond]) => ({ key, gather: Number(gather ?? 0), cond: Number(cond) }))
+    .map(([key, gather, cond]) => ({
+      key,
+      gather: Math.max(0, toFiniteNumber(gather)),
+      cond: Math.max(0, toFiniteNumber(cond))
+    }))
 })
 
 const isSingleCondition = computed(() => conditions.value.length === 1)
@@ -405,7 +415,8 @@ const activeCondition = computed<RedPacketCondition | undefined>(() => {
 const progressPercent = computed(() => {
   const condition = activeCondition.value
   if (!condition || condition.cond <= 0) return 0
-  return Math.min(100, Math.max(0, (condition.gather / condition.cond) * 100))
+  const percent = (condition.gather / condition.cond) * 100
+  return Math.min(100, Math.max(0, percent))
 })
 
 const expiredTime = computed(() => currentSchedule.value.expiredTime ?? props.item.expiredTime)

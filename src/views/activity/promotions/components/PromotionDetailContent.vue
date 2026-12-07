@@ -117,6 +117,7 @@ import { useI18n } from 'vue-i18n'
 import type { Component } from 'vue'
 import type { ActivityListItem } from '@/api/interface/activity'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
+import { useUserStore } from '@/stores/user'
 import CheckInIcon from '@/static/svg/promotions/check-in.svg?component'
 import ElectronicIcon from '@/static/svg/promotions/electronic.svg?component'
 import TopUpIcon from '@/static/svg/promotions/top-up.svg?component'
@@ -172,6 +173,7 @@ const REWARD_MATRIX_ROWS = [
 const { t, tm, locale } = useI18n()
 const readMessage: (key: string) => unknown = tm
 const { currentCurrencyCode } = useDisplayCurrency()
+const userStore = useUserStore()
 const isDesktop = computed(() => props.variant === 'desktop')
 const channelTerminal = computed(() => (isDesktop.value ? 'pc' : 'h5'))
 
@@ -188,7 +190,11 @@ const isRewardMatrix = computed(() => isCheckInMatrix.value || detailKind.value 
 const rewardMatrixRows = computed(() => {
   void locale.value
   return isCheckInMatrix.value
-    ? getCheckInRewardMatrixRows(props.activity, currentCurrencyCode.value)
+    ? getCheckInRewardMatrixRows(
+        props.activity,
+        currentCurrencyCode.value,
+        Number(userStore.userInfo?.vipId)
+      )
     : REWARD_MATRIX_ROWS
 })
 const matrixColumns = computed(() => {

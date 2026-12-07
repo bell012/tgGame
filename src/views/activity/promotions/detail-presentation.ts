@@ -189,20 +189,28 @@ const formatRewardAmount = (value?: number) => {
   return Number.isFinite(amount) ? String(amount) : '-'
 }
 
-const isVipBandSelected = (vipLevel: number[] | undefined, min: number, max: number) => {
-  const selected = new Set((vipLevel ?? []).map(level => Number(level)))
-  for (let level = min; level <= max; level += 1) {
-    if (selected.has(level)) {
-      return true
-    }
-  }
-  return false
+const isVipBandSelected = (
+  configuredVipLevels: number[] | undefined,
+  currentVipLevel: number | undefined,
+  min: number,
+  max: number
+) => {
+  const level = Number(currentVipLevel)
+  if (!Number.isFinite(level)) return false
+
+  // VIP0 is included in the first configured band used by the activity UI.
+  const normalizedLevel = level === 0 ? 1 : level
+  if (normalizedLevel < min || normalizedLevel > max) return false
+
+  const configured = new Set((configuredVipLevels ?? []).map(item => Number(item)))
+  return configured.size === 0 || configured.has(level) || (level === 0 && configured.has(1))
 }
 
 /** 签到表：当前币种 config.sign，未选中的 VIP 档显示 - */
 export const getCheckInRewardMatrixRows = (
   activity: ActivityListItem | null | undefined,
-  currencyCode?: string
+  currencyCode?: string,
+  currentVipLevel?: number
 ) => {
   const sign = resolvePromotionActivityConfig(activity ?? undefined, currencyCode)?.sign
   if (!Array.isArray(sign)) {
@@ -217,7 +225,7 @@ export const getCheckInRewardMatrixRows = (
       return [
         String(item.day ?? ''),
         ...CHECK_IN_VIP_BANDS.map(([min, max]) =>
-          isVipBandSelected(activity?.vipLevel, min, max) ? amount : '-'
+          isVipBandSelected(activity?.vipLevel, currentVipLevel, min, max) ? amount : '-'
         )
       ]
     })

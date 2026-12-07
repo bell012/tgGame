@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { loadActiveCheckInDataList } from './checkInData'
 import {
+  CHECK_IN_POP_WAY,
   markCheckInAutoPopupShown,
   setOpenedCheckInActivityIds,
   shouldShowCheckInAutoPopup
@@ -125,6 +126,7 @@ export const useCheckInAutoPopup = () => {
         channelId: activeChannelId.value,
         currencyCode: activeCurrency.value,
         languageCode: locale.value,
+        currentVipLevel: userInfo.value?.vipId,
         isLoggedIn: true,
         requireAutoPopup: true,
         excludeTodaySigned: true
@@ -137,7 +139,8 @@ export const useCheckInAutoPopup = () => {
       const eligibleQueue = checkInDataQueue.filter(item =>
         localeChangedWhileOpen
           ? openedIds.value.includes(Number(item.activity.rowId))
-          : shouldShowCheckInAutoPopup(item.activity, context)
+          : Number(item.activity.loginAfterPopWay) === CHECK_IN_POP_WAY.EACH_HOME_VISIT ||
+            shouldShowCheckInAutoPopup(item.activity, context)
       )
 
       if (eligibleQueue.length === 0) {
