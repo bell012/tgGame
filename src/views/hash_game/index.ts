@@ -18,7 +18,9 @@ import { navigateTo } from '@/utils/router'
 import { globalShowToast } from '@/utils/toast'
 import { getDeviceTraceId } from '@/utils/deviceId'
 import {
+  HASH_GAME_BACKGROUND_MUSIC_STORAGE_KEY,
   HASH_GAME_QUICK_BET_STORAGE_KEY,
+  HASH_GAME_SOUND_EFFECTS_STORAGE_KEY,
   HASH_GAME_SELECTED_GAME_STORAGE_KEY,
   hashGameChipsStorageKey,
   syncHashGamePreferencesOwner
@@ -546,8 +548,22 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   )
   const quickBetPopupOpen = ref(false)
   // 背景音乐和游戏音效默认关闭，由 H5 与 PC 共用开关状态。
-  const backgroundMusicEnabled = ref(false)
-  const musicEnabled = ref(false)
+  const readAudioPreference = (key: string) => {
+    try {
+      return window.localStorage.getItem(key) === 'true'
+    } catch {
+      return false
+    }
+  }
+  const saveAudioPreference = (key: string, enabled: boolean) => {
+    try {
+      window.localStorage.setItem(key, String(enabled))
+    } catch (error) {
+      console.error(error)
+    }
+  }
+  const backgroundMusicEnabled = ref(readAudioPreference(HASH_GAME_BACKGROUND_MUSIC_STORAGE_KEY))
+  const musicEnabled = ref(readAudioPreference(HASH_GAME_SOUND_EFFECTS_STORAGE_KEY))
   let backgroundAudio: HTMLAudioElement | undefined
   const chipEditorItems = ref<ChipDraft[]>([])
   const customChipItems = ref<CustomChipDraft[]>([])
@@ -881,27 +897,57 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     quickBetPopupOpen.value = false
   }
 
-  /** 切换背景音乐开关状态。 */
-  const toggleBackgroundMusic = () => {
-    const enabled = !backgroundMusicEnabled.value
-    backgroundMusicEnabled.value = enabled
-    if (typeof Audio === 'undefined') return
+  const removeBackgroundAudioRetry = () => {
+    document.removeEventListener('pointerdown', retryBackgroundAudio, true)
+    document.removeEventListener('keydown', retryBackgroundAudio, true)
+  }
+
+  const playBackgroundAudio = () => {
+    if (!backgroundMusicEnabled.value || typeof Audio === 'undefined') return
     if (!backgroundAudio) {
       backgroundAudio = new Audio(backgroundMusicUrl)
       backgroundAudio.loop = true
       backgroundAudio.volume = 0.35
     }
+    void backgroundAudio
+      .play()
+      .then(() => {
+        if (backgroundMusicEnabled.value && !backgroundAudio?.paused) removeBackgroundAudioRetry()
+      })
+      .catch(() => {})
+  }
+
+  function retryBackgroundAudio() {
+    playBackgroundAudio()
+  }
+
+  const startBackgroundAudio = () => {
+    // Browsers may block autoplay after a refresh until the next user gesture.
+    document.addEventListener('pointerdown', retryBackgroundAudio, true)
+    document.addEventListener('keydown', retryBackgroundAudio, true)
+    playBackgroundAudio()
+  }
+
+  onMounted(() => {
+    if (backgroundMusicEnabled.value) startBackgroundAudio()
+  })
+
+  const toggleBackgroundMusic = () => {
+    const enabled = !backgroundMusicEnabled.value
+    backgroundMusicEnabled.value = enabled
+    saveAudioPreference(HASH_GAME_BACKGROUND_MUSIC_STORAGE_KEY, enabled)
     if (enabled) {
-      void backgroundAudio.play().catch(() => {})
+      startBackgroundAudio()
     } else {
-      backgroundAudio.pause()
-      backgroundAudio.currentTime = 0
+      removeBackgroundAudioRetry()
+      backgroundAudio?.pause()
+      if (backgroundAudio) backgroundAudio.currentTime = 0
     }
   }
 
-  /** 切换游戏音乐开关状态。 */
   const toggleMusic = () => {
     musicEnabled.value = !musicEnabled.value
+    saveAudioPreference(HASH_GAME_SOUND_EFFECTS_STORAGE_KEY, musicEnabled.value)
   }
 
   onBeforeUnmount(() => {
@@ -910,6 +956,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     recentBetsRequestId++
     if (countdownInterval) clearInterval(countdownInterval)
     if (clockFrame) cancelAnimationFrame(clockFrame)
+    removeBackgroundAudioRetry()
     backgroundAudio?.pause()
     if (backgroundAudio) backgroundAudio.currentTime = 0
   })
