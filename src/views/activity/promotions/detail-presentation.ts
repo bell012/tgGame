@@ -144,6 +144,7 @@ export interface PromotionRewardSummary {
   currency: string
   pendingAmount: number
   tiers: PromotionRewardTier[]
+  /** 单笔充值目前场次：总场次减去 get 为 true 的个数 */
   currentRound: number
   /** 目前场次总次数，取 /ac/rechargeActivity 的 totalTimes */
   totalRounds: number
@@ -840,6 +841,26 @@ const hasTrueGetValue = (value: unknown, seen = new Set<unknown>()): boolean => 
   return Object.values(record).some(item => hasTrueGetValue(item, seen))
 }
 
+/** 已领取数量：/ac/rechargeActivity 里 get 为 true 的个数 */
+const countTrueGetValues = (value: unknown, seen = new Set<unknown>()): number => {
+  if (!value || typeof value !== 'object') {
+    return 0
+  }
+  if (seen.has(value)) {
+    return 0
+  }
+  seen.add(value)
+  if (Array.isArray(value)) {
+    return value.reduce<number>((total, item) => total + countTrueGetValues(item, seen), 0)
+  }
+  const record = value as Record<string, unknown>
+  const current = record.get === true ? 1 : 0
+  return Object.values(record).reduce<number>(
+    (total, item) => total + countTrueGetValues(item, seen),
+    current
+  )
+}
+
 /** 充值活动条件：0 首充，1 累计充值，2 单笔充值。对不上时按单笔充值展示。 */
 export const resolveRechargeDetailKind = (
   activity?: ActivityListItem | null,
@@ -875,13 +896,13 @@ export const getPromotionRewardSummary = (
   const tiers = rechargeTiers.tiers
   const currency = String(config?.currency || currencyCode || '').toUpperCase()
   const totalRounds = readRechargeDetailNumber(rechargeActivity, 'totalTimes', currencyCode)
-  const remainingTimes = readRechargeDetailNumber(rechargeActivity, 'remainingTimes', currencyCode)
+  const claimedCount = countTrueGetValues(unwrapApiResult(rechargeActivity))
 
   return {
     currency,
     pendingAmount: readRechargeDetailNumber(rechargeActivity, 'amount', currencyCode),
     tiers,
-    currentRound: totalRounds - remainingTimes,
+    currentRound: claimedCount || 0,
     totalRounds,
     unclaimedCount: readRechargeDetailNumber(rechargeActivity, 'remainingTimes', currencyCode),
     depositedAmount: readRechargeDetailNumber(rechargeActivity, 'inAmount', currencyCode),
