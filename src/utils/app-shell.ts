@@ -1,10 +1,12 @@
 // 历史类名继续沿用，Android 和 iOS 套壳共用现有安全区样式。
 const ANDROID_APP_SHELL_CLASS = 'android-app-shell'
 const ANDROID_APP_SHELL_TOP_OFFSET = '40px'
+const IOS_APP_SHELL_TOP_OFFSET = '50px'
 const ANDROID_APP_SHELL_AUTH_TOP_OFFSET = '8px'
 const ANDROID_APP_SHELL_BOTTOM_OFFSET = '12px'
 const APP_SHELL_STORAGE_KEY = 'tg.androidAppShell'
 const APP_SHELL_SESSION_KEY = 'tg.androidAppShell.session'
+const APP_SHELL_PLATFORM_KEY = 'tg.appShell.platform'
 const APP_SHELL_COOKIE_KEY = 'tg_android_app_shell'
 const APP_SHELL_QUERY_KEYS = ['app_shell', 'appShell', 'tg_app_shell']
 const APP_SHELL_QUERY_VALUES = new Set(['1', 'true', 'android', 'ios', 'apk', 'webview'])
@@ -132,12 +134,14 @@ function persistAppShellFlag() {
 function clearAppShellFlag() {
   try {
     sessionStorage.removeItem(APP_SHELL_SESSION_KEY)
+    sessionStorage.removeItem(APP_SHELL_PLATFORM_KEY)
   } catch {
     // Storage can be unavailable in some embedded WebViews.
   }
 
   try {
     localStorage.removeItem(APP_SHELL_STORAGE_KEY)
+    localStorage.removeItem(APP_SHELL_PLATFORM_KEY)
   } catch {
     // Storage can be unavailable in some embedded WebViews.
   }
@@ -175,10 +179,10 @@ function getAppShellSafeAreaTargets() {
   return targets
 }
 
-function applyAppShellSafeArea() {
+function applyAppShellSafeArea(topOffset: string) {
   getAppShellSafeAreaTargets().forEach(target => {
     target.classList.add(ANDROID_APP_SHELL_CLASS)
-    target.style.setProperty('--app-shell-top-safe-offset', ANDROID_APP_SHELL_TOP_OFFSET)
+    target.style.setProperty('--app-shell-top-safe-offset', topOffset)
     target.style.setProperty('--app-shell-auth-top-safe-offset', ANDROID_APP_SHELL_AUTH_TOP_OFFSET)
     target.style.setProperty('--app-shell-bottom-safe-offset', ANDROID_APP_SHELL_BOTTOM_OFFSET)
   })
@@ -193,12 +197,41 @@ function removeAppShellSafeArea() {
   })
 }
 
-function scheduleAppShellSafeAreaReapply() {
+function scheduleAppShellSafeAreaReapply(topOffset: string) {
+  const apply = () => applyAppShellSafeArea(topOffset)
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyAppShellSafeArea, { once: true })
+    document.addEventListener('DOMContentLoaded', apply, { once: true })
   }
 
-  window.setTimeout(applyAppShellSafeArea, 0)
+  window.setTimeout(apply, 0)
+}
+
+function resolveAppShellPlatform(appWindow: AppShellWindow, userAgent: string): 'ios' | 'android' {
+  if (hasAppShellQueryValue(appWindow, new Set(['ios']))) return 'ios'
+  if (hasAppShellQueryValue(appWindow, new Set(['android', 'apk']))) return 'android'
+
+  // 首次入口的参数可能在路由切换后消失，保留平台以便刷新后继续使用正确的偏移。
+  try {
+    const storedPlatform =
+      sessionStorage.getItem(APP_SHELL_PLATFORM_KEY) || localStorage.getItem(APP_SHELL_PLATFORM_KEY)
+    if (storedPlatform === 'ios' || storedPlatform === 'android') return storedPlatform
+  } catch {
+    // 存储不可用时回退到设备 UA。
+  }
+  return /iPhone|iPad|iPod/i.test(userAgent) ? 'ios' : 'android'
+}
+
+function persistAppShellPlatform(platform: 'ios' | 'android') {
+  try {
+    sessionStorage.setItem(APP_SHELL_PLATFORM_KEY, platform)
+  } catch {
+    // 存储不可用时仍可通过设备 UA 判断。
+  }
+  try {
+    localStorage.setItem(APP_SHELL_PLATFORM_KEY, platform)
+  } catch {
+    // 存储不可用时仍可通过设备 UA 判断。
+  }
 }
 
 function resolveAppShellMatchState() {
@@ -274,15 +307,18 @@ export function initAppShellSafeArea() {
     return
   }
 
+  const platform = resolveAppShellPlatform(state.appWindow, state.userAgent)
+  const topOffset = platform === 'ios' ? IOS_APP_SHELL_TOP_OFFSET : ANDROID_APP_SHELL_TOP_OFFSET
   persistAppShellFlag()
+  persistAppShellPlatform(platform)
 
-  applyAppShellSafeArea()
-  scheduleAppShellSafeAreaReapply()
+  applyAppShellSafeArea(topOffset)
+  scheduleAppShellSafeAreaReapply(topOffset)
 
   window.setTimeout(() => {
     if (hasNativeAppShellSignal(state.appWindow)) {
       persistAppShellFlag()
-      applyAppShellSafeArea()
+      applyAppShellSafeArea(topOffset)
     }
   }, 0)
 }
