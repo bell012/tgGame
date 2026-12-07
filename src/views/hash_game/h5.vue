@@ -269,8 +269,7 @@
                     <i
                       class="flex size-[18px] shrink-0 items-center justify-center rounded-full text-[11px] not-italic text-text-1"
                       :style="{ background: entry.color }"
-                      >{{ entry.label }}</i
-                    >{{ entry.count }}
+                      >{{ entry.label }}</i>{{ entry.count }}
                   </span>
                 </div>
                 <span class="ml-auto min-w-0 whitespace-nowrap text-[11px] text-secondary-8">{{
@@ -403,7 +402,11 @@
         <div class="relative mt-[12px] min-h-[180px] flex-[1_0_180px]">
           <!-- 当前游戏的聊天消息列表。 -->
           <div v-if="chatVisible" class="absolute inset-0">
-            <HashGameChat :messages="chatMessages" :scroll-request="chatScrollRequest" />
+            <HashGameChat
+              :key="selectedHashGameCode"
+              :messages="chatMessages"
+              :scroll-request="chatScrollRequest"
+            />
           </div>
           <!-- 游戏页的音乐和音效开关，不属于聊天室数据组件。 -->
           <div class="absolute right-0 top-[6px] flex gap-[8px]">

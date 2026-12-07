@@ -27,6 +27,7 @@
       :scroll-to-bottom="scrollToBottom"
       :scrolled-from-top="scrolledFromTop"
       :at-bottom="atBottom"
+      :unread-count="unreadCount"
     />
   </section>
 </template>
@@ -42,12 +43,14 @@ defineSlots<{
     scrollToBottom: () => void
     scrolledFromTop: boolean
     atBottom: boolean
+    unreadCount: number
   }): unknown
 }>()
 
 const messageList = ref<HTMLElement | null>(null)
 const atBottom = ref(true)
 const scrolledFromTop = ref(false)
+const unreadCount = ref(0)
 let followFrame = 0
 let initialized = false
 
@@ -62,6 +65,7 @@ function scrollToBottom() {
   stopFollowing()
   if (messageList.value) messageList.value.scrollTop = messageList.value.scrollHeight
   atBottom.value = true
+  unreadCount.value = 0
   updateScrollPosition()
 }
 
@@ -96,7 +100,10 @@ function followBottom() {
 function updateScrollPosition() {
   const list = messageList.value
   if (list) {
-    if (!followFrame) atBottom.value = list.scrollHeight - list.scrollTop - list.clientHeight < 12
+    if (!followFrame) {
+      atBottom.value = list.scrollHeight - list.scrollTop - list.clientHeight < 12
+      if (atBottom.value) unreadCount.value = 0
+    }
     scrolledFromTop.value = list.scrollTop > 1
   }
 }
@@ -120,6 +127,15 @@ async function initializeScroll() {
 watch(
   () => props.messages,
   async (messages, previousMessages) => {
+    if (!messages.length) {
+      stopFollowing()
+      initialized = false
+      unreadCount.value = 0
+      atBottom.value = true
+      scrolledFromTop.value = false
+      if (messageList.value) messageList.value.scrollTop = 0
+      return
+    }
     if (!initialized && messages.length) {
       initialized = true
       await nextTick()
@@ -128,6 +144,12 @@ watch(
     }
     const newest = messages[messages.length - 1]
     const previousNewest = previousMessages?.[previousMessages.length - 1]
+    const previousIds = new Set(previousMessages?.map(message => message.id))
+    const newCount = messages.filter(
+      message =>
+        !previousIds.has(message.id) && message.source !== 'http' && message.kind !== 'NOTICE'
+    ).length
+    if (!atBottom.value && !followFrame) unreadCount.value += newCount
     // 已有消息未增加时保留阅读位置；新增消息只在原本位于底部时跟随。
     if (!previousNewest || !newest || newest.id === previousNewest.id) {
       await nextTick()

@@ -137,6 +137,7 @@
     "chatWelcome": "欢迎",
     "chatToRoom": "进入聊天室",
     "chatScrollLatest": "滚动到最新消息",
+    "chatNewMessages": "{count} 条新消息",
     "chatSendMessage": "发送消息",
     "chatEmoji": "表情",
     "chatEmojiList": "表情列表",

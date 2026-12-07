@@ -137,8 +137,7 @@
                 <i
                   class="grid size-[20px] place-items-center rounded-full text-[14px] not-italic text-white"
                   :style="{ background: entry.color }"
-                  >{{ entry.label }}</i
-                >{{ entry.count }}
+                  >{{ entry.label }}</i>{{ entry.count }}
               </span>
             </div>
             <div class="flex items-center">
@@ -394,6 +393,7 @@
         <div class="min-h-0 flex-1 overflow-y-auto text-[14px] text-text-2">
           <HashGameChat
             v-if="chatVisible"
+            :key="selectedHashGameCode"
             :messages="props.page.chatMessages.value"
             :scroll-request="chatScrollRequest"
             variant="pc"
