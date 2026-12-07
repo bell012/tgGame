@@ -188,7 +188,7 @@
       class="nav-selection"
       v-bind="lens"
       fill="black"
-      fill-opacity=".18"
+      :fill-opacity="light ? 0.09 : 0.18"
       :opacity="1 - alpha"
     />
     <use :href="`#${id}-labels`" :mask="alpha === 1 ? `url(#${id}-outside)` : undefined" />
