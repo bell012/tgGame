@@ -267,6 +267,7 @@ const claimCurrency = ref(getCurrentCurrency())
 const claiming = ref(false)
 
 const isRateReward = computed(() => props.summary.moneyType === 2)
+const isRandomReward = computed(() => props.summary.moneyType === 1)
 const isSingleDeposit = computed(() => props.kind === 'singleDeposit')
 const isCumulativeDeposit = computed(() => props.kind === 'cumulativeDeposit')
 const headCellClass = computed(() =>
@@ -285,7 +286,9 @@ const rewardColumnLabel = computed(() =>
     : t('activityPromotions.detail.rewardAmount')
 )
 const pendingAmount = computed(() => props.summary.pendingAmount)
-const pendingAmountText = computed(() => formatBalance(pendingAmount.value))
+const pendingAmountText = computed(() =>
+  isRandomReward.value ? '***' : formatBalance(pendingAmount.value)
+)
 const depositedAmountText = computed(() => formatBalance(props.summary.depositedAmount))
 const canClaim = computed(() => props.summary.selfClaim && pendingAmount.value > 0)
 

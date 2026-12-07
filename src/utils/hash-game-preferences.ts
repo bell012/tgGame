@@ -1,3 +1,6 @@
+export const HASH_GAME_BACKGROUND_MUSIC_STORAGE_KEY = 'hash_game_audio:background_music'
+export const HASH_GAME_SOUND_EFFECTS_STORAGE_KEY = 'hash_game_audio:sound_effects'
+
 export const HASH_GAME_PREFERENCES_STORAGE_PREFIX = 'hash_game_preferences:'
 export const HASH_GAME_QUICK_BET_STORAGE_KEY = `${HASH_GAME_PREFERENCES_STORAGE_PREFIX}quick_bet`
 export const HASH_GAME_SELECTED_GAME_STORAGE_KEY = `${HASH_GAME_PREFERENCES_STORAGE_PREFIX}selected_game`

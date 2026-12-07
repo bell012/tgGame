@@ -137,7 +137,8 @@
                 <i
                   class="grid size-[20px] place-items-center rounded-full text-[14px] not-italic text-white"
                   :style="{ background: entry.color }"
-                  >{{ entry.label }}</i>{{ entry.count }}
+                  >{{ entry.label }}</i
+                >{{ entry.count }}
               </span>
             </div>
             <div class="flex items-center">
@@ -534,6 +535,7 @@ const {
   openRecords,
   selectBet,
   betChips,
+  finishBetChipFlight,
   betTotals,
   betBusy,
   hasBetAmount,
@@ -599,6 +601,7 @@ const { chipStackStep, landedChips, chipFlights, getChipStackOffset, finishChipF
     chipTrack: chipTrackRef,
     betGrid: betGridRef,
     soundEnabled: musicEnabled,
+    onFlightFinished: finishBetChipFlight,
     slotSize: 36
   })
 const betDetailPopupOpen = ref(false)
