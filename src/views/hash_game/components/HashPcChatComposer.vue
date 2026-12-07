@@ -3,14 +3,9 @@
     <div class="flex items-end gap-[10px]">
       <div
         class="relative min-w-0 flex-1 rounded-[10px] bg-bg-3 px-[12px] py-[10px]"
-        :class="
-          config?.unlocked && !errorMessage ? 'min-h-[44px]' : 'min-h-[89px]'
-        "
+        :class="config?.unlocked && !errorMessage ? 'min-h-[44px]' : 'min-h-[89px]'"
       >
-        <div
-          v-if="errorMessage"
-          class="flex min-h-[69px] items-center gap-[10px]"
-        >
+        <div v-if="errorMessage" class="flex min-h-[69px] items-center gap-[10px]">
           <p class="m-0 min-w-0 flex-1 text-[13px] leading-[18px] text-text-2">
             {{ errorMessage }}
           </p>
@@ -182,11 +177,7 @@ async function send(content: string, custom: boolean) {
     auth.openLoginModal()
     return false
   }
-  if (
-    custom &&
-    (!props.config?.unlocked || content.length > props.config.lengthLimit)
-  )
-    return false
+  if (custom && (!props.config?.unlocked || content.length > props.config.lengthLimit)) return false
   const generation = roomGeneration
   busy.value = true
   try {
@@ -195,10 +186,7 @@ async function send(content: string, custom: boolean) {
       content,
       custom
     })
-    const accepted =
-      generation === roomGeneration &&
-      response.code === 'C2' &&
-      response.success
+    const accepted = generation === roomGeneration && response.code === 'C2' && response.success
     if (accepted) emit('sent')
     return accepted
   } catch {
@@ -208,8 +196,7 @@ async function send(content: string, custom: boolean) {
   }
 }
 function showConfigError() {
-  if (props.errorMessage)
-    globalShowToast({ message: props.errorMessage, type: 'fail' })
+  if (props.errorMessage) globalShowToast({ message: props.errorMessage, type: 'fail' })
 }
 async function sendDraft() {
   const content = draft.value
@@ -221,8 +208,7 @@ function onEnter(event: KeyboardEvent) {
   if (event.isComposing) event.preventDefault()
 }
 function closeOutside(event: PointerEvent) {
-  if (root.value && !event.composedPath().includes(root.value))
-    panel.value = null
+  if (root.value && !event.composedPath().includes(root.value)) panel.value = null
 }
 watch(
   () => props.gameCode,

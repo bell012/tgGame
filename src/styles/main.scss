@@ -81,6 +81,41 @@
   transform: scale(1.01);
 }
 
+/* 固定顶栏页面仅缩放内容，根节点不建立 transform 包含块，避免滚动后标题跳动。 */
+.bottom-tab-fixed-header.bottom-tab-enter-active,
+.bottom-tab-fixed-header.bottom-tab-leave-active {
+  will-change: opacity;
+}
+
+.bottom-tab-fixed-header.bottom-tab-enter-from,
+.bottom-tab-fixed-header.bottom-tab-leave-to {
+  transform: none;
+}
+
+.bottom-tab-fixed-header.bottom-tab-enter-active .bottom-tab-content,
+.bottom-tab-fixed-header.bottom-tab-leave-active .bottom-tab-content {
+  transition: transform 170ms cubic-bezier(0.11, 1, 0.26, 1);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.bottom-tab-fixed-header.bottom-tab-enter-from .bottom-tab-content {
+  transform: scale(0.985);
+}
+
+.bottom-tab-fixed-header.bottom-tab-leave-to .bottom-tab-content {
+  transform: scale(1.01);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-tab-fixed-header.bottom-tab-enter-active .bottom-tab-content,
+  .bottom-tab-fixed-header.bottom-tab-leave-active .bottom-tab-content {
+    transition: none;
+    transform: none;
+    will-change: auto;
+  }
+}
+
 // 首页底部tab栏锁住一级页面手势滑动
 html.main-tab-swipe-locked,
 html.main-tab-swipe-locked body {

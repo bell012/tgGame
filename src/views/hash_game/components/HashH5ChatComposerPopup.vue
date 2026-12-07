@@ -110,12 +110,8 @@
             class="mt-[24px] flex h-[80px] shrink-0 items-center gap-[9px] px-[12px]"
             aria-hidden="true"
           >
-            <span
-              class="h-[42px] min-w-0 flex-1 animate-pulse rounded-[10px] bg-bg-3"
-            />
-            <span
-              class="h-[42px] w-[70px] animate-pulse rounded-[10px] bg-bg-3"
-            />
+            <span class="h-[42px] min-w-0 flex-1 animate-pulse rounded-[10px] bg-bg-3" />
+            <span class="h-[42px] w-[70px] animate-pulse rounded-[10px] bg-bg-3" />
           </div>
           <div
             v-else-if="errorMessage"
@@ -327,13 +323,9 @@ async function appendEmoji(emoji: string) {
   const input = inputRef.value
 
   // 未获得过焦点时，默认追加到末尾。
-  const start = input
-    ? (input.selectionStart ?? draft.value.length)
-    : draft.value.length
+  const start = input ? (input.selectionStart ?? draft.value.length) : draft.value.length
 
-  const end = input
-    ? (input.selectionEnd ?? draft.value.length)
-    : draft.value.length
+  const end = input ? (input.selectionEnd ?? draft.value.length) : draft.value.length
 
   const text = draft.value.slice(0, start) + emoji + draft.value.slice(end)
 
@@ -373,8 +365,7 @@ function send() {
 }
 
 function showConfigError() {
-  if (props.errorMessage)
-    globalShowToast({ message: props.errorMessage, type: 'fail' })
+  if (props.errorMessage) globalShowToast({ message: props.errorMessage, type: 'fail' })
 }
 </script>
 

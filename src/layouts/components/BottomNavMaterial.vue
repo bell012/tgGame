@@ -1,5 +1,9 @@
 <template>
-  <div aria-hidden="true" class="nav-blur pointer-events-none absolute inset-0 rounded-full" />
+  <div
+    ref="material"
+    aria-hidden="true"
+    class="nav-blur pointer-events-none absolute inset-0 rounded-full"
+  />
   <svg
     aria-hidden="true"
     focusable="false"
@@ -27,6 +31,24 @@
           :stop-opacity="light ? 0.59 : 0"
         />
       </linearGradient>
+      <template v-if="!light">
+        <linearGradient :id="id + '-arc-highlight'">
+          <stop offset="0" stop-color="white" stop-opacity="0" />
+          <stop :offset="bar.rx / bar.width" stop-color="white" />
+          <stop :offset="1 - bar.rx / bar.width" stop-color="white" />
+          <stop offset="1" stop-color="white" stop-opacity="0" />
+        </linearGradient>
+        <mask
+          :id="id + '-arc-mask'"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="0"
+          :width="bar.width"
+          :height="bar.height"
+        >
+          <rect v-bind="bar" :fill="`url(#${id}-arc-highlight)`" />
+        </mask>
+      </template>
       <linearGradient :id="id + '-rim'" x2="1" y2="1">
         <stop stop-color="white" stop-opacity=".95" />
         <stop offset=".34" stop-color="darkgray" stop-opacity=".55" />
@@ -41,7 +63,7 @@
         <stop offset="1" stop-color="white" stop-opacity=".22" />
       </linearGradient>
       <filter
-        v-for="(shadow, i) in shadows"
+        v-for="([offsetX, offsetY, blur, spread, color, opacity], i) in shadows"
         :id="id + '-shadow-' + i"
         :key="i"
         x="-20%"
@@ -53,17 +75,11 @@
         <feComponentTransfer in="SourceAlpha">
           <feFuncA type="table" tableValues="1 0" />
         </feComponentTransfer>
-        <feMorphology
-          :operator="shadow[3] >= 0 ? 'dilate' : 'erode'"
-          :radius="Math.abs(shadow[3]) / 3"
-        />
-        <feGaussianBlur :stdDeviation="shadow[2] / 6" />
-        <feOffset :dx="shadow[0] / 3" :dy="shadow[1] / 3" />
+        <feMorphology :operator="spread >= 0 ? 'dilate' : 'erode'" :radius="Math.abs(spread) / 3" />
+        <feGaussianBlur :stdDeviation="blur / 6" />
+        <feOffset :dx="offsetX / 3" :dy="offsetY / 3" />
         <feComposite in2="SourceAlpha" operator="in" result="shadow" />
-        <feFlood
-          :flood-color="`rgb(${shadow[4]},${shadow[4]},${shadow[4]})`"
-          :flood-opacity="shadow[5] * (light ? 0.65 : 1)"
-        />
+        <feFlood :flood-color="color" :flood-opacity="opacity * (light ? 0.65 : 0.2)" />
         <feComposite in2="shadow" operator="in" />
       </filter>
       <g :id="id + '-scene'">
@@ -75,14 +91,15 @@
           v-bind="bar"
           fill="black"
           :filter="`url(#${id}-shadow-${i})`"
+          :mask="!light && i === 4 ? `url(#${id}-arc-mask)` : undefined"
         />
         <rect
           class="nav-border"
           v-bind="border"
           fill="none"
-          :stroke="light ? '#797777' : '#5a5858'"
-          stroke-opacity=".25"
-          :stroke-width="2.5 / 3"
+          :stroke="light ? '#797777' : '#ffffff'"
+          :stroke-opacity="light ? 0.25 : 0.04"
+          :stroke-width="borderWidth"
         />
       </g>
       <g :id="id + '-labels'">
@@ -159,7 +176,7 @@
         />
         <feComposite in="saturated" in2="specular" operator="in" result="specular-saturated" />
         <feComponentTransfer in="specular" result="specular-faded">
-          <feFuncA type="linear" :slope="0.4 * Math.min(1, progress)" />
+          <feFuncA type="linear" :slope="0.8 * Math.min(1, progress)" />
         </feComponentTransfer>
         <feBlend in="specular-saturated" in2="displaced" mode="normal" result="highlight" />
         <feBlend in="specular-faded" in2="highlight" mode="normal" />
@@ -200,7 +217,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, shallowRef, useId } from 'vue'
+import { computed, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
 import type { Component } from 'vue'
 import { useThemeStore } from '@/stores/theme'
 import { createBottomNavOptics } from './bottomNavOptics'
@@ -219,15 +236,22 @@ const id = 'bottom-nav-' + useId().replace(/:/g, '-')
 const optics = shallowRef<ReturnType<typeof createBottomNavOptics>>()
 const contentHeight = 20 + 2.5 + (12 * 85) / 72
 const bar = { x: 0, y: 0, width: 351, height: 54, rx: 27 }
-const border = {
-  x: 2.5 / 6,
-  y: 2.5 / 6,
-  width: 351 - 2.5 / 3,
-  height: 54 - 2.5 / 3,
-  rx: 27 - 2.5 / 6
-}
-const dx = Math.sin((93 * Math.PI) / 180),
-  dy = -Math.cos((93 * Math.PI) / 180)
+const material = useTemplateRef<HTMLDivElement>('material')
+const borderWidth = shallowRef(2.5 / 3)
+const border = computed(() => {
+  const inset = borderWidth.value / 2
+  return {
+    x: inset,
+    y: inset,
+    width: bar.width - 2 * inset,
+    height: bar.height - 2 * inset,
+    rx: bar.rx - inset
+  }
+})
+let borderObserver: ResizeObserver | undefined
+const gradientAngle = (129 * Math.PI) / 180
+const dx = Math.sin(gradientAngle),
+  dy = -Math.cos(gradientAngle)
 const length = Math.abs(bar.width * dx) + Math.abs(bar.height * dy)
 const gradient = {
   x1: 175.5 - (dx * length) / 2,
@@ -237,20 +261,20 @@ const gradient = {
 }
 const shadows = computed(() =>
   light.value
-    ? [
-        [2, 2, 3, 1, 255, 0.51],
-        [-3, -3, 1, -2, 168, 0.26],
-        [3, 3, 0, -3, 255, 0.5],
-        [-3, -3, 6, 1, 255, 0.45],
-        [3, 3, 6, 0, 255, 0.52]
-      ]
-    : [
-        [1, 1, 3, 1, 255, 0.1],
-        [-2, -2, 1, -2, 168, 0.1],
-        [2, 2, 0, -3, 255, 0.1],
-        [-2, -2, 6, 1, 255, 0.1],
-        [2, 2, 6, 0, 255, 0.52]
-      ]
+    ? ([
+        [2, 2, 3, 1, '#ffffff', 0.51],
+        [-3, -3, 1, -2, '#a8a8a8', 0.26],
+        [3, 3, 0, -3, '#ffffff', 0.5],
+        [-3, -3, 6, 1, '#ffffff', 0.45],
+        [3, 3, 6, 0, '#ffffff', 0.52]
+      ] as const)
+    : ([
+        [1, 1, 3, 1, '#ffffff', 0.01],
+        [-2, -2, 1, -2, '#ffffff', 0.01],
+        [2, 2, 0, -3, '#ffffff', 0.03],
+        [-2, -2, 6, 1, '#ffffff', 0.02],
+        [2, 2, 6, 0, '#919191', 0.27]
+      ] as const)
 )
 const shadowOrder = [4, 3, 2, 1, 0]
 const lens = computed(() => {
@@ -272,6 +296,16 @@ const sx = computed(() => lens.value.width / 76)
 const sy = computed(() => lens.value.height / 50)
 const alpha = computed(() => (optics.value?.map ? props.glassAlpha : 0))
 onMounted(() => {
+  if (material.value) {
+    // 与 V5 一样，把浏览器取整后的 CSS 线宽换回 SVG 坐标，静态底栏和镜片共用。
+    borderObserver = new ResizeObserver(([entry]) => {
+      if (!entry || !entry.contentRect.width) return
+      const cssBorder = parseFloat(getComputedStyle(entry.target).borderTopWidth)
+      const cssWidth = entry.contentRect.width + 2 * cssBorder
+      borderWidth.value = (cssBorder * bar.width) / cssWidth
+    })
+    borderObserver.observe(material.value)
+  }
   // SVG 对已知底栏内容做位移，WebKit 无需支持 backdrop-filter:url，也不截取业务页面。
   try {
     optics.value = createBottomNavOptics()
@@ -279,10 +313,12 @@ onMounted(() => {
     /* 不支持 Canvas 时保留完整静态导航。 */
   }
 })
+onBeforeUnmount(() => borderObserver?.disconnect())
 </script>
 
 <style scoped lang="scss">
 .nav-blur {
+  border: calc(var(--mobile-bottom-tab-unit) * 2.5 / 3) solid transparent;
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
@@ -319,6 +355,7 @@ onMounted(() => {
 }
 @media (forced-colors: active) {
   .nav-blur {
+    forced-color-adjust: none;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }

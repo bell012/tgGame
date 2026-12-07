@@ -566,10 +566,23 @@ const baseRoutes: RouteRecordRaw[] = [
       title: '聊天',
       // PC 端作为右侧聊天抽屉展示，保留进入聊天前的页面作为背景。
       desktopOverlay: true,
-      slideTransition: true, // 启用滑动动画
       mobile: {
         documentScroll: true,
         hideTopNav: true
+      }
+    }
+  },
+  {
+    path: 'chat-public/conversation/:id',
+    name: 'chat-conversation',
+    component: () => import('@/views/chat/chat-public/h5-conversation.vue'),
+    meta: {
+      title: '客服对话',
+      mobileOnly: true,
+      slideTransition: true,
+      mobile: {
+        hideTopNav: true,
+        hideBottomBar: true
       }
     }
   },
@@ -614,7 +627,6 @@ const baseRoutes: RouteRecordRaw[] = [
       description: '个人中心',
       requiresAuth: true,
       mobileOnly: true, //pc中路由不可见 H5中路由可见
-      slideTransition: true, // 启用滑动动画
       mobile: {
         documentScroll: true,
         hideTopNav: true
@@ -805,7 +817,6 @@ const baseRoutes: RouteRecordRaw[] = [
       title: '充值',
       description: '充值',
       requiresAuth: true,
-      slideTransition: true, // 启用滑动动画
       mobile: {
         documentScroll: true,
         hideTopNav: true
@@ -1023,7 +1034,6 @@ const baseRoutes: RouteRecordRaw[] = [
       title: '活动中心',
       description: '活动中心',
       requiresAuth: true,
-      slideTransition: true,
       mobile: {
         documentScroll: true,
         hideTopNav: true

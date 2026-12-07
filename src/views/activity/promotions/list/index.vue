@@ -1,9 +1,10 @@
 <template>
-  <div>
+  <div :class="{ 'bottom-tab-fixed-header': isMobile }">
     <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
       <div class="fixed inset-x-0 top-0 z-[99] bg-bg-1">
         <H5Header
           :fixed-top="false"
+          :show-back="false"
           :title="$t('activityPromotions.title')"
           :show-sort="true"
           :right-icon="PromotionRecordIcon"
@@ -62,7 +63,7 @@
       <div class="h5-header-spacer h-[49px]" />
       <div class="h-16" />
 
-      <div ref="mobileScrollRef" class="px-[14px] pb-4">
+      <div ref="mobileScrollRef" class="bottom-tab-content px-[14px] pb-4">
         <PromotionsListSkeleton v-if="loading && list.length === 0" variant="mobile" />
 
         <div v-else-if="list.length > 0" class="flex flex-col gap-3">

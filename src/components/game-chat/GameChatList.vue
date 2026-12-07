@@ -60,8 +60,7 @@ function stopFollowing() {
 /** 滚动到最新消息。 */
 function scrollToBottom() {
   stopFollowing()
-  if (messageList.value)
-    messageList.value.scrollTop = messageList.value.scrollHeight
+  if (messageList.value) messageList.value.scrollTop = messageList.value.scrollHeight
   atBottom.value = true
   updateScrollPosition()
 }
@@ -97,9 +96,7 @@ function followBottom() {
 function updateScrollPosition() {
   const list = messageList.value
   if (list) {
-    if (!followFrame)
-      atBottom.value =
-        list.scrollHeight - list.scrollTop - list.clientHeight < 12
+    if (!followFrame) atBottom.value = list.scrollHeight - list.scrollTop - list.clientHeight < 12
     scrolledFromTop.value = list.scrollTop > 1
   }
 }
