@@ -201,6 +201,7 @@ export const mapBonusToRewardRecord = (
   return {
     listId: buildPendingBonusListId(item, index),
     rowId: pickPendingBonusRowId(item),
+    activityId: item.activityId,
     activityCode: item.activityCode,
     activityName,
     fallbackActivityName,

@@ -1,7 +1,7 @@
-import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
-import { useGameChatFeed } from '@/composables/useGameChatFeed'
-import { queryHashChatHistory } from '@/api/modules/hash-game-chat'
 import type { HashGamePlaceBetResult } from '@/api/interface/hash_game.interface'
+import { queryHashChatHistory } from '@/api/modules/hash-game-chat'
+import { useGameChatFeed } from '@/composables/useGameChatFeed'
+import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
 import type {
   HashBetStatsSnapshot,
   HashChatHistoryItem,
@@ -167,7 +167,15 @@ export function useHashGameChat(gameCode: Ref<string>) {
         }
       }
     }
-    return { id, kind: 'PRIVATE', source, time, content, privateKind: kind, orderNo }
+    return {
+      id,
+      kind: 'PRIVATE',
+      source,
+      time,
+      content,
+      privateKind: kind,
+      orderNo
+    }
   }
 
   function normalizePublicBet(
@@ -253,7 +261,10 @@ export function useHashGameChat(gameCode: Ref<string>) {
           source: message.source,
           count: (previous.count ?? 1) + (message.count ?? 1),
           revision: (previous.revision ?? 0) + (message.source === 'http' ? 0 : 1),
-          bet: { ...previous.bet, amount: roundAmount(previous.bet.amount + message.bet.amount) }
+          bet: {
+            ...previous.bet,
+            amount: roundAmount(previous.bet.amount + message.bet.amount)
+          }
         })
       }
     }

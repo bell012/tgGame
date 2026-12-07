@@ -100,6 +100,8 @@ export interface CheckInActivitySignConfigItem {
   rewardType?: number
   rewardAmount?: number
   rechargeAmount?: number
+  /** 这一档奖励对应的 VIP 范围，如 1-7、[1,7] */
+  vipLevelGroup?: number | string | number[]
 }
 
 /**
@@ -117,6 +119,8 @@ export interface CheckInActivityCurrencyConfig {
   signCycle?: number
   styleType?: number
   rewardType?: number
+  /** 签到奖励方式：0 全员统一，1 按 VIP 等级 */
+  joinType?: number
   conditionRelation?: number | string | null
   rewardTiggerType?: number[]
   [key: string]: unknown

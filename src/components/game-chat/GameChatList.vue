@@ -9,6 +9,10 @@
       ref="messageList"
       class="absolute inset-x-0 top-0 bottom-[21px] overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       @scroll="updateScrollPosition"
+      @wheel="stopFollowing"
+      @touchstart="stopFollowing"
+      @pointerdown="stopFollowing"
+      @keydown="stopFollowing"
     >
       <!-- 游戏决定每种消息的具体渲染方式。 -->
       <div class="flex min-h-full flex-col items-start gap-1.5 pt-3">
@@ -18,61 +22,114 @@
       </div>
     </div>
     <!-- 游戏自行提供渐隐蒙层与返回底部的按钮。 -->
-    <slot name="overlay" :scroll-to-bottom="scrollToBottom" :scrolled-from-top="scrolledFromTop" />
+    <slot
+      name="overlay"
+      :scroll-to-bottom="scrollToBottom"
+      :scrolled-from-top="scrolledFromTop"
+      :at-bottom="atBottom"
+    />
   </section>
 </template>
 
 <script setup lang="ts" generic="T extends GameChatItem">
 import type { GameChatItem } from '@/composables/useGameChatFeed'
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = defineProps<{ messages: T[]; scrollRequest?: number }>()
 defineSlots<{
   default(props: { message: T }): unknown
-  overlay(props: { scrollToBottom: () => void; scrolledFromTop: boolean }): unknown
+  overlay(props: {
+    scrollToBottom: () => void
+    scrolledFromTop: boolean
+    atBottom: boolean
+  }): unknown
 }>()
 
 const messageList = ref<HTMLElement | null>(null)
 const atBottom = ref(true)
 const scrolledFromTop = ref(false)
+let followFrame = 0
+let initialized = false
+
+function stopFollowing() {
+  if (followFrame) cancelAnimationFrame(followFrame)
+  followFrame = 0
+  updateScrollPosition()
+}
 
 /** 滚动到最新消息。 */
 function scrollToBottom() {
+  stopFollowing()
   if (messageList.value) messageList.value.scrollTop = messageList.value.scrollHeight
   atBottom.value = true
   updateScrollPosition()
+}
+
+/** 逐帧追随底部，新消息会更新目标位置，不排队播放动画。 */
+function followBottom() {
+  const list = messageList.value
+  if (!list) return
+  if (followFrame) cancelAnimationFrame(followFrame)
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    scrollToBottom()
+    return
+  }
+  const start = list.scrollTop
+  const startedAt = performance.now()
+  const duration = 260
+  const step = (now: number) => {
+    const progress = Math.min((now - startedAt) / duration, 1)
+    const eased = 1 - (1 - progress) ** 3
+    const bottom = Math.max(0, list.scrollHeight - list.clientHeight)
+    list.scrollTop = start + (bottom - start) * eased
+    if (progress < 1) followFrame = requestAnimationFrame(step)
+    else {
+      followFrame = 0
+      list.scrollTop = bottom
+      updateScrollPosition()
+    }
+  }
+  followFrame = requestAnimationFrame(step)
 }
 
 /** 记录用户是否正在查看列表底部。 */
 function updateScrollPosition() {
   const list = messageList.value
   if (list) {
-    atBottom.value = list.scrollHeight - list.scrollTop - list.clientHeight < 12
+    if (!followFrame) atBottom.value = list.scrollHeight - list.scrollTop - list.clientHeight < 12
     scrolledFromTop.value = list.scrollTop > 1
   }
 }
 
 /** 只有原本位于底部时才跟随新消息。 */
 async function syncMessagesScroll() {
-  const shouldFollow = atBottom.value
+  const shouldFollow = atBottom.value || !!followFrame
   await nextTick()
-  if (shouldFollow) scrollToBottom()
+  if (shouldFollow) followBottom()
 }
 
-/** 初次进入从列表顶部展示公告和历史消息。 */
+/** 首次取得消息时滑到最新一条。 */
 async function initializeScroll() {
   await nextTick()
-  if (messageList.value) messageList.value.scrollTop = 0
-  updateScrollPosition()
+  if (!initialized && props.messages.length) {
+    initialized = true
+    followBottom()
+  }
 }
 
 watch(
   () => props.messages,
   async (messages, previousMessages) => {
+    if (!initialized && messages.length) {
+      initialized = true
+      await nextTick()
+      followBottom()
+      return
+    }
     const newest = messages[messages.length - 1]
     const previousNewest = previousMessages?.[previousMessages.length - 1]
-    // 公告前插或历史补入不改变当前阅读位置；实时消息才按需跟随底部。
-    if (!previousNewest || !newest || newest.id === previousNewest.id || newest.source === 'http') {
+    // 已有消息未增加时保留阅读位置；新增消息只在原本位于底部时跟随。
+    if (!previousNewest || !newest || newest.id === previousNewest.id) {
       await nextTick()
       updateScrollPosition()
       return
@@ -81,6 +138,7 @@ watch(
   }
 )
 onMounted(initializeScroll)
+onBeforeUnmount(stopFollowing)
 watch(
   () => props.scrollRequest,
   async (next, previous) => {

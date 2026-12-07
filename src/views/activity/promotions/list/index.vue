@@ -71,9 +71,13 @@
             v-for="item in list"
             :key="item.rowId"
             type="button"
-            class="w-full overflow-hidden rounded-lg bg-bg-2 text-left"
+            class="relative w-full overflow-hidden rounded-lg bg-bg-2 text-left"
             @click="openActivity(item)"
           >
+            <span
+              v-if="hasPendingClaim(item)"
+              class="absolute right-2 top-2 z-[1] size-2 rounded-full bg-assistRed"
+            />
             <div class="aspect-[1039/450] w-full overflow-hidden bg-bg-3">
               <img
                 v-if="getPromotionCover(item)"
@@ -114,9 +118,13 @@
               v-for="item in list"
               :key="item.rowId"
               type="button"
-              class="w-full cursor-pointer overflow-hidden rounded-[20px] bg-bg-3 text-left"
+              class="relative w-full cursor-pointer overflow-hidden rounded-[20px] bg-bg-3 text-left"
               @click="openActivity(item)"
             >
+              <span
+                v-if="hasPendingClaim(item)"
+                class="absolute right-3 top-3 z-[1] size-2.5 rounded-full bg-assistRed"
+              />
               <div class="aspect-[1032/265] w-full overflow-hidden bg-bg-3">
                 <img
                   v-if="hasPromotionCover(item)"
@@ -154,6 +162,7 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import type { ActivityListItem } from '@/api/interface/activity'
@@ -162,6 +171,7 @@ import H5Header from '@/components/common/H5Header.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePromotionsStore } from '@/stores/promotions'
+import { useRewardCenterStore } from '@/stores/rewardCenter'
 import { useUserStore } from '@/stores/user'
 import comprehensiveIcon from '@/static/img/explore/comprehensive.svg?url'
 import defaultImgDark from '@/static/img/explore/default.png'
@@ -204,7 +214,22 @@ const handlePromotionRecordClick = () => {
 }
 const isReady = ref(false)
 const promotionsStore = usePromotionsStore()
+const rewardCenterStore = useRewardCenterStore()
 const userStore = useUserStore()
+const { pendingRecords } = storeToRefs(rewardCenterStore)
+
+const pendingActivityIds = computed(() => {
+  const ids = new Set<string>()
+  pendingRecords.value.forEach(record => {
+    if (record.activityId != null && record.activityId !== '') {
+      ids.add(String(record.activityId))
+    }
+  })
+  return ids
+})
+
+const hasPendingClaim = (item: ActivityListItem) =>
+  item.rowId != null && pendingActivityIds.value.has(String(item.rowId))
 
 const canQueryPromotionList = () => {
   const { userInfo } = userStore.syncStoredUserData()
@@ -588,6 +613,7 @@ onMounted(async () => {
 
   if (canQueryPromotionList()) {
     await promotionsStore.loadGroups()
+    void rewardCenterStore.fetchPendingRewards({ silent: true })
   }
 
   const resolvedCode = isPromotionComprehensiveActive(codeFromRoute)

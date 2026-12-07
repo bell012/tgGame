@@ -200,7 +200,7 @@
         :currency="message.currency"
       />
     </template>
-    <template #overlay="{ scrollToBottom, scrolledFromTop }">
+    <template #overlay="{ scrollToBottom, scrolledFromTop, atBottom }">
       <div
         v-if="currentJoin"
         :key="currentJoin.id"
@@ -234,6 +234,7 @@
       />
       <!-- 返回最新消息的浮动按钮。 -->
       <button
+        v-if="!atBottom"
         type="button"
         class="absolute bottom-[21px] right-0 grid size-[34px] place-items-center rounded-full bg-bg-4"
         :aria-label="t('hashGame.chatScrollLatest')"
@@ -252,8 +253,8 @@ import scrollBottomIcon from '@/static/svg/hash_game/chat/scroll-bottom.svg?url'
 import topFadeLightIcon from '@/static/svg/hash_game/chat/top-fade-light.svg?url'
 import topFadeIcon from '@/static/svg/hash_game/chat/top-fade.svg?url'
 import { useThemeStore } from '@/stores/theme'
-import { getCurrencySymbol } from '@/utils/locale'
 import { resolveGameImageUrl } from '@/utils/image'
+import { getCurrencySymbol } from '@/utils/locale'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { chatOptionCode, chatOptionColor, chatOptionMarkKey } from '../betOptions'

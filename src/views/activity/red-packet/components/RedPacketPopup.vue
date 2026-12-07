@@ -412,11 +412,15 @@ const activeCondition = computed<RedPacketCondition | undefined>(() => {
   return [bet, loss].find(isUnmet) ?? bet ?? loss ?? conditions.value[0]
 })
 
+/** 按实际任务数均分：每项完成度封顶为 1，全部达标后总进度才是 100%。 */
 const progressPercent = computed(() => {
-  const condition = activeCondition.value
-  if (!condition || condition.cond <= 0) return 0
-  const percent = (condition.gather / condition.cond) * 100
-  return Math.min(100, Math.max(0, percent))
+  const tasks = conditions.value.filter(condition => condition.cond > 0)
+  if (tasks.length === 0) return 0
+  const completed = tasks.reduce((sum, condition) => {
+    const ratio = Math.min(1, condition.gather / condition.cond)
+    return sum + Math.max(0, ratio)
+  }, 0)
+  return Math.min(100, (completed / tasks.length) * 100)
 })
 
 const expiredTime = computed(() => currentSchedule.value.expiredTime ?? props.item.expiredTime)

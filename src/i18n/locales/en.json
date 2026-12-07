@@ -2220,7 +2220,8 @@
       "matrix": {
         "greeting": "Dear Users:",
         "lead": "Great news! We're launching a series of exciting promotions soon! Want to be the first to know? Follow our official account.",
-        "columns": ["DAY", "VIP1-7", "VIP8-15", "VIP16-22", "VIP23-30", "VIP31-36"]
+        "columns": ["DAY", "VIP1-7", "VIP8-15", "VIP16-22", "VIP23-30", "VIP31-36"],
+        "unifiedColumns": ["DAY", "Reward Amount"]
       }
     }
   },

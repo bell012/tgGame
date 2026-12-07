@@ -18,6 +18,8 @@ export interface RewardCenterRecord {
   listId?: string
   /** 待领取接口 activityId，领取时作为 rowId 传给领取接口 */
   rowId?: string | number
+  /** 待领取记录关联的活动，与活动中心卡片 rowId 相同则显示红点 */
+  activityId?: number | string
   /** 待领取奖励类型，见 REWARD_CENTER_ACTIVITY_CODE */
   activityCode?: number
   activityName?: string
