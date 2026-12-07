@@ -1,5 +1,5 @@
 <template>
-  <div v-if="loading" class="w-full">
+  <div v-if="loading" class="w-full" data-casino-content-loading>
     <casinoGameModule v-for="sectionIndex in skeletonSectionCount" :key="sectionIndex" loading />
   </div>
 

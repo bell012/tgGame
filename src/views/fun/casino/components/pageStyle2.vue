@@ -2,6 +2,7 @@
   <div ref="pageRootRef" class="w-full">
     <div
       v-if="isLoading && pageData.length === 0"
+      data-casino-content-loading
       class="grid w-full gap-2.5"
       :class="isMobile ? 'grid-cols-3 page-style2-grid sm:grid-cols-[repeat(8,160px)]' : gridClass"
     >

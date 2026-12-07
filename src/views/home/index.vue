@@ -1,188 +1,170 @@
 ﻿<template>
-  <div class="home mx-auto max-w-[1248px] bg-bg-1 py-2 sm:py-4" data-tab-transition="slide">
-    <div style="height: 55px" class="mb-2.5 sm:hidden"></div>
+  <div class="sm:contents">
+    <div class="home mx-auto max-w-[1248px] bg-bg-1 py-2 sm:py-4" data-tab-transition="slide">
+      <div style="height: 55px" class="mb-2.5 sm:hidden"></div>
 
-    <HomeCarouselImg
-      v-if="isSlideshowLoading || querySlideshowList.length"
-      :list="querySlideshowList"
-      :loading="isSlideshowLoading"
-      class="mb-2.5"
-    />
-    <div class="px-3.5 pb-2.5 sm:pb-0">
-      <!--Favorites Games -->
-      <GameList
-        v-if="isLogin && (isHomeCollectionsLoading || favoriteHomeGames.length)"
-        :title="t('home.favorites_games')"
-        sysGameTypeCode="favorites"
-        :list="favoriteHomeGames"
-        :loading="isHomeCollectionsLoading"
+      <HomeCarouselImg
+        v-if="isSlideshowLoading || querySlideshowList.length"
+        :list="querySlideshowList"
+        :loading="isSlideshowLoading"
+        class="mb-2.5"
       />
-      <RecentBigWins />
+      <div class="px-3.5 pb-2.5 sm:pb-0">
+        <!--Favorites Games -->
+        <GameList
+          v-if="isLogin && (isHomeCollectionsLoading || favoriteHomeGames.length)"
+          :title="t('home.favorites_games')"
+          sysGameTypeCode="favorites"
+          :list="favoriteHomeGames"
+          :loading="isHomeCollectionsLoading"
+        />
+        <RecentBigWins />
 
-      <div class="overflow-hidden px-4 sm:rounded-xl sm:bg-layer3 sm:px-3">
-        <div class="-mx-4 bg-layer2 sm:-mx-3">
-          <div class="flex w-full flex-col items-stretch gap-2 sm:mt-4 lg:!gap-4 xl:!gap-3">
-            <div class="flex gap-2 sm:grid sm:grid-cols-2 lg:!gap-4 xl:!gap-3">
-              <button
-                v-for="card in featureCards"
-                :key="card.path"
-                class="relative aspect-[507/333] flex-1 overflow-hidden rounded-xl bg-[image:var(--home-card-bg-h5)] bg-cover bg-center text-white sm:min-w-0 sm:aspect-[364/111] sm:bg-right sm:[container-type:inline-size] sm:bg-[image:var(--home-card-bg-md)] lg:aspect-[662/176] sm:max-lg:rounded-lg lg:bg-[image:var(--home-card-bg-pc)] xl:aspect-[662/176] xl:bg-[image:var(--home-card-bg-xl)] 2xl:aspect-[662/176]"
-                :style="getCardBgStyle(card)"
-                type="button"
-                @click="navigateTo(card.path)"
-              >
-                <img
-                  :src="card.art"
-                  alt=""
-                  class="pointer-events-none absolute right-0 top-0 hidden h-full w-[39.652%] object-contain sm:max-lg:block"
-                />
-                <img
-                  :src="card.art"
-                  alt=""
-                  class="pointer-events-none absolute top-0 hidden h-full object-contain xl:right-[0.3021%] xl:block"
-                  :class="card.xlArtClass"
-                />
-                <div
-                  class="absolute left-3 top-3 flex flex-col sm:inset-y-0 sm:left-0 sm:top-0 sm:w-[61%] sm:items-center sm:justify-center sm:px-[2.4169cqw] sm:text-center sm:max-lg:left-[10.989%] sm:max-lg:w-[49%] sm:max-lg:items-start sm:max-lg:px-0 sm:max-lg:text-left xl:left-[15.1057%] xl:w-[30.0604%] xl:px-0"
+        <div class="overflow-hidden px-4 sm:rounded-xl sm:bg-layer3 sm:px-3">
+          <div class="-mx-4 bg-layer2 sm:-mx-3">
+            <div class="flex w-full flex-col items-stretch gap-2 sm:mt-4 lg:!gap-4 xl:!gap-3">
+              <div class="flex gap-2 sm:grid sm:grid-cols-2 lg:!gap-4 xl:!gap-3">
+                <button
+                  v-for="card in featureCards"
+                  :key="card.path"
+                  class="relative aspect-[507/333] flex-1 overflow-hidden rounded-xl bg-[image:var(--home-card-bg-h5)] bg-cover bg-center text-white sm:min-w-0 sm:aspect-[364/111] sm:bg-right sm:[container-type:inline-size] sm:bg-[image:var(--home-card-bg-md)] lg:aspect-[662/176] sm:max-lg:rounded-lg lg:bg-[image:var(--home-card-bg-pc)] xl:aspect-[662/176] xl:bg-[image:var(--home-card-bg-xl)] 2xl:aspect-[662/176]"
+                  :style="getCardBgStyle(card)"
+                  type="button"
+                  @click="navigateTo(card.path)"
                 >
+                  <img
+                    :src="card.art"
+                    alt=""
+                    class="pointer-events-none absolute right-0 top-0 hidden h-full w-[39.652%] object-contain sm:max-lg:block"
+                  />
+                  <img
+                    :src="card.art"
+                    alt=""
+                    class="pointer-events-none absolute top-0 hidden h-full object-contain xl:right-[0.3021%] xl:block"
+                    :class="card.xlArtClass"
+                  />
                   <div
-                    class="flex items-center gap-1.5 sm:max-w-full sm:gap-[1.2085cqw] sm:max-lg:gap-1 xl:gap-2"
+                    class="absolute left-3 top-3 flex flex-col sm:inset-y-0 sm:left-0 sm:top-0 sm:w-[61%] sm:items-center sm:justify-center sm:px-[2.4169cqw] sm:text-center sm:max-lg:left-[10.989%] sm:max-lg:w-[49%] sm:max-lg:items-start sm:max-lg:px-0 sm:max-lg:text-left xl:left-[15.1057%] xl:w-[30.0604%] xl:px-0"
+                  >
+                    <div
+                      class="flex items-center gap-1.5 sm:max-w-full sm:gap-[1.2085cqw] sm:max-lg:gap-1 xl:gap-2"
+                    >
+                      <img
+                        :src="card.icon"
+                        alt=""
+                        class="w-[19px] brightness-0 invert sm:shrink-0 sm:max-lg:w-5 lg:max-xl:w-[4.8338cqw] xl:hidden"
+                      />
+                      <img
+                        :src="card.xlIcon"
+                        alt=""
+                        class="hidden shrink-0 xl:block xl:w-[4.8338cqw] 2xl:w-[4.8338cqw]"
+                      />
+                      <h2
+                        class="text-sm font-extrabold uppercase sm:min-w-0 sm:break-words sm:max-lg:text-lg sm:max-lg:font-bold sm:max-lg:leading-[22px] xl:whitespace-nowrap xl:text-2xl xl:font-bold xl:leading-[29px] 2xl:text-2xl 2xl:leading-[29px]"
+                        :class="entryLgClasses.featureTitle"
+                      >
+                        {{ card.name }}
+                      </h2>
+                    </div>
+                    <p
+                      :title="card.desc"
+                      class="mt-2 hidden max-w-[200px] text-sm leading-[18px] text-white/90 sm:mt-[1.2085cqw] sm:w-full sm:max-w-[30.2115cqw] sm:break-words sm:text-sm sm:leading-[18px] xl:mt-1 xl:line-clamp-4 xl:max-w-none xl:text-sm xl:leading-5 xl:text-white 2xl:text-sm 2xl:leading-5"
+                      :class="{ 'lg:max-xl:block': sidebarCollapsed }"
+                    >
+                      {{ card.desc }}
+                    </p>
+                  </div>
+                </button>
+              </div>
+
+              <div
+                class="flex flex-nowrap gap-2 overflow-x-auto sm:grid sm:grid-cols-5 sm:overflow-visible lg:!gap-4 xl:!gap-3"
+              >
+                <button
+                  v-for="value in listImg"
+                  :key="value.path"
+                  class="relative aspect-[189/246] w-[calc((100%-2rem)/5)] shrink-0 overflow-hidden rounded-xl bg-[image:var(--home-card-bg-h5)] bg-cover bg-center text-white sm:min-w-0 sm:w-full sm:aspect-[140.8/82] sm:bg-right sm:[container-type:inline-size] sm:bg-[image:var(--home-card-bg-md)] lg:aspect-[257/120] sm:max-lg:rounded-lg lg:bg-[image:var(--home-card-bg-pc)] xl:aspect-[257/120] xl:bg-[image:var(--home-card-bg-xl)] 2xl:aspect-[257/120]"
+                  :style="getCardBgStyle(value)"
+                  type="button"
+                  @click="navigateToCasinoCategory(value.path)"
+                >
+                  <img
+                    :src="value.art"
+                    alt=""
+                    class="pointer-events-none absolute left-1/2 top-[9.7561%] hidden aspect-square w-[33.3807%] -translate-x-1/2 object-contain sm:max-lg:block"
+                  />
+                  <img
+                    :src="value.art"
+                    alt=""
+                    class="pointer-events-none absolute hidden h-auto xl:block"
+                    :class="value.xlArtClass"
+                  />
+                  <div
+                    class="absolute inset-y-0 left-0 hidden w-[58%] flex-col items-center justify-center gap-1.5 sm:flex sm:gap-[2.3346cqw] sm:max-lg:bottom-[10.9756%] sm:max-lg:top-auto sm:max-lg:w-full sm:max-lg:px-1"
+                    :class="value.xlContentClass"
                   >
                     <img
-                      :src="card.icon"
+                      :src="value.icon"
                       alt=""
-                      class="w-[19px] brightness-0 invert sm:shrink-0 sm:max-lg:w-5 lg:max-xl:w-[4.8338cqw] xl:hidden"
+                      class="w-7 brightness-0 invert sm:shrink-0 sm:max-lg:hidden lg:max-xl:w-[16.3424cqw] xl:hidden"
                     />
                     <img
-                      :src="card.xlIcon"
+                      :src="value.xlIcon"
                       alt=""
-                      class="hidden shrink-0 xl:block xl:w-[4.8338cqw] 2xl:w-[4.8338cqw]"
+                      class="hidden shrink-0 xl:block xl:w-[16.3424cqw] 2xl:w-[16.3424cqw]"
                     />
                     <h2
-                      class="text-sm font-extrabold uppercase sm:min-w-0 sm:break-words sm:max-lg:text-lg sm:max-lg:font-bold sm:max-lg:leading-[22px] xl:whitespace-nowrap xl:text-2xl xl:font-bold xl:leading-[29px] 2xl:text-2xl 2xl:leading-[29px]"
-                      :class="entryLgClasses.featureTitle"
+                      :title="value.name"
+                      :class="[value.lgTitleClass, value.xlTitleClass]"
+                      class="text-base font-extrabold uppercase sm:w-full sm:break-words sm:max-lg:truncate sm:max-lg:text-sm sm:max-lg:font-bold sm:max-lg:leading-[17px] xl:font-bold"
                     >
-                      {{ card.name }}
+                      {{ value.name }}
                     </h2>
                   </div>
-                  <p
-                    :title="card.desc"
-                    class="mt-2 hidden max-w-[200px] text-sm leading-[18px] text-white/90 sm:mt-[1.2085cqw] sm:w-full sm:max-w-[30.2115cqw] sm:break-words sm:text-sm sm:leading-[18px] xl:mt-1 xl:line-clamp-4 xl:max-w-none xl:text-sm xl:leading-5 xl:text-white 2xl:text-sm 2xl:leading-5"
-                    :class="{ 'lg:max-xl:block': sidebarCollapsed }"
-                  >
-                    {{ card.desc }}
-                  </p>
-                </div>
-              </button>
-            </div>
-
-            <div
-              class="flex flex-nowrap gap-2 overflow-x-auto sm:grid sm:grid-cols-5 sm:overflow-visible lg:!gap-4 xl:!gap-3"
-            >
-              <button
-                v-for="value in listImg"
-                :key="value.path"
-                class="relative aspect-[189/246] w-[calc((100%-2rem)/5)] shrink-0 overflow-hidden rounded-xl bg-[image:var(--home-card-bg-h5)] bg-cover bg-center text-white sm:min-w-0 sm:w-full sm:aspect-[140.8/82] sm:bg-right sm:[container-type:inline-size] sm:bg-[image:var(--home-card-bg-md)] lg:aspect-[257/120] sm:max-lg:rounded-lg lg:bg-[image:var(--home-card-bg-pc)] xl:aspect-[257/120] xl:bg-[image:var(--home-card-bg-xl)] 2xl:aspect-[257/120]"
-                :style="getCardBgStyle(value)"
-                type="button"
-                @click="navigateToCasinoCategory(value.path)"
-              >
-                <img
-                  :src="value.art"
-                  alt=""
-                  class="pointer-events-none absolute left-1/2 top-[9.7561%] hidden aspect-square w-[33.3807%] -translate-x-1/2 object-contain sm:max-lg:block"
-                />
-                <img
-                  :src="value.art"
-                  alt=""
-                  class="pointer-events-none absolute hidden h-auto xl:block"
-                  :class="value.xlArtClass"
-                />
-                <div
-                  class="absolute inset-y-0 left-0 hidden w-[58%] flex-col items-center justify-center gap-1.5 sm:flex sm:gap-[2.3346cqw] sm:max-lg:bottom-[10.9756%] sm:max-lg:top-auto sm:max-lg:w-full sm:max-lg:px-1"
-                  :class="value.xlContentClass"
-                >
-                  <img
-                    :src="value.icon"
-                    alt=""
-                    class="w-7 brightness-0 invert sm:shrink-0 sm:max-lg:hidden lg:max-xl:w-[16.3424cqw] xl:hidden"
-                  />
-                  <img
-                    :src="value.xlIcon"
-                    alt=""
-                    class="hidden shrink-0 xl:block xl:w-[16.3424cqw] 2xl:w-[16.3424cqw]"
-                  />
-                  <h2
-                    :title="value.name"
-                    :class="[value.lgTitleClass, value.xlTitleClass]"
-                    class="text-base font-extrabold uppercase sm:w-full sm:break-words sm:max-lg:truncate sm:max-lg:text-sm sm:max-lg:font-bold sm:max-lg:leading-[17px] xl:font-bold"
-                  >
-                    {{ value.name }}
-                  </h2>
-                </div>
-                <div class="absolute bottom-2 left-0 w-full px-0.5 text-center sm:hidden">
-                  <span class="block truncate text-[0.625rem] font-extrabold uppercase">
-                    {{ value.h5Name }}
-                  </span>
-                </div>
-              </button>
+                  <div class="absolute bottom-2 left-0 w-full px-0.5 text-center sm:hidden">
+                    <span class="block truncate text-[0.625rem] font-extrabold uppercase">
+                      {{ value.h5Name }}
+                    </span>
+                  </div>
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <div>
-        <template v-if="isGameDataLoading">
-          <GameList
-            v-for="index in homeGameSkeletonCount"
-            :key="`game-skeleton-${index}`"
-            loading
-          />
-        </template>
-        <template v-else>
-          <GameList
-            v-if="firstGameSection"
-            :title="firstGameSection.sysGameTypeName"
-            :sysGameTypeCode="firstGameSection.sysGameTypeCode"
-            :list="firstGameSection.list"
-            :brand-items="firstGameSection.brandItems"
-          />
-          <LazySection
-            v-for="value in deferredGameSections"
-            :key="value.sysGameTypeCode || value.sysGameTypeName"
-          >
-            <template #placeholder>
-              <GameList loading />
-            </template>
+        <div>
+          <template v-if="isGameDataLoading">
             <GameList
-              :title="value.sysGameTypeName"
-              :sysGameTypeCode="value.sysGameTypeCode"
-              :list="value.list"
-              :brand-items="value.brandItems"
+              v-for="index in homeGameSkeletonCount"
+              :key="`game-skeleton-${index}`"
+              loading
             />
-          </LazySection>
-        </template>
-        <LazySection>
-          <template #placeholder>
-            <div class="mt-2">
-              <div class="mt-2 flex h-8 items-center sm:mt-6">
-                <div class="h-5 w-24 rounded bg-bg-2 animate-pulse"></div>
-                <div class="ml-auto h-8 w-14 rounded-lg bg-bg-2 animate-pulse"></div>
-              </div>
-              <div class="mt-3 grid grid-flow-col gap-2 overflow-hidden">
-                <div
-                  v-for="index in 3"
-                  :key="`event-skeleton-${index}`"
-                  class="h-[174px] rounded-xl bg-bg-2 animate-pulse sm:h-[200px]"
-                ></div>
-              </div>
-            </div>
           </template>
-          <Suspense>
-            <template #default>
-              <AsyncEventList />
-            </template>
-            <template #fallback>
+          <template v-else>
+            <GameList
+              v-if="firstGameSection"
+              :title="firstGameSection.sysGameTypeName"
+              :sysGameTypeCode="firstGameSection.sysGameTypeCode"
+              :list="firstGameSection.list"
+              :brand-items="firstGameSection.brandItems"
+            />
+            <LazySection
+              v-for="value in deferredGameSections"
+              :key="value.sysGameTypeCode || value.sysGameTypeName"
+            >
+              <template #placeholder>
+                <GameList loading />
+              </template>
+              <GameList
+                :title="value.sysGameTypeName"
+                :sysGameTypeCode="value.sysGameTypeCode"
+                :list="value.list"
+                :brand-items="value.brandItems"
+              />
+            </LazySection>
+          </template>
+          <LazySection>
+            <template #placeholder>
               <div class="mt-2">
                 <div class="mt-2 flex h-8 items-center sm:mt-6">
                   <div class="h-5 w-24 rounded bg-bg-2 animate-pulse"></div>
@@ -191,109 +173,106 @@
                 <div class="mt-3 grid grid-flow-col gap-2 overflow-hidden">
                   <div
                     v-for="index in 3"
-                    :key="`event-fallback-${index}`"
+                    :key="`event-skeleton-${index}`"
                     class="h-[174px] rounded-xl bg-bg-2 animate-pulse sm:h-[200px]"
                   ></div>
                 </div>
               </div>
             </template>
-          </Suspense>
-        </LazySection>
-      </div>
-
-      <div class="mt-4 rounded-xl bg-[var(--color-background-level-2)] sm:mt-7">
-        <div class="w-full items-center justify-between px-[22px] pb-4 pt-3 lg:!hidden flex">
-          <img class="w-6" :src="BTC" alt="" />
-          <img class="w-6" :src="ETH" alt="" />
-          <img class="w-6" :src="BNB" alt="" />
-          <img class="w-6" :src="XRP" alt="" />
-          <img class="w-6" :src="USDT" alt="" />
-          <img class="w-6" :src="USDC" alt="" />
-          <img class="w-6" :src="SOL" alt="" />
-          <img class="w-6" :src="ADA" alt="" />
-          <img class="w-6" :src="DOGE" alt="" />
-          <img class="w-6" :src="MATIC" alt="" />
-          <img class="w-6" :src="TRX" alt="" />
+            <Suspense>
+              <template #default>
+                <AsyncEventList />
+              </template>
+              <template #fallback>
+                <div class="mt-2">
+                  <div class="mt-2 flex h-8 items-center sm:mt-6">
+                    <div class="h-5 w-24 rounded bg-bg-2 animate-pulse"></div>
+                    <div class="ml-auto h-8 w-14 rounded-lg bg-bg-2 animate-pulse"></div>
+                  </div>
+                  <div class="mt-3 grid grid-flow-col gap-2 overflow-hidden">
+                    <div
+                      v-for="index in 3"
+                      :key="`event-fallback-${index}`"
+                      class="h-[174px] rounded-xl bg-bg-2 animate-pulse sm:h-[200px]"
+                    ></div>
+                  </div>
+                </div>
+              </template>
+            </Suspense>
+          </LazySection>
         </div>
 
-        <div class="relative h-20 rounded-xl bg-bg-2 lg:px-8">
-          <div class="pointer-events-none absolute left-0 size-full overflow-hidden blur">
-            <img class="absolute -top-3 left-4 scale-[2]" :src="dotC8z5Aoh" alt="" />
-            <img class="absolute left-24 top-14 scale-150" :src="dotC8z5Aoh" alt="" />
-            <img class="absolute -top-2 left-40 scale-[2]" :src="dotC8z5Aoh" alt="" />
-            <img class="absolute -top-3 left-72 scale-[3]" :src="dotC8z5Aoh" alt="" />
-            <img class="absolute left-80 top-15 scale-150" :src="dotC8z5Aoh" alt="" />
-            <img class="absolute -bottom-3 right-4 scale-[2]" :src="dotC8z5Aoh" alt="" />
-            <img class="absolute bottom-14 right-24 scale-150" :src="dotC8z5Aoh" alt="" />
-            <img class="absolute -bottom-2 right-40 scale-[2]" :src="dotC8z5Aoh" alt="" />
-            <img class="absolute -bottom-3 right-72 scale-[3]" :src="dotC8z5Aoh" alt="" />
-            <img class="absolute bottom-15 right-80 scale-150" :src="dotC8z5Aoh" alt="" />
+        <div class="mt-4 rounded-xl bg-[var(--color-background-level-2)] sm:mt-7">
+          <div class="w-full items-center justify-between px-[22px] pb-4 pt-3 lg:!hidden flex">
+            <img class="w-6" :src="BTC" alt="" />
+            <img class="w-6" :src="ETH" alt="" />
+            <img class="w-6" :src="BNB" alt="" />
+            <img class="w-6" :src="XRP" alt="" />
+            <img class="w-6" :src="USDT" alt="" />
+            <img class="w-6" :src="USDC" alt="" />
+            <img class="w-6" :src="SOL" alt="" />
+            <img class="w-6" :src="ADA" alt="" />
+            <img class="w-6" :src="DOGE" alt="" />
+            <img class="w-6" :src="MATIC" alt="" />
+            <img class="w-6" :src="TRX" alt="" />
           </div>
-          <div
-            class="relative z-10 flex h-full flex-col items-center justify-center sm:[container:payment/inline-size] lg:!flex-row-reverse"
-          >
-            <div class="max-lg:hidden lg:flex lg:items-center lg:justify-center">
-              <img class="-ml-1 w-6" :src="BTC" alt="" />
-              <img class="-ml-1 w-6" :src="ETH" alt="" />
-              <img class="-ml-1 w-6" :src="BNB" alt="" />
-              <img class="-ml-1 w-6" :src="XRP" alt="" />
-              <img class="-ml-1 w-6" :src="USDT" alt="" />
-              <img class="-ml-1 w-6" :src="USDC" alt="" />
-              <img class="-ml-1 w-6" :src="SOL" alt="" />
-              <img class="-ml-1 w-6" :src="ADA" alt="" />
-              <img class="-ml-1 w-6" :src="DOGE" alt="" />
-              <img class="-ml-1 w-6" :src="MATIC" alt="" />
-              <img class="-ml-1 w-6" :src="TRX" alt="" />
+
+          <div class="relative h-20 rounded-xl bg-bg-2 lg:px-8">
+            <div class="pointer-events-none absolute left-0 size-full overflow-hidden blur">
+              <img class="absolute -top-3 left-4 scale-[2]" :src="dotC8z5Aoh" alt="" />
+              <img class="absolute left-24 top-14 scale-150" :src="dotC8z5Aoh" alt="" />
+              <img class="absolute -top-2 left-40 scale-[2]" :src="dotC8z5Aoh" alt="" />
+              <img class="absolute -top-3 left-72 scale-[3]" :src="dotC8z5Aoh" alt="" />
+              <img class="absolute left-80 top-15 scale-150" :src="dotC8z5Aoh" alt="" />
+              <img class="absolute -bottom-3 right-4 scale-[2]" :src="dotC8z5Aoh" alt="" />
+              <img class="absolute bottom-14 right-24 scale-150" :src="dotC8z5Aoh" alt="" />
+              <img class="absolute -bottom-2 right-40 scale-[2]" :src="dotC8z5Aoh" alt="" />
+              <img class="absolute -bottom-3 right-72 scale-[3]" :src="dotC8z5Aoh" alt="" />
+              <img class="absolute bottom-15 right-80 scale-150" :src="dotC8z5Aoh" alt="" />
             </div>
             <div
-              class="mx-auto hidden min-w-0 max-w-full items-center justify-center gap-6 sm:flex [@container_payment_(max-width:29rem)]:gap-2 [&>img]:min-w-0"
+              class="relative z-10 flex h-full flex-col items-center justify-center sm:[container:payment/inline-size] lg:!flex-row-reverse"
             >
-              <img class="w-14" :src="MAYA" alt="" />
-              <img class="w-20" :src="GCASH" alt="" />
-              <img class="w-14" :src="VISA" alt="" />
-              <img class="w-13" :src="GROU" alt="" />
-              <img class="w-23" :src="SHOPEE" alt="" />
-            </div>
-            <div class="mt-2 flex w-full items-center justify-between px-[10px] sm:hidden">
-              <img class="h-[13px]" :src="MAYA" alt="" />
-              <img class="h-[13px]" :src="GCASH" alt="" />
-              <img class="h-[13px]" :src="VISA" alt="" />
-              <img class="h-[13px]" :src="GROU" alt="" />
-              <img class="h-[13px]" :src="SHOPEE" alt="" />
-            </div>
-            <div class="mt-4 flex items-center justify-center gap-11 lg:!mt-0">
-              <div class="text-lg font-semibold sm:text-2xl">
-                <span class="text-secondary-4">300%</span> {{ $t('home.DepositBonus') }}
+              <div class="max-lg:hidden lg:flex lg:items-center lg:justify-center">
+                <img class="-ml-1 w-6" :src="BTC" alt="" />
+                <img class="-ml-1 w-6" :src="ETH" alt="" />
+                <img class="-ml-1 w-6" :src="BNB" alt="" />
+                <img class="-ml-1 w-6" :src="XRP" alt="" />
+                <img class="-ml-1 w-6" :src="USDT" alt="" />
+                <img class="-ml-1 w-6" :src="USDC" alt="" />
+                <img class="-ml-1 w-6" :src="SOL" alt="" />
+                <img class="-ml-1 w-6" :src="ADA" alt="" />
+                <img class="-ml-1 w-6" :src="DOGE" alt="" />
+                <img class="-ml-1 w-6" :src="MATIC" alt="" />
+                <img class="-ml-1 w-6" :src="TRX" alt="" />
+              </div>
+              <div
+                class="mx-auto hidden min-w-0 max-w-full items-center justify-center gap-6 sm:flex [@container_payment_(max-width:29rem)]:gap-2 [&>img]:min-w-0"
+              >
+                <img class="w-14" :src="MAYA" alt="" />
+                <img class="w-20" :src="GCASH" alt="" />
+                <img class="w-14" :src="VISA" alt="" />
+                <img class="w-13" :src="GROU" alt="" />
+                <img class="w-23" :src="SHOPEE" alt="" />
+              </div>
+              <div class="mt-2 flex w-full items-center justify-between px-[10px] sm:hidden">
+                <img class="h-[13px]" :src="MAYA" alt="" />
+                <img class="h-[13px]" :src="GCASH" alt="" />
+                <img class="h-[13px]" :src="VISA" alt="" />
+                <img class="h-[13px]" :src="GROU" alt="" />
+                <img class="h-[13px]" :src="SHOPEE" alt="" />
+              </div>
+              <div class="mt-4 flex items-center justify-center gap-11 lg:!mt-0">
+                <div class="text-lg font-semibold sm:text-2xl">
+                  <span class="text-secondary-4">300%</span> {{ $t('home.DepositBonus') }}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <LazySection class="mt-2">
-        <template #placeholder>
-          <div class="mt-2 rounded-xl bg-[var(--color-background-level-2)] p-3 sm:p-4">
-            <div class="mb-3 flex items-center justify-between">
-              <div class="h-5 w-32 rounded bg-bg-2 animate-pulse"></div>
-              <div class="flex gap-2">
-                <div class="h-8 w-20 rounded-lg bg-bg-2 animate-pulse"></div>
-                <div class="h-8 w-20 rounded-lg bg-bg-2 animate-pulse"></div>
-              </div>
-            </div>
-            <div class="space-y-2">
-              <div
-                v-for="index in 6"
-                :key="`latest-skeleton-${index}`"
-                class="h-10 rounded-lg bg-bg-2 animate-pulse"
-              ></div>
-            </div>
-          </div>
-        </template>
-        <Suspense>
-          <template #default>
-            <AsyncNewEvent class="mt-2" />
-          </template>
-          <template #fallback>
+        <LazySection class="mt-2">
+          <template #placeholder>
             <div class="mt-2 rounded-xl bg-[var(--color-background-level-2)] p-3 sm:p-4">
               <div class="mb-3 flex items-center justify-between">
                 <div class="h-5 w-32 rounded bg-bg-2 animate-pulse"></div>
@@ -305,19 +284,42 @@
               <div class="space-y-2">
                 <div
                   v-for="index in 6"
-                  :key="`latest-fallback-${index}`"
+                  :key="`latest-skeleton-${index}`"
                   class="h-10 rounded-lg bg-bg-2 animate-pulse"
                 ></div>
               </div>
             </div>
           </template>
-        </Suspense>
-      </LazySection>
+          <Suspense>
+            <template #default>
+              <AsyncNewEvent class="mt-2" />
+            </template>
+            <template #fallback>
+              <div class="mt-2 rounded-xl bg-[var(--color-background-level-2)] p-3 sm:p-4">
+                <div class="mb-3 flex items-center justify-between">
+                  <div class="h-5 w-32 rounded bg-bg-2 animate-pulse"></div>
+                  <div class="flex gap-2">
+                    <div class="h-8 w-20 rounded-lg bg-bg-2 animate-pulse"></div>
+                    <div class="h-8 w-20 rounded-lg bg-bg-2 animate-pulse"></div>
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <div
+                    v-for="index in 6"
+                    :key="`latest-fallback-${index}`"
+                    class="h-10 rounded-lg bg-bg-2 animate-pulse"
+                  ></div>
+                </div>
+              </div>
+            </template>
+          </Suspense>
+        </LazySection>
+      </div>
     </div>
-  </div>
 
-  <H5HomePop v-if="shouldShowH5HomePop" :key="homePopupScope" @close="closeH5HomePop" />
-  <CommonFooter class="hidden sm:block" />
+    <H5HomePop v-if="shouldShowH5HomePop" :key="homePopupScope" @close="closeH5HomePop" />
+    <CommonFooter class="hidden sm:block" />
+  </div>
 </template>
 
 <script setup lang="ts">
