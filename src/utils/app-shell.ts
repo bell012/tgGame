@@ -230,6 +230,22 @@ function resolveAppShellMatchState() {
   }
 }
 
+// 登录、注册等接口需要将套壳统一归类为 H5，独立于当前视口宽度。
+export function isAppShell() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return false
+  }
+
+  const state = resolveAppShellMatchState()
+  if (state.disabledByQuery) return false
+
+  const isIosWebView =
+    /iPhone|iPad|iPod/i.test(state.userAgent) &&
+    /AppleWebKit/i.test(state.userAgent) &&
+    !/Safari/i.test(state.userAgent)
+  return state.shellMatched || isIosWebView
+}
+
 export function initAndroidAppShellSafeArea() {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') {
     return
