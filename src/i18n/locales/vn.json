@@ -137,6 +137,7 @@
     "chatWelcome": "Chào mừng",
     "chatToRoom": "đến phòng chat",
     "chatScrollLatest": "Cuộn đến tin nhắn mới nhất",
+    "chatNewMessages": "{count} tin mới",
     "chatSendMessage": "Gửi tin nhắn",
     "chatEmoji": "Biểu tượng cảm xúc",
     "chatEmojiList": "Danh sách biểu tượng cảm xúc",

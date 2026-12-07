@@ -394,6 +394,7 @@
         <div class="min-h-0 flex-1 overflow-y-auto text-[14px] text-text-2">
           <HashGameChat
             v-if="chatVisible"
+            :key="selectedHashGameCode"
             :messages="props.page.chatMessages.value"
             :scroll-request="chatScrollRequest"
             variant="pc"

@@ -137,6 +137,7 @@
     "chatWelcome": "Welcome",
     "chatToRoom": "to the room",
     "chatScrollLatest": "Scroll to latest message",
+    "chatNewMessages": "{count} New",
     "chatSendMessage": "Send message",
     "chatEmoji": "Emojis",
     "chatEmojiList": "Emoji list",
