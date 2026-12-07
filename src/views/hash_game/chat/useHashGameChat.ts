@@ -1,7 +1,7 @@
-import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
-import { useGameChatFeed } from '@/composables/useGameChatFeed'
-import { queryHashChatHistory } from '@/api/modules/hash-game-chat'
 import type { HashGamePlaceBetResult } from '@/api/interface/hash_game.interface'
+import { queryHashChatHistory } from '@/api/modules/hash-game-chat'
+import { useGameChatFeed } from '@/composables/useGameChatFeed'
+import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
 import type {
   HashBetStatsSnapshot,
   HashChatHistoryItem,
@@ -21,9 +21,14 @@ function roundAmount(value: number) {
 function isValidBetStats(stats: HashBetStatsSnapshot['stats']) {
   if (!stats || typeof stats !== 'object' || Array.isArray(stats)) return false
   return Object.values(stats).every(entries => {
-    if (!entries || typeof entries !== 'object' || Array.isArray(entries)) return false
+    if (!entries || typeof entries !== 'object' || Array.isArray(entries))
+      return false
     return Object.values(entries).every(stat => {
-      if (!stat || !Number.isSafeInteger(stat.participantCount) || stat.participantCount < 0)
+      if (
+        !stat ||
+        !Number.isSafeInteger(stat.participantCount) ||
+        stat.participantCount < 0
+      )
         return false
       const { totalAmount } = stat
       if (
@@ -46,7 +51,10 @@ export function useHashGameChat(gameCode: Ref<string>) {
   const betStats = shallowRef(new Map<number, HashBetStatsSnapshot>())
   const settlementQueue = shallowRef<HashSettlementNotice[]>([])
   const currentSettlement = computed(() => settlementQueue.value[0] ?? null)
-  const placedOrders = new Map<string, { gameCode: string; anchorBlockNum: number }>()
+  const placedOrders = new Map<
+    string,
+    { gameCode: string; anchorBlockNum: number }
+  >()
   const settledOrders = new Set<string>()
   let rawChat: HashChatMessage[] = []
   let historyLoading = false
@@ -55,14 +63,20 @@ export function useHashGameChat(gameCode: Ref<string>) {
   let welcomeText = ''
 
   /** 历史与实时消息共用一套展示模型；个人 ID 保留为字符串。 */
-  function normalizeHistoryMessage(item: HashChatHistoryItem): HashChatMessage | null {
+  function normalizeHistoryMessage(
+    item: HashChatHistoryItem
+  ): HashChatMessage | null {
     const source = 'http' as const
     const id = `${item.scope === 'PRIVATE' ? 'private' : 'public'}:${item.gameCode}:${item.id}`
     if (item.scope === 'PRIVATE') {
       if (item.kind !== 'BET' && item.kind !== 'PAYOUT') return null
       return normalizePrivate({ ...item, kind: item.kind }, source)
     }
-    if (item.kind === 'DRAW' && item.anchorBlockNum !== undefined && item.result) {
+    if (
+      item.kind === 'DRAW' &&
+      item.anchorBlockNum !== undefined &&
+      item.result
+    ) {
       return {
         id: `draw:${item.gameCode}:${item.anchorBlockNum}`,
         kind: 'DRAW',
@@ -104,7 +118,11 @@ export function useHashGameChat(gameCode: Ref<string>) {
       }
     }
     if (item.kind === 'BET') return normalizePublicBet(item, id, source)
-    if (item.kind === 'STREAK' || item.kind === 'BIG_WIN' || item.kind === 'PAYOUT')
+    if (
+      item.kind === 'STREAK' ||
+      item.kind === 'BIG_WIN' ||
+      item.kind === 'PAYOUT'
+    )
       return {
         id,
         kind: 'TEXT_NOTICE',
@@ -112,7 +130,10 @@ export function useHashGameChat(gameCode: Ref<string>) {
         time: item.time,
         content: item.content ?? '',
         noticeKind: item.kind,
-        nickname: item.kind === 'STREAK' || item.kind === 'BIG_WIN' ? item.nickname : undefined,
+        nickname:
+          item.kind === 'STREAK' || item.kind === 'BIG_WIN'
+            ? item.nickname
+            : undefined,
         streak: item.kind === 'STREAK' ? item.streak : undefined,
         currency: item.kind === 'BIG_WIN' ? item.currency : undefined,
         betOptions: item.betOptions
@@ -167,7 +188,15 @@ export function useHashGameChat(gameCode: Ref<string>) {
         }
       }
     }
-    return { id, kind: 'PRIVATE', source, time, content, privateKind: kind, orderNo }
+    return {
+      id,
+      kind: 'PRIVATE',
+      source,
+      time,
+      content,
+      privateKind: kind,
+      orderNo
+    }
   }
 
   function normalizePublicBet(
@@ -196,7 +225,8 @@ export function useHashGameChat(gameCode: Ref<string>) {
         time: Number(data.time),
         nickname: typeof data.nickname === 'string' ? data.nickname : '',
         count:
-          Number.isSafeInteger(Number(data.betCountDelta)) && Number(data.betCountDelta) > 0
+          Number.isSafeInteger(Number(data.betCountDelta)) &&
+          Number(data.betCountDelta) > 0
             ? Number(data.betCountDelta)
             : 1,
         bet: {
@@ -222,8 +252,12 @@ export function useHashGameChat(gameCode: Ref<string>) {
 
   /** 以原始消息生成展示行，合并模式按当前期、身份、方向、币种累计。 */
   function publishChat() {
-    const notice = feed.messages.value.filter(message => message.kind === 'NOTICE')
-    const settlement = feed.messages.value.filter(message => message.kind === 'SELF_WIN')
+    const notice = feed.messages.value.filter(
+      message => message.kind === 'NOTICE'
+    )
+    const settlement = feed.messages.value.filter(
+      message => message.kind === 'SELF_WIN'
+    )
     const rows: HashChatMessage[] = []
     const groups = new Map<string, string>()
     for (const message of rawChat) {
@@ -252,8 +286,12 @@ export function useHashGameChat(gameCode: Ref<string>) {
           time: message.time,
           source: message.source,
           count: (previous.count ?? 1) + (message.count ?? 1),
-          revision: (previous.revision ?? 0) + (message.source === 'http' ? 0 : 1),
-          bet: { ...previous.bet, amount: roundAmount(previous.bet.amount + message.bet.amount) }
+          revision:
+            (previous.revision ?? 0) + (message.source === 'http' ? 0 : 1),
+          bet: {
+            ...previous.bet,
+            amount: roundAmount(previous.bet.amount + message.bet.amount)
+          }
         })
       }
     }
@@ -274,7 +312,9 @@ export function useHashGameChat(gameCode: Ref<string>) {
       rawChat.some(item =>
         item.kind === 'BET'
           ? item.bet.orderNo === orderNo
-          : item.kind === 'PRIVATE' && item.privateKind === 'BET' && item.orderNo === orderNo
+          : item.kind === 'PRIVATE' &&
+            item.privateKind === 'BET' &&
+            item.orderNo === orderNo
       )
     )
       return false
@@ -289,7 +329,8 @@ export function useHashGameChat(gameCode: Ref<string>) {
     pendingChat = []
     try {
       const response = await queryHashChatHistory(code)
-      if (generation !== roomGeneration || activeRoom.value !== `CHAT:${code}`) return
+      if (generation !== roomGeneration || activeRoom.value !== `CHAT:${code}`)
+        return
       if (response.code !== 'C2' || response.result?.gameCode !== code) return
       const history = response.result.messages
         .filter(item => item.gameCode === code)
@@ -302,7 +343,9 @@ export function useHashGameChat(gameCode: Ref<string>) {
           const key =
             message.kind === 'BET' && message.bet.orderNo
               ? `order:${message.bet.orderNo}`
-              : message.kind === 'PRIVATE' && message.privateKind === 'BET' && message.orderNo
+              : message.kind === 'PRIVATE' &&
+                  message.privateKind === 'BET' &&
+                  message.orderNo
                 ? `order:${message.orderNo}`
                 : message.id
           if (seen.has(key)) return false
@@ -322,7 +365,12 @@ export function useHashGameChat(gameCode: Ref<string>) {
   /** 处理当前房间实时消息，开奖按玩法和期号去重。 */
   function acceptWsEvent(event: HashWsEvent) {
     const code = event.data?.gameCode
-    if (!code || event.code !== 0 || code !== gameCode.value || activeRoom.value !== `CHAT:${code}`)
+    if (
+      !code ||
+      event.code !== 0 ||
+      code !== gameCode.value ||
+      activeRoom.value !== `CHAT:${code}`
+    )
       return
 
     if (event.type === 'CHAIN_LOTTERY_ONLINE') {
@@ -332,7 +380,11 @@ export function useHashGameChat(gameCode: Ref<string>) {
     }
     if (event.type === 'CHAIN_LOTTERY_BET_STATS') {
       const { anchorBlockNum, stats } = event.data
-      if (!Number.isSafeInteger(anchorBlockNum) || anchorBlockNum <= 0 || !isValidBetStats(stats))
+      if (
+        !Number.isSafeInteger(anchorBlockNum) ||
+        anchorBlockNum <= 0 ||
+        !isValidBetStats(stats)
+      )
         return
       // 下一期的推送可能先于详情接口到达，保留最近两期的快照。
       const snapshots = new Map(betStats.value).set(anchorBlockNum, event.data)
@@ -358,7 +410,13 @@ export function useHashGameChat(gameCode: Ref<string>) {
       return
     }
     if (data.kind === 'BET') {
-      appendChat(normalizePublicBet(data, `public:${data.gameCode}:${data.id ?? messageId}`, 'ws'))
+      appendChat(
+        normalizePublicBet(
+          data,
+          `public:${data.gameCode}:${data.id ?? messageId}`,
+          'ws'
+        )
+      )
       return
     }
     if (data.kind === 'USER') {
@@ -384,7 +442,11 @@ export function useHashGameChat(gameCode: Ref<string>) {
         joinBatchNickname: data.joinBatchNickname,
         joinBatchAvatarUrl: data.joinBatchAvatarUrl
       })
-    } else if (data.kind === 'STREAK' || data.kind === 'BIG_WIN' || data.kind === 'PAYOUT') {
+    } else if (
+      data.kind === 'STREAK' ||
+      data.kind === 'BIG_WIN' ||
+      data.kind === 'PAYOUT'
+    ) {
       appendChat({
         id: `public:${data.gameCode}:${data.id ?? messageId}`,
         kind: 'TEXT_NOTICE',
@@ -393,13 +455,18 @@ export function useHashGameChat(gameCode: Ref<string>) {
         content: typeof data.content === 'string' ? data.content : '',
         noticeKind: data.kind,
         nickname:
-          (data.kind === 'STREAK' || data.kind === 'BIG_WIN') && typeof data.nickname === 'string'
+          (data.kind === 'STREAK' || data.kind === 'BIG_WIN') &&
+          typeof data.nickname === 'string'
             ? data.nickname
             : undefined,
         currency:
-          data.kind === 'BIG_WIN' && typeof data.currency === 'string' ? data.currency : undefined,
+          data.kind === 'BIG_WIN' && typeof data.currency === 'string'
+            ? data.currency
+            : undefined,
         streak:
-          data.kind === 'STREAK' && Number.isSafeInteger(data.streak) && Number(data.streak) > 0
+          data.kind === 'STREAK' &&
+          Number.isSafeInteger(data.streak) &&
+          Number(data.streak) > 0
             ? Number(data.streak)
             : undefined,
         betOptions: data.kind === 'BIG_WIN' ? data.betOptions : undefined
@@ -414,7 +481,10 @@ export function useHashGameChat(gameCode: Ref<string>) {
   }
 
   /** 仅在投注接口成功并返回订单号后插入本人投注消息。 */
-  function acceptSuccessfulBet(request: HashPlaceBetRequest, result: HashGamePlaceBetResult) {
+  function acceptSuccessfulBet(
+    request: HashPlaceBetRequest,
+    result: HashGamePlaceBetResult
+  ) {
     if (
       !activeRoom.value ||
       request.gameCode !== gameCode.value ||
@@ -432,7 +502,9 @@ export function useHashGameChat(gameCode: Ref<string>) {
       rawChat.some(item =>
         item.kind === 'BET'
           ? item.bet.orderNo === result.orderNo
-          : item.kind === 'PRIVATE' && item.privateKind === 'BET' && item.orderNo === result.orderNo
+          : item.kind === 'PRIVATE' &&
+            item.privateKind === 'BET' &&
+            item.orderNo === result.orderNo
       )
     )
       return true
@@ -514,9 +586,12 @@ export function useHashGameChat(gameCode: Ref<string>) {
     settledOrders.add(orderNo)
     const id = `settlement:${code}:${anchorBlockNum}:${currency}:${status}`
     const existing = settlementQueue.value.find(item => item.id === id)
-    const drawHash = typeof data.blockHash === 'string' ? data.blockHash.slice(-6) : undefined
+    const drawHash =
+      typeof data.blockHash === 'string' ? data.blockHash.slice(-6) : undefined
     const result =
-      data.result && typeof data.result === 'object' && !Array.isArray(data.result)
+      data.result &&
+      typeof data.result === 'object' &&
+      !Array.isArray(data.result)
         ? (data.result as Record<string, unknown>)
         : undefined
     const resultLabel = result
