@@ -119,6 +119,8 @@ export interface CheckInActivityCurrencyConfig {
   signCycle?: number
   styleType?: number
   rewardType?: number
+  /** 签到奖励方式：0 全员统一，1 按 VIP 等级 */
+  joinType?: number
   conditionRelation?: number | string | null
   rewardTiggerType?: number[]
   [key: string]: unknown

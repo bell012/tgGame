@@ -139,6 +139,7 @@ import {
   getActivityTitle,
   getOrdinaryActivityBody,
   getOrdinaryActivityTopImage,
+  resolvePromotionActivityConfig,
   toPromotionImageUrl
 } from '../shared'
 import PromotionDetailBanner from './PromotionDetailBanner.vue'
@@ -198,7 +199,16 @@ const rewardMatrixRows = computed(() => {
     : REWARD_MATRIX_ROWS
 })
 const matrixColumns = computed(() => {
-  const columns = readMessage('activityPromotions.detail.matrix.columns')
+  void locale.value
+  const joinType = Number(
+    resolvePromotionActivityConfig(props.activity ?? undefined, currentCurrencyCode.value)
+      ?.joinType ?? props.activity?.joinType
+  )
+  const columnKey =
+    isCheckInMatrix.value && joinType === 0
+      ? 'activityPromotions.detail.matrix.unifiedColumns'
+      : 'activityPromotions.detail.matrix.columns'
+  const columns = readMessage(columnKey)
   return Array.isArray(columns) ? columns.map((column: unknown) => String(column)) : []
 })
 const rewardSummary = computed(() => {

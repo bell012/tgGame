@@ -372,7 +372,7 @@ const collectCheckInSignRows = (
   return rows
 }
 
-/** 签到表：同一天一行。金额按 sign 或 config 上的 vipLevelGroup 填进对应 VIP 列 */
+/** 签到表：joinType 为 0 时一天一行，只有天数和奖励金额；为 1 时按 vipLevelGroup 填 VIP 列 */
 export const getCheckInRewardMatrixRows = (
   activity: ActivityListItem | null | undefined,
   currencyCode?: string,
@@ -392,6 +392,14 @@ export const getCheckInRewardMatrixRows = (
   const days = [...new Set(sign.map(item => Number(item.day)))]
     .filter(day => Number.isFinite(day))
     .sort((left, right) => left - right)
+  const joinType = Number(
+    config?.joinType ??
+      (activity as (ActivityListItem & { joinType?: unknown }) | null | undefined)?.joinType
+  )
+  if (joinType === 0) {
+    return days.map(day => [String(day), checkInDayAmount(sign, day)])
+  }
+
   const cells = new Map<string, string>()
   const writeCell = (day: number, bandIndex: number, amount: string) => {
     if (!Number.isFinite(day) || bandIndex < 0 || amount === '-') {
