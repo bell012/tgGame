@@ -9,7 +9,7 @@
       >
         <!-- 弹窗主体。 -->
         <section
-          class="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-bg-1 pt-[20px] pb-[0px] font-inter"
+          class="flex h-[470px] max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-[24px] bg-bg-1 pt-[20px] pb-[0px] font-inter"
           role="dialog"
           aria-modal="true"
           :aria-label="t('hashGame.chatSendMessage')"
@@ -30,7 +30,7 @@
           </header>
 
           <!-- 表情和常用语区域。 -->
-          <div class="mt-[20px] min-h-0 overflow-y-auto px-[12px]">
+          <div class="mt-[20px] min-h-0 flex-1 overflow-y-auto px-[12px]">
             <p class="text-[14px] text-text-2">
               {{ t('hashGame.chatEmoji') }}
             </p>
@@ -45,7 +45,7 @@
                   v-for="emoji in commonEmojis"
                   :key="emoji"
                   type="button"
-                  class="grid size-[40px] place-items-center rounded-[8px] bg-transparent p-0 text-[30px] leading-none active:bg-bg-2 disabled:cursor-not-allowed disabled:opacity-40"
+                  class="grid size-[40px] place-items-center rounded-[8px] bg-transparent p-0 text-[30px] leading-none active:bg-bg-2 disabled:cursor-not-allowed"
                   :aria-label="emoji"
                   :disabled="busy || !config || !!errorMessage"
                   @mousedown.prevent
@@ -61,44 +61,65 @@
               {{ t('hashGame.chatCommonExpressions') }}
             </p>
 
+            <!-- 固定三行，后续短语接在当前最短行末尾；超出宽度时横向滑动。 -->
             <div
-              v-if="loading && !config"
-              class="mt-[10px] flex flex-wrap gap-[10px]"
-              aria-hidden="true"
+              class="mt-[10px] h-[116px] w-full min-w-0 touch-pan-x overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden"
             >
-              <span
-                v-for="width in [96, 124, 84, 110]"
-                :key="width"
-                class="h-[32px] animate-pulse rounded-full bg-bg-3"
-                :style="{ width: `${width}px` }"
-              />
-            </div>
-            <div v-else class="mt-[10px] flex max-h-[140px] flex-wrap gap-[10px] overflow-y-auto">
-              <button
-                v-for="phrase in config?.phrases ?? []"
-                :key="phrase"
-                type="button"
-                class="rounded-full bg-bg-2 px-[10px] py-[8px] text-left text-[12px] text-text-2 disabled:cursor-not-allowed disabled:opacity-40"
-                :disabled="busy || !config || !!errorMessage"
-                @click="selectPhrase(phrase)"
+              <div
+                v-if="loading && !config"
+                class="flex w-max flex-col gap-[10px]"
+                aria-hidden="true"
               >
-                {{ phrase }}
-              </button>
+                <div
+                  v-for="(widths, row) in skeletonPhraseRows"
+                  :key="row"
+                  class="flex h-[32px] gap-[10px]"
+                >
+                  <span
+                    v-for="width in widths"
+                    :key="width"
+                    class="h-[32px] shrink-0 animate-pulse rounded-full bg-bg-3"
+                    :style="{ width: `${width}px` }"
+                  />
+                </div>
+              </div>
+              <div v-else class="flex w-max flex-col gap-[10px]">
+                <div
+                  v-for="(phrases, row) in phraseRows"
+                  :key="row"
+                  class="flex h-[32px] gap-[10px]"
+                >
+                  <button
+                    v-for="(phrase, index) in phrases"
+                    :key="index"
+                    type="button"
+                    class="h-[32px] w-max shrink-0 whitespace-nowrap rounded-full bg-bg-2 px-[10px] text-left text-[12px] text-text-2 disabled:cursor-not-allowed disabled:opacity-40"
+                    :disabled="busy || !config || !!errorMessage"
+                    @click="selectPhrase(phrase)"
+                  >
+                    {{ phrase }}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- 解锁后输入消息。 -->
+          <!-- 各状态共用固定高度的底部操作区域。 -->
           <div
             v-if="loading && !config"
-            class="mt-[24px] flex shrink-0 gap-[9px] px-[12px] py-[11px]"
+            class="mt-[24px] flex h-[80px] shrink-0 items-center gap-[9px] px-[12px]"
             aria-hidden="true"
           >
-            <span class="h-[42px] min-w-0 flex-1 animate-pulse rounded-[10px] bg-bg-3" />
-            <span class="h-[42px] w-[70px] animate-pulse rounded-[10px] bg-bg-3" />
+            <span
+              class="h-[42px] min-w-0 flex-1 animate-pulse rounded-[10px] bg-bg-3"
+            />
+            <span
+              class="h-[42px] w-[70px] animate-pulse rounded-[10px] bg-bg-3"
+            />
           </div>
           <div
             v-else-if="errorMessage"
-            class="mx-[12px] mt-[24px] flex shrink-0 items-center gap-[12px] rounded-[10px] border border-dashed border-bg-3 px-[12px] py-[10px] text-[12px] text-text-2"
+            class="mx-[12px] mt-[24px] flex h-[80px] shrink-0 items-center gap-[12px] overflow-y-auto rounded-[10px] border border-dashed border-bg-3 px-[12px] text-[12px] text-text-2"
           >
             <p class="m-0 min-w-0 flex-1">{{ errorMessage }}</p>
             <button
@@ -110,58 +131,58 @@
               {{ t('hashGame.chatSend') }}
             </button>
           </div>
-          <div
-            v-else-if="config?.unlocked"
-            class="mt-[24px] flex shrink-0 gap-[9px] px-[12px] py-[11px]"
-          >
-            <input
-              ref="inputRef"
-              v-model="draft"
-              class="h-[42px] min-w-0 flex-1 rounded-[10px] border border-input-2 bg-bg-3 px-[12px] text-[13px] text-text-1 outline-none placeholder:text-text-3"
-              :maxlength="config.lengthLimit"
-              :placeholder="t('hashGame.chatInputPlaceholder')"
-              @keydown.enter="send"
-            />
-
-            <button
-              type="button"
-              class="h-[42px] rounded-[10px] bg-theme-primary px-[18px] text-[16px] font-bold text-text-4"
-              :disabled="busy || !draft.trim()"
-              @click="send"
+          <div v-else class="mx-[12px] mt-[24px] h-[80px] shrink-0">
+            <!-- 未解锁时显示下注提示。 -->
+            <div
+              v-if="!config?.unlocked"
+              class="flex h-full items-center gap-[12px] overflow-y-auto rounded-[10px] border-2 border-dashed border-bg-3 px-[12px]"
             >
-              {{ t('hashGame.chatSend') }}
-            </button>
-          </div>
+              <img :src="lockIcon" alt="" class="size-[24px] shrink-0" />
 
-          <!-- 未解锁时显示下注提示。 -->
-          <div
-            v-else
-            class="mx-[12px] mt-[24px] flex shrink-0 items-center gap-[12px] rounded-[10px] border-2 border-dashed border-bg-3 px-[12px] py-[10px]"
-          >
-            <img :src="lockIcon" alt="" class="size-[24px] shrink-0" />
+              <div class="min-w-0 flex-1 text-[12px] text-text-2">
+                <p class="text-[13px] text-text-1">
+                  {{ t('hashGame.chatUnlockCustom') }}
+                </p>
+                <p>
+                  {{
+                    config?.unlockMode === 'amount'
+                      ? t('hashGame.chatUnlockAmountHint', {
+                          amount: config.unlockAmount
+                        })
+                      : t('hashGame.chatUnlockHint')
+                  }}
+                </p>
+              </div>
 
-            <div class="min-w-0 flex-1 text-[12px] text-text-2">
-              <p class="text-[13px] text-text-1">
-                {{ t('hashGame.chatUnlockCustom') }}
-              </p>
-              <p>
-                {{
-                  config?.unlockMode === 'amount'
-                    ? t('hashGame.chatUnlockAmountHint', {
-                        amount: config.unlockAmount
-                      })
-                    : t('hashGame.chatUnlockHint')
-                }}
-              </p>
+              <button
+                type="button"
+                class="shrink-0 rounded-full bg-theme-primary px-[10px] py-[6px] text-[11px] text-text-4"
+                @click="emit('bet')"
+              >
+                {{ t('hashGame.chatBetNow') }}
+              </button>
             </div>
 
-            <button
-              type="button"
-              class="shrink-0 rounded-full bg-theme-primary px-[10px] py-[6px] text-[11px] text-text-4"
-              @click="emit('bet')"
-            >
-              {{ t('hashGame.chatBetNow') }}
-            </button>
+            <!-- 解锁后输入消息。 -->
+            <div v-else class="flex h-full items-center gap-[9px]">
+              <input
+                ref="inputRef"
+                v-model="draft"
+                class="h-[42px] min-w-0 flex-1 rounded-[10px] border border-input-2 bg-bg-3 px-[12px] text-[13px] text-text-1 outline-none placeholder:text-text-3"
+                :maxlength="config.lengthLimit"
+                :placeholder="t('hashGame.chatInputPlaceholder')"
+                @keydown.enter="send"
+              />
+
+              <button
+                type="button"
+                class="h-[42px] rounded-[10px] bg-theme-primary px-[18px] text-[16px] font-bold text-text-4"
+                :disabled="busy || !draft.trim()"
+                @click="send"
+              >
+                {{ t('hashGame.chatSend') }}
+              </button>
+            </div>
           </div>
 
           <!-- 底部安全区。 -->
@@ -179,7 +200,7 @@
 import lockIcon from '@/static/svg/hash_game/chat/lock.svg?url'
 import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
 import { globalShowToast } from '@/utils/toast'
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { HashChatConfig } from '../chat/config'
 
@@ -201,6 +222,23 @@ const environment = getWebRuntimeEnvironment()
 const { t } = useI18n()
 const draft = ref('')
 const inputRef = ref<HTMLInputElement | null>(null)
+const skeletonPhraseRows = [[96], [124], [84, 110]]
+const phraseRows = computed(() => {
+  const rows: string[][] = [[], [], []]
+  const rowWidths = [0, 0, 0]
+  const context = document.createElement('canvas').getContext('2d')
+  if (context) context.font = '12px Inter'
+
+  props.config?.phrases.forEach(phrase => {
+    const shortestRow = rowWidths.indexOf(Math.min(...rowWidths))
+    rowWidths[shortestRow] +=
+      (rows[shortestRow].length ? 10 : 0) +
+      (context?.measureText(phrase).width ?? phrase.length * 12) +
+      20
+    rows[shortestRow].push(phrase)
+  })
+  return rows
+})
 
 function selectEmoji(emoji: string) {
   if (props.errorMessage || !props.config) return
@@ -289,9 +327,13 @@ async function appendEmoji(emoji: string) {
   const input = inputRef.value
 
   // 未获得过焦点时，默认追加到末尾。
-  const start = input ? (input.selectionStart ?? draft.value.length) : draft.value.length
+  const start = input
+    ? (input.selectionStart ?? draft.value.length)
+    : draft.value.length
 
-  const end = input ? (input.selectionEnd ?? draft.value.length) : draft.value.length
+  const end = input
+    ? (input.selectionEnd ?? draft.value.length)
+    : draft.value.length
 
   const text = draft.value.slice(0, start) + emoji + draft.value.slice(end)
 
@@ -331,21 +373,12 @@ function send() {
 }
 
 function showConfigError() {
-  if (props.errorMessage) globalShowToast({ message: props.errorMessage, type: 'fail' })
+  if (props.errorMessage)
+    globalShowToast({ message: props.errorMessage, type: 'fail' })
 }
 </script>
 
 <style scoped>
-.hash-chat-popup-enter-active,
-.hash-chat-popup-leave-active {
-  transition: opacity 220ms ease;
-}
-
-.hash-chat-popup-enter-from,
-.hash-chat-popup-leave-to {
-  opacity: 0;
-}
-
 .hash-chat-popup-enter-active > section,
 .hash-chat-popup-leave-active > section {
   transition: transform 220ms ease;
@@ -357,8 +390,6 @@ function showConfigError() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hash-chat-popup-enter-active,
-  .hash-chat-popup-leave-active,
   .hash-chat-popup-enter-active > section,
   .hash-chat-popup-leave-active > section {
     transition-duration: 0.01ms;
