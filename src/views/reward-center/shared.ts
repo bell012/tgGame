@@ -381,6 +381,7 @@ export const mapRewardCenterRecord = (
   mode: RewardCenterTab
 ): RewardCenterListItem => {
   const amount = Number(record.rewardAmount ?? 0)
+  const amountText = mode === 'pending' && amount === 0 ? '***' : formatBalance(amount, 2)
   const timestamp = mode === 'claimed' ? (record.claimTime ?? record.createTime) : record.createTime
 
   return {
@@ -389,7 +390,7 @@ export const mapRewardCenterRecord = (
       mode === 'claimed'
         ? resolveClaimedBonusActivityName(record, t)
         : resolvePendingBonusActivityName(record, t),
-    amountText: formatBalance(amount, 2),
+    amountText,
     upToAmountText: t('rewardCenter.upTo', {
       amount: formatBalance(amount, 2)
     }),

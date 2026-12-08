@@ -76,7 +76,10 @@ const pendingItems = computed((): RewardCenterListItem[] =>
   rewardCenterStore.getPendingListItems(t).map(item => ({
     ...item,
     upToAmountText: t('rewardCenter.upTo', {
-      amount: formatRewardCenterPopupAmount(item.raw.rewardAmount)
+      amount:
+        Number(item.raw.rewardAmount ?? 0) === 0
+          ? '***'
+          : formatRewardCenterPopupAmount(item.raw.rewardAmount)
     })
   }))
 )
