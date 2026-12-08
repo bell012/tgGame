@@ -103,7 +103,7 @@
   }
 
   html.android-app-shell .sheet-safe-mask {
-    top: calc(-1 * env(safe-area-inset-top, 0px) - 40px);
+    top: calc(-1 * env(safe-area-inset-top, 0px) - var(--app-shell-top-safe-offset, 40px));
   }
 
   .sheet-safe-mask::before {
@@ -117,7 +117,7 @@
   }
 
   html.android-app-shell .sheet-safe-mask::before {
-    height: calc(env(safe-area-inset-top, 0px) + 40px);
+    height: calc(env(safe-area-inset-top, 0px) + var(--app-shell-top-safe-offset, 50px));
   }
 
   /* 根画布同样参与 Safari 顶部区域取色。覆盖主题初始化的内联背景，

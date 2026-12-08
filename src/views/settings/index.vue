@@ -85,8 +85,10 @@
 
 <script setup lang="ts">
 import { computed, type Component } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useUserStore } from '@/stores/user'
 import { navigateTo } from '@/utils/router'
 import H5Header from '@/components/common/H5Header.vue'
 import CommonFooter from '@/components/commonFooter.vue'
@@ -121,8 +123,20 @@ const props = withDefaults(
 
 const { t } = useI18n()
 const isMobile = useIsMobile()
+const userStore = useUserStore()
+const { userInfo } = storeToRefs(userStore)
 
 const resolvedMobileTitle = computed(() => props.mobileTitle || t('common.globalSetting'))
+
+/** 手机号和交易密码都已设置时，安全性入口不再显示感叹号。 */
+const showSecurityHint = computed(() => {
+  const info = userInfo.value
+  const hasMobile =
+    String(info?.areaCode ?? '').trim().length > 0 &&
+    String(info?.telephone ?? '').trim().length > 0
+  const hasTransactionPassword = String(info?.busiPwd ?? '').trim().length > 0
+  return !(hasMobile && hasTransactionPassword)
+})
 
 // pc列表
 const PcMenuItems = computed<SettingsMenuItem[]>(() => [
@@ -131,7 +145,7 @@ const PcMenuItems = computed<SettingsMenuItem[]>(() => [
     tab: 'security' as SettingsTab,
     label: t('common.security'),
     icon: SecuritySvg,
-    rightIcon: SetStateIcon
+    rightIcon: showSecurityHint.value ? SetStateIcon : undefined
   },
   {
     path: '/preferences',
@@ -155,7 +169,7 @@ const H5MenuItems = computed<SettingsMenuItem[]>(() => [
     label: t('common.security'),
     icon: SecuritySvg,
     rightIcon: ArrowRightIcon,
-    isRedDot: true
+    isRedDot: showSecurityHint.value
   },
   {
     path: '/preferences',

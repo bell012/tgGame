@@ -25,7 +25,7 @@ const routeMenuEntries: [string, string][] = [
   ['/rollover-details', 'rollover'],
   ['/payment-methods', 'payment-methods'],
   ['/security', 'security'],
-  ['/sports', 'sports'],
+  ['/sports', 'casino_TGTY'],
   ['/hash-game', 'hashGame'],
   ['/tasks', 'task-center'],
   ['/promotions', 'promotions'],

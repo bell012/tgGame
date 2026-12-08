@@ -836,7 +836,7 @@ const gameCategorySubmenuIconSelect = (item: CasinoTabButtonItem) => {
   return item.logo?.trim() || item.iconSelect
 }
 
-/** 组装娱乐城子菜单：热门游戏和厂商为固定项，其余分类来自 gc/getGameType */
+/** 组装娱乐城子菜单，显示条件与娱乐城 Tab 共用。 */
 const buildCasinoMenuChildren = (): SidebarSubmenuItem[] => {
   return casinoTabButtons.value
     .filter(item => item.sysGameTypeCode !== '')
@@ -845,9 +845,7 @@ const buildCasinoMenuChildren = (): SidebarSubmenuItem[] => {
       name: item.sysGameTypeName,
       icon: gameCategorySubmenuIcon(item),
       iconSelect: gameCategorySubmenuIconSelect(item),
-      handler: () => {
-        navigateTo(`/casino/${item.sysGameTypeCode}`)
-      }
+      handler: () => navigateTo(item.path ?? `/casino/${item.sysGameTypeCode}`)
     }))
 }
 
@@ -941,13 +939,6 @@ const sidebarMenus = computed<SidebarMenuGroup[]>(() => {
       handler: () => navigateTo('/casino'),
       groupKey: 'game-categories',
       children: buildCasinoMenuChildren()
-    },
-    {
-      id: 'sports',
-      name: t('menu.sports'),
-      icon: newSideIcons.sportsIcon,
-      handler: () => navigateTo('/sports'),
-      groupKey: 'sports'
     },
     {
       id: 'hashGame',

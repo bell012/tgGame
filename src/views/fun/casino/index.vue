@@ -13,9 +13,22 @@
       class="mb-2.5 sm:mb-4"
     />
 
-    <div class="px-3.5 sm:px-4">
-      <div class="flex flex-col sm:my-3.5 sm:gap-3 lg:flex-row lg:items-center">
-        <div class="relative order-2 min-w-0 w-full lg:order-1 lg:flex-1">
+    <div class="px-3.5 sm:px-4" :class="{ 'flex flex-col': isMobile }">
+      <div
+        :class="
+          isMobile ? 'contents' : 'flex flex-col sm:my-3.5 sm:gap-3 lg:flex-row lg:items-center'
+        "
+      >
+        <div v-if="isMobile" ref="stickySentinelRef" class="order-2 h-0" aria-hidden="true" />
+        <div
+          ref="stickyTabRef"
+          class="order-2 min-w-0 w-full lg:order-1 lg:flex-1"
+          :class="{
+            relative: !isMobile,
+            'casino-sticky-tabs': isMobile
+          }"
+          :style="isMobile ? { '--casino-sticky-top': `${stickyTop}px` } : undefined"
+        >
           <!-- 左箭头 -->
           <div
             class="casino-tab-arrow absolute left-0 top-0 z-10 hidden h-[38px] items-center justify-center bg-bg-1 pr-2 sm:flex"
@@ -110,6 +123,7 @@
 
         <div
           ref="searchRef"
+          :class="{ 'z-[45]': isMobile && showHistoryPanel }"
           class="relative order-1 flex items-center self-stretch rounded-lg border border-input-2 bg-input-1 px-[10px] py-[10px] transition focus-within:border-theme-primary focus-within:ring-2 sm:h-10 sm:min-w-0 sm:shrink-0 sm:py-0 lg:order-2 lg:w-[200px] xl:w-[240px] 2xl:w-[240px]"
           @mousedown="handleSearchWrapMouseDown"
         >
@@ -207,12 +221,14 @@
       </div>
 
       <div
+        ref="tabContentRef"
         class="tabs-content filter-slide-stage min-h-48"
-        :class="isLobbyContent ? 'max-sm:-mx-3.5' : 'max-sm:-mr-3.5'"
+        :class="[isLobbyContent ? 'max-sm:-mx-3.5' : 'max-sm:-mr-3.5', { 'order-3': isMobile }]"
       >
         <Transition :name="slideName">
           <div
             :key="tabSlideKey"
+            :data-casino-tab-key="tabSlideKey"
             class="filter-slide-pane w-full"
             :class="isLobbyContent ? 'max-sm:px-3.5' : 'max-sm:pr-3.5'"
           >
@@ -287,6 +303,10 @@ const casinoPageStyle = computed<StyleValue | undefined>(() => {
 
 const tabRefs = ref<HTMLButtonElement[]>([])
 const pageRootRef = ref<HTMLElement | null>(null)
+const stickySentinelRef = ref<HTMLElement | null>(null)
+const stickyTabRef = ref<HTMLElement | null>(null)
+const tabContentRef = ref<HTMLElement | null>(null)
+const stickyTop = ref(layoutStore.TOPNAV_HEIGHT)
 const showLoginModal = ref(false)
 const showHistoryPanel = ref(false)
 const searchText = ref('')
@@ -391,6 +411,27 @@ const hasSyncedActiveTab = ref(false)
 const tabScrollLeft = ref(0)
 let searchDebounceTimer: number | undefined
 let downInSearchPanel = false
+let stickyListenersActive = false
+
+// 依据实际顶部导航高度设置吸顶位置，兼容 App 安全区。
+const updateStickyTop = () => {
+  if (!isMobile.value) return
+  const topNav = document.querySelector<HTMLElement>('.top-nav')
+  stickyTop.value = Math.max(0, topNav?.getBoundingClientRect().bottom ?? layoutStore.TOPNAV_HEIGHT)
+}
+
+const startStickyTracking = () => {
+  if (stickyListenersActive) return
+  stickyListenersActive = true
+  window.addEventListener('resize', updateStickyTop, { passive: true })
+  void nextTick(updateStickyTop)
+}
+
+const stopStickyTracking = () => {
+  if (!stickyListenersActive) return
+  stickyListenersActive = false
+  window.removeEventListener('resize', updateStickyTop)
+}
 
 const findScrollableParent = (element: HTMLElement | null) => {
   let current = element?.parentElement ?? null
@@ -423,6 +464,113 @@ const scrollPageToTop = () => {
       behavior: 'auto'
     })
   })
+}
+
+let cancelPendingTabScroll: (() => void) | undefined
+
+// 分类切换时只在新内容可继续吸顶的情况下保留吸顶位置。
+const updateTabScrollAfterSwitch = (tabKey: string) => {
+  cancelPendingTabScroll?.()
+  if (!isMobile.value || !pageRootRef.value || !stickySentinelRef.value || !stickyTabRef.value) {
+    scrollPageToTop()
+    return
+  }
+
+  const scrollParent = findScrollableParent(pageRootRef.value)
+  const viewportTop = scrollParent?.getBoundingClientRect().top ?? 0
+  const scrollTop = scrollParent?.scrollTop ?? window.scrollY
+  // 浏览器可能将滚动位置取整；向上取整并允许 1px 误差，避免连续切换时误判为未吸顶。
+  const anchor = Math.ceil(
+    Math.max(
+      0,
+      stickySentinelRef.value.getBoundingClientRect().top -
+        viewportTop +
+        scrollTop -
+        stickyTop.value
+    )
+  )
+  const wasSticky =
+    stickySentinelRef.value.getBoundingClientRect().top <= viewportTop + stickyTop.value + 1
+  if (!wasSticky || anchor < 1) {
+    scrollPageToTop()
+    return
+  }
+
+  const scrollTo = (top: number) => {
+    if (scrollParent) scrollParent.scrollTo({ top, behavior: 'instant' })
+    else window.scrollTo({ top, behavior: 'instant' })
+  }
+  // 先回到标签栏的位置，避免继续沿用上一个长列表的深度。
+  scrollTo(anchor)
+
+  const container = tabContentRef.value
+  if (!container) return
+  let frame = 0
+  let stopped = false
+  const mutationObserver = new MutationObserver(() => scheduleCheck())
+  const resizeObserver = new ResizeObserver(() => scheduleCheck())
+  let observedPane: HTMLElement | undefined
+
+  const cleanup = () => {
+    if (stopped) return
+    stopped = true
+    if (frame) cancelAnimationFrame(frame)
+    mutationObserver.disconnect()
+    resizeObserver.disconnect()
+    window.removeEventListener('wheel', cleanup, true)
+    window.removeEventListener('touchstart', cleanup, true)
+    window.removeEventListener('pointerdown', cleanup, true)
+    window.removeEventListener('keydown', cleanup, true)
+    if (cancelPendingTabScroll === cleanup) cancelPendingTabScroll = undefined
+  }
+
+  const check = () => {
+    frame = 0
+    if (stopped || !isMobile.value || (props.tabKey ?? '') !== tabKey || !container.isConnected) {
+      cleanup()
+      return
+    }
+    const pane = Array.from(container.children).find(
+      child =>
+        child instanceof HTMLElement &&
+        child.dataset.casinoTabKey === tabKey &&
+        !child.classList.contains('filter-slide-left-leave-active') &&
+        !child.classList.contains('filter-slide-right-leave-active')
+    ) as HTMLElement | undefined
+    if (!pane) return
+    if (observedPane !== pane) {
+      resizeObserver.disconnect()
+      resizeObserver.observe(pane)
+      observedPane = pane
+    }
+    if (pane.querySelector('[data-casino-content-loading]')) return
+
+    // 新旧面板在转场期间会重叠，按新面板实际内容计算，避免旧列表撑高结果。
+    const paneTop = pane.getBoundingClientRect().top
+    const contentBottom = Math.max(
+      paneTop,
+      ...Array.from(pane.children, child => child.getBoundingClientRect().bottom)
+    )
+    const currentScrollTop = scrollParent?.scrollTop ?? window.scrollY
+    const bottomPadding = parseFloat(getComputedStyle(pageRootRef.value!).paddingBottom) || 0
+    const naturalBottom = contentBottom - viewportTop + currentScrollTop + bottomPadding
+    const viewportHeight =
+      scrollParent?.clientHeight ?? window.visualViewport?.height ?? window.innerHeight
+    scrollTo(naturalBottom - viewportHeight >= anchor - 1 ? anchor : 0)
+    cleanup()
+  }
+
+  function scheduleCheck() {
+    if (!frame && !stopped) frame = requestAnimationFrame(check)
+  }
+
+  cancelPendingTabScroll = cleanup
+  mutationObserver.observe(container, { childList: true, subtree: true, attributes: true })
+  window.addEventListener('wheel', cleanup, { capture: true, passive: true })
+  window.addEventListener('touchstart', cleanup, { capture: true, passive: true })
+  window.addEventListener('pointerdown', cleanup, { capture: true, passive: true })
+  window.addEventListener('keydown', cleanup, { capture: true })
+  void nextTick(scheduleCheck)
 }
 
 const updateScrollState = () => {
@@ -475,11 +623,21 @@ const scrollTabIntoView = (index: number, behavior: 'auto' | 'smooth' = 'smooth'
 }
 
 const onTabButton = async (tab: CasinoTabButtonItem) => {
+  if (tab.path) {
+    await navigateTo(tab.path)
+    return
+  }
+
   clearSearch()
 
   if (tab.sysGameTypeCode === '') {
     if (currentTabCode.value === '') {
       scrollPageToTop()
+      return
+    }
+
+    if (isMobile.value) {
+      await navigateTo('/casino')
       return
     }
 
@@ -657,6 +815,7 @@ watch(
 let resizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
+  startStickyTracking()
   void hashCatalog.load(true)
   gameStore.loadSearchHistory()
   getGameData()
@@ -668,13 +827,18 @@ onMounted(() => {
   if (tabScrollRef.value) {
     resizeObserver = new ResizeObserver(() => {
       updateScrollState()
+      updateStickyTop()
     })
 
     resizeObserver.observe(tabScrollRef.value)
+    const topNav = document.querySelector<HTMLElement>('.top-nav')
+    if (topNav) resizeObserver.observe(topNav)
   }
 })
 
 onActivated(() => {
+  startStickyTracking()
+  void nextTick(updateStickyTop)
   void hashCatalog.load(true)
   nextTick(() => {
     const el = tabScrollRef.value
@@ -698,10 +862,14 @@ onActivated(() => {
 })
 
 onDeactivated(() => {
+  cancelPendingTabScroll?.()
+  stopStickyTracking()
   tabScrollLeft.value = tabScrollRef.value?.scrollLeft ?? tabScrollLeft.value
 })
 
 onUnmounted(() => {
+  cancelPendingTabScroll?.()
+  stopStickyTracking()
   if (searchDebounceTimer) {
     window.clearTimeout(searchDebounceTimer)
   }
@@ -743,8 +911,8 @@ watch(
       slideName.value = nextIndex > previousIndex ? 'filter-slide-left' : 'filter-slide-right'
     }
 
+    updateTabScrollAfterSwitch(nextKey)
     clearSearch()
-    scrollPageToTop()
   }
 )
 
@@ -752,6 +920,7 @@ watch(
   () => [locale.value, isMobile.value, isLoggedIn.value],
   () => {
     void getQuerySlideshow()
+    void nextTick(updateStickyTop)
   }
 )
 
@@ -764,6 +933,12 @@ watch(
 </script>
 
 <style scoped lang="scss">
+.casino-sticky-tabs {
+  position: sticky;
+  top: var(--casino-sticky-top, 0px);
+  z-index: 40;
+}
+
 .casino-tab-button:not(.casino-tab-button--active) .casino-tab-label {
   color: var(--color-text-level-1);
 }

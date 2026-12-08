@@ -9,12 +9,16 @@ import { getStorageLanguageCode } from '@/utils/locale'
 import { HASH_CASINO_TAB_CODE, useHashGameCatalogStore } from '@/stores/hashGameCatalog'
 import newSideIcons from '@/static/svg/side/newIcon'
 
+const TG_SPORTS_TAB_CODE = 'TGTY'
+
 export interface CasinoTabButtonItem {
   sysGameTypeCode: string
   sysGameTypeName: string
   icon: string | Component
   iconSelect: string | Component
   logo?: string
+  /** 跳转型分类的目标地址，普通分类仍进入娱乐城列表。 */
+  path?: string
 }
 
 export interface CasinoLobbyButtonItem extends CasinoTabButtonItem {
@@ -106,13 +110,14 @@ export const useCasinoTabsStore = defineStore('casinoTabs', () => {
     }
   ]
 
-  const lobbyButtons = computed<CasinoLobbyButtonItem[]>(() => {
+  const categoryButtons = computed<CasinoTabButtonItem[]>(() => {
     const buttons: CasinoTabButtonItem[] = buildBaseTabButtons()
     const seenSysGameTypeCodes = new Set(buttons.map(item => item.sysGameTypeCode))
 
     gameTypeList.value.forEach((item: GameTypeItem) => {
       const sysGameTypeCode = item.gameTypeCode?.trim()
-      const sysGameTypeName = item.gameTypeName?.trim()
+      const isTgSports = sysGameTypeCode === TG_SPORTS_TAB_CODE
+      const sysGameTypeName = isTgSports ? i18n.global.t('menu.sports') : item.gameTypeName?.trim()
 
       if (!sysGameTypeCode || !sysGameTypeName || seenSysGameTypeCodes.has(sysGameTypeCode)) {
         return
@@ -123,9 +128,17 @@ export const useCasinoTabsStore = defineStore('casinoTabs', () => {
       buttons.push({
         sysGameTypeCode,
         sysGameTypeName,
-        icon: resolveGameImageUrl(item.icon),
-        iconSelect: resolveGameImageUrl(item.iconSelect),
-        ...(item.logo?.trim() ? { logo: resolveGameImageUrl(item.logo) } : {})
+        ...(isTgSports
+          ? {
+              icon: newSideIcons.sportsIcon,
+              iconSelect: newSideIcons.sportsIcon,
+              path: '/sports'
+            }
+          : {
+              icon: resolveGameImageUrl(item.icon),
+              iconSelect: resolveGameImageUrl(item.iconSelect),
+              ...(item.logo?.trim() ? { logo: resolveGameImageUrl(item.logo) } : {})
+            })
       })
     })
 
@@ -136,15 +149,22 @@ export const useCasinoTabsStore = defineStore('casinoTabs', () => {
       iconSelect: casinoIcons.game_provider
     })
 
-    return buttons.map(button => ({
-      ...button,
-      items: lobbyGameMap.value[button.sysGameTypeCode] ?? [],
-      brandItems: lobbyBrandMap.value[button.sysGameTypeCode] ?? []
-    }))
+    return buttons
   })
 
+  // 跳转型分类只提供入口，不创建普通游戏模块或请求它的游戏列表。
+  const lobbyButtons = computed<CasinoLobbyButtonItem[]>(() =>
+    categoryButtons.value
+      .filter(button => button.sysGameTypeCode !== TG_SPORTS_TAB_CODE)
+      .map(button => ({
+        ...button,
+        items: lobbyGameMap.value[button.sysGameTypeCode] ?? [],
+        brandItems: lobbyBrandMap.value[button.sysGameTypeCode] ?? []
+      }))
+  )
+
   const tabButtons = computed<CasinoTabButtonItem[]>(() => {
-    const buttons = [...lobbyButtons.value]
+    const buttons = [...categoryButtons.value]
     if (hashCatalog.available) {
       buttons.splice(buttons.length - 1, 0, {
         sysGameTypeCode: HASH_CASINO_TAB_CODE,
@@ -285,7 +305,11 @@ export const useCasinoTabsStore = defineStore('casinoTabs', () => {
       gameTypeList.value.map(async item => {
         const sysGameTypeCode = item.gameTypeCode?.trim()
 
-        if (!sysGameTypeCode || nextLobbyGameMap[sysGameTypeCode]) {
+        if (
+          !sysGameTypeCode ||
+          sysGameTypeCode === TG_SPORTS_TAB_CODE ||
+          nextLobbyGameMap[sysGameTypeCode]
+        ) {
           return
         }
 

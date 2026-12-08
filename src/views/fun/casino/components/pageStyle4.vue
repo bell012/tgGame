@@ -2,6 +2,7 @@
   <div ref="pageRootRef" class="w-full">
     <div
       v-if="isLoading && brandList.length === 0"
+      data-casino-content-loading
       class="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-7"
     >
       <div

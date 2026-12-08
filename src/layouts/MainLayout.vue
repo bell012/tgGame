@@ -31,9 +31,9 @@
       ref="mainContentRef"
       class="main-layout-content flex-1 bg-bg-1 sm:bg-bg-1"
       :class="{
-        'overflow-y-auto': !isDocumentScrollRoute(mainAreaRoute),
-        'overflow-visible': isDocumentScrollRoute(mainAreaRoute),
-        'min-w-0': isDocumentScrollRoute(mainAreaRoute),
+        'overflow-y-auto': !isDocumentScrollRoute(mainAreaRoute) && !isMobileCasino(mainAreaRoute),
+        'overflow-visible': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
+        'min-w-0': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
         'transition-all duration-300 ease-in-out': !isMobile,
         'invisible [&_*]:!invisible': isMainAreaCovered
       }"
@@ -394,14 +394,17 @@ const layoutCacheScope = computed(() =>
 )
 
 const BOTTOM_TAB_ROUTE_NAMES = ['Home', 'explore', 'casino', 'sports', 'chat-public']
-// 一级 Tab 动效与缓存分别配置，活动、充值和个人中心不加入缓存。
-const BOTTOM_TAB_TRANSITION_ROUTE_NAMES = [
-  ...BOTTOM_TAB_ROUTE_NAMES,
-  'promotionsList',
-  'deposit',
-  'personal-center',
-  'menu'
-]
+// 动画只作用于底部栏对应的五个一级页面，缓存规则仍独立处理。
+const mainTabPaths = new Set([
+  '/',
+  '/promotions/comprehensive',
+  '/deposit',
+  '/chat-public',
+  '/personal-center'
+])
+
+const getMainTabPath = (currentRoute: RouteLocationNormalizedLoaded) =>
+  stripLocalePrefix(currentRoute.path).replace(/\/+$/, '') || '/'
 
 const getBottomTabIndex = (
   currentRoute: RouteLocationNormalizedLoaded,
@@ -448,6 +451,15 @@ const getMainRouteViewKey = (currentRoute: RouteLocationNormalizedLoaded) => {
 const isDocumentScrollRoute = (currentRoute: RouteLocationNormalizedLoaded | null) =>
   isMobile.value &&
   (currentRoute?.meta.mobile as MobileRouteMeta | undefined)?.documentScroll === true
+
+// H5 娱乐城使用文档滚动，避免外层的 overflow 阻止分类栏吸顶。
+const isMobileCasino = (currentRoute: RouteLocationNormalizedLoaded | null) => {
+  const name = String(currentRoute?.name || '').replace(/^Locale/, '')
+  return isMobile.value && (name === 'casino' || name === 'casinoTabKey')
+}
+
+const isMobileMenu = (currentRoute: RouteLocationNormalizedLoaded | null) =>
+  isMobile.value && String(currentRoute?.name || '').replace(/^Locale/, '') === 'menu'
 
 const documentScrollPositions = ref(new Map<string, { windowTop: number; mainTop: number }>())
 let documentNavigationPending = false
@@ -601,16 +613,10 @@ const finishBottomTabTransition = () => {
 const updateBottomTabTransition: NavigationGuard = (to, from) => {
   const fromRoute = from as RouteLocationNormalizedLoaded
   const toRoute = to as RouteLocationNormalizedLoaded
-  const fromIndex = getBottomTabIndex(fromRoute, BOTTOM_TAB_TRANSITION_ROUTE_NAMES)
-  const toIndex = getBottomTabIndex(toRoute, BOTTOM_TAB_TRANSITION_ROUTE_NAMES)
+  const fromPath = getMainTabPath(fromRoute)
+  const toPath = getMainTabPath(toRoute)
   isBottomTabTransition.value =
-    isMobile.value &&
-    to.fullPath !== returnHomePath &&
-    fromIndex >= 0 &&
-    toIndex >= 0 &&
-    fromIndex !== toIndex &&
-    fromRoute.meta?.slideTransition !== true &&
-    toRoute.meta?.slideTransition !== true
+    isMobile.value && mainTabPaths.has(fromPath) && mainTabPaths.has(toPath) && fromPath !== toPath
 }
 
 const finishBottomTabNavigation: NavigationHookAfter = (to, _from, failure) => {
@@ -647,12 +653,16 @@ const restoreMobilePageScroll: WatchCallback<string, string | undefined> = async
       mainTop: mainContentRef.value?.scrollTop ?? 0
     })
   }
-  if (!mainAreaRoute.value || !isBottomTabRoute(mainAreaRoute.value)) return
+  if (
+    !mainAreaRoute.value ||
+    (!isBottomTabRoute(mainAreaRoute.value) && !isMobileMenu(mainAreaRoute.value))
+  )
+    return
 
   await nextTick()
   // 快速切页、切换设备模式或布局卸载后，不再执行上一页的滚动恢复。
   if (cancelled || layoutDisposed || !isMobile.value || layoutCacheScope.value !== scope) return
-  const position = mobileScrollPositions.get(key)
+  const position = isMobileMenu(mainAreaRoute.value) ? undefined : mobileScrollPositions.get(key)
   scrollMainArea(position?.mainTop, position?.windowTop)
 }
 
@@ -1058,17 +1068,10 @@ onBeforeUnmount(() => {
   removeNavigationErrorHandler()
 })
 
-const mainTabPaths = new Set([
-  '/',
-  '/promotions/comprehensive',
-  '/deposit',
-  '/chat-public',
-  '/personal-center'
-])
 const consumeNativeHistoryTransition = useNativeHistoryTransition(
   router,
   () => isMobile.value && route.meta?.slideTransition === true,
-  () => isMobile.value && mainTabPaths.has(stripLocalePrefix(route.path).replace(/\/+$/, '') || '/')
+  () => isMobile.value && mainTabPaths.has(getMainTabPath(route))
 )
 
 useCheckInAutoPopup()
@@ -1213,7 +1216,10 @@ watch(
     documentRestorePending = true
     manageDocumentHistoryScroll()
     const ownerKey = getMainRouteViewKey(state.owner)
-    const position = getDocumentPosition(state.owner)
+    const position =
+      isMobileMenu(state.owner) && isMobileMenu(route)
+        ? { windowTop: 0, mainTop: 0 }
+        : getDocumentPosition(state.owner)
     await nextTick()
     if (cancelled || layoutDisposed || !isMobile.value || state.scope !== layoutCacheScope.value)
       return

@@ -103,7 +103,7 @@
       <!-- 第二步 -->
       <template v-else-if="currentStep === 'newNumber'">
         <div class="mt-8">
-          <p class="mb-2 text-base font-[400] text-text-1">{{ t('common.newMobileNumber') }}</p>
+          <p class="mb-2 text-base font-[400] text-text-1">{{ mobileNumberFieldLabel }}</p>
           <div
             ref="newAreaCodeAnchorRef"
             class="flex h-[48px] items-center rounded-[8px] border border-input-2 bg-input-3 px-3.5"
@@ -124,7 +124,7 @@
               type="tel"
               inputmode="numeric"
               pattern="[0-9]*"
-              :placeholder="t('common.enterNewMobileNumber')"
+              :placeholder="mobileNumberPlaceholder"
               class="h-full w-full bg-transparent text-base font-[700] text-text-1 outline-none placeholder:font-[400] placeholder:text-text-3"
               @input="handleNewTelephoneChange"
             />
@@ -210,7 +210,7 @@
       <template v-else>
         <div class="mt-[40px] flex flex-col justify-center items-center">
           <Mobile_success class="h-[81px] w-[81px]" />
-          <p class="my-[20px] text-base font-[700] text-text-1">{{ t('common.successfully') }}</p>
+          <p class="my-[20px] text-base font-[700] text-text-1">{{ mobileNumberSuccessText }}</p>
           <div
             class="flex h-[48px] w-full items-center justify-center rounded-[8px] border border-input-2 bg-input-3 px-3.5"
           >
@@ -263,6 +263,9 @@ const isVisible = computed(() => {
 const {
   t,
   pageTitle,
+  mobileNumberFieldLabel,
+  mobileNumberPlaceholder,
+  mobileNumberSuccessText,
   currentStep,
   newAreaCode,
   newAreaCodeDisplay,

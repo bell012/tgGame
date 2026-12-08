@@ -153,7 +153,7 @@
               responsive-pc
               :game="resolveModuleGame(game)"
               :show-favorite-badge="resolveFavoriteBadge(game)"
-              @click="handleClick(resolveModuleGame(game).rowId, $event)"
+              @click="handleClick(resolveModuleGame(game), $event)"
             />
           </div>
           <button
@@ -311,10 +311,10 @@ const getBrandImg = (item: GameBrandItem) => {
   }
 }
 
-const handleClick = (rowId: string | number | undefined, event: MouseEvent) => {
-  if (!rowId) return
+const handleClick = (game: GameDataItem, event: MouseEvent) => {
+  if (!game.rowId) return
   closeDesktopModal()
-  void openGameFromCard(rowId, event)
+  void openGameFromCard(game, event)
 }
 
 const handleBrandClick = (brand: GameBrandItem) => {

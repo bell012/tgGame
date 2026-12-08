@@ -75,6 +75,7 @@ export interface LoginForm {
   requestMethod: string // 0:账号密码(手机号+密码也走 0) 1:手机号码+短信验证码(必传 smsCode) 2:纸飞机 3:脸书 4:X公司 5:Line 6:谷歌 7:微信
   captchaCode?: string // 开启自研图片验证码时传，用户输入的图形码
   captchaKey?: string // 开启自研图片验证码时传，CaptchaImageResult 返回的 captchaKey
+  deviceType?: string // 设备类型 pc传PC  H5传H5  套壳默认H5
 }
 
 // 登录响应
@@ -134,6 +135,7 @@ export interface RegisterForm {
   invitationCode?: string // 邀请码
   captchaCode?: string // 开启自研图片验证码时传，用户输入的图形码
   captchaKey?: string // 开启自研图片验证码时传，CaptchaImageResult 返回的 captchaKey
+  deviceType?: string // 设备类型 pc传PC  H5传H5  套壳默认H5
 }
 
 // 注册响应

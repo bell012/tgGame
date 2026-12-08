@@ -105,6 +105,7 @@ import { useGameStore } from '@/stores/game'
 import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 import { navigateTo } from '@/utils/router'
 import { navigateToName } from '@/utils/router'
+import { openGameFromCard } from '@/utils/gameCardTransition'
 import { computed, nextTick, onActivated, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -288,7 +289,7 @@ const initPageData = async () => {
 }
 
 const handleGameClick = (item: GameDataItem) => {
-  navigateToName('gameDetail', { params: { rowId: item.rowId } })
+  void openGameFromCard(item)
 }
 
 const handleBack = () => {

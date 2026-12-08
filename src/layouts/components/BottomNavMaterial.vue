@@ -1,8 +1,16 @@
 <template>
-  <div
-    ref="material"
-    aria-hidden="true"
-    class="nav-blur pointer-events-none absolute inset-0 rounded-full"
+  <LiquidGlass
+    ref="glass"
+    class="nav-material"
+    style="
+      --glass-blur: 2px;
+      --glass-blur-fallback: var(--glass-blur);
+      --glass-saturation: 100%;
+      --glass-bg: transparent;
+      --glass-border: transparent;
+      border-width: calc(var(--mobile-bottom-tab-unit) * 2.5 / 3);
+      outline: none;
+    "
   />
   <svg
     aria-hidden="true"
@@ -11,6 +19,17 @@
     viewBox="0 0 351 54"
   >
     <defs>
+      <mask
+        :id="id + '-rim'"
+        maskUnits="userSpaceOnUse"
+        x="0"
+        y="0"
+        width="76"
+        height="50"
+        style="mask-type: alpha"
+      >
+        <image :href="optics?.edgeMask" width="76" height="50" />
+      </mask>
       <linearGradient
         :id="id + '-fill'"
         gradientUnits="userSpaceOnUse"
@@ -19,16 +38,20 @@
         :y1="gradient.y1"
         :y2="gradient.y2"
       >
-        <stop offset="3.65%" :stop-color="light ? '#f0f0f0' : '#585858'" stop-opacity=".59" />
+        <stop
+          offset="3.65%"
+          :stop-color="light ? '#f0f0f0' : '#353535'"
+          :stop-opacity="light ? 0.72 : 0.59"
+        />
         <stop
           offset="49.71%"
-          :stop-color="light ? '#e6e6e6' : '#5f5f5f'"
-          :stop-opacity="light ? 0.24 : 0.3"
+          :stop-color="light ? '#e6e6e6' : '#353535'"
+          :stop-opacity="light ? 0.72 : 0.6"
         />
         <stop
           offset="95.78%"
-          :stop-color="light ? '#f0f0f0' : '#585858'"
-          :stop-opacity="light ? 0.59 : 0"
+          :stop-color="light ? '#f0f0f0' : '#353535'"
+          :stop-opacity="light ? 0.72 : 0.6"
         />
       </linearGradient>
       <template v-if="!light">
@@ -49,19 +72,6 @@
           <rect v-bind="bar" :fill="`url(#${id}-arc-highlight)`" />
         </mask>
       </template>
-      <linearGradient :id="id + '-rim'" x2="1" y2="1">
-        <stop stop-color="white" stop-opacity=".95" />
-        <stop offset=".34" stop-color="darkgray" stop-opacity=".55" />
-        <stop offset=".58" stop-color="white" stop-opacity=".18" />
-        <stop offset="1" stop-color="white" stop-opacity=".9" />
-      </linearGradient>
-      <linearGradient :id="id + '-sheen'" x2="0" y2="1">
-        <stop stop-color="white" stop-opacity=".38" />
-        <stop offset=".12" stop-color="darkgray" stop-opacity=".1" />
-        <stop offset=".25" stop-color="white" stop-opacity="0" />
-        <stop offset=".8" stop-color="white" stop-opacity="0" />
-        <stop offset="1" stop-color="white" stop-opacity=".22" />
-      </linearGradient>
       <filter
         v-for="([offsetX, offsetY, blur, spread, color, opacity], i) in shadows"
         :id="id + '-shadow-' + i"
@@ -79,7 +89,7 @@
         <feGaussianBlur :stdDeviation="blur / 6" />
         <feOffset :dx="offsetX / 3" :dy="offsetY / 3" />
         <feComposite in2="SourceAlpha" operator="in" result="shadow" />
-        <feFlood :flood-color="color" :flood-opacity="opacity * (light ? 0.65 : 0.2)" />
+        <feFlood :flood-color="color" :flood-opacity="opacity * (light ? 0.65 : 0.4)" />
         <feComposite in2="shadow" operator="in" />
       </filter>
       <g :id="id + '-scene'">
@@ -98,7 +108,7 @@
           v-bind="border"
           fill="none"
           :stroke="light ? '#797777' : '#ffffff'"
-          :stroke-opacity="light ? 0.25 : 0.04"
+          :stroke-opacity="light ? 0.25 : 0.06"
           :stroke-width="borderWidth"
         />
       </g>
@@ -137,7 +147,7 @@
         height="254"
       >
         <rect x="-100" y="-100" width="551" height="254" fill="white" />
-        <rect v-bind="lens" fill="black" />
+        <rect v-bind="lens" fill="black" :opacity="alpha" />
       </mask>
       <clipPath :id="id + '-lens'">
         <rect width="76" height="50" :rx="lens.rx / sx" :ry="lens.ry / sy" />
@@ -145,23 +155,17 @@
       <filter
         :id="id + '-refraction'"
         filterUnits="userSpaceOnUse"
-        x="0"
-        y="0"
-        width="76"
-        height="50"
+        x="-16"
+        y="-16"
+        width="108"
+        height="82"
         color-interpolation-filters="sRGB"
       >
-        <feImage
-          :href="optics?.map"
-          width="76"
-          height="50"
-          preserveAspectRatio="none"
-          result="map"
-        />
+        <feImage x="0" y="0" width="76" height="50" :href="optics?.map" result="map" />
         <feDisplacementMap
           in="SourceGraphic"
           in2="map"
-          :scale="(optics?.displacement ?? 0) * progress"
+          :scale="2 * lensOffset * progress"
           xChannelSelector="R"
           yChannelSelector="G"
           result="displaced"
@@ -169,17 +173,18 @@
         <feColorMatrix in="displaced" type="saturate" values="10" result="saturated" />
         <feImage
           :href="optics?.specular"
+          x="0"
+          y="0"
           width="76"
           height="50"
           preserveAspectRatio="none"
           result="specular"
         />
-        <feComposite in="saturated" in2="specular" operator="in" result="specular-saturated" />
-        <feComponentTransfer in="specular" result="specular-faded">
+        <feComponentTransfer in="specular" result="edge-mask">
           <feFuncA type="linear" :slope="0.8 * Math.min(1, progress)" />
         </feComponentTransfer>
-        <feBlend in="specular-saturated" in2="displaced" mode="normal" result="highlight" />
-        <feBlend in="specular-faded" in2="highlight" mode="normal" />
+        <feComposite in="saturated" in2="edge-mask" operator="in" />
+        <feBlend in2="displaced" mode="normal" />
       </filter>
     </defs>
     <use :href="`#${id}-scene`" />
@@ -195,32 +200,28 @@
     <g
       v-if="alpha > 0.002"
       :opacity="alpha"
-      :transform="`translate(${lens.x} ${lens.y}) scale(${sx} ${sy})`"
+      :transform="lensTransform"
       :clip-path="`url(#${id}-lens)`"
     >
       <g :filter="`url(#${id}-refraction)`">
-        <g :transform="`scale(${1 / sx} ${1 / sy}) translate(${-lens.x} ${-lens.y})`">
-          <use :href="`#${id}-scene`" />
+        <!-- 底栏只在镜片边缘参与折射，中央透出完整底栏。图文在整块镜片内折射。 -->
+        <g :mask="`url(#${id}-rim)`">
+          <use :href="`#${id}-scene`" :transform="sourceTransform" />
+        </g>
+        <g :transform="sourceTransform">
           <use :href="`#${id}-labels`" class="nav-lens-labels" />
         </g>
       </g>
     </g>
-    <rect
-      v-if="alpha > 0.002"
-      v-bind="lens"
-      :fill="`url(#${id}-sheen)`"
-      :stroke="`url(#${id}-rim)`"
-      stroke-width=".7"
-      :opacity="alpha"
-    />
   </svg>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
 import type { Component } from 'vue'
+import LiquidGlass from '@/components/common/LiquidGlass.vue'
 import { useThemeStore } from '@/stores/theme'
-import { createBottomNavOptics } from './bottomNavOptics'
+import { createBottomNavOptics, lensOffset, pressedLensSize } from './bottomNavOptics'
 
 const props = defineProps<{
   items: { id: string; name: string; icon: Component }[]
@@ -236,7 +237,7 @@ const id = 'bottom-nav-' + useId().replace(/:/g, '-')
 const optics = shallowRef<ReturnType<typeof createBottomNavOptics>>()
 const contentHeight = 20 + 2.5 + (12 * 85) / 72
 const bar = { x: 0, y: 0, width: 351, height: 54, rx: 27 }
-const material = useTemplateRef<HTMLDivElement>('material')
+const glass = useTemplateRef<InstanceType<typeof LiquidGlass>>('glass')
 const borderWidth = shallowRef(2.5 / 3)
 const border = computed(() => {
   const inset = borderWidth.value / 2
@@ -269,17 +270,17 @@ const shadows = computed(() =>
         [3, 3, 6, 0, '#ffffff', 0.52]
       ] as const)
     : ([
-        [1, 1, 3, 1, '#ffffff', 0.01],
-        [-2, -2, 1, -2, '#ffffff', 0.01],
-        [2, 2, 0, -3, '#ffffff', 0.03],
+        [1, 1, 3, 1, '#ffffff', 0.1],
+        [-2, -2, 1, -2, '#ffffff', 0.02],
+        [2, 2, 0, -3, '#ffffff', 0.09],
         [-2, -2, 6, 1, '#ffffff', 0.02],
-        [2, 2, 6, 0, '#919191', 0.27]
+        [2, 2, 6, 0, '#ffffff', 0.27]
       ] as const)
 )
 const shadowOrder = [4, 3, 2, 1, 0]
 const lens = computed(() => {
-  const width = (67.8 + (79.739 - 67.8) * props.progress) * props.aspect
-  const height = (42.667 + (51.533 - 42.667) * props.progress) / props.aspect
+  const width = (67.8 + (pressedLensSize.width - 67.8) * props.progress) * props.aspect
+  const height = (42.667 + (pressedLensSize.height - 42.667) * props.progress) / props.aspect
   return {
     x: 6 + props.x + 67.8 / 2 - width / 2,
     y: 27 - height / 2,
@@ -294,9 +295,16 @@ const lens = computed(() => {
 })
 const sx = computed(() => lens.value.width / 76)
 const sy = computed(() => lens.value.height / 50)
+const lensTransform = computed(
+  () => `translate(${lens.value.x} ${lens.value.y}) scale(${sx.value} ${sy.value})`
+)
+const sourceTransform = computed(
+  () => `scale(${1 / sx.value} ${1 / sy.value}) translate(${-lens.value.x} ${-lens.value.y})`
+)
 const alpha = computed(() => (optics.value?.map ? props.glassAlpha : 0))
 onMounted(() => {
-  if (material.value) {
+  const material = glass.value?.$el
+  if (material instanceof HTMLElement) {
     // 与 V5 一样，把浏览器取整后的 CSS 线宽换回 SVG 坐标，静态底栏和镜片共用。
     borderObserver = new ResizeObserver(([entry]) => {
       if (!entry || !entry.contentRect.width) return
@@ -304,9 +312,8 @@ onMounted(() => {
       const cssWidth = entry.contentRect.width + 2 * cssBorder
       borderWidth.value = (cssBorder * bar.width) / cssWidth
     })
-    borderObserver.observe(material.value)
+    borderObserver.observe(material)
   }
-  // SVG 对已知底栏内容做位移，WebKit 无需支持 backdrop-filter:url，也不截取业务页面。
   try {
     optics.value = createBottomNavOptics()
   } catch {
@@ -317,11 +324,6 @@ onBeforeUnmount(() => borderObserver?.disconnect())
 </script>
 
 <style scoped lang="scss">
-.nav-blur {
-  border: calc(var(--mobile-bottom-tab-unit) * 2.5 / 3) solid transparent;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
 .nav-label {
   color: var(--nav-lens-ink, var(--color-text-level-1));
 }
@@ -335,10 +337,6 @@ onBeforeUnmount(() => borderObserver?.disconnect())
   font-family: inherit;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .nav-blur {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
   .nav-fill {
     fill: var(--color-background-level-2);
   }
@@ -354,11 +352,6 @@ onBeforeUnmount(() => borderObserver?.disconnect())
   }
 }
 @media (forced-colors: active) {
-  .nav-blur {
-    forced-color-adjust: none;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
   .nav-art {
     forced-color-adjust: none;
   }

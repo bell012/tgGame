@@ -16,7 +16,7 @@
       :class="{ 'opacity-60': isLoading && !isMobile }"
     >
       <div v-for="(game, index) in games" :key="game.rowId ?? index" class="aspect-[330/438]">
-        <CasinoGameCard :game="game" @click="handleClick(game.rowId)" />
+        <CasinoGameCard :game="game" @click="handleClick(game)" />
       </div>
     </div>
     <ThemedEmptyState
@@ -52,7 +52,7 @@ import { useI18n } from 'vue-i18n'
 import type { GameDataItem } from '@/api/interface/game'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useGameStore } from '@/stores/game'
-import { navigateToName } from '@/utils/router'
+import { openGameFromCard } from '@/utils/gameCardTransition'
 import CasinoGameCard from '@/components/common/CasinoGameCard.vue'
 import DesktopPagination from '@/components/common/DesktopPagination.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
@@ -150,9 +150,9 @@ const setupLoadMoreObserver = () => {
   loadMoreObserver.observe(loadMoreRef.value)
 }
 
-const handleClick = (rowId?: string | number) => {
-  if (!rowId) return
-  navigateToName('gameDetail', { params: { rowId } })
+const handleClick = (game: GameDataItem) => {
+  if (!game.rowId) return
+  void openGameFromCard(game)
 }
 
 const reload = () => {

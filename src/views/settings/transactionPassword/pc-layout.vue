@@ -212,7 +212,7 @@
               :border-width="2"
               :color="'text-text-4'"
             />
-            <span v-else>{{ t('common.updatePassword') }}</span>
+            <span v-else>{{ updatePasswordButtonText }}</span>
           </span>
         </button>
       </template>
@@ -246,6 +246,7 @@ const isVisible = computed(() => props.modelValue ?? true)
 const {
   t,
   pageTitle,
+  updatePasswordButtonText,
   currentStep,
   verificationCode,
   transactionPassword,

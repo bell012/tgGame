@@ -2,6 +2,7 @@
   <div ref="pageRootRef" class="w-full">
     <div
       v-if="isLoading && pageData.length === 0"
+      data-casino-content-loading
       class="grid w-full gap-2.5"
       :class="isMobile ? 'grid-cols-3 page-style2-grid sm:grid-cols-[repeat(8,160px)]' : gridClass"
     >
@@ -24,7 +25,7 @@
         class="aspect-[330/438]"
         :class="isMobile ? 'sm:aspect-auto sm:h-[213px] sm:w-[160px]' : 'min-w-0'"
       >
-        <CasinoGameCard responsive-pc :game="game" @click="handleClick(game.rowId, $event)" />
+        <CasinoGameCard responsive-pc :game="game" @click="handleClick(game, $event)" />
       </div>
     </div>
     <div
@@ -203,13 +204,13 @@ const closeDesktopModal = () => {
   }
 }
 
-const handleClick = (rowId: string | number | undefined, event: MouseEvent) => {
-  if (!rowId) {
+const handleClick = (game: GameDataItem, event: MouseEvent) => {
+  if (!game.rowId) {
     return
   }
 
   closeDesktopModal()
-  void openGameFromCard(rowId, event)
+  void openGameFromCard(game, event)
 }
 
 const getGameData = async () => {

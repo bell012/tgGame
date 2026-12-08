@@ -60,6 +60,9 @@ export const useTransactionPassword = () => {
       ? t('common.changeTransactionPassword')
       : t('common.setTransactionPassword')
   })
+  const updatePasswordButtonText = computed(() =>
+    hasTransactionPassword.value ? t('common.updatePassword') : t('common.confirmPassword')
+  )
 
   const currentAreaCode = computed(() => resolvedAreaCode.value || DEFAULT_PHONE_AREA_CODE)
   const currentAreaCodeDisplay = computed(() => {
@@ -342,6 +345,7 @@ export const useTransactionPassword = () => {
 
   return {
     pageTitle,
+    updatePasswordButtonText,
     t,
     currentStep,
     verificationCode,
