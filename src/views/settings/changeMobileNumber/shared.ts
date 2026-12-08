@@ -75,6 +75,15 @@ export const useChangeMobileNumber = () => {
   const pageTitle = computed(() =>
     isMobileLogin.value ? t('common.changeMobileNumber') : t('common.setMobileNumber')
   )
+  const mobileNumberFieldLabel = computed(() =>
+    isMobileLogin.value ? t('common.newMobileNumber') : t('common.mobileNumber')
+  )
+  const mobileNumberPlaceholder = computed(() =>
+    isMobileLogin.value ? t('common.enterNewMobileNumber') : t('common.enterMobileNumber')
+  )
+  const mobileNumberSuccessText = computed(() =>
+    isMobileLogin.value ? t('common.successfully') : t('common.mobileNumberSetSuccessfully')
+  )
   const currentAreaCode = computed(() => resolvedAreaCode.value || DEFAULT_PHONE_AREA_CODE)
   const currentAreaCodeDisplay = computed(
     () => getPhoneAreaCodeOption(currentAreaCode.value).display
@@ -468,6 +477,9 @@ export const useChangeMobileNumber = () => {
   return {
     t,
     pageTitle,
+    mobileNumberFieldLabel,
+    mobileNumberPlaceholder,
+    mobileNumberSuccessText,
     currentStep,
     isMobileLogin,
     currentAreaCode,

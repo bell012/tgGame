@@ -194,7 +194,7 @@
             :border-width="2"
             :color="'text-text-4'"
           />
-          <span v-else>{{ t('common.updatePassword') }}</span>
+          <span v-else>{{ updatePasswordButtonText }}</span>
         </span>
       </button>
     </template>
@@ -210,6 +210,7 @@ import { useTransactionPassword } from './shared'
 
 const {
   t,
+  updatePasswordButtonText,
   currentStep,
   verificationCode,
   transactionPassword,
