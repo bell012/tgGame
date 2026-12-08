@@ -89,7 +89,7 @@
         <feGaussianBlur :stdDeviation="blur / 6" />
         <feOffset :dx="offsetX / 3" :dy="offsetY / 3" />
         <feComposite in2="SourceAlpha" operator="in" result="shadow" />
-        <feFlood :flood-color="color" :flood-opacity="opacity * (light ? 0.65 : 0.3)" />
+        <feFlood :flood-color="color" :flood-opacity="opacity * (light ? 0.65 : 0.4)" />
         <feComposite in2="shadow" operator="in" />
       </filter>
       <g :id="id + '-scene'">
@@ -108,7 +108,7 @@
           v-bind="border"
           fill="none"
           :stroke="light ? '#797777' : '#ffffff'"
-          :stroke-opacity="light ? 0.25 : 0.04"
+          :stroke-opacity="light ? 0.25 : 0.06"
           :stroke-width="borderWidth"
         />
       </g>
@@ -270,9 +270,9 @@ const shadows = computed(() =>
         [3, 3, 6, 0, '#ffffff', 0.52]
       ] as const)
     : ([
-        [1, 1, 3, 1, '#ffffff', 0.01],
-        [-2, -2, 1, -2, '#ffffff', 0.01],
-        [2, 2, 0, -3, '#ffffff', 0.03],
+        [1, 1, 3, 1, '#ffffff', 0.1],
+        [-2, -2, 1, -2, '#ffffff', 0.02],
+        [2, 2, 0, -3, '#ffffff', 0.09],
         [-2, -2, 6, 1, '#ffffff', 0.02],
         [2, 2, 6, 0, '#ffffff', 0.27]
       ] as const)
