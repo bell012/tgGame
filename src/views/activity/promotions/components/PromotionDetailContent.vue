@@ -117,12 +117,12 @@ import { useI18n } from 'vue-i18n'
 import type { Component } from 'vue'
 import type { ActivityListItem } from '@/api/interface/activity'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
-import { useUserStore } from '@/stores/user'
 import CheckInIcon from '@/static/svg/promotions/check-in.svg?component'
 import ElectronicIcon from '@/static/svg/promotions/electronic.svg?component'
 import TopUpIcon from '@/static/svg/promotions/top-up.svg?component'
 import { normalizeTimestamp } from '@/utils/date'
 import {
+  getCheckInRewardMatrixColumns,
   getCheckInRewardMatrixRows,
   getPromotionRewardSummary,
   isTypedRechargeActivity,
@@ -174,7 +174,6 @@ const REWARD_MATRIX_ROWS = [
 const { t, tm, locale } = useI18n()
 const readMessage: (key: string) => unknown = tm
 const { currentCurrencyCode } = useDisplayCurrency()
-const userStore = useUserStore()
 const isDesktop = computed(() => props.variant === 'desktop')
 const channelTerminal = computed(() => (isDesktop.value ? 'pc' : 'h5'))
 
@@ -191,11 +190,7 @@ const isRewardMatrix = computed(() => isCheckInMatrix.value || detailKind.value 
 const rewardMatrixRows = computed(() => {
   void locale.value
   return isCheckInMatrix.value
-    ? getCheckInRewardMatrixRows(
-        props.activity,
-        currentCurrencyCode.value,
-        Number(userStore.userInfo?.vipId)
-      )
+    ? getCheckInRewardMatrixRows(props.activity, currentCurrencyCode.value)
     : REWARD_MATRIX_ROWS
 })
 const matrixColumns = computed(() => {
@@ -204,12 +199,22 @@ const matrixColumns = computed(() => {
     resolvePromotionActivityConfig(props.activity ?? undefined, currentCurrencyCode.value)
       ?.joinType ?? props.activity?.joinType
   )
-  const columnKey =
-    isCheckInMatrix.value && joinType === 0
-      ? 'activityPromotions.detail.matrix.unifiedColumns'
-      : 'activityPromotions.detail.matrix.columns'
-  const columns = readMessage(columnKey)
-  return Array.isArray(columns) ? columns.map((column: unknown) => String(column)) : []
+  const unifiedColumns = readMessage('activityPromotions.detail.matrix.unifiedColumns')
+  const fixedColumns = readMessage('activityPromotions.detail.matrix.columns')
+  const toLabels = (columns: unknown) =>
+    Array.isArray(columns) ? columns.map((column: unknown) => String(column)) : []
+  if (!isCheckInMatrix.value) {
+    return toLabels(fixedColumns)
+  }
+  if (joinType === 0) {
+    return toLabels(unifiedColumns)
+  }
+  const vipHeaders = getCheckInRewardMatrixColumns(props.activity, currentCurrencyCode.value)
+  if (!vipHeaders.length) {
+    return toLabels(unifiedColumns)
+  }
+  const dayLabel = toLabels(fixedColumns)[0] || toLabels(unifiedColumns)[0] || ''
+  return [dayLabel, ...vipHeaders]
 })
 const rewardSummary = computed(() => {
   void locale.value
