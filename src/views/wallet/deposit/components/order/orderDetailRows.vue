@@ -5,15 +5,16 @@
     <p class="text-text-3 text-sm sm:text-base font-['Inter']">{{ item.label }}</p>
     <!-- 明细值容器 -->
     <div
+      class="min-w-0"
       :class="[valueClass, item.valueClass, `font-['Inter']`]"
       :style="[valueStyle, item.valueStyle]"
     >
       <!-- 明细图标 -->
-      <img v-if="item.icon" :class="iconClass" :src="item.icon" />
-      {{ item.value }}
+      <img v-if="item.icon" :class="iconClass" :src="item.icon" alt="" />
+      <span class="min-w-0 flex-1 truncate">{{ item.value }}</span>
       <!-- 复制按钮容器 -->
       <div v-if="item.copyValue" :class="copyClass" @click.stop="emit('copy', item.copyValue)">
-        <CopyIcon :class="copyIconClass" />
+        <CopyIcon class="text-icon-2" :class="copyIconClass" />
       </div>
     </div>
   </div>

@@ -1709,6 +1709,7 @@
     "order_cancelled": "订单取消",
     "order_failed": "订单失败",
     "order_pay_and_upload_tips": "请在时限内完成付款并上传凭证",
+    "order_pay_and_upload_tips_with_countdown": "请在 {time} 内完成付款并上传凭证",
     "order_save_qr_code": "保存二维码",
     "order_save_qr_code_loading": "图片生成中...",
     "order_save_qr_code_success": "二维码已开始下载",

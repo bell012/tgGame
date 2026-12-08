@@ -51,28 +51,37 @@
           <!-- 倒计时与提示区域 -->
           <div class="relative flex items-center p-3 border-b border-input-1">
             <!-- 倒计时图标容器 -->
-            <div class="w-5 mr-4">
+            <div class="w-5 mr-4 shrink-0">
               <CryptoOrderCountdownIcon class="w-5 h-5" />
             </div>
-            <!-- 跑马灯提示文案区域 -->
-            <div class="flex items-center justify-between w-full overflow-hidden whitespace-nowrap">
-              <p class="marquee">{{ t('deposit.order_pay_and_upload_tips') }}</p>
-            </div>
-            <!-- 倒计时展示区域 -->
-            <div class="mx-1 bg-bg-2 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <CountDown :time="countdownTime">
-                <template #default="timeData">
-                  <span class="led-font text-secondary-7 text-[33px] font-bold leading-none">{{
-                    timeData.minutes
-                  }}</span>
-                  <span class="led-font text-secondary-7 text-[33px] font-bold leading-none"
-                    >:</span
-                  >
-                  <span class="led-font text-secondary-7 text-[33px] font-bold leading-none">{{
-                    timeData.seconds
-                  }}</span>
-                </template>
-              </CountDown>
+            <!-- 跑马灯提示与倒计时 -->
+            <div ref="noticeViewportRef" class="min-w-0 flex-1 overflow-hidden whitespace-nowrap">
+              <div
+                ref="noticeTrackRef"
+                class="order-notice-track inline-flex min-w-full items-center gap-1"
+                :class="{ 'order-notice-track--scrolling': noticeOverflowing }"
+                :style="noticeTrackStyle"
+              >
+                <p class="shrink-0 text-sm sm:text-base font-medium sm:font-bold text-text-1">
+                  {{ noticeText.before }}
+                </p>
+                <CountDown :time="countdownTime" class="shrink-0">
+                  <template #default="timeData">
+                    <span class="led-font text-secondary-7 text-[33px] font-bold leading-none">{{
+                      formatCountdownUnit(timeData.minutes)
+                    }}</span>
+                    <span class="led-font text-secondary-7 text-[33px] font-bold leading-none"
+                      >:</span
+                    >
+                    <span class="led-font text-secondary-7 text-[33px] font-bold leading-none">{{
+                      formatCountdownUnit(timeData.seconds)
+                    }}</span>
+                  </template>
+                </CountDown>
+                <p class="shrink-0 text-sm sm:text-base font-medium sm:font-bold text-text-1">
+                  {{ noticeText.after }}
+                </p>
+              </div>
             </div>
           </div>
           <!-- 数字币金额头部组件 -->
@@ -271,7 +280,7 @@ import { getCurrencySymbol } from '@/utils/locale'
 import QRCode from 'qrcode'
 import { globalShowToast } from '@/utils/toast'
 import { CountDown } from 'vant'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import uploadProofPop from '../uploadProof/uploadProofPop.vue'
 import cancelOrderPop from './cancelOrderPop.vue'
@@ -281,7 +290,7 @@ import orderDetailRows from './orderDetailRows.vue'
 import orderStatusResult from './orderStatusResult.vue'
 import type { CryptOrderType, FiatOrderType, OrderType } from './orderType'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const isMobile = useIsMobile()
 
 type PopupOrderInfo = OrderType | Partial<QueryPayOrderByOrderIdResult>
@@ -293,6 +302,11 @@ const props = defineProps<Props>()
 const emit = defineEmits(['close', 'hidden'])
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
+const noticeViewportRef = ref<HTMLDivElement | null>(null)
+const noticeTrackRef = ref<HTMLDivElement | null>(null)
+const noticeOverflowing = ref(false)
+const noticeOverflowDistance = ref(0)
+let noticeResizeObserver: ResizeObserver | null = null
 const countdownTime = ref(15 * 60 * 1000)
 const cancelOrderPopShow = ref<boolean>(false)
 const uploadPopShow = ref<boolean>(false)
@@ -302,6 +316,30 @@ const orderStatus = ref<'Completed' | 'Cancelled'>('Completed')
 // 过滤详情行数组中的空项，保证渲染数据类型稳定
 const compactRows = (rows: Array<DetailRowItem | null>) =>
   rows.filter((row): row is DetailRowItem => row !== null)
+
+const formatCountdownUnit = (value: number | string) => String(value).padStart(2, '0')
+
+const noticeText = computed(() => {
+  const marker = '__COUNTDOWN__'
+  const [before = '', after = ''] = t('deposit.order_pay_and_upload_tips_with_countdown', {
+    time: marker
+  }).split(marker)
+  return { before, after }
+})
+
+const noticeTrackStyle = computed<Record<string, string>>(() => ({
+  '--marquee-distance': `-${noticeOverflowDistance.value}px`
+}))
+
+const updateNoticeOverflow = () => {
+  const viewport = noticeViewportRef.value
+  const track = noticeTrackRef.value
+  if (!viewport || !track) return
+
+  const distance = Math.max(0, track.scrollWidth - viewport.clientWidth)
+  noticeOverflowDistance.value = distance
+  noticeOverflowing.value = distance > 1
+}
 
 // 解析网络名称
 const parseNetworkName = (subColumnName?: unknown) => {
@@ -586,6 +624,22 @@ const copyWord = async (word: string) => {
   })
 }
 
+onMounted(() => {
+  updateNoticeOverflow()
+  noticeResizeObserver = new ResizeObserver(updateNoticeOverflow)
+  if (noticeViewportRef.value) noticeResizeObserver.observe(noticeViewportRef.value)
+  if (noticeTrackRef.value) noticeResizeObserver.observe(noticeTrackRef.value)
+})
+
+onBeforeUnmount(() => {
+  noticeResizeObserver?.disconnect()
+  noticeResizeObserver = null
+})
+
+watch(locale, () => {
+  nextTick(updateNoticeOverflow)
+})
+
 // 监听二维码画布与地址变化，自动重绘二维码
 watch(
   [canvasRef, cryptoAddress],
@@ -611,12 +665,25 @@ watch(
   animation: marquee 10s linear infinite;
 }
 
+.order-notice-track--scrolling {
+  animation: order-notice-marquee 10s linear infinite alternate;
+}
+
 @keyframes marquee {
   0% {
     transform: translateX(100%);
   }
   100% {
     transform: translateX(-100%);
+  }
+}
+
+@keyframes order-notice-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(var(--marquee-distance));
   }
 }
 </style>

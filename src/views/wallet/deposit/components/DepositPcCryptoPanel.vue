@@ -89,7 +89,7 @@
 
           <!-- 充值金额输入框容器 -->
           <div
-            class="flex h-12 items-center rounded-lg border border-opacity-10 bg-input-3 px-3 transition-colors focus-within:border-theme-primary"
+            class="flex h-12 items-center rounded-lg border border-opacity-10 bg-opacity-6 px-3 transition-colors focus-within:border-theme-primary"
           >
             <img
               v-if="selectedCoinIcon"
@@ -173,7 +173,7 @@
           <!-- 预设金额按钮网格 -->
           <div
             ref="presetsRef"
-            class="grid grid-cols-6 gap-2 p-2 bg-bg-4 transition-all duration-300"
+            class="grid grid-cols-6 gap-2 p-2 bg-bg-11 transition-all duration-300"
             :class="[
               canExpand ? 'rounded-tl-lg rounded-tr-lg' : 'rounded-lg',
               expanded ? 'max-h-64 overflow-y-auto' : 'max-h-[104px] overflow-hidden'
@@ -185,7 +185,7 @@
               :key="preset"
               type="button"
               class="relative flex h-10 items-center justify-center rounded-lg text-base font-bold leading-[19px] transition-colors lg:hover:bg-theme-primary"
-              :class="[preset === amount ? 'bg-theme-primary text-text-4' : 'bg-bg-2 text-text-1']"
+              :class="[preset === amount ? 'bg-theme-primary text-text-4' : 'bg-bg-10 text-text-1']"
               @click="selectPresetAmount(preset)"
             >
               <!-- 预设金额文本 -->

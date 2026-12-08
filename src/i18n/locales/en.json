@@ -1724,6 +1724,7 @@
     "order_cancelled": "Order Cancelled",
     "order_failed": "Order Failed",
     "order_pay_and_upload_tips": "Please pay within and upload proof",
+    "order_pay_and_upload_tips_with_countdown": "Please pay within {time} and upload proof",
     "order_save_qr_code": "Save QR Code",
     "order_save_qr_code_loading": "Generating image...",
     "order_save_qr_code_success": "QR code download started",

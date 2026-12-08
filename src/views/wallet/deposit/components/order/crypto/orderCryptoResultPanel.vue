@@ -53,7 +53,7 @@
           <orderDetailRows
             :rows="detailRows"
             row-class="min-h-5 flex items-center justify-between gap-4"
-            value-class="max-w-[150px] sm:max-w-[240px] text-sm sm:text-base text-text-1 flex items-center justify-end text-right break-all"
+            value-class="max-w-[150px] sm:max-w-[240px] text-sm sm:text-base text-text-1 flex items-center justify-end text-right"
             icon-class="h-5 w-5 mr-[5px] sm:mr-1"
             copy-class="ml-[5px] sm:ml-2 shrink-0"
             copy-icon-class="w-4 h-4 sm:w-6 sm:h-6"

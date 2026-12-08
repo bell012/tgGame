@@ -31,12 +31,13 @@
             v-for="category in categoryOptions"
             :key="category.id"
             type="button"
-            class="flex h-9 min-w-0 flex-1 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] px-[14px] text-xs leading-[15px]"
-            :class="
+            class="flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] px-[14px] text-xs leading-[15px]"
+            :class="[
+              categoryOptions.length === 1 ? 'w-[120px]' : 'min-w-0 flex-1',
               selectedCategoryId === category.id
                 ? 'bg-theme-primary font-bold text-text-4'
                 : 'bg-opacity-6 font-medium text-text-2'
-            "
+            ]"
             @click="selectCategory(category.id)"
           >
             {{ category.label }}
@@ -57,11 +58,12 @@
             :key="item.rowId"
             type="button"
             class="relative flex min-w-0 flex-col items-center gap-[3px] rounded-[8px] p-[8px]"
-            :class="
+            :class="[
+              methods.length === 1 ? 'h-[63px] w-[120px]' : 'h-auto',
               selectedMethod?.rowId === item.rowId
                 ? 'bg-theme-primary font-bold text-text-4'
                 : 'bg-opacity-6 text-text-2'
-            "
+            ]"
             @click="selectMethod(item)"
           >
             <DepositBonusBadge
@@ -94,7 +96,7 @@
             {{ t('deposit.deposit_amount') }}
           </p>
           <div
-            class="flex h-[45px] w-full items-center gap-[7px] rounded-[8px] border bg-input-3 px-[14px]"
+            class="flex h-[45px] w-full items-center gap-[7px] rounded-[8px] bg-opacity-6 px-[14px] text-[16px]"
             :class="isAmountInputHighlighted ? 'border-theme-primary' : 'border-opacity-10'"
           >
             <span
@@ -108,7 +110,7 @@
               :readonly="!isManualAmountAllowed"
               :inputmode="isManualAmountAllowed ? 'decimal' : 'none'"
               :placeholder="amountPlaceholder"
-              class="min-w-0 flex-1 bg-transparent text-xs text-text-1 outline-none placeholder:text-xs placeholder:text-text-3 focus:outline-none focus:ring-0"
+              class="min-w-0 flex-1 bg-transparent text-text-1 outline-none placeholder:text-xs placeholder:text-text-3 focus:outline-none focus:ring-0 font-bold"
               :class="{ 'cursor-not-allowed': !isManualAmountAllowed }"
             />
           </div>
@@ -156,7 +158,7 @@
           </p>
 
           <!-- 预设金额 -->
-          <div class="flex flex-col items-center gap-[6px] rounded-[8px] bg-bg-4 p-[10px]">
+          <div class="flex flex-col items-center gap-[6px] rounded-[8px] bg-bg-11 p-[10px]">
             <div
               ref="presetsRef"
               class="grid w-full grid-cols-3 gap-[6px] transition-all duration-300"
@@ -167,7 +169,7 @@
                 :key="preset"
                 type="button"
                 class="relative flex h-10 items-center justify-center rounded-[7px] text-base font-bold leading-[19px]"
-                :class="preset === amount ? 'bg-theme-primary text-text-4' : 'bg-bg-3 text-text-1'"
+                :class="preset === amount ? 'bg-theme-primary text-text-4' : 'bg-bg-10 text-text-1'"
                 @click="selectPresetAmount(preset)"
               >
                 <span>{{ preset }}</span>

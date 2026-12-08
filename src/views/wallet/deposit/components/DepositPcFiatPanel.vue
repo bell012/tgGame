@@ -10,12 +10,13 @@
           v-for="category in categoryOptions"
           :key="category.id"
           type="button"
-          class="flex items-center justify-center rounded-[8px] px-6 py-2 text-sm font-bold leading-5 transition-colors"
-          :class="
+          class="flex h-9 items-center justify-center rounded-[8px] px-6 text-sm font-bold leading-5 transition-colors"
+          :class="[
+            categoryOptions.length === 1 ? 'w-[180px]' : '',
             selectedCategoryId === category.id
               ? 'bg-theme-primary text-text-4'
               : 'bg-opacity-6 text-text-2 lg:hover:text-text-1'
-          "
+          ]"
           @click="selectCategory(category.id)"
         >
           {{ category.label }}
@@ -71,11 +72,12 @@
             :key="item.rowId"
             type="button"
             class="relative flex items-center justify-center gap-2 rounded-[8px] px-5 py-3 transition-colors"
-            :class="
+            :class="[
+              methods.length === 1 ? 'h-12 w-[180px]' : '',
               selectedMethod?.rowId === item.rowId
                 ? 'bg-theme-primary text-text-4'
                 : 'bg-opacity-6 text-text-2 lg:hover:text-text-1'
-            "
+            ]"
             @click="selectMethod(item)"
           >
             <DepositBonusBadge
@@ -104,7 +106,7 @@
       <div class="flex flex-col gap-2">
         <p class="text-sm font-bold leading-5 text-text-1">{{ t('deposit.deposit_amount') }}</p>
         <div
-          class="flex h-12 w-full items-center gap-2 rounded-[8px] border bg-input-3 px-3"
+          class="flex h-12 w-full items-center gap-2 rounded-[8px] border bg-opacity-6 px-3"
           :class="isAmountInputHighlighted ? 'border-theme-primary' : 'border-opacity-10'"
         >
           <span
@@ -172,7 +174,7 @@
 
       <!-- 快捷金额 + 立即充值 -->
       <div class="flex flex-col gap-8">
-        <div class="flex flex-col items-center gap-2 rounded-[16px] bg-bg-4 p-2">
+        <div class="flex flex-col items-center gap-2 rounded-[16px] bg-bg-11 p-2">
           <div
             ref="presetsRef"
             class="grid w-full grid-cols-6 gap-2 pt-1 transition-all duration-300"
@@ -186,7 +188,7 @@
               :class="
                 preset === amount
                   ? 'bg-theme-primary text-text-4'
-                  : 'bg-bg-3 text-text-1 lg:hover:bg-hover-1'
+                  : 'bg-bg-10 text-text-1 lg:hover:bg-hover-1'
               "
               @click="selectPresetAmount(preset)"
             >

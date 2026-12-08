@@ -57,30 +57,38 @@
           <div class="w-[18px] sm:w-5 mr-[10px] sm:mr-4 shrink-0">
             <CryptoOrderCountdownIcon class="w-[18px] h-[18px] sm:w-5 sm:h-5" />
           </div>
-          <!-- 跑马灯提示 -->
-          <div class="flex items-center justify-between w-full overflow-hidden whitespace-nowrap">
-            <p class="marquee text-sm sm:text-base font-medium sm:font-bold text-text-1">
-              {{ t('deposit.order_pay_and_upload_tips') }}
-            </p>
-          </div>
-          <!-- 倒计时展示 -->
-          <div class="mx-1 bg-bg-2 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <CountDown :key="countdownKey" :time="countdownTime">
-              <template #default="timeData">
-                <span
-                  class="led-font text-secondary-7 text-[22px] sm:text-[28px] font-bold leading-none"
-                  >{{ timeData.minutes }}</span
-                >
-                <span
-                  class="led-font text-secondary-7 text-[22px] sm:text-[28px] font-bold leading-none"
-                  >:</span
-                >
-                <span
-                  class="led-font text-secondary-7 text-[22px] sm:text-[28px] font-bold leading-none"
-                  >{{ formatCountdownUnit(timeData.seconds) }}</span
-                >
-              </template>
-            </CountDown>
+          <!-- 跑马灯提示与倒计时 -->
+          <div ref="noticeViewportRef" class="min-w-0 flex-1 overflow-hidden whitespace-nowrap">
+            <div
+              ref="noticeTrackRef"
+              class="order-notice-track inline-flex min-w-full items-center gap-1"
+              :class="{ 'order-notice-track--scrolling': noticeOverflowing }"
+              :style="noticeTrackStyle"
+            >
+              <p class="shrink-0 text-sm sm:text-base font-medium sm:font-bold text-text-1">
+                {{ noticeText.before }}
+              </p>
+              <!-- 倒计时展示 -->
+              <CountDown :key="countdownKey" :time="countdownTime" class="shrink-0">
+                <template #default="timeData">
+                  <span
+                    class="led-font text-secondary-7 text-[22px] sm:text-[28px] font-bold leading-none"
+                    >{{ formatCountdownUnit(timeData.minutes) }}</span
+                  >
+                  <span
+                    class="led-font text-secondary-7 text-[22px] sm:text-[28px] font-bold leading-none"
+                    >:</span
+                  >
+                  <span
+                    class="led-font text-secondary-7 text-[22px] sm:text-[28px] font-bold leading-none"
+                    >{{ formatCountdownUnit(timeData.seconds) }}</span
+                  >
+                </template>
+              </CountDown>
+              <p class="shrink-0 text-sm sm:text-base font-medium sm:font-bold text-text-1">
+                {{ noticeText.after }}
+              </p>
+            </div>
           </div>
         </div>
         <!-- 金额头部 -->
@@ -137,7 +145,7 @@
         <orderDetailRows
           :rows="cryptoSummaryRows"
           row-class="min-h-5 flex items-center justify-between gap-4"
-          value-class="max-w-[150px] sm:max-w-[322px] text-sm sm:text-base flex items-center justify-end text-right break-all text-text-1"
+          value-class="max-w-[150px] sm:max-w-[322px] text-sm sm:text-base flex items-center justify-end text-right text-text-1"
           icon-class="h-5 w-5 mr-[5px] sm:mr-1"
           copy-class="ml-[5px] sm:ml-2 shrink-0"
           copy-icon-class="w-4 h-4 sm:w-6 sm:h-6"
@@ -202,7 +210,7 @@
           <orderDetailRows
             :rows="cryptoSummaryRows"
             row-class="min-h-5 flex items-center justify-between gap-4"
-            value-class="max-w-[150px] sm:max-w-[322px] text-sm sm:text-base flex items-center justify-end text-right break-all text-text-1"
+            value-class="max-w-[150px] sm:max-w-[322px] text-sm sm:text-base flex items-center justify-end text-right text-text-1"
             icon-class="h-5 w-5 mr-[5px] sm:mr-1"
             copy-class="ml-[5px] sm:ml-2 shrink-0"
             copy-icon-class="w-4 h-4 sm:w-6 sm:h-6"
@@ -250,7 +258,7 @@
           <orderDetailRows
             :rows="cryptoCompletedRows"
             row-class="min-h-5 flex items-center justify-between gap-4"
-            value-class="max-w-[150px] sm:max-w-[240px] text-sm sm:text-base flex items-center justify-end text-right break-all text-text-1"
+            value-class="max-w-[150px] sm:max-w-[240px] text-sm sm:text-base flex items-center justify-end text-right text-text-1"
             icon-class="h-5 w-5 mr-[5px] sm:mr-1"
             copy-class="ml-[5px] sm:ml-2 shrink-0"
             copy-icon-class="w-4 h-4 sm:w-6 sm:h-6"
@@ -309,7 +317,7 @@ import { navigateToName } from '@/utils/router'
 import QRCode from 'qrcode'
 import { globalShowToast } from '@/utils/toast'
 import { CountDown } from 'vant'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import uploadProofPop from '../../uploadProof/uploadProofPop.vue'
 import cancelOrderPop from '../cancelOrderPop.vue'
@@ -338,6 +346,11 @@ const emit = defineEmits<{
 const ORDER_COUNTDOWN_DURATION_MS = 15 * 60 * 1000
 
 const canvasRef = ref<HTMLCanvasElement | null>(null)
+const noticeViewportRef = ref<HTMLDivElement | null>(null)
+const noticeTrackRef = ref<HTMLDivElement | null>(null)
+const noticeOverflowing = ref(false)
+const noticeOverflowDistance = ref(0)
+let noticeResizeObserver: ResizeObserver | null = null
 const cancelOrderPopShow = ref<boolean>(false)
 const cancelResultPopShow = ref<boolean>(false)
 const cancelResultOrderInfo = ref<Partial<QueryPayOrderByOrderIdResult>>({})
@@ -351,6 +364,28 @@ const compactRows = (rows: Array<DetailRowItem | null>) =>
   rows.filter((row): row is DetailRowItem => row !== null)
 
 const formatCountdownUnit = (value: number | string) => String(value).padStart(2, '0')
+
+const noticeText = computed(() => {
+  const marker = '__COUNTDOWN__'
+  const [before = '', after = ''] = t('deposit.order_pay_and_upload_tips_with_countdown', {
+    time: marker
+  }).split(marker)
+  return { before, after }
+})
+
+const noticeTrackStyle = computed<Record<string, string>>(() => ({
+  '--marquee-distance': `-${noticeOverflowDistance.value}px`
+}))
+
+const updateNoticeOverflow = () => {
+  const viewport = noticeViewportRef.value
+  const track = noticeTrackRef.value
+  if (!viewport || !track) return
+
+  const distance = Math.max(0, track.scrollWidth - viewport.clientWidth)
+  noticeOverflowDistance.value = distance
+  noticeOverflowing.value = distance > 1
+}
 
 // 解析网络字段，兼容 JSON 字符串和纯文本
 const parseNetworkName = (subColumnName?: unknown) => {
@@ -628,6 +663,20 @@ const copyWord = async (word: string) => {
   })
 }
 
+onMounted(() => {
+  updateNoticeOverflow()
+  noticeResizeObserver = new ResizeObserver(updateNoticeOverflow)
+  if (noticeViewportRef.value) noticeResizeObserver.observe(noticeViewportRef.value)
+  if (noticeTrackRef.value) noticeResizeObserver.observe(noticeTrackRef.value)
+})
+
+onBeforeUnmount(() => {
+  noticeResizeObserver?.disconnect()
+  noticeResizeObserver = null
+})
+
+watch(locale, updateNoticeOverflow)
+
 // 监听二维码地址与画布节点变化，自动重绘二维码
 watch(
   [canvasRef, cryptoAddress],
@@ -690,12 +739,25 @@ defineExpose({ back })
   animation: marquee 10s linear infinite;
 }
 
+.order-notice-track--scrolling {
+  animation: order-notice-marquee 10s linear infinite alternate;
+}
+
 @keyframes marquee {
   0% {
     transform: translateX(100%);
   }
   100% {
     transform: translateX(-100%);
+  }
+}
+
+@keyframes order-notice-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(var(--marquee-distance));
   }
 }
 </style>

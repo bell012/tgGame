@@ -127,7 +127,7 @@ const tabHeaderWrapperClass = computed(() =>
 const tabHeaderClass = computed(() =>
   props.mode === 'pc'
     ? ['flex w-full', PC_SEGMENTED_TABS_CLASS]
-    : 'flex h-[39px] rounded-[8px] bg-bg-2'
+    : 'flex h-[39px] rounded-[8px] bg-bg-4'
 )
 
 const contentClass = computed(() =>
@@ -148,7 +148,7 @@ const getTabClass = (tab: DepositTabType) => {
 
   return [
     'flex items-center justify-center rounded-[8px] font-bold',
-    isActive ? 'bg-bg-3 text-sm text-text-1' : 'text-xs text-text-2'
+    isActive ? 'bg-bg-2 text-sm text-text-1' : 'text-xs text-text-2'
   ]
 }
 

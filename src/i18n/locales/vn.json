@@ -1711,6 +1711,7 @@
     "order_cancelled": "Đơn đã hủy",
     "order_failed": "Đơn thất bại",
     "order_pay_and_upload_tips": "Thanh toán và tải chứng từ trong thời hạn",
+    "order_pay_and_upload_tips_with_countdown": "Thanh toán trong {time} và tải chứng từ",
     "order_save_qr_code": "Lưu mã QR",
     "order_save_qr_code_loading": "Đang tạo ảnh...",
     "order_save_qr_code_success": "Đang tải mã QR xuống",

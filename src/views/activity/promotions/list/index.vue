@@ -10,7 +10,10 @@
           :right-icon="PromotionRecordIcon"
           @sort="handlePromotionRecordClick"
         />
-        <div class="flex items-center gap-2 px-[14px] py-3.5">
+        <div
+          ref="mobileTabScrollRef"
+          class="flex items-center gap-2 overflow-x-auto px-[14px] py-3.5 no-scrollbar"
+        >
           <button
             type="button"
             data-group-code="comprehensive"
@@ -27,13 +30,8 @@
               {{ $t('activityPromotions.comprehensive') }}
             </span>
           </button>
-          <div
-            ref="mobileTabScrollRef"
-            class="flex min-w-0 flex-1 gap-2 overflow-x-auto no-scrollbar"
-          >
+          <template v-for="group in groups" :key="group.rowId">
             <button
-              v-for="group in groups"
-              :key="group.rowId"
               type="button"
               :data-group-code="getPromotionGroupRouteKey(group)"
               :class="
@@ -57,7 +55,7 @@
                 {{ getLanguageName(group.groupName) }}
               </span>
             </button>
-          </div>
+          </template>
         </div>
       </div>
       <div class="h5-header-spacer h-[49px]" />
