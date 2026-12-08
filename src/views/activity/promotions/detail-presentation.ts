@@ -144,7 +144,7 @@ export interface PromotionRewardSummary {
   currency: string
   pendingAmount: number
   tiers: PromotionRewardTier[]
-  /** 单笔充值目前场次：表格里 get 为 true 的行数 */
+  /** 单笔充值目前场次的剩余次数：totalTimes - remainingTimes */
   currentRound: number
   /** 目前场次总次数，取 /ac/rechargeActivity 的 totalTimes */
   totalRounds: number
@@ -880,14 +880,15 @@ export const getPromotionRewardSummary = (
   const tiers = rechargeTiers.tiers
   const currency = String(config?.currency || currencyCode || '').toUpperCase()
   const totalRounds = readRechargeDetailNumber(rechargeActivity, 'totalTimes', currencyCode)
+  const remainingTimes = readRechargeDetailNumber(rechargeActivity, 'remainingTimes', currencyCode)
 
   return {
     currency,
     pendingAmount: readRechargeDetailNumber(rechargeActivity, 'amount', currencyCode),
     tiers,
-    currentRound: tiers.filter(tier => tier.achieved).length,
+    currentRound: totalRounds - remainingTimes,
     totalRounds,
-    unclaimedCount: readRechargeDetailNumber(rechargeActivity, 'remainingTimes', currencyCode),
+    unclaimedCount: remainingTimes,
     depositedAmount: readRechargeDetailNumber(rechargeActivity, 'inAmount', currencyCode),
     selfClaim: Number(activity?.getType ?? 0) !== 1,
     rewardClaimed:
