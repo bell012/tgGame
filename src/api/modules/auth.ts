@@ -6,6 +6,8 @@ import request from '@/utils/request'
 import { startPopupLoginSession } from '@/utils/popupSession'
 import { getDeviceTraceId } from '@/utils/deviceId'
 import { syncHashGamePreferencesOwner } from '@/utils/hash-game-preferences'
+import { isMobileViewport } from '@/composables/useMediaQuery'
+import { isAppShell } from '@/utils/app-shell'
 import type {
   LoginSetResponse,
   LoginForm,
@@ -20,6 +22,9 @@ import type {
   CheckSmsResponse,
   CaptchaImageResponse
 } from '@/api/interface/login_register'
+
+// 与页面的移动端断点保持一致，套壳始终按 H5 上报。
+const getAuthDeviceType = (): 'PC' | 'H5' => (isAppShell() || isMobileViewport() ? 'H5' : 'PC')
 
 /**
  * 登陆注册设置
@@ -45,7 +50,7 @@ export async function login(data: LoginForm): Promise<LoginResponse> {
   const response = await request<unknown, LoginResponse>({
     url: '/mc/loginMember',
     method: 'post',
-    data,
+    data: { ...data, deviceType: getAuthDeviceType() },
     showSuccessToast: false, // 显示成功轻提示
     showErrorToast: true // 显示失败轻提示
   })
@@ -68,7 +73,7 @@ export async function register(data: RegisterForm): Promise<RegisterResponse> {
   const response = await request<unknown, RegisterResponse>({
     url: '/mc/newMember',
     method: 'post',
-    data,
+    data: { ...data, deviceType: getAuthDeviceType() },
     showSuccessToast: false,
     showErrorToast: true
   })

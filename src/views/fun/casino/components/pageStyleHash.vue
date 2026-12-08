@@ -1,6 +1,15 @@
 <template>
-  <div ref="pageRootRef" class="w-full">
-    <div v-if="loading && !loaded" class="grid grid-cols-3 gap-2.5" :class="gridClass">
+  <div
+    ref="pageRootRef"
+    class="w-full"
+    :data-casino-content-loading="!loaded && !failed ? '' : undefined"
+  >
+    <div
+      v-if="loading && !loaded"
+      class="grid grid-cols-3 gap-2.5"
+      :class="gridClass"
+      data-casino-content-loading
+    >
       <div
         v-for="index in pageSize"
         :key="index"

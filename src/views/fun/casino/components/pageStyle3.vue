@@ -13,6 +13,7 @@
     </div>
     <div
       v-if="isLoading && pageData.length === 0"
+      data-casino-content-loading
       class="grid w-full gap-2.5"
       :class="isMobile ? 'grid-cols-3 sm:grid-cols-8' : gridClass"
     >
