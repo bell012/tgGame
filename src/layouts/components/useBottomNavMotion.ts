@@ -78,8 +78,9 @@ export function useBottomNavMotion() {
       const speed = clamp((Math.abs(velocity) / tabWidth - 2) / 6)
       const targetStretch =
         sliding || dragging || landing ? maxStretch * speed * speed * (3 - 2 * speed) : 0
-      const shapeStep = afterHandoff && !landing && tap ? step * 0.5 : step
-      stretchVelocity += ((targetStretch - stretch) * 600 - stretchVelocity * 20) * shapeStep
+      const reboundSpeed = tap ? 0.5 : 0.8
+      const shapeStep = afterHandoff && !landing ? step * reboundSpeed : step
+      stretchVelocity += ((targetStretch - stretch) * 600 - stretchVelocity * 21) * shapeStep
       stretch += stretchVelocity * shapeStep
       goal = showGlass || landing ? 1 : 0
       pressVelocity += ((goal - press) * 430 - pressVelocity * 29) * shapeStep
