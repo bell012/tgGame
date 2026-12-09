@@ -297,14 +297,15 @@ const handleClaim = async () => {
     return
   }
 
-  const amount = props.summary.pendingAmount
   claiming.value = true
   try {
-    const response = await Api.rewardCenter.obtainRechargeActivityReward({
-      rowId: props.rowId
-    })
-    ensureApiBusinessSuccess(response)
-    claimAmount.value = formatBalance(amount)
+    const response = ensureApiBusinessSuccess(
+      await Api.rewardCenter.obtainRechargeActivityReward({
+        rowId: props.rowId
+      })
+    )
+    const claimedAmount = Number(response.result?.amount)
+    claimAmount.value = formatBalance(Number.isFinite(claimedAmount) ? claimedAmount : 0)
     claimCurrency.value = props.summary.currency || getCurrentCurrency()
     showClaimSuccess.value = true
     emit('claimed')

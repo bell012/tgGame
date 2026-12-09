@@ -206,6 +206,7 @@ import ButtonLoadingSpinner from '@/components/common/ButtonLoadingSpinner.vue'
 import SmsCodeHelpPopup from '@/components/common/SmsCodeHelpPopup.vue'
 import SetIcon from '@/static/svg/set.svg?component'
 import XiaIcon from '@/static/svg/login/xia.svg?skipsvgo'
+import { navigateToName } from '@/utils/router'
 import { useTransactionPassword } from './shared'
 
 const {
@@ -241,7 +242,11 @@ const {
   handleSendOrResendCode,
   handleConfirmStep,
   handleUpdatePassword
-} = useTransactionPassword()
+} = useTransactionPassword({
+  onPasswordUpdated: () => {
+    void navigateToName('security', { replace: true })
+  }
+})
 </script>
 
 <style scoped lang="scss"></style>

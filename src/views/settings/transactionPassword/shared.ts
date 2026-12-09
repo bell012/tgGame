@@ -15,7 +15,7 @@ import { useI18n } from 'vue-i18n'
 
 const SMS_COUNTDOWN_STORAGE_KEY = 'transaction-password-sms-countdown'
 
-export const useTransactionPassword = () => {
+export const useTransactionPassword = (options?: { onPasswordUpdated?: () => void }) => {
   const { t } = useI18n()
   const userStore = useUserStore()
   userStore.syncStoredUserData()
@@ -330,6 +330,7 @@ export const useTransactionPassword = () => {
       if (response?.code === 'C2') {
         resetTransactionPasswordState({ clearCountdown: true })
         await userStore.refreshCurrentUserData()
+        options?.onPasswordUpdated?.()
         return
       }
     } catch (error) {
