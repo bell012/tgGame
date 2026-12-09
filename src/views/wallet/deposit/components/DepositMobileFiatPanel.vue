@@ -26,14 +26,17 @@
         <p class="text-sm font-medium leading-[17px] text-text-1">
           {{ t('deposit.deposit_type') }}
         </p>
-        <div class="flex gap-[5px] overflow-x-auto scrollbar-hide touch-pan-x">
+        <div
+          ref="categoryListRef"
+          class="flex flex-nowrap gap-[5px] overflow-x-auto overflow-y-hidden scrollbar-hide touch-pan-x"
+        >
           <button
             v-for="category in categoryOptions"
             :key="category.id"
             type="button"
-            class="flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] px-[14px] text-xs leading-[15px]"
+            class="flex h-9 min-w-[calc((100%-10px)/3)] shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] px-[14px] text-xs leading-[15px]"
+            :data-category-id="category.id"
             :class="[
-              categoryOptions.length === 1 ? 'w-[120px]' : 'min-w-0 flex-1',
               selectedCategoryId === category.id
                 ? 'bg-theme-primary font-bold text-text-4'
                 : 'bg-opacity-6 font-medium text-text-2'
@@ -243,7 +246,7 @@ import ExpandDownDoubleIcon from '@/static/svg/deposit/expand-down-double.svg?co
 import ExpandUpDoubleIcon from '@/static/svg/deposit/expand-up-double.svg?component'
 import { getCurrencySymbol } from '@/utils/locale'
 import CurrencyPopup from '@/views/personalCenter/components/CurrencyPopup.vue'
-import { ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDepositFiatFlow } from '../shared'
 import DepositMobileFiatSkeleton from './DepositMobileFiatSkeleton.vue'
@@ -307,6 +310,21 @@ const {
 })
 
 const currencyPopupShow = ref(false)
+const categoryListRef = ref<HTMLDivElement | null>(null)
+watch(selectedCategoryId, async categoryId => {
+  if (categoryId === null) return
+
+  await nextTick()
+  const container = categoryListRef.value
+  const target = container?.querySelector<HTMLElement>(`[data-category-id="${categoryId}"]`)
+  if (!target) return
+
+  target.scrollIntoView({
+    behavior: 'smooth',
+    block: 'nearest',
+    inline: 'center'
+  })
+})
 usePageScrollLock(() =>
   Boolean(props.documentScroll && (currencyPopupShow.value || orderPopShow.value))
 )
