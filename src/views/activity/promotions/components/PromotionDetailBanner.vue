@@ -1,7 +1,9 @@
 <template>
   <section
     class="promotion-banner relative shrink-0 overflow-hidden"
-    :class="isDesktop ? 'aspect-[1032/240] rounded-[20px]' : 'h-[150px] rounded-[10px]'"
+    :class="
+      isDesktop ? 'aspect-[1032/240] rounded-[20px]' : 'aspect-[1039/450] w-full rounded-[10px]'
+    "
   >
     <img
       :src="background"
