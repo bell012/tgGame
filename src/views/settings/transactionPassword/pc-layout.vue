@@ -243,6 +243,16 @@ const emit = defineEmits<{
 
 const isVisible = computed(() => props.modelValue ?? true)
 
+/** 交易密码保存成功后回到安全性主页面。 */
+const handlePasswordUpdated = () => {
+  if (props.modelValue !== undefined) {
+    emit('update:modelValue', false)
+    return
+  }
+
+  void navigateToName('security', { replace: true })
+}
+
 const {
   t,
   pageTitle,
@@ -278,7 +288,9 @@ const {
   handleSendOrResendCode,
   handleConfirmStep,
   handleUpdatePassword
-} = useTransactionPassword()
+} = useTransactionPassword({
+  onPasswordUpdated: handlePasswordUpdated
+})
 
 /**
  * 进入设置手机号码流程。
