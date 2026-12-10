@@ -78,7 +78,6 @@ const toImageUrl = (value: string) => {
 }
 
 const cryptoPaymentCodes = [5]
-const fiatPaymentCodes = [13, 17, 59, 60]
 
 export function usePaymentMethodsService() {
   const t = i18n.global.t
@@ -99,7 +98,7 @@ export function usePaymentMethodsService() {
   const fiatPaymentMethodsOptions = computed<PaymentMethodsOption[]>(() => {
     return (
       paymentMethodsOptions.value?.filter(
-        item => item.paymentCode && fiatPaymentCodes.includes(Number(item.paymentCode ?? 0))
+        item => item.paymentCode && !cryptoPaymentCodes.includes(Number(item.paymentCode ?? 0))
       ) ?? []
     )
   })
