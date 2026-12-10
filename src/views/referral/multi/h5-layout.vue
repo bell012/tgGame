@@ -1,0 +1,207 @@
+<template>
+  <div class="mx-auto min-h-svh min-w-0 bg-bg-1 pb-8 font-inter text-text-1">
+    <H5Header
+      :title="t('referral.multi.title')"
+      :show-sort="true"
+      :right-icon="CustomerServiceIcon"
+    />
+
+    <main class="space-y-4 px-[14px] pt-[10px]">
+      <section class="rounded-[10px] bg-bg-2 p-[14px]">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex min-w-0 items-center gap-[10px]">
+            <div class="relative size-10 shrink-0 overflow-hidden rounded-full">
+              <img :src="coinBackImage" alt="" class="absolute inset-0 size-full object-cover" />
+              <img :src="coinFrontImage" alt="" class="absolute inset-0 size-full object-contain" />
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs text-text-1">{{ t('referral.multi.claimableAmount') }}</p>
+              <p class="mt-0.5 text-[16px] font-bold leading-5">9999.99</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="h-[35px] w-[94px] shrink-0 rounded-[10px] bg-theme-primary text-sm font-bold text-text-4"
+          >
+            {{ t('referral.multi.claim') }}
+          </button>
+        </div>
+
+        <div class="mt-[10px] grid grid-cols-3 border-t border-opacity-6 pt-[14px] text-center">
+          <div
+            v-for="item in commissionStats"
+            :key="item.label"
+            class="border-r border-opacity-6 last:border-r-0"
+          >
+            <p class="text-[15px] font-bold leading-[18px]">{{ item.value }}</p>
+            <p class="mt-[5px] text-xs text-text-2">{{ item.label }}</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-4 rounded-[10px] bg-bg-2 py-[14px]">
+        <button
+          v-for="item in quickActions"
+          :key="item.label"
+          type="button"
+          class="flex min-w-0 flex-col items-center gap-[10px]"
+        >
+          <img :src="item.darkIcon" alt="" class="hidden size-[45px] dark:block" />
+          <img :src="item.lightIcon" alt="" class="size-[45px] dark:hidden" />
+          <span class="whitespace-nowrap text-[13px]">{{ item.label }}</span>
+        </button>
+      </section>
+
+      <section>
+        <h2 class="mb-2 text-sm font-bold">{{ t('referral.multi.promotionLink') }}</h2>
+        <div class="rounded-[10px] bg-bg-2 p-[14px]">
+          <div class="flex gap-[10px]">
+            <img
+              :src="qrImage"
+              :alt="t('referral.multi.qrCode')"
+              class="size-[90px] shrink-0 rounded-[8px] bg-white object-cover"
+            />
+            <div class="min-w-0 flex-1">
+              <div
+                class="flex h-[53px] items-center overflow-hidden rounded-[8px] bg-bg-3 px-2 text-xs leading-4 text-text-2"
+              >
+                <span class="break-all line-clamp-2"
+                  >https://www.google.com/intl/zh/chrome/browser.com</span
+                >
+              </div>
+              <div class="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  class="h-[29px] rounded-[6px] bg-theme-primary text-[12px] font-bold text-text-4"
+                >
+                  {{ t('referral.multi.saveQrCode') }}
+                </button>
+                <button
+                  type="button"
+                  class="h-[29px] rounded-[6px] bg-theme-primary text-[12px] font-bold text-text-4"
+                >
+                  {{ t('referral.multi.copyLink') }}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div
+            class="mt-[14px] flex items-center justify-between border-t border-opacity-6 pt-[14px]"
+          >
+            <span class="text-sm text-text-2">{{ t('referral.multi.inviteCode') }}</span>
+            <div
+              class="flex h-[34px] w-[68%] items-center justify-between rounded-[8px] bg-bg-3 px-[10px]"
+            >
+              <strong class="text-[16px]">657776</strong>
+              <img :src="copyIcon" alt="" class="size-4" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="mb-2 flex items-center justify-between">
+          <h2 class="text-sm font-bold">{{ t('referral.multi.myTeam') }}</h2>
+          <span class="text-xs text-text-3">{{ t('referral.multi.viewMore') }}</span>
+        </div>
+        <div class="overflow-hidden rounded-[10px] bg-bg-2">
+          <div class="flex h-10 items-center justify-between px-[14px]">
+            <span class="text-[16px] font-bold"
+              >Today
+              <span class="ml-1 rounded bg-opacity-10 px-1.5 py-1 text-xs text-text-2"
+                >⌄</span
+              ></span
+            >
+            <span class="rounded-[6px] bg-theme-3 px-[14px] py-1 text-sm text-theme-primary"
+              >Filter</span
+            >
+          </div>
+          <div class="grid grid-cols-2 border-t border-opacity-6 text-center">
+            <div
+              v-for="item in teamStats"
+              :key="item.label"
+              class="border-b border-r border-opacity-6 py-[13px] last:border-b-0 even:border-r-0"
+            >
+              <p class="text-[16px] font-bold">0</p>
+              <p class="mt-1 text-sm text-text-2">{{ item.label }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-2 overflow-hidden rounded-[10px] bg-bg-2 text-center text-xs">
+          <div class="grid grid-cols-4 py-[11px] text-text-2">
+            <span v-for="label in teamColumns" :key="label">{{ label }}</span>
+          </div>
+          <div
+            v-for="row in teamRows"
+            :key="row"
+            class="grid grid-cols-4 py-[11px]"
+            :class="row === 0 ? 'bg-bg-3' : ''"
+          >
+            <span>0</span><span>20</span><span>66</span><span>188</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</template>
+
+<script setup lang="ts">
+import H5Header from '@/components/common/H5Header.vue'
+import agentIntroDarkIcon from '@/static/svg/referral/multi/agent-intro-dark.svg?url'
+import agentIntroLightIcon from '@/static/svg/referral/multi/agent-intro-light.svg?url'
+import agentReportDarkIcon from '@/static/svg/referral/multi/agent-report-dark.svg?url'
+import agentReportLightIcon from '@/static/svg/referral/multi/agent-report-light.svg?url'
+import performanceDarkIcon from '@/static/svg/referral/multi/performance-dark.svg?url'
+import performanceLightIcon from '@/static/svg/referral/multi/performance-light.svg?url'
+import promoteAccountDarkIcon from '@/static/svg/referral/multi/promote-account-dark.svg?url'
+import promoteAccountLightIcon from '@/static/svg/referral/multi/promote-account-light.svg?url'
+import qrImage from '@/static/img/referral/multi/01583ae845701f0a.png'
+import coinBackImage from '@/static/img/referral/multi/9791eb0eaf8a11ea.png'
+import coinFrontImage from '@/static/img/referral/multi/c117bb09f83d6938.png'
+import copyIcon from '@/static/img/referral/multi/e07ac2cedab93f28.svg?url'
+import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+const commissionStats = computed(() => [
+  { label: t('referral.multi.todayCommission'), value: '987.98' },
+  { label: t('referral.multi.yesterdayCommission'), value: '987.98' },
+  { label: t('referral.multi.weekCommission'), value: '8990' }
+])
+const quickActions = computed(() => [
+  {
+    label: t('referral.multi.openAccount'),
+    darkIcon: promoteAccountDarkIcon,
+    lightIcon: promoteAccountLightIcon
+  },
+  {
+    label: t('referral.multi.performance'),
+    darkIcon: performanceDarkIcon,
+    lightIcon: performanceLightIcon
+  },
+  {
+    label: t('referral.multi.report'),
+    darkIcon: agentReportDarkIcon,
+    lightIcon: agentReportLightIcon
+  },
+  {
+    label: t('referral.multi.introduction'),
+    darkIcon: agentIntroDarkIcon,
+    lightIcon: agentIntroLightIcon
+  }
+])
+const teamStats = computed(() => [
+  { label: t('referral.multi.depositAmount') },
+  { label: t('referral.multi.depositUsers') },
+  { label: t('referral.multi.betAmount') },
+  { label: t('referral.multi.betUsers') }
+])
+const teamColumns = computed(() => [
+  t('referral.multi.newUsers'),
+  t('referral.multi.teamUsers'),
+  t('referral.multi.directUsers'),
+  t('referral.multi.rechargeUsers')
+])
+const teamRows = [0, 1]
+</script>

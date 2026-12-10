@@ -1163,6 +1163,33 @@
     }
   },
   "referral": {
+    "multi": {
+      "title": "Trung tâm đại lý",
+      "claimableAmount": "Số tiền có thể nhận",
+      "claim": "Nhận",
+      "todayCommission": "Hoa hồng hôm nay",
+      "yesterdayCommission": "Hoa hồng hôm qua",
+      "weekCommission": "Hoa hồng tuần này",
+      "openAccount": "Giới thiệu",
+      "performance": "Hiệu suất",
+      "report": "Báo cáo đại lý",
+      "introduction": "Giới thiệu đại lý",
+      "promotionLink": "Liên kết giới thiệu",
+      "qrCode": "Mã QR giới thiệu",
+      "saveQrCode": "Lưu mã QR",
+      "copyLink": "Sao chép liên kết",
+      "inviteCode": "Mã mời của tôi:",
+      "myTeam": "Đội của tôi",
+      "viewMore": "Xem thêm",
+      "depositAmount": "Số tiền nạp",
+      "depositUsers": "Người nạp",
+      "betAmount": "Số tiền cược",
+      "betUsers": "Người cược",
+      "newUsers": "Người dùng mới",
+      "teamUsers": "Thành viên đội",
+      "directUsers": "Trực tiếp",
+      "rechargeUsers": "Người nạp"
+    },
     "title": "Đại lý",
     "pcTabs": {
       "referral": "Đại lý",

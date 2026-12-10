@@ -869,6 +869,33 @@
     }
   },
   "referral": {
+    "multi": {
+      "title": "Agent Center",
+      "claimableAmount": "Claimable Amount",
+      "claim": "Claim",
+      "todayCommission": "Today",
+      "yesterdayCommission": "Yesterday",
+      "weekCommission": "This Week",
+      "openAccount": "Promote",
+      "performance": "Performance",
+      "report": "Agent Report",
+      "introduction": "Introduction",
+      "promotionLink": "My Promotion Link",
+      "qrCode": "Promotion QR code",
+      "saveQrCode": "Save QR Code",
+      "copyLink": "Copy Link",
+      "inviteCode": "My Invite Code:",
+      "myTeam": "My Team",
+      "viewMore": "View More",
+      "depositAmount": "Deposit Amount",
+      "depositUsers": "Depositors",
+      "betAmount": "Bet Amount",
+      "betUsers": "Bettors",
+      "newUsers": "New Users",
+      "teamUsers": "Team Users",
+      "directUsers": "Direct Users",
+      "rechargeUsers": "Depositors"
+    },
     "title": "Referral",
     "pcTabs": {
       "referral": "Referral",

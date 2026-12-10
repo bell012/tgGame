@@ -110,6 +110,7 @@ export interface DlicghSiteItem {
 }
 
 export interface DlicghBaseSiteConfig {
+  agent_type?: 1 | 2 | '1' | '2'
   supportLanguageCode?: string
   defaultLanguageCode?: string
   supportCurrency?: string
