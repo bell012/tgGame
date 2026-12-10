@@ -226,6 +226,9 @@ const toWithdrawOrderStatus = (status: unknown): WithdrawOrderStatus => {
   return 'processing'
 }
 
+// 上一笔提现订单是 待处理(0)、锁定(1)、处理中(4)、代付失败(5) 时不允许再次提现。
+const WITHDRAW_BLOCKING_ORDER_STATUSES = ['0', '1', '4', '5']
+
 export const useWithdrawFlow = () => {
   const { t } = useI18n()
   const isMobile = useIsMobile()
@@ -290,6 +293,7 @@ export const useWithdrawFlow = () => {
   const isWithdrawCheckingPaymentPassword = ref(false)
   const withdrawSmsCountdownTrigger = ref(0)
   const isWithdrawSubmitting = ref(false)
+  const isCheckingLatestWithdrawOrder = ref(false)
   const withdrawOrder = ref<WithdrawOrderViewData>()
   const hasLoadedWithdraw = ref(false)
   // 当前打开中的提现订单 id，后续收到 MQTT 状态更新时按这个订单去刷新弹窗。
@@ -612,13 +616,21 @@ export const useWithdrawFlow = () => {
     }
   }
 
-  const ensureNoPendingWithdrawOrder = async () => {
-    const response = await Api.withdraw.queryWithdrawOrderList()
-    const orderList = Array.isArray(response?.result) ? response.result : []
+  // 取最近一笔提现订单，判断它是否还处在不允许再次提现的状态。
+  const hasUnfinishedWithdrawOrder = async () => {
+    const response = await Api.wallet.queryMemberPayOrderPage({
+      page: { current: 1, size: 1 },
+      columnCode: '',
+      status: '',
+      startTime: null,
+      endTime: null,
+      param: { orderType: 1 }
+    })
+    const latestOrder = response.result?.records[0]
 
-    if (orderList.length > 0) {
-      throw new Error('withdraw.pending_order_exists')
-    }
+    return latestOrder
+      ? WITHDRAW_BLOCKING_ORDER_STATUSES.includes(String(latestOrder.status))
+      : false
   }
 
   const ensureWithdrawTurnoverRequirement = async () => {
@@ -760,7 +772,6 @@ export const useWithdrawFlow = () => {
     try {
       isWithdrawSubmitting.value = true
       amountVerification()
-      await ensureNoPendingWithdrawOrder()
       await ensureWithdrawTurnoverRequirement()
       const submissionConfig = await queryWithdrawSubmissionConfig()
       const nextWithdrawNumber = Number(submissionConfig?.mandatoryPayment ?? 0) === 1 ? 1 : 0
@@ -810,11 +821,29 @@ export const useWithdrawFlow = () => {
   }
 
   const beginSubmitWithdraw = async () => {
+    if (isCheckingLatestWithdrawOrder.value) {
+      return
+    }
+
     await siteConfigStore.initSiteConfig()
 
     if (!hasTransactionPassword.value) {
       handleOpenKindReminder()
       return
+    }
+
+    try {
+      isCheckingLatestWithdrawOrder.value = true
+
+      if (await hasUnfinishedWithdrawOrder()) {
+        globalShowToast({
+          message: t('withdraw.pending_order_exists'),
+          type: 'fail'
+        })
+        return
+      }
+    } finally {
+      isCheckingLatestWithdrawOrder.value = false
     }
 
     if (needWithdrawBusiPwd.value) {
