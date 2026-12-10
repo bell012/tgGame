@@ -878,9 +878,10 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   })
 
   /** 切换快捷投注开关。 */
-  const toggleQuickBet = () => {
+  const toggleQuickBet = async () => {
     if (betting.busy.value) return
     const enabled = !quickBetEnabled.value
+    if (!enabled) await betting.finishQuickBets()
     try {
       window.localStorage.setItem(HASH_GAME_QUICK_BET_STORAGE_KEY, String(enabled))
       quickBetEnabled.value = enabled
@@ -1173,9 +1174,9 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     acceptHttpDraw,
     dismissSettlement,
     betChips: betting.chips,
-    finishBetChipFlight: betting.finishChipFlight,
     betTotals: betting.betTotals,
     betBusy: betting.busy,
+    canAddBetChip: betting.canAddChip,
     canCancelBet: betting.canCancel,
     canRepeatBet: betting.canRepeat,
     canConfirmBet: betting.canConfirm,
