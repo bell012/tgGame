@@ -11,7 +11,7 @@
       :src="ordinaryDetailImage"
       :alt="pageTitle"
       class="w-full"
-      :class="isDesktop ? 'rounded-[20px]' : 'rounded-[16px]'"
+      :class="isDesktop ? 'rounded-[20px]' : 'aspect-[1039/450] rounded-[16px] object-cover'"
     />
     <img
       v-if="ordinaryBodyImage"
@@ -40,8 +40,8 @@
       <img
         :src="coverUrl"
         :alt="pageTitle"
-        class="aspect-[375/180] w-full object-cover"
-        :class="isDesktop ? 'rounded-[20px]' : 'rounded-[16px]'"
+        class="w-full object-cover"
+        :class="isDesktop ? 'aspect-[375/180] rounded-[20px]' : 'aspect-[1039/450] rounded-[16px]'"
       />
     </section>
 

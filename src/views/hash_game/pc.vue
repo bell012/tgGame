@@ -250,7 +250,7 @@
               class="relative rounded-[8px] border border-input-1 bg-bg-3 px-[12px] pt-[16px] pb-[12px] text-left cursor-pointer"
               :class="{ 'border-theme-primary': hasBetAmount(option.key) }"
               :aria-pressed="hasBetAmount(option.key)"
-              :disabled="betBusy"
+              :disabled="!canAddBetChip"
               @click="selectBet(option.key)"
             >
               <span
@@ -536,9 +536,8 @@ const {
   openRecords,
   selectBet,
   betChips,
-  finishBetChipFlight,
   betTotals,
-  betBusy,
+  canAddBetChip,
   hasBetAmount,
   canCancelBet,
   canRepeatBet,
@@ -602,7 +601,6 @@ const { chipStackStep, landedChips, chipFlights, getChipStackOffset, finishChipF
     chipTrack: chipTrackRef,
     betGrid: betGridRef,
     soundEnabled: musicEnabled,
-    onFlightFinished: finishBetChipFlight,
     slotSize: 36
   })
 const betDetailPopupOpen = ref(false)

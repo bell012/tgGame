@@ -334,7 +334,7 @@
               "
               :style="{ '--bet-color': option.color }"
               :aria-pressed="hasBetAmount(option.key)"
-              :disabled="betBusy"
+              :disabled="!canAddBetChip"
               @click="selectBet(option.key)"
             >
               <span
@@ -740,9 +740,8 @@ const {
   openRecords,
   selectBet,
   betChips,
-  finishBetChipFlight,
   betTotals,
-  betBusy,
+  canAddBetChip,
   hasBetAmount,
   canCancelBet,
   canRepeatBet,
@@ -806,7 +805,6 @@ const { chipStackStep, landedChips, chipFlights, getChipStackOffset, finishChipF
     chipTrack: chipTrackRef,
     betGrid: betGridRef,
     soundEnabled: musicEnabled,
-    onFlightFinished: finishBetChipFlight,
     slotSize: 25
   })
 

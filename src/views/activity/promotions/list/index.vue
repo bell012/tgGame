@@ -12,26 +12,27 @@
         />
         <div
           ref="mobileTabScrollRef"
-          class="flex items-center gap-2 overflow-x-auto px-[14px] py-3.5 no-scrollbar"
+          class="w-full min-w-0 touch-pan-x overflow-x-auto px-[14px] py-3.5 no-scrollbar"
         >
-          <button
-            type="button"
-            data-group-code="comprehensive"
-            class="shrink-0"
-            :class="getPromotionGroupMobileTabClass(isComprehensiveActive)"
-            @click="switchGroup(PROMOTION_COMPREHENSIVE_GROUP_CODE)"
-          >
-            <PromotionGroupIcon
-              :src="comprehensiveIcon"
-              :active="isComprehensiveActive"
-              class="h-5 w-5"
-            />
-            <span :class="getPromotionGroupMobileTabTextClass(isComprehensiveActive)">
-              {{ $t('activityPromotions.comprehensive') }}
-            </span>
-          </button>
-          <template v-for="group in groups" :key="group.rowId">
+          <div class="flex w-max items-center gap-2">
             <button
+              type="button"
+              data-group-code="comprehensive"
+              :class="getPromotionGroupMobileTabClass(isComprehensiveActive)"
+              @click="switchGroup(PROMOTION_COMPREHENSIVE_GROUP_CODE)"
+            >
+              <PromotionGroupIcon
+                :src="comprehensiveIcon"
+                :active="isComprehensiveActive"
+                class="h-5 w-5"
+              />
+              <span :class="getPromotionGroupMobileTabTextClass(isComprehensiveActive)">
+                {{ $t('activityPromotions.comprehensive') }}
+              </span>
+            </button>
+            <button
+              v-for="group in groups"
+              :key="group.rowId"
               type="button"
               :data-group-code="getPromotionGroupRouteKey(group)"
               :class="
@@ -55,7 +56,7 @@
                 {{ getLanguageName(group.groupName) }}
               </span>
             </button>
-          </template>
+          </div>
         </div>
       </div>
       <div class="h5-header-spacer h-[49px]" />
