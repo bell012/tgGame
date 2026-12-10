@@ -367,7 +367,7 @@ const baseRoutes: RouteRecordRaw[] = [
   {
     path: 'referral/tasks',
     name: 'referralTasks',
-    component: () => import('@/views/referral/tasks/index.vue'),
+    component: () => import('@/views/referral/single/tasks/index.vue'),
     meta: {
       title: '任务',
       requiresAuth: true,
@@ -381,7 +381,7 @@ const baseRoutes: RouteRecordRaw[] = [
   {
     path: 'referral/details',
     name: 'referralDetails',
-    component: () => import('@/views/referral/details/index.vue'),
+    component: () => import('@/views/referral/single/details/index.vue'),
     meta: {
       title: 'Friends',
       requiresAuth: true,
@@ -395,7 +395,7 @@ const baseRoutes: RouteRecordRaw[] = [
   {
     path: 'referral/details/friend',
     name: 'referralFriendDetail',
-    component: () => import('@/views/referral/details/friend/index.vue'),
+    component: () => import('@/views/referral/single/details/friend/index.vue'),
     meta: {
       title: 'Details',
       requiresAuth: true,
@@ -422,7 +422,7 @@ const baseRoutes: RouteRecordRaw[] = [
   {
     path: 'referral/rules',
     name: 'referralCommissionRules',
-    component: () => import('@/views/referral/rules/index.vue'),
+    component: () => import('@/views/referral/single/rules/index.vue'),
     meta: {
       title: 'Commission Rules',
       requiresAuth: true,
@@ -436,7 +436,7 @@ const baseRoutes: RouteRecordRaw[] = [
   {
     path: 'referral/guide',
     name: 'referralGuide',
-    component: () => import('@/views/referral/guide/index.vue'),
+    component: () => import('@/views/referral/single/guide/index.vue'),
     meta: {
       title: 'Guide',
       requiresAuth: true,

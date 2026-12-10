@@ -158,7 +158,7 @@ const handleApply = () => {
 </script>
 
 <style scoped lang="scss">
-@use '../../../../styles/mixins' as *;
+@use '../../../../../styles/mixins' as *;
 
 @include popup-transition;
 </style>

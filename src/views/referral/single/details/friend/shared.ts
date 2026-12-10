@@ -8,11 +8,7 @@ type TranslateFn = (key: string, named?: Record<string, unknown>) => string
 type CategoryLabelStrategy = (translate: TranslateFn) => string
 
 export type ReferralFriendDetailDateTabValue =
-  | 'today'
-  | 'yesterday'
-  | 'last-3-days'
-  | 'last-15-days'
-  | 'last-30-days'
+  'today' | 'yesterday' | 'last-3-days' | 'last-15-days' | 'last-30-days'
 
 export type ReferralFriendDetailStatsTabValue = 'game-stats' | 'top-up-stats'
 

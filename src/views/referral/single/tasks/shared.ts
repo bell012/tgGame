@@ -12,10 +12,7 @@ import { getCurrencySymbol } from '@/utils/locale'
 type TranslateFn = (key: string, named?: Record<string, unknown>) => string
 
 export type ReferralTaskTabKey =
-  | 'invite-register'
-  | 'cumulative-deposit'
-  | 'commission-boost'
-  | 'recommended-wallet'
+  'invite-register' | 'cumulative-deposit' | 'commission-boost' | 'recommended-wallet'
 
 export interface ReferralTaskTab {
   key: ReferralTaskTabKey
