@@ -45,6 +45,7 @@
           :key="item.label"
           type="button"
           class="flex min-w-0 flex-col items-center gap-[10px]"
+          @click="item.path && navigateTo(item.path)"
         >
           <img :src="item.darkIcon" alt="" class="hidden size-[45px] dark:block" />
           <img :src="item.lightIcon" alt="" class="size-[45px] dark:hidden" />
@@ -102,25 +103,38 @@
       <section>
         <div class="mb-2 flex items-center justify-between">
           <h2 class="text-sm font-bold">{{ t('referral.multi.myTeam') }}</h2>
-          <span class="text-xs text-text-3">{{ t('referral.multi.viewMore') }}</span>
+          <button
+            type="button"
+            class="text-xs text-text-3"
+            @click="navigateTo('/referral/multi/team')"
+          >
+            {{ t('referral.multi.viewMore') }}
+          </button>
         </div>
         <div class="overflow-hidden rounded-[10px] bg-bg-2">
-          <div class="flex h-10 items-center justify-between px-[14px]">
-            <span class="text-[16px] font-bold"
-              >Today
-              <span class="ml-1 rounded bg-opacity-10 px-1.5 py-1 text-xs text-text-2"
-                >⌄</span
-              ></span
+          <div class="flex h-10 items-center px-[14px]">
+            <button
+              type="button"
+              class="flex min-w-0 items-center gap-2 text-[16px] font-bold"
+              aria-haspopup="dialog"
+              :aria-expanded="showDateFilter"
+              @click="showDateFilter = true"
             >
-            <span class="rounded-[6px] bg-theme-3 px-[14px] py-1 text-sm text-theme-primary"
-              >Filter</span
-            >
+              <span>{{ selectedDateLabel }}</span>
+              <span
+                class="flex size-5 shrink-0 items-center justify-center rounded-[6px] bg-opacity-10"
+              >
+                <ArrowDownIcon class="size-2 text-text-2" aria-hidden="true" />
+              </span>
+            </button>
           </div>
-          <div class="grid grid-cols-2 border-t border-opacity-6 text-center">
+          <div
+            class="grid grid-cols-2 gap-y-[30px] border-t border-opacity-6 px-[14px] py-[14px] text-center"
+          >
             <div
               v-for="item in teamStats"
               :key="item.label"
-              class="border-b border-r border-opacity-6 py-[13px] last:border-b-0 even:border-r-0"
+              class="min-w-0 border-r border-opacity-6 px-1 even:border-r-0"
             >
               <p class="text-[16px] font-bold">0</p>
               <p class="mt-1 text-sm text-text-2">{{ item.label }}</p>
@@ -142,11 +156,18 @@
         </div>
       </section>
     </main>
+    <FilterPopup
+      v-model:visible="showDateFilter"
+      v-model="dateFilter"
+      :filter-groups="dateFilterGroups"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import H5Header from '@/components/common/H5Header.vue'
+import FilterPopup, { type FilterGroup } from '@/components/common/FilterPopup.vue'
+import ArrowDownIcon from '@/static/svg/casino/dropdown_chevron.svg?component'
 import agentIntroDarkIcon from '@/static/svg/referral/multi/agent-intro-dark.svg?url'
 import agentIntroLightIcon from '@/static/svg/referral/multi/agent-intro-light.svg?url'
 import agentReportDarkIcon from '@/static/svg/referral/multi/agent-report-dark.svg?url'
@@ -160,10 +181,28 @@ import coinBackImage from '@/static/img/referral/multi/9791eb0eaf8a11ea.png'
 import coinFrontImage from '@/static/img/referral/multi/c117bb09f83d6938.png'
 import copyIcon from '@/static/img/referral/multi/e07ac2cedab93f28.svg?url'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
-import { computed } from 'vue'
+import { navigateTo } from '@/utils/router'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const showDateFilter = ref(false)
+const dateFilter = ref<Record<string, string | string[]>>({ time: 'today' })
+const dateFilterGroups = computed<FilterGroup[]>(() => [
+  {
+    key: 'time',
+    title: t('referral.detailsPage.dateSelection'),
+    columns: 3,
+    options: ['all', 'today', 'yesterday', 'last3Days', 'last15Days', 'last30Days'].map(value => ({
+      value,
+      label: t(`referral.detailsPage.date.${value}`)
+    }))
+  }
+])
+const selectedDateLabel = computed(
+  () =>
+    dateFilterGroups.value[0]?.options.find(option => option.value === dateFilter.value.time)?.label
+)
 const commissionStats = computed(() => [
   { label: t('referral.multi.todayCommission'), value: '987.98' },
   { label: t('referral.multi.yesterdayCommission'), value: '987.98' },
@@ -183,12 +222,14 @@ const quickActions = computed(() => [
   {
     label: t('referral.multi.report'),
     darkIcon: agentReportDarkIcon,
-    lightIcon: agentReportLightIcon
+    lightIcon: agentReportLightIcon,
+    path: '/referral/multi/report'
   },
   {
     label: t('referral.multi.introduction'),
     darkIcon: agentIntroDarkIcon,
-    lightIcon: agentIntroLightIcon
+    lightIcon: agentIntroLightIcon,
+    path: '/referral/multi/introduction'
   }
 ])
 const teamStats = computed(() => [

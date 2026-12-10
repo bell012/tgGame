@@ -365,6 +365,51 @@ const baseRoutes: RouteRecordRaw[] = [
     }
   },
   {
+    path: 'referral/multi/team',
+    name: 'referralMultiTeam',
+    component: () => import('@/views/referral/multi/team/index.vue'),
+    meta: {
+      title: '我的团队',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: {
+        documentScroll: true,
+        hideBottomBar: true,
+        hideTopNav: true
+      }
+    }
+  },
+  {
+    path: 'referral/multi/introduction',
+    name: 'referralMultiIntroduction',
+    component: () => import('@/views/referral/multi/introduction/index.vue'),
+    meta: {
+      title: '代理介绍',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: {
+        documentScroll: true,
+        hideBottomBar: true,
+        hideTopNav: true
+      }
+    }
+  },
+  {
+    path: 'referral/multi/report',
+    name: 'referralMultiReport',
+    component: () => import('@/views/referral/multi/report/index.vue'),
+    meta: {
+      title: '代理报表',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: {
+        documentScroll: true,
+        hideBottomBar: true,
+        hideTopNav: true
+      }
+    }
+  },
+  {
     path: 'referral/tasks',
     name: 'referralTasks',
     component: () => import('@/views/referral/single/tasks/index.vue'),
