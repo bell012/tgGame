@@ -18,6 +18,8 @@ type PlacedBet = Round & { orderNo?: string; chips: HashGameBetChip[]; showChips
 type Value<T> = Readonly<Ref<T>>
 
 const sumChips = (chips: readonly Stake[]) => chips.reduce((total, chip) => total + chip.amount, 0)
+// 开启快捷投注之后，连续点击投注间隔多久提交投注
+const QUICK_BET_DELAY = 300
 
 const OPPOSITE_BETS: Partial<Record<BetKey, BetKey>> = {
   big: 'small',
@@ -49,18 +51,23 @@ export function useHashGameBetting(options: {
   const draft = ref<HashGameBetChip[]>([])
   const placed = ref<PlacedBet[]>([])
   const busy = ref(false)
+  const quickSubmitting = ref(false)
+  const quickClosing = ref(false)
+  const canAddChip = computed(() => !quickClosing.value && (!busy.value || quickSubmitting.value))
   let nextChipId = 0
   let accountVersion = 0
   let balanceNeedsRefresh = false
+  let unrefreshedAmount = 0
   let disposed = false
-  const pendingFlights = new Map<number, (finished: boolean) => void>()
+  let quickTimer: ReturnType<typeof setTimeout> | undefined
+  let quickReady = false
+  let sendingChipIds = new Set<number>()
 
-  const finishChipFlight = (id: number, finished = true) => {
-    const resolve = pendingFlights.get(id)
-    pendingFlights.delete(id)
-    resolve?.(finished)
+  const clearQuickTimer = () => {
+    if (quickTimer !== undefined) clearTimeout(quickTimer)
+    quickTimer = undefined
+    quickReady = false
   }
-
   const round = computed<Round | null>(() => {
     const info = options.info.value
     if (!info || info.gameCode !== options.gameCode.value || !options.currency.value) return null
@@ -107,19 +114,24 @@ export function useHashGameBetting(options: {
   )
 
   watch(
-    draft,
-    chips => {
-      const ids = new Set(chips.map(chip => chip.id))
-      for (const id of pendingFlights.keys()) {
-        if (!ids.has(id)) finishChipFlight(id, false)
-      }
+    [currentRoundKey, options.quickBet],
+    ([key], [previousKey, wasQuick]) => {
+      if (key !== previousKey && wasQuick && draft.value.some(chip => !sendingChipIds.has(chip.id)))
+        options.notify('hashGame.bettingUnavailable')
+      clearQuickTimer()
+      draft.value = []
     },
     { flush: 'sync' }
   )
   watch(
-    [currentRoundKey, options.quickBet],
-    () => {
-      draft.value = []
+    marketOpen,
+    open => {
+      if (open || !options.quickBet.value) return
+      const unsent = draft.value.filter(chip => !sendingChipIds.has(chip.id))
+      if (!unsent.length) return
+      clearQuickTimer()
+      removeDraftChips(unsent)
+      options.notify('hashGame.bettingUnavailable')
     },
     { flush: 'sync' }
   )
@@ -141,15 +153,20 @@ export function useHashGameBetting(options: {
     options.account,
     () => {
       accountVersion++
+      clearQuickTimer()
       draft.value = []
       placed.value = []
       balanceNeedsRefresh = false
+      unrefreshedAmount = 0
     },
     { flush: 'sync' }
   )
   onScopeDispose(() => {
+    clearQuickTimer()
+    if (options.quickBet.value && draft.value.length && !busy.value) void submitDraft()
+    else if (options.quickBet.value && draft.value.some(chip => !sendingChipIds.has(chip.id)))
+      options.notify('hashGame.bettingUnavailable')
     disposed = true
-    for (const id of pendingFlights.keys()) finishChipFlight(id, false)
   })
 
   const requireAccount = () => {
@@ -163,13 +180,16 @@ export function useHashGameBetting(options: {
 
   const syncBalance = async (account: number) => {
     const refreshed = await options.refreshBalance().catch(() => false)
-    if (sameAccount(account)) balanceNeedsRefresh = !refreshed
+    if (sameAccount(account)) {
+      balanceNeedsRefresh = !refreshed
+      if (refreshed) unrefreshedAmount = 0
+    }
     return refreshed
   }
 
   const hasBalance = (amount: number) => {
     const balance = options.balance.value
-    if (Number.isFinite(balance) && amount <= balance) return true
+    if (Number.isFinite(balance) && amount + unrefreshedAmount <= balance) return true
     options.notify('hashGame.insufficientBalance')
     return false
   }
@@ -213,7 +233,7 @@ export function useHashGameBetting(options: {
     draft.value = draft.value.filter(chip => !ids.has(chip.id))
   }
 
-  const submitDraft = async (flights?: Promise<boolean>[]) => {
+  const submitDraft = async () => {
     const activeRound = round.value
     if (!activeRound || !canConfirm.value || !requireAccount()) return
     const account = accountVersion
@@ -226,10 +246,11 @@ export function useHashGameBetting(options: {
       group.push(chip)
       groups.set(chip.option, group)
     }
+    const submittingChips = [...groups.values()].flat()
+    if (quick) sendingChipIds = new Set(submittingChips.map(chip => chip.id))
+    quickSubmitting.value = quick
     busy.value = true
     try {
-      if (flights && (!(await Promise.all(flights)).every(Boolean) || !options.quickBet.value))
-        return
       if (balanceNeedsRefresh && !(await syncBalance(account))) {
         options.notify('common.requestError')
         return
@@ -237,13 +258,16 @@ export function useHashGameBetting(options: {
       if (!sameRound(account, key) || !marketOpen.value) return
       if (
         !canBetOptions(groups.keys()) ||
-        !withinLimits(draft.value.map(chip => chip.amount)) ||
+        !withinLimits(submittingChips.map(chip => chip.amount)) ||
         !withinLimits([...groups.values()].map(sumChips)) ||
-        !hasBalance(sumChips(draft.value))
+        !hasBalance(sumChips(submittingChips))
       )
         return
       for (const [option, entries] of groups) {
-        if (!sameRound(account, key) || !marketOpen.value) break
+        if (!sameRound(account, key) || !marketOpen.value) {
+          if (sameAccount(account)) options.notify('hashGame.bettingUnavailable')
+          break
+        }
         if (!canBetOptions([option])) break
         const betOption = options.markets.value.find(market => BET_KEYS[market] === option)
         if (!betOption) continue
@@ -267,6 +291,7 @@ export function useHashGameBetting(options: {
               ? result.orderNo
               : undefined
           balanceNeedsRefresh = true
+          unrefreshedAmount += request.amount
           placed.value = [
             ...placed.value,
             { ...activeRound, orderNo, chips: entries, showChips: quick }
@@ -288,22 +313,57 @@ export function useHashGameBetting(options: {
         }
       }
     } finally {
-      if (quick) removeDraftChips([...groups.values()].flat())
+      if (quick) removeDraftChips(submittingChips)
       if (sameAccount(account) && balanceNeedsRefresh) await syncBalance(account)
       busy.value = false
+      quickSubmitting.value = false
+      sendingChipIds = new Set()
       if (notified && sameRound(account, key)) options.onSuccessfulSubmit?.()
+      if (sameAccount(account)) flushReadyQuickBets()
+    }
+  }
+
+  const flushReadyQuickBets = () => {
+    if (!quickReady || disposed || !options.quickBet.value || !draft.value.length) return
+    quickReady = false
+    void submitDraft()
+  }
+
+  const scheduleQuickBet = () => {
+    clearQuickTimer()
+    const deadline = timestampMillis(options.info.value?.nextAnchorEstimatedTime)
+    const delay = deadline
+      ? Math.max(0, Math.min(QUICK_BET_DELAY, deadline - options.now.value - 250))
+      : QUICK_BET_DELAY
+    quickTimer = setTimeout(() => {
+      quickTimer = undefined
+      if (busy.value) {
+        quickReady = true
+      } else {
+        void submitDraft()
+      }
+    }, delay)
+  }
+
+  const finishQuickBets = async () => {
+    quickClosing.value = true
+    clearQuickTimer()
+    try {
+      if (draft.value.length) await submitDraft()
+    } finally {
+      quickClosing.value = false
     }
   }
 
   const addChips = async (stakes: Stake[]) => {
-    if (busy.value || !requireAccount()) return
+    if (!canAddChip.value || !requireAccount()) return
     if (!marketOpen.value) {
       options.notify('hashGame.bettingUnavailable')
       return
     }
     const account = accountVersion
     const key = currentRoundKey.value
-    if (balanceNeedsRefresh) {
+    if (balanceNeedsRefresh && !quickSubmitting.value) {
       busy.value = true
       try {
         if (!(await syncBalance(account))) {
@@ -312,25 +372,25 @@ export function useHashGameBetting(options: {
         }
       } finally {
         busy.value = false
+        flushReadyQuickBets()
       }
       if (!sameRound(account, key) || !marketOpen.value) return
     }
     const next = [...draft.value, ...stakes]
+    const nextBatch = [...draft.value.filter(chip => !sendingChipIds.has(chip.id)), ...stakes]
     const totals = new Map<BetKey, number>()
-    for (const { option, amount } of next) totals.set(option, (totals.get(option) ?? 0) + amount)
+    for (const { option, amount } of nextBatch)
+      totals.set(option, (totals.get(option) ?? 0) + amount)
     if (
-      !canBetOptions(totals.keys()) ||
+      !canBetOptions(next.map(chip => chip.option)) ||
       !withinLimits(stakes.map(stake => stake.amount)) ||
       !withinLimits(totals.values()) ||
       !hasBalance(sumChips(next))
     )
       return
     const chips = stakes.map(stake => ({ ...stake, id: ++nextChipId }))
-    const flights = options.quickBet.value
-      ? chips.map(chip => new Promise<boolean>(resolve => pendingFlights.set(chip.id, resolve)))
-      : undefined
     draft.value = [...draft.value, ...chips]
-    if (flights) await submitDraft(flights)
+    if (options.quickBet.value) scheduleQuickBet()
   }
 
   const repeatBets = () => {
@@ -351,6 +411,7 @@ export function useHashGameBetting(options: {
     const orders = cancellableBets.value
     const order = marketOpen.value ? orders[orders.length - 1] : undefined
     if (!order?.orderNo) {
+      clearQuickTimer()
       draft.value = []
       return
     }
@@ -382,19 +443,21 @@ export function useHashGameBetting(options: {
     } finally {
       if (sameAccount(account) && balanceNeedsRefresh) await syncBalance(account)
       busy.value = false
+      if (sameAccount(account)) flushReadyQuickBets()
     }
   }
 
   return {
     chips: visibleChips,
-    finishChipFlight,
     betTotals,
     busy,
+    canAddChip,
     canCancel,
     canRepeat,
     canConfirm,
     addChips,
     submitDraft,
+    finishQuickBets,
     cancelBet,
     repeatBets
   }
