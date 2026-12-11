@@ -880,6 +880,8 @@
         "performance": "Performance"
       },
       "introductionPage": {
+        "agentSuffix": " Agent",
+        "rebateByCurrency": "{amount} {currency} / 10,000",
         "title": "Details",
         "sports": "Sports Agent",
         "live": "Live Casino Agent",

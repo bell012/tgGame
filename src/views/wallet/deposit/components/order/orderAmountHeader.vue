@@ -1,7 +1,7 @@
 <template>
   <!-- 金额头部主容器 -->
   <div
-    class="mx-auto flex w-full max-w-[352px] flex-col items-center gap-[5px] sm:gap-1 font-['Inter']"
+    class="mx-auto flex w-full min-w-0 flex-col items-center gap-[5px] sm:gap-1 px-[14px] font-['Inter']"
     :class="wrapperClass"
   >
     <!-- 金额与币种区域 -->
@@ -20,9 +20,13 @@
     <!-- 汇率展示区域 -->
     <div
       v-if="displayRate"
-      class="order-1 w-full grow-0 shrink-0 text-center font-['Inter'] text-[12px] sm:text-[16px] font-normal leading-normal text-text-2"
+      class="order-rate-viewport order-1 w-full grow-0 shrink-0 overflow-x-auto"
     >
-      {{ displayRate }}
+      <p
+        class="mx-auto w-max whitespace-nowrap text-left font-['Inter'] text-base font-normal leading-normal text-text-2"
+      >
+        {{ displayRate }}
+      </p>
     </div>
   </div>
 </template>
@@ -71,3 +75,13 @@ const displayRate = computed(() => {
   return `Rate：${rawRate}（You Get≈${youGetValue}${toCurrency}）`
 })
 </script>
+
+<style scoped>
+.order-rate-viewport {
+  scrollbar-width: none;
+}
+
+.order-rate-viewport::-webkit-scrollbar {
+  display: none;
+}
+</style>

@@ -1,4 +1,5 @@
 import Api from '@/api'
+import usdtIcon from '@/static/img/crypto/USDT.png'
 import type {
   QueryPayCategoryItem,
   QueryPayColumnItem,
@@ -35,7 +36,7 @@ import { defaultFiatOrder, type FiatOrderType } from './components/order/orderTy
 export type DepositTabType = 'Fiat' | 'Crypto'
 export type DepositPageMode = 'mobile' | 'pc'
 
-export const DEPOSIT_TABS: DepositTabType[] = ['Fiat', 'Crypto']
+export const DEPOSIT_TABS: DepositTabType[] = ['Crypto', 'Fiat']
 
 export const getDepositTabI18nKey = (tab: DepositTabType) =>
   tab === 'Crypto' ? 'deposit.tabs.crypto' : 'deposit.tabs.fiat'
@@ -179,12 +180,18 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
   const coinOptions = computed(() =>
     payMethods.value.map(item => ({
       columnCode: item.columnCode,
-      label: parseDepositLocalizedName(item.columnName, String(locale.value || 'eng')),
-      icon: toDepositPayImageUrl(item.columnIco)
+      label: ['5', '44'].includes(resolveColumnPayChannelCode(item))
+        ? 'USDT'
+        : parseDepositLocalizedName(item.columnName, String(locale.value || 'eng')),
+      icon: ['5', '44'].includes(resolveColumnPayChannelCode(item))
+        ? usdtIcon
+        : toDepositPayImageUrl(item.columnIco)
     }))
   )
   const selectedCoinIcon = computed(() =>
-    toDepositPayImageUrl(selectedMethod.value?.columnIco ?? '')
+    ['5', '44'].includes(resolveColumnPayChannelCode(selectedMethod.value))
+      ? usdtIcon
+      : toDepositPayImageUrl(selectedMethod.value?.columnIco ?? '')
   )
 
   const channelOptions = computed(() =>
@@ -504,6 +511,7 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
     presetAmounts,
     coinOptions,
     selectedCoinIcon,
+    selectedPayChannelCode,
     channelOptions,
     wageringOptions,
     showChannelSection,

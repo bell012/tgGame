@@ -9,7 +9,16 @@
       @sort="openOnlineCustomer"
     />
 
-    <main class="min-w-0 space-y-5 px-[14px] pt-[14px]">
+    <main class="min-w-0 space-y-5 px-[14px] pt-[14px]" :aria-busy="loading">
+      <p v-if="loading" role="status" class="text-center text-xs text-text-2">
+        {{ t('common.loading') }}
+      </p>
+      <div v-else-if="error" role="alert" class="text-center text-xs text-text-2">
+        <p>{{ error === 'common.loadFailed' ? t(error) : error }}</p>
+        <button type="button" class="mt-2 text-theme-primary" @click="reload">
+          {{ t('common.retry') }}
+        </button>
+      </div>
       <div
         class="intro-tabs flex gap-2 overflow-x-auto overscroll-x-contain"
         role="tablist"
@@ -36,7 +45,8 @@
       <div
         id="intro-content"
         role="tabpanel"
-        :aria-labelledby="`intro-tab-${activeTab}`"
+        :aria-labelledby="activeTab ? `intro-tab-${activeTab}` : undefined"
+        :aria-label="activeTab ? undefined : t(`${prefix}.tableTitle`)"
         class="space-y-5"
       >
         <section aria-labelledby="commission-example-title">
@@ -58,14 +68,22 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(rebate, index) in rebates" :key="index" class="odd:bg-bg-3">
-                  <td class="break-words px-1 py-[9px]">{{ t(`${prefix}.tiers.${index}`) }}</td>
+                <tr v-for="(tier, index) in tiers" :key="index" class="odd:bg-bg-3">
+                  <td class="break-words px-1 py-[9px]">{{ tier.levelName ?? '—' }}</td>
                   <td class="break-words px-1 py-[9px]">
-                    {{ t(`${prefix}.thresholds.${index}`) }}
+                    {{ formatThreshold(tier.minVal, tier.maxVal) }}
                   </td>
                   <td class="break-words px-1 py-[9px]">
-                    {{ t(`${prefix}.rebateAmount`, { amount: rebate }) }}
+                    {{
+                      t(`${prefix}.rebateByCurrency`, {
+                        amount: tier.commissionRatio ?? 0,
+                        currency: currencyCode
+                      })
+                    }}
                   </td>
+                </tr>
+                <tr v-if="!loading && !error && tiers.length === 0">
+                  <td colspan="3" class="px-3 py-6 text-text-2">{{ t('common.noData') }}</td>
                 </tr>
               </tbody>
             </table>
@@ -111,8 +129,12 @@ import H5Header from '@/components/common/H5Header.vue'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import commissionCover from '@/static/img/referral/multi/commission-cover.webp'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
+import { queryMultiAgentGameTypes, queryMultiAgentCommissionTiers } from '@/api/modules/agent'
+import type { AgentNumericValue } from '@/api/interface/agent'
+import { useAgentData } from '../useAgentData'
+import { useAgentContext } from '../useAgentContext'
 import { navigateTo } from '@/utils/router'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -120,19 +142,50 @@ const prefix = 'referral.multi.introductionPage'
 const { t } = useI18n()
 const router = useRouter()
 const { open: openOnlineCustomer } = useOnlineCustomerService()
-const categories = ['sports', 'live', 'slots', 'cards'] as const
-type Category = (typeof categories)[number]
-const activeTab = ref<Category>('sports')
-const tabs = computed(() =>
-  categories.map(value => ({
-    value,
-    label: t(`${prefix}.${value}`)
-  }))
+const { currencyCode, channelId, contextKey } = useAgentContext()
+const activeTab = ref('')
+const categoryQuery = useAgentData(
+  () => contextKey.value,
+  () => queryMultiAgentGameTypes({ channelId: channelId.value })
 )
-// All four categories intentionally share the supplied static commission example.
-const rebates = [20, 25, 30, 40, 45, 50, 55, 60, 70, 80, 90, 120, 200]
+const tabs = computed(() =>
+  (categoryQuery.data.value ?? [])
+    .filter(item => item.sysGameTypeCode != null && String(item.sysGameTypeCode).trim())
+    .map(item => ({
+      value: String(item.sysGameTypeCode),
+      label: `${item.sysGameTypeName || item.sysGameTypeCode}${t(`${prefix}.agentSuffix`)}`
+    }))
+)
+watch(
+  tabs,
+  values => {
+    if (!values.some(item => item.value === activeTab.value))
+      activeTab.value = values[0]?.value ?? ''
+  },
+  { immediate: true }
+)
+const tierQuery = useAgentData(
+  () => (activeTab.value ? `${contextKey.value}:${activeTab.value}` : null),
+  () =>
+    queryMultiAgentCommissionTiers(
+      { sysGameTypeCode: activeTab.value, currencyCode: currencyCode.value },
+      { channelId: channelId.value }
+    )
+)
+const tiers = computed(() => tierQuery.data.value ?? [])
+const loading = computed(() => categoryQuery.loading.value || tierQuery.loading.value)
+const error = computed(() => categoryQuery.error.value || tierQuery.error.value)
+function reload() {
+  return categoryQuery.error.value ? categoryQuery.reload() : tierQuery.reload()
+}
+function formatThreshold(min: AgentNumericValue | undefined, max: AgentNumericValue | undefined) {
+  if (min == null) return '—'
+  return max == null ? `${min}+` : `${min}–${max}`
+}
 
-function handleTabKeydown(event: KeyboardEvent, current: Category) {
+function handleTabKeydown(event: KeyboardEvent, current: string) {
+  const categories = tabs.value.map(tab => tab.value)
+  if (!categories.length) return
   const index = categories.indexOf(current)
   let nextIndex: number
   switch (event.key) {
@@ -153,9 +206,7 @@ function handleTabKeydown(event: KeyboardEvent, current: Category) {
   }
   event.preventDefault()
   activeTab.value = categories[nextIndex]!
-  const button = (
-    event.currentTarget as HTMLElement
-  ).parentElement?.querySelector<HTMLButtonElement>(`#intro-tab-${activeTab.value}`)
+  const button = document.getElementById(`intro-tab-${activeTab.value}`)
   button?.focus()
   button?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
 }

@@ -106,8 +106,7 @@
       <div class="flex flex-col gap-2">
         <p class="text-sm font-bold leading-5 text-text-1">{{ t('deposit.deposit_amount') }}</p>
         <div
-          class="flex h-12 w-full items-center gap-2 rounded-[8px] border bg-opacity-6 px-3"
-          :class="isAmountInputHighlighted ? 'border-theme-primary' : 'border-opacity-10'"
+          class="flex h-12 w-full items-center gap-2 rounded-[8px] bg-opacity-6 px-3 deposit-amount-field"
         >
           <span
             class="inline-flex size-6 shrink-0 items-center text-xl leading-6 text-theme-primary"
@@ -209,8 +208,8 @@
 
         <button
           type="button"
-          class="flex h-12 w-full items-center justify-center rounded-[8px] text-sm font-bold leading-5 text-text-4"
-          :class="!isDepositDisabled ? 'btn-primary' : 'cursor-not-allowed bg-theme-2'"
+          class="deposit-submit flex h-12 w-full items-center justify-center rounded-[8px] text-sm font-bold leading-5 text-text-4"
+          :class="!isDepositDisabled ? 'bg-theme-primary' : 'cursor-not-allowed bg-theme-2'"
           :disabled="isDepositDisabled"
           @click="doDeposit"
         >
@@ -294,7 +293,6 @@ const {
   showMethodSection,
   showWageringSection,
   amountPlaceholder,
-  isAmountInputHighlighted,
   clearAmount,
   selectPresetAmount,
   resolveMethodIcon,
@@ -335,6 +333,19 @@ const orderPopup = ref<InstanceType<typeof depositFiatOrderPop>>()
 defineExpose({ back: () => orderPopup.value?.back() ?? false })
 </script>
 <style scoped lang="scss">
+.deposit-submit {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.deposit-amount-field {
+  border: 1px solid transparent;
+}
+
+.deposit-amount-field:focus-within {
+  border-color: var(--color-theme-level-1);
+}
+
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;

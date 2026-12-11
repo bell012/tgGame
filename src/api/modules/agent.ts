@@ -1,5 +1,9 @@
 import type {
   AgentApiResponse,
+  MultiAgentReport,
+  MultiAgentGameType,
+  MultiAgentCommissionTier,
+  MultiAgentTeam,
   QueryEstimatedCommissionResponse,
   QueryReferralCommissionBoostAmountResponse,
   QueryReferralDetailsChartStatsResponse,
@@ -49,6 +53,24 @@ const callAgentAction = <TResult = unknown>(
     ...toastOptions
   })
 }
+
+export const queryMultiAgentReport = (
+  param: { dateType: 1 | 2; perfType: 0 | 1 | 2; currencyCode: string },
+  options?: AgentRequestOptions
+) => callAgentAction<MultiAgentReport>('agent55', { ...param }, options)
+
+export const queryMultiAgentGameTypes = (options?: AgentRequestOptions) =>
+  callAgentAction<MultiAgentGameType[]>('agent02', {}, options)
+
+export const queryMultiAgentCommissionTiers = (
+  param: { sysGameTypeCode: string; currencyCode: string },
+  options?: AgentRequestOptions
+) => callAgentAction<MultiAgentCommissionTier[]>('agent09', { ...param }, options)
+
+export const queryMultiAgentTeam = (
+  param: { perfType: 1 | 2 | 3; currencyCode: string },
+  options?: AgentRequestOptions
+) => callAgentAction<MultiAgentTeam>('agent56', { ...param }, options)
 
 // agent75：查询当前登录一级代理未领取佣金总额。
 export const queryEstimatedCommission = (

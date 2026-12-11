@@ -1174,6 +1174,8 @@
         "performance": "Doanh số"
       },
       "introductionPage": {
+        "agentSuffix": " Đại lý",
+        "rebateByCurrency": "{amount} {currency} / 10.000",
         "title": "Chi tiết",
         "sports": "Đại lý thể thao",
         "live": "Đại lý casino",

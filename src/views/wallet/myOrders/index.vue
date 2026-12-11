@@ -264,6 +264,7 @@ import {
   getMyOrderTypeIcon,
   getMyOrderTypeLabel,
   loadMyOrderTypeIconMap,
+  loadWithdrawOrderTypeIconMap,
   matchMyOrdersTypeFilter,
   type MyOrdersFilterValues,
   type OrderTypeIconMap,
@@ -490,15 +491,31 @@ const handleCopyOrderNo = async (orderNo: string) => {
   })
 }
 
-const loadedCategoryIds = new Set<number>()
+const ensureWithdrawOrderTypeIcons = async () => {
+  if (activeTopTab.value !== 'withdrawals') return
+
+  try {
+    orderTypeIconMap.value = {
+      ...orderTypeIconMap.value,
+      ...(await loadWithdrawOrderTypeIconMap())
+    }
+  } catch (error) {
+    console.error('loadWithdrawOrderTypeIconMap failed', error)
+  }
+}
+
+watch(activeTopTab, () => {
+  void ensureWithdrawOrderTypeIcons()
+})
+
+const loadedColumnCodes = new Set<number>()
 watch(
   mobileRows,
   async records => {
     const missing = records.filter(record => {
-      const id = Number(record.categoryId)
-      if (record.categoryId == null || !Number.isFinite(id) || id < 0 || loadedCategoryIds.has(id))
-        return false
-      loadedCategoryIds.add(id)
+      const id = Number(record.columnCode)
+      if (!Number.isFinite(id) || id < 0 || loadedColumnCodes.has(id)) return false
+      loadedColumnCodes.add(id)
       return true
     })
     if (!missing.length) return

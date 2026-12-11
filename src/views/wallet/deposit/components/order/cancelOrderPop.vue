@@ -4,11 +4,11 @@
     <!-- 弹窗过渡动画 -->
     <transition name="modal">
       <!-- 弹窗遮罩层 -->
-      <div class="fixed inset-0 flex items-center justify-center z-[999] overflow-hidden">
+      <div
+        class="fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-mask-60-1 p-4"
+      >
         <!-- 弹窗居中容器 -->
-        <div
-          class="mx-auto w-full sm:max-w-[480px] h-full sm:max-h-[684px] bg-mask-60-1 fixed inset-0 flex items-center justify-center"
-        >
+        <div class="m-auto flex w-full items-center justify-center">
           <!-- 取消订单弹窗主体 -->
           <div
             class="relative p-5 sm:px-4 sm:py-6 w-[300px] sm:w-[368px] rounded-[14px] sm:rounded-3xl modal-container bg-bg-1 font-['Inter']"

@@ -61,7 +61,7 @@
           <div ref="noticeViewportRef" class="min-w-0 flex-1 overflow-hidden whitespace-nowrap">
             <div
               ref="noticeTrackRef"
-              class="order-notice-track inline-flex min-w-full items-center gap-1"
+              class="order-notice-track inline-flex w-max min-w-full items-center gap-1"
               :class="{ 'order-notice-track--scrolling': noticeOverflowing }"
               :style="noticeTrackStyle"
             >
@@ -675,7 +675,7 @@ onBeforeUnmount(() => {
   noticeResizeObserver = null
 })
 
-watch(locale, updateNoticeOverflow)
+watch(locale, updateNoticeOverflow, { flush: 'post' })
 
 // 监听二维码地址与画布节点变化，自动重绘二维码
 watch(
@@ -737,6 +737,13 @@ defineExpose({ back })
 
 .marquee {
   animation: marquee 10s linear infinite;
+}
+
+.order-notice-track {
+  width: max-content;
+  min-width: 100%;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .order-notice-track--scrolling {

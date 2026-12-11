@@ -99,8 +99,7 @@
             {{ t('deposit.deposit_amount') }}
           </p>
           <div
-            class="flex h-[45px] w-full items-center gap-[7px] rounded-[8px] bg-opacity-6 px-[14px] text-[16px]"
-            :class="isAmountInputHighlighted ? 'border-theme-primary' : 'border-opacity-10'"
+            class="flex h-[45px] w-full items-center gap-[7px] rounded-[8px] bg-opacity-6 px-[14px] text-[16px] deposit-amount-field"
           >
             <span
               class="inline-flex size-5 shrink-0 items-center text-xl leading-5 text-theme-primary"
@@ -291,7 +290,6 @@ const {
   showMethodSection,
   showWageringSection,
   amountPlaceholder,
-  isAmountInputHighlighted,
   selectPresetAmount,
   resolveMethodIcon,
   resolveMethodBonusRatio,
@@ -335,6 +333,14 @@ const orderPopup = ref<InstanceType<typeof depositFiatOrderPop>>()
 defineExpose({ back: () => orderPopup.value?.back() ?? false })
 </script>
 <style scoped lang="scss">
+.deposit-amount-field {
+  border: 1px solid transparent;
+}
+
+.deposit-amount-field:focus-within {
+  border-color: var(--color-theme-level-1);
+}
+
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;

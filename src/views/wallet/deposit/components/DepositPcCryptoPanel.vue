@@ -43,16 +43,13 @@
             v-for="channel in channelOptions"
             :key="channel.rowId"
             type="button"
-            class="relative flex h-9 items-center justify-center rounded-lg border px-3 text-center text-sm leading-5 transition-colors"
+            class="relative flex h-9 items-center justify-center rounded-lg px-3 text-center text-sm leading-5 transition-colors"
             :class="[
-              'text-text-1 lg:hover:bg-theme-3',
               selectedSubColumn?.rowId === channel.rowId
-                ? 'border border-theme-primary bg-theme-3'
-                : ''
+                ? 'bg-theme-primary font-bold text-text-4'
+                : 'bg-bg-9 text-text-1 lg:hover:bg-theme-3'
             ]"
-            :style="{
-              border: `1px solid ${selectedSubColumn?.rowId === channel.rowId ? 'var(--color-theme-level-1)' : 'var(--color-opacity-10)'}`
-            }"
+            :aria-pressed="selectedSubColumn?.rowId === channel.rowId"
             @click="selectChannel(channel.rowId)"
           >
             <DepositBonusBadge
@@ -88,11 +85,13 @@
           </div>
 
           <!-- 充值金额输入框容器 -->
-          <div
-            class="flex h-12 items-center rounded-lg border border-opacity-10 bg-opacity-6 px-3 transition-colors focus-within:border-theme-primary"
-          >
+          <div class="flex h-12 items-center rounded-lg bg-opacity-6 px-3 deposit-amount-field">
+            <DepositTokenIcon
+              v-if="isUsdtSelected"
+              class="mr-2 h-6 w-6 shrink-0 text-theme-primary [&_path]:fill-current"
+            />
             <img
-              v-if="selectedCoinIcon"
+              v-else-if="selectedCoinIcon"
               class="mr-2 h-6 w-6 shrink-0 rounded-full"
               :src="selectedCoinIcon"
               alt=""
@@ -106,7 +105,7 @@
               :readonly="!isManualAmountAllowed"
               :inputmode="isManualAmountAllowed ? 'decimal' : 'none'"
               :placeholder="amountPlaceholder"
-              class="min-w-0 flex-1 bg-transparent text-sm leading-5 text-text-1 outline-none placeholder:text-sm placeholder:text-text-3"
+              class="min-w-0 flex-1 bg-transparent text-lg font-bold leading-7 text-text-1 outline-none placeholder:text-sm placeholder:font-normal placeholder:text-text-3"
               :class="{ 'cursor-not-allowed': !isManualAmountAllowed }"
             />
 
@@ -211,8 +210,8 @@
 
       <!-- 立即充值按钮 -->
       <button
-        class="flex h-12 w-full items-center justify-center rounded-lg text-sm font-extrabold text-text-4"
-        :class="[!isDepositDisabled ? 'btn-primary' : 'cursor-not-allowed bg-theme-2']"
+        class="deposit-submit flex h-12 w-full items-center justify-center rounded-lg text-sm font-bold text-text-4"
+        :class="[!isDepositDisabled ? 'bg-theme-primary' : 'cursor-not-allowed bg-theme-2']"
         :disabled="isDepositDisabled"
         @click="doDeposit"
       >
@@ -265,7 +264,7 @@ import AmountInfoIcon from '@/static/svg/deposit/amount-info.svg?component'
 import DepositTokenIcon from '@/static/svg/deposit/deposit-token.svg?component'
 import ExpandDownDoubleIcon from '@/static/svg/deposit/expand-down-double.svg?component'
 import ExpandUpDoubleIcon from '@/static/svg/deposit/expand-up-double.svg?component'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDepositCryptoFlow } from '../shared'
 import DepositPcCryptoSkeleton from './DepositPcCryptoSkeleton.vue'
@@ -297,6 +296,7 @@ const {
   presetAmounts,
   coinOptions,
   selectedCoinIcon,
+  selectedPayChannelCode,
   channelOptions,
   wageringOptions,
   showChannelSection,
@@ -322,6 +322,8 @@ const {
   emitHiddenOnOrderHidden: false
 })
 
+const isUsdtSelected = computed(() => ['5', '44'].includes(selectedPayChannelCode.value))
+
 const presetsRef = ref<HTMLDivElement | null>(null)
 const { expanded, canExpand } = usePresetGrid(presetsRef, presetAmounts, 6)
 
@@ -340,6 +342,18 @@ defineExpose({ back: () => orderPopup.value?.back() ?? false })
 </script>
 
 <style scoped lang="scss">
+.deposit-amount-field {
+  border: 1px solid transparent;
+}
+
+.deposit-amount-field:focus-within {
+  border-color: var(--color-theme-level-1);
+}
+
+.deposit-submit {
+  font-weight: 700;
+}
+
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;

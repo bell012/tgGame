@@ -119,14 +119,12 @@ const panelMaxHeightClass = computed(() =>
 )
 
 const tabHeaderWrapperClass = computed(() =>
-  props.mode === 'pc'
-    ? ['w-full shrink-0 flex', PC_SEGMENTED_TABS_CLASS]
-    : 'w-full shrink-0 flex flex-col bg-bg-1 px-4 pt-4'
+  props.mode === 'pc' ? 'w-full shrink-0' : 'w-full shrink-0 flex flex-col bg-bg-1 px-4 pt-4'
 )
 
 const tabHeaderClass = computed(() =>
   props.mode === 'pc'
-    ? ['flex w-full', PC_SEGMENTED_TABS_CLASS]
+    ? ['flex w-full p-1', PC_SEGMENTED_TABS_CLASS]
     : 'flex h-[39px] rounded-[8px] bg-bg-4'
 )
 

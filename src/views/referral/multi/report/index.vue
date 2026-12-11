@@ -8,7 +8,16 @@
       @sort="showFilter = true"
     />
 
-    <main class="space-y-[14px] px-[14px] pt-[14px]">
+    <main class="space-y-[14px] px-[14px] pt-[14px]" :aria-busy="loading">
+      <p v-if="loading" role="status" class="text-center text-xs text-text-2">
+        {{ t('common.loading') }}
+      </p>
+      <div v-else-if="error" role="alert" class="text-center text-xs text-text-2">
+        <p>{{ error === 'common.loadFailed' ? t(error) : error }}</p>
+        <button type="button" class="mt-2 text-theme-primary" @click="reload">
+          {{ t('common.retry') }}
+        </button>
+      </div>
       <div class="grid grid-cols-3 rounded-[8px] bg-bg-2" role="tablist">
         <button
           v-for="tab in tabs"
@@ -50,6 +59,9 @@
 <script setup lang="ts">
 import FilterPopup, { type FilterGroup } from '@/components/common/FilterPopup.vue'
 import H5Header from '@/components/common/H5Header.vue'
+import { queryMultiAgentReport } from '@/api/modules/agent'
+import { useAgentData } from '../useAgentData'
+import { useAgentContext } from '../useAgentContext'
 import { navigateTo } from '@/utils/router'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -72,55 +84,39 @@ const filterGroups = computed<FilterGroup[]>(() => [
     key: 'time',
     title: t('referral.detailsPage.dateSelection'),
     columns: 3,
-    options: ['all', 'today', 'yesterday', 'last3Days', 'last15Days', 'last30Days'].map(value => ({
+    options: ['today', 'yesterday'].map(value => ({
       value,
       label: t(`referral.detailsPage.date.${value}`)
     }))
   }
 ])
 
-// Local demonstration values only; no report API is used.
-const dateMultipliers: Record<string, number> = {
-  all: 40,
-  today: 1,
-  yesterday: 0.8,
-  last3Days: 2.5,
-  last15Days: 12,
-  last30Days: 25
-}
-const stats = computed(() => {
-  const time = String(dateFilter.value.time)
-  const multiplier = dateMultipliers[time] ?? 1
-  const totals = [987.98, 8990, 987.98, 15, 12, 20]
-  const labels = [
-    'reportPage.commissionIncome',
-    'reportPage.teamProfit',
-    'reportPage.teamBet',
-    'betUsers',
-    'rechargeUsers',
-    'teamUsers'
-  ]
-
-  return totals.map((total, index) => {
-    const isCount = index >= 3
-    const fullValue = isCount
-      ? Math.round(total * multiplier)
-      : Math.round(total * multiplier * 100)
-    const directValue = Math.round(fullValue * 0.6)
-    const value =
-      activeTeam.value === 'all'
-        ? fullValue
-        : activeTeam.value === 'direct'
-          ? directValue
-          : fullValue - directValue
-
-    return {
-      key: labels[index],
-      label: t(`referral.multi.${labels[index]}`),
-      value: isCount ? String(value) : String(value / 100)
-    }
-  })
-})
+const { currencyCode, channelId, contextKey } = useAgentContext()
+const { data, loading, error, reload } = useAgentData(
+  () => `${contextKey.value}:${activeTeam.value}:${dateFilter.value.time}`,
+  () =>
+    queryMultiAgentReport(
+      {
+        dateType: dateFilter.value.time === 'yesterday' ? 2 : 1,
+        perfType: ({ all: 0, direct: 1, indirect: 2 } as const)[activeTeam.value],
+        currencyCode: currencyCode.value
+      },
+      { channelId: channelId.value }
+    )
+)
+const stats = computed(() =>
+  [
+    { key: 'commission', label: t('referral.multi.reportPage.commissionIncome') },
+    { key: 'teamGameAmount', label: t('referral.multi.reportPage.teamProfit') },
+    { key: 'teamBet', label: t('referral.multi.reportPage.teamBet') },
+    { key: 'teamBetNum', label: t('referral.multi.betUsers') },
+    { key: 'totalRechargeNum', label: t('referral.multi.rechargeUsers') },
+    { key: 'teamTotal', label: t('referral.multi.teamUsers') }
+  ].map(item => ({
+    ...item,
+    value: data.value ? String(data.value[item.key as keyof typeof data.value] ?? 0) : '—'
+  }))
+)
 
 function handleBack() {
   if (router.options.history.state.back) {

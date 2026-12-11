@@ -2,7 +2,16 @@
   <div class="min-h-svh min-w-0 bg-bg-1 pb-9 font-inter text-text-1">
     <H5Header :title="t('referral.multi.myTeam')" disable-default-back @back="handleBack" />
 
-    <main class="space-y-[14px] px-[14px] pt-[14px]">
+    <main class="space-y-[14px] px-[14px] pt-[14px]" :aria-busy="loading">
+      <p v-if="loading" role="status" class="text-center text-xs text-text-2">
+        {{ t('common.loading') }}
+      </p>
+      <div v-else-if="error" role="alert" class="text-center text-xs text-text-2">
+        <p>{{ error === 'common.loadFailed' ? t(error) : error }}</p>
+        <button type="button" class="mt-2 text-theme-primary" @click="reload">
+          {{ t('common.retry') }}
+        </button>
+      </div>
       <div class="grid grid-cols-3 gap-[10px]" :aria-label="t('referral.multi.myTeam')">
         <button
           v-for="(stat, index) in stats"
@@ -76,7 +85,7 @@
         </table>
       </div>
 
-      <div v-if="filteredRows.length === 0" role="status" class="pt-[70px]">
+      <div v-if="!loading && !error && filteredRows.length === 0" role="status" class="pt-[70px]">
         <ThemedEmptyState
           :dark-image="emptyImage"
           :message="t('common.noData')"
@@ -96,6 +105,9 @@ import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import emptyImage from '@/static/img/personalCenter/noData.png'
 import CloseIcon from '@/static/svg/close.svg?component'
 import SearchIcon from '@/static/svg/search-icon.svg?component'
+import { queryMultiAgentTeam } from '@/api/modules/agent'
+import { useAgentData } from '../useAgentData'
+import { useAgentContext } from '../useAgentContext'
 import { navigateTo } from '@/utils/router'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -110,24 +122,43 @@ const memberInput = ref<HTMLInputElement | null>(null)
 const appliedMemberId = ref('')
 const columns = ['rank', 'account', 'id', 'performance'] as const
 
-// Static demonstration data; the summary represents the full example team.
-const rows = Array.from({ length: 14 }, (_, index) => ({
-  rank: index + 1,
-  account: '1213141',
-  id: '1213141',
-  performance: 1000
-}))
-const filteredRows = computed(() =>
-  appliedMemberId.value ? rows.filter(row => row.id === appliedMemberId.value) : rows
+const { currencyCode, channelId, contextKey } = useAgentContext()
+const { data, loading, error, reload } = useAgentData(
+  () => `${contextKey.value}:${activeStat.value}`,
+  () =>
+    queryMultiAgentTeam(
+      { perfType: ([1, 2, 3] as const)[activeStat.value] ?? 1, currencyCode: currencyCode.value },
+      { channelId: channelId.value }
+    )
 )
-const stats = computed(() => {
-  const hasResults = filteredRows.value.length > 0
-  return [
-    { key: 'team', label: t('referral.multi.teamUsers'), value: hasResults ? 50 : 0 },
-    { key: 'recharge', label: t('referral.multi.rechargeUsers'), value: hasResults ? 5 : 0 },
-    { key: 'active', label: t(`${prefix}.activeToday`), value: 0 }
-  ]
+const filteredRows = computed(() => {
+  const members = data.value?.memberList ?? []
+  return members
+    .filter(member => String(member.userId ?? '').includes(appliedMemberId.value))
+    .map((member, index) => ({
+      rank: index + 1,
+      account: member.userAccount ?? '—',
+      id: String(member.userId ?? '—'),
+      performance: member.betAmount ?? 0
+    }))
 })
+const stats = computed(() => [
+  {
+    key: 'team',
+    label: t('referral.multi.teamUsers'),
+    value: data.value ? (data.value.teamTotal ?? 0) : '—'
+  },
+  {
+    key: 'recharge',
+    label: t('referral.multi.rechargeUsers'),
+    value: data.value ? (data.value.totalRechargeNum ?? 0) : '—'
+  },
+  {
+    key: 'active',
+    label: t(`${prefix}.activeToday`),
+    value: data.value ? (data.value.teamBetNum ?? 0) : '—'
+  }
+])
 
 function search() {
   appliedMemberId.value = memberId.value.trim()
@@ -135,6 +166,7 @@ function search() {
 
 function clearMemberId() {
   memberId.value = ''
+  appliedMemberId.value = ''
   memberInput.value?.focus()
 }
 

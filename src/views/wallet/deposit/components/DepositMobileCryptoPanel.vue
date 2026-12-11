@@ -76,7 +76,7 @@
 
         <!-- 充值金额输入框容器 -->
         <div
-          class="flex items-center w-full mt-[10px] h-[45px] px-[14px] rounded-lg bg-opacity-6 border border-opacity-10 focus-within:border-theme-primary focus-within:ring-0"
+          class="flex items-center w-full mt-[10px] h-[45px] px-[14px] rounded-lg bg-opacity-6 deposit-amount-field"
         >
           <img
             v-if="selectedCoinIcon"
@@ -349,6 +349,14 @@ const orderPopup = ref<InstanceType<typeof depositCryptoOrderPop>>()
 defineExpose({ back: () => orderPopup.value?.back() ?? false })
 </script>
 <style scoped lang="scss">
+.deposit-amount-field {
+  border: 1px solid transparent;
+}
+
+.deposit-amount-field:focus-within {
+  border-color: var(--color-theme-level-1);
+}
+
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;

@@ -65,6 +65,7 @@ const initialMethodCode = computed(() =>
 watch(
   () => route.query.taskCenterTab,
   value => {
+    if (value == null) return
     tabType.value = resolveTaskCenterDepositTab(value)
   },
   { immediate: true }
