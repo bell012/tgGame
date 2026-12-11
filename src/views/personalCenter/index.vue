@@ -1,6 +1,10 @@
 <template>
   <div class="personal-center-mobile-page w-full bg-bg-1">
-    <div class="sticky top-0 z-10 bg-bg-1">
+    <div aria-hidden="true" :style="{ height: `${headerHeight}px` }" />
+    <div
+      ref="headerRef"
+      class="fixed inset-x-0 top-[var(--app-shell-top-safe-offset)] z-10 bg-bg-1"
+    >
       <!-- 用户信息区域 -->
       <div class="px-3.5 pt-3.5">
         <div class="mb-3.5 flex items-center cursor-pointer" @click="goToMyProfile">
@@ -352,7 +356,15 @@ import CurrencyPopup from '@/views/personalCenter/components/CurrencyPopup.vue'
 import LanguagePopup from '@/views/personalCenter/components/LanguagePopup.vue'
 import ReferralPopup from '@/views/personalCenter/components/ReferralPopup.vue'
 import { storeToRefs } from 'pinia'
-import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onActivated,
+  onBeforeUnmount,
+  onMounted,
+  ref
+} from 'vue'
 import { useTabRevalidation } from '@/composables/useTabRevalidation'
 import { useI18n } from 'vue-i18n'
 
@@ -370,6 +382,28 @@ const { currentCurrencyCode, currentBalanceText, currencyOptions, setDisplayCurr
   useDisplayCurrency()
 const { totalUnreadCount } = storeToRefs(notificationIndicatorStore)
 const { myVipInfo, vipList } = storeToRefs(vipStore)
+
+// 固定头部脱离文档流，按实际高度占位以适应昵称换行和字体缩放。
+const headerRef = ref<HTMLElement | null>(null)
+const headerHeight = ref(80)
+let headerResizeObserver: ResizeObserver | undefined
+const measureHeader = () => {
+  const height = headerRef.value?.getBoundingClientRect().height ?? 0
+  if (height > 0) headerHeight.value = height
+}
+onMounted(() => {
+  measureHeader()
+  if (typeof ResizeObserver !== 'undefined' && headerRef.value) {
+    headerResizeObserver = new ResizeObserver(measureHeader)
+    headerResizeObserver.observe(headerRef.value)
+  }
+  window.addEventListener('resize', measureHeader)
+})
+onActivated(() => void nextTick(measureHeader))
+onBeforeUnmount(() => {
+  headerResizeObserver?.disconnect()
+  window.removeEventListener('resize', measureHeader)
+})
 
 const originalColorIconNumbers = new Set([16, 31])
 
