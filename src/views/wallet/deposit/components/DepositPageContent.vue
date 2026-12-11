@@ -2,22 +2,21 @@
   <div class="flex flex-1 min-h-0 flex-col">
     <div v-if="useDocumentScroll" class="shrink-0" aria-hidden="true">
       <div class="h5-header-spacer h-[49px]" />
-      <div class="pt-4"><div class="h-[39px]" /></div>
     </div>
     <div :class="useDocumentScroll ? 'fixed inset-x-0 top-0 z-[99] bg-bg-1' : 'contents'">
       <slot v-if="useDocumentScroll" name="header" />
-      <div :class="tabHeaderWrapperClass">
-        <div :class="tabHeaderClass">
-          <button
-            v-for="tab in depositTabs"
-            :key="tab"
-            class="relative flex-1 transition-all duration-200 tab-button-new"
-            :class="getTabClass(tab)"
-            @click.stop="setActiveTab(tab)"
-          >
-            <span>{{ getTabLabel(tab) }}</span>
-          </button>
-        </div>
+    </div>
+    <div :class="tabHeaderWrapperClass">
+      <div :class="tabHeaderClass">
+        <button
+          v-for="tab in depositTabs"
+          :key="tab"
+          class="relative flex-1 transition-all duration-200 tab-button-new"
+          :class="getTabClass(tab)"
+          @click.stop="setActiveTab(tab)"
+        >
+          <span>{{ getTabLabel(tab) }}</span>
+        </button>
       </div>
     </div>
 
