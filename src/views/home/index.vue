@@ -1,6 +1,6 @@
 ﻿<template>
   <div class="sm:contents">
-    <div class="home mx-auto max-w-[1248px] bg-bg-1 py-2 sm:py-4" data-tab-transition="slide">
+    <div class="home mx-auto max-w-[1248px] bg-bg-1 py-2 sm:py-4">
       <div style="height: 55px" class="mb-2.5 sm:hidden"></div>
 
       <HomeCarouselImg
@@ -342,6 +342,7 @@ import { homePopVisitState } from '@/utils/homePopVisit'
 import { getPopupContext } from '@/utils/popupContext'
 import { storeToRefs } from 'pinia'
 import { computed, defineAsyncComponent, onActivated, onMounted, ref, watch } from 'vue'
+import { useTabRevalidation } from '@/composables/useTabRevalidation'
 import { HASH_CASINO_TAB_CODE, useHashGameCatalogStore } from '@/stores/hashGameCatalog'
 import { useI18n } from 'vue-i18n'
 import GameList from './components/gameList.vue'
@@ -634,10 +635,10 @@ const fetchHomeFavoritesModule = async () => {
   await gameStore.fetchHomeCollectionsData(memberRowId)
 }
 
-const fetchGameData = async () => {
-  isGameDataLoading.value = true
+const fetchGameData = async (refresh = false) => {
+  if (!refresh) isGameDataLoading.value = true
   try {
-    await Promise.all([gameStore.ensureGameData(), casinoTabsStore.loadCasinoLobbyButtons()])
+    await Promise.all([gameStore.ensureGameData(), casinoTabsStore.loadCasinoLobbyButtons(refresh)])
     gameData.value = mapLobbyButtonsToHomeSections(casinoTabsStore.lobbyButtons)
   } catch (error) {
     console.error('getGameData failed', error)
@@ -646,8 +647,8 @@ const fetchGameData = async () => {
   }
 }
 
-const getQuerySlideshow = async () => {
-  isSlideshowLoading.value = true
+const getQuerySlideshow = async (refresh = false) => {
+  if (!refresh) isSlideshowLoading.value = true
   try {
     const response = await Api.home.getQuerySlideshow({
       languageCode: getStorageLanguageCode(String(locale.value)),
@@ -663,7 +664,7 @@ const getQuerySlideshow = async () => {
     querySlideshowList.value = records
   } catch (error) {
     console.error('getQuerySlideshow failed', error)
-    querySlideshowList.value = []
+    if (!refresh) querySlideshowList.value = []
   } finally {
     isSlideshowLoading.value = false
   }
@@ -675,7 +676,16 @@ onMounted(async () => {
 })
 
 onActivated(() => {
-  void hashCatalog.load(true)
+  void hashCatalog.load()
+})
+
+useTabRevalidation(5 * 60_000, async () => {
+  await Promise.allSettled([
+    fetchGameData(true),
+    getQuerySlideshow(true),
+    fetchHomeFavoritesModule(),
+    hashCatalog.load(true)
+  ])
 })
 
 watch(

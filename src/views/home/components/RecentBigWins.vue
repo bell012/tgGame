@@ -113,7 +113,17 @@ import GameCoverNameText from '@/components/common/GameCoverNameText.vue'
 import type { AdaptiveTypographyPreset } from '@/composables/useAdaptiveTextTypography'
 import RewardDetailsModal from '@/views/home/rewardDetails/RewardDetailsModal.vue'
 import type { RewardDetailsRawItem } from '@/views/home/rewardDetails/types'
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onActivated,
+  onDeactivated,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch
+} from 'vue'
+import { useTabRevalidation } from '@/composables/useTabRevalidation'
 
 type RecentBigWin = RewardDetailsRawItem
 
@@ -278,10 +288,10 @@ const onRecentBigWinItemClick = (duplicatedIndex: number) => {
 }
 
 /** 根据当前展示币种重新拉取大奖列表，切换币种后金额与币种会同步刷新。 */
-const getRecentBigWinsData = async () => {
+const getRecentBigWinsData = async (silent = false) => {
   const requestId = ++recentBigWinsRequestId
   const requestCurrency = currentCurrencyCode.value
-  loading.value = true
+  if (!silent) loading.value = true
   try {
     const res = await Api.home.getRecentBigWins({ currency: requestCurrency, type: 1 })
     if (isLatestRecentBigWinsRequest(requestId)) {
@@ -300,7 +310,7 @@ const getRecentBigWinsData = async () => {
     }
   } catch (error) {
     if (isLatestRecentBigWinsRequest(requestId)) {
-      list.value = []
+      if (!silent) list.value = []
       console.error('getRecentBigWins failed', error)
     }
   } finally {
@@ -325,6 +335,7 @@ const AUTO_MARQUEE_SEGMENT_SEC = 20
 let marqueeRafId = 0
 let marqueeLastTs = 0
 let marqueeLoopRunning = false
+let marqueePageActive = true
 
 let marqueeScrollRemainder = 0
 let marqueeResizeObserver: ResizeObserver | null = null
@@ -416,7 +427,13 @@ const startMarqueeRaf = () => {
   void nextTick(() => {
     requestAnimationFrame(() => {
       const el = marqueeRef.value
-      if (!el || list.value.length === 0 || loading.value) {
+      if (
+        !marqueePageActive ||
+        document.hidden ||
+        !el ||
+        list.value.length === 0 ||
+        loading.value
+      ) {
         return
       }
       if (marqueeReducedMotionActive.value) {
@@ -522,6 +539,16 @@ onMounted(() => {
 
   void nextTick(() => attachMarqueeResizeObserver())
 })
+
+onActivated(() => {
+  marqueePageActive = true
+  startMarqueeRaf()
+})
+onDeactivated(() => {
+  marqueePageActive = false
+  stopMarqueeRaf()
+})
+useTabRevalidation(60_000, () => getRecentBigWinsData(true))
 
 onUnmounted(() => {
   if (marqueeVisibilityHandler) {

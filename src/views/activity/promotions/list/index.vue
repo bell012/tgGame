@@ -169,6 +169,7 @@ import DesktopPagination from '@/components/common/DesktopPagination.vue'
 import H5Header from '@/components/common/H5Header.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useTabRevalidation } from '@/composables/useTabRevalidation'
 import { usePromotionsStore } from '@/stores/promotions'
 import { useRewardCenterStore } from '@/stores/rewardCenter'
 import { useUserStore } from '@/stores/user'
@@ -320,7 +321,7 @@ const restoreMobileListGroupFromStore = () => {
   })
 }
 
-const loadList = async (page: number, append: boolean) => {
+const loadList = async (page: number, append: boolean, revalidate = false) => {
   const isComprehensive = isPromotionComprehensiveActive(activeGroupCode.value)
   const listGroupCode = isComprehensive
     ? ''
@@ -350,22 +351,31 @@ const loadList = async (page: number, append: boolean) => {
   }
 
   try {
-    const response = await fetchPromotionActivityRecords({
-      current: page,
-      size: ACTIVITY_LIST_PAGE_SIZE,
-      groupCode: listGroupCode,
-      groupRowId
-    })
+    const responses = await Promise.all(
+      Array.from({ length: revalidate ? page : 1 }, (_, index) =>
+        fetchPromotionActivityRecords({
+          current: revalidate ? index + 1 : page,
+          size: ACTIVITY_LIST_PAGE_SIZE,
+          groupCode: listGroupCode,
+          groupRowId
+        })
+      )
+    )
 
     if (currentRequestId !== requestId) {
       return
     }
 
-    const records = response.records
-    const pages = Number(response.pages ?? 1)
+    const records = responses
+      .flatMap(response => response.records)
+      .filter(
+        (item, index, all) =>
+          item.rowId == null || all.findIndex(candidate => candidate.rowId === item.rowId) === index
+      )
+    const pages = Number(responses[0]?.pages ?? 1)
 
     totalPages.value = pages > 0 ? pages : 1
-    currentPage.value = page
+    currentPage.value = revalidate ? Math.min(page, totalPages.value) : page
 
     if (append) {
       list.value = list.value.concat(records)
@@ -374,7 +384,7 @@ const loadList = async (page: number, append: boolean) => {
     }
     records.forEach(item => promotionsStore.saveActivityItem(item))
   } catch {
-    if (currentRequestId === requestId && !append) {
+    if (currentRequestId === requestId && !append && !revalidate) {
       list.value = []
     }
   } finally {
@@ -555,6 +565,7 @@ watch(
 watch(
   () => route.params.groupCode,
   groupCode => {
+    if (!isPromotionsListRoute()) return
     const code = String(groupCode || '')
     if (!code) {
       return
@@ -599,7 +610,7 @@ watch(
 
 watch(locale, () => {
   promotionsStore.syncGroupsLanguage()
-  if (isReady.value) {
+  if (isReady.value && isPromotionsListRoute()) {
     reloadList()
   }
 })
@@ -641,6 +652,16 @@ onMounted(async () => {
       scrollActiveTabIntoView(initialCode)
     })
   }
+})
+
+useTabRevalidation(60_000, async () => {
+  if (!isMobile.value || !isPromotionsListRoute() || !isReady.value || !canQueryPromotionList())
+    return
+  await Promise.all([
+    promotionsStore.loadGroups(true),
+    rewardCenterStore.fetchPendingRewards({ silent: true }),
+    loadList(currentPage.value, false, true)
+  ])
 })
 </script>
 
