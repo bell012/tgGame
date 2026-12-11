@@ -1260,7 +1260,14 @@
       "newUsers": "Người dùng mới",
       "teamUsers": "Thành viên đội",
       "directUsers": "Trực tiếp",
-      "rechargeUsers": "Người nạp"
+      "rechargeUsers": "Người nạp",
+      "copyInviteCode": "Sao chép mã mời",
+      "inviteCodeCopySuccess": "Đã sao chép mã mời thành công",
+      "filter": "Lọc",
+      "dateSelection": "Chọn ngày",
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "lastSevenDays": "7 ngày gần đây"
     },
     "title": "Đại lý",
     "pcTabs": {
