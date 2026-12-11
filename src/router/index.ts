@@ -869,6 +869,23 @@ const baseRoutes: RouteRecordRaw[] = [
     }
   },
   {
+    path: 'deposit2',
+    name: 'deposit2',
+    component: () => import('@/views/wallet/deposit/deposit2.vue'),
+    meta: {
+      title: '充值',
+      description: '充值',
+      requiresAuth: true,
+      mobileOnly: true,
+      slideTransition: true,
+      mobile: {
+        documentScroll: true,
+        hideBottomBar: true,
+        hideTopNav: true
+      }
+    }
+  },
+  {
     path: 'my-orders',
     name: 'my-orders',
     component: () => import('@/views/wallet/myOrders/index.vue'),

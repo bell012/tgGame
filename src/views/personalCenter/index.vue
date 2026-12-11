@@ -97,7 +97,7 @@
           <div class="grid grid-cols-2 gap-2.5">
             <button
               class="bg-bg-3 h-[34px] rounded-lg text-xs font-bold text-text-1 flex items-center justify-center"
-              @click.stop="navigateTo('/deposit')"
+              @click.stop="navigateTo('/deposit2')"
             >
               <DepositIocn class="w-5 h-5 text-text-1" />
               <div class="ml-[5px]">
@@ -331,6 +331,7 @@ import SignOut from '@/static/svg/personalCenter/icon18.svg?component'
 import WithdrawIcon from '@/static/svg/personalCenter/icon2.svg?component'
 import MoonIcon from '@/static/svg/personalCenter/icon32.svg?component'
 import SunIcon from '@/static/svg/personalCenter/icon33.svg?component'
+import MyOrdersIcon from '@/static/svg/side/newIcon/my-orders.svg?component'
 import { useLocaleStore } from '@/stores/locale'
 import { useNotificationIndicatorStore } from '@/stores/notificationIndicator'
 import { useThemeStore } from '@/stores/theme'
@@ -554,6 +555,12 @@ const quickActions = computed(() => [
     name: t('personalCenter.betHistory'),
     icon: getIcon(8),
     handler: () => navigateTo('/bet-history')
+  },
+  {
+    id: 'my-orders',
+    name: t('wallet.myOrders'),
+    icon: MyOrdersIcon,
+    handler: () => navigateTo('/my-orders')
   }
 ])
 

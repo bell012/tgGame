@@ -753,6 +753,9 @@ export const useWithdrawFlow = () => {
       modifyBy = pendingWithdrawSmsCode.value
     }
 
+    const quickWithdrawal =
+      Number(selectPaymentMethodsOption.value?.quickWithdrawal ?? 0) === 1 ? 1 : 0
+
     return {
       busiAmount: String(amount.value),
       accountNo,
@@ -760,7 +763,9 @@ export const useWithdrawFlow = () => {
       channelId: isMobile.value ? 4 : 3,
       columnCode,
       currencyCode: resolvedCurrency.value,
-      modifyBy: modifyBy ? StringExtension.md5(modifyBy) : modifyBy
+      modifyBy: modifyBy ? StringExtension.md5(modifyBy) : modifyBy,
+      sameIp: 0,
+      quickWithdrawal
     }
   }
 

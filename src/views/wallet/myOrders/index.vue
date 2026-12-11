@@ -1,219 +1,227 @@
 <template>
   <div>
     <!-- H5 端页面容器 -->
-    <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
+    <div v-if="isReady && isMobile" class="min-h-svh overflow-x-clip bg-bg-1 sm:hidden">
       <!-- H5 订单详情页面 -->
-      <template v-if="selectedMobileOrder">
-        <!-- H5 详情头部 -->
-        <H5Header
-          :title="
-            activeTopTab === 'deposits'
-              ? t('wallet.myOrdersPage.depositDetails')
-              : t('wallet.myOrdersPage.withdrawalDetails')
-          "
-          showSort
-          :right-icon="CustomerServiceIcon"
-          :disable-default-back="true"
-          @sort="handleCustomerServiceClick"
-          @back="handleBackFromDetail"
-        />
+      <Transition :name="mobileOrderTransitionName" mode="out-in">
+        <div v-if="selectedMobileOrder" key="mobile-order-detail" class="min-h-svh">
+          <!-- H5 详情头部 -->
+          <H5Header
+            :title="
+              activeTopTab === 'deposits'
+                ? t('wallet.myOrdersPage.depositDetails')
+                : t('wallet.myOrdersPage.withdrawalDetails')
+            "
+            showSort
+            :right-icon="CustomerServiceIcon"
+            :disable-default-back="true"
+            @sort="handleCustomerServiceClick"
+            @back="handleBackFromDetail"
+          />
 
-        <OrderDetailScrollPanel
-          document-scroll
-          :order="selectedMobileOrder"
-          :tab="activeTopTab"
-          :order-type-icon-map="orderTypeIconMap"
-          @copy-order-no="handleCopyOrderNo"
-        />
-      </template>
+          <OrderDetailScrollPanel
+            document-scroll
+            :order="selectedMobileOrder"
+            :tab="activeTopTab"
+            :order-type-icon-map="orderTypeIconMap"
+            @copy-order-no="handleCopyOrderNo"
+          />
+        </div>
 
-      <!-- H5 订单列表页面 -->
-      <template v-else>
-        <!-- H5 列表头部 -->
-        <H5Header :title="t('wallet.myOrders')" :show-sort="true" @sort="handleOpenMobileFilter" />
+        <!-- H5 订单列表页面 -->
+        <div v-else key="mobile-order-list" class="min-h-svh">
+          <!-- H5 列表头部 -->
+          <H5Header
+            :title="t('wallet.myOrders')"
+            :show-sort="true"
+            @sort="handleOpenMobileFilter"
+          />
 
-        <!-- H5 列表滚动区域 -->
-        <div>
-          <!-- H5 列表内容区域 -->
-          <div class="px-3.5 pb-4 pt-3.5">
-            <!-- H5 顶部切换栏 -->
-            <div class="mb-3.5 rounded-[8px] bg-bg-2 p-0.5">
-              <!-- H5 顶部切换栏按钮组 -->
-              <div class="grid h-[39px] grid-cols-2 gap-0.5 rounded-[8px]">
-                <!-- H5 充值订单切换按钮 -->
+          <!-- H5 列表滚动区域 -->
+          <div>
+            <!-- H5 列表内容区域 -->
+            <div class="px-3.5 pb-4 pt-3.5">
+              <!-- H5 顶部切换栏 -->
+              <div class="mb-3.5 rounded-[8px] bg-bg-2 p-0.5">
+                <!-- H5 顶部切换栏按钮组 -->
+                <div class="grid h-[39px] grid-cols-2 gap-0.5 rounded-[8px]">
+                  <!-- H5 充值订单切换按钮 -->
+                  <button
+                    type="button"
+                    class="flex items-center justify-center rounded-[8px] text-sm leading-[17px] transition-colors"
+                    :class="
+                      activeTopTab === 'deposits'
+                        ? 'bg-bg-3 font-[700] text-text-1'
+                        : 'font-[400] text-text-2'
+                    "
+                    @click="handleTopTabChange('deposits')"
+                  >
+                    {{ t('wallet.deposit') }}
+                  </button>
+
+                  <!-- H5 提现订单切换按钮 -->
+                  <button
+                    type="button"
+                    class="flex items-center justify-center rounded-[8px] text-sm leading-[17px] transition-colors"
+                    :class="
+                      activeTopTab === 'withdrawals'
+                        ? 'bg-bg-3 font-[700] text-text-1'
+                        : 'font-[400] text-text-2'
+                    "
+                    @click="handleTopTabChange('withdrawals')"
+                  >
+                    {{ t('wallet.withdraw') }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- H5 请求错误状态 -->
+              <div
+                v-if="mobileError && mobileRows.length === 0"
+                class="mt-[100px] flex flex-col items-center justify-center gap-3"
+              >
+                <!-- H5 请求错误文案 -->
+                <p class="text-xs font-[500] text-secondary-4" @click="handleRetry">
+                  {{ t('common.requestError') }}
+                </p>
+              </div>
+
+              <!-- H5 空状态 -->
+              <div
+                v-else-if="!mobileLoading && mobileRows.length === 0"
+                class="mt-[100px] flex flex-col items-center justify-center"
+              >
+                <!-- 空状态 -->
+                <ThemedEmptyState
+                  :dark-image="defaultImgDark"
+                  :light-image="defaultImgLight"
+                  :image-alt="t('common.noData')"
+                  :message="t('common.noData')"
+                  container-class="mt-0"
+                  image-class="mb-2.5 h-[200px] w-auto"
+                  text-class="mb-5 text-xs font-[500] text-text-1"
+                />
+
+                <!-- H5 空状态按钮 -->
                 <button
-                  type="button"
-                  class="flex items-center justify-center rounded-[8px] text-sm leading-[17px] transition-colors"
-                  :class="
-                    activeTopTab === 'deposits'
-                      ? 'bg-bg-3 font-[700] text-text-1'
-                      : 'font-[400] text-text-2'
-                  "
-                  @click="handleTopTabChange('deposits')"
+                  class="flex h-[40px] w-[200px] items-center justify-center rounded-lg bg-theme-primary text-sm font-[700] text-text-4"
+                  @click="handleStartPlaying"
                 >
-                  {{ t('wallet.deposit') }}
-                </button>
-
-                <!-- H5 提现订单切换按钮 -->
-                <button
-                  type="button"
-                  class="flex items-center justify-center rounded-[8px] text-sm leading-[17px] transition-colors"
-                  :class="
-                    activeTopTab === 'withdrawals'
-                      ? 'bg-bg-3 font-[700] text-text-1'
-                      : 'font-[400] text-text-2'
-                  "
-                  @click="handleTopTabChange('withdrawals')"
-                >
-                  {{ t('wallet.withdraw') }}
+                  {{ t('betHistory.startPlaying') }}
                 </button>
               </div>
-            </div>
 
-            <!-- H5 请求错误状态 -->
-            <div
-              v-if="mobileError && mobileRows.length === 0"
-              class="mt-[100px] flex flex-col items-center justify-center gap-3"
-            >
-              <!-- H5 请求错误文案 -->
-              <p class="text-xs font-[500] text-secondary-4" @click="handleRetry">
-                {{ t('common.requestError') }}
-              </p>
-            </div>
-
-            <!-- H5 空状态 -->
-            <div
-              v-else-if="!mobileLoading && mobileRows.length === 0"
-              class="mt-[100px] flex flex-col items-center justify-center"
-            >
-              <!-- 空状态 -->
-              <ThemedEmptyState
-                :dark-image="defaultImgDark"
-                :light-image="defaultImgLight"
-                :image-alt="t('common.noData')"
-                :message="t('common.noData')"
-                container-class="mt-0"
-                image-class="mb-2.5 h-[200px] w-auto"
-                text-class="mb-5 text-xs font-[500] text-text-1"
-              />
-
-              <!-- H5 空状态按钮 -->
-              <button
-                class="flex h-[40px] w-[200px] items-center justify-center rounded-lg bg-theme-primary text-sm font-[700] text-text-4"
-                @click="handleStartPlaying"
-              >
-                {{ t('betHistory.startPlaying') }}
-              </button>
-            </div>
-
-            <!-- H5 订单列表 -->
-            <div v-else class="flex flex-col gap-2.5">
-              <!-- H5 订单卡片 -->
-              <button
-                v-for="item in mobileRows"
-                :key="item.orderId"
-                type="button"
-                class="overflow-hidden rounded-[10px] bg-bg-2 text-left"
-                @click="handleMobileOrderClick(item)"
-              >
-                <!-- H5 订单卡片顶部 -->
-                <div
-                  class="flex items-center justify-between gap-3 border-b border-opacity-5 px-3.5 py-3"
+              <!-- H5 订单列表 -->
+              <div v-else class="flex flex-col gap-2.5">
+                <!-- H5 订单卡片 -->
+                <button
+                  v-for="item in mobileRows"
+                  :key="item.orderId"
+                  type="button"
+                  class="overflow-hidden rounded-[10px] bg-bg-2 text-left"
+                  @click="handleMobileOrderClick(item)"
                 >
-                  <!-- H5 订单卡片顶部左侧 -->
-                  <div class="flex min-w-0 items-center gap-2.5">
-                    <!-- H5 订单方式图标 -->
-                    <div
-                      class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-bg-4"
-                    >
-                      <img
-                        v-if="getOrderTypeIcon(item)"
-                        :src="getOrderTypeIcon(item)"
-                        :alt="getOrderTypeLabel(item)"
-                        class="h-full w-full object-cover"
-                      />
+                  <!-- H5 订单卡片顶部 -->
+                  <div
+                    class="flex items-center justify-between gap-3 border-b border-opacity-5 px-3.5 py-3"
+                  >
+                    <!-- H5 订单卡片顶部左侧 -->
+                    <div class="flex min-w-0 items-center gap-2.5">
+                      <!-- H5 订单方式图标 -->
+                      <div
+                        class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-bg-4"
+                      >
+                        <img
+                          v-if="getOrderTypeIcon(item)"
+                          :src="getOrderTypeIcon(item)"
+                          :alt="getOrderTypeLabel(item)"
+                          class="h-full w-full object-cover"
+                        />
+                      </div>
+
+                      <!-- H5 订单方式名称 -->
+                      <p class="truncate text-sm font-[700] leading-[17px] text-text-1">
+                        {{ getOrderTypeLabel(item) }}
+                      </p>
                     </div>
 
-                    <!-- H5 订单方式名称 -->
-                    <p class="truncate text-sm font-[700] leading-[17px] text-text-1">
-                      {{ getOrderTypeLabel(item) }}
-                    </p>
-                  </div>
-
-                  <!-- H5 订单金额区域 -->
-                  <div class="flex min-w-0 items-center gap-1.5">
-                    <!-- H5 订单币种标签 -->
-                    <!-- <span class="text-[10px] font-[400] leading-[12px] text-text-2">
+                    <!-- H5 订单金额区域 -->
+                    <div class="flex min-w-0 items-center gap-1.5">
+                      <!-- H5 订单币种标签 -->
+                      <!-- <span class="text-[10px] font-[400] leading-[12px] text-text-2">
                       {{ item.currency }}
                     </span> -->
 
-                    <!-- H5 订单金额文本 -->
-                    <span class="truncate text-base font-[700] leading-[19px] text-text-1">
-                      {{ formatDisplayAmount(Number(item.busiAmount ?? 0), item.currency) }}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- H5 订单卡片底部 -->
-                <div class="flex items-center justify-between px-3.5 py-3">
-                  <!-- H5 订单时间 -->
-                  <p class="text-xs leading-[15px] text-text-2">
-                    {{ formatMyOrderTime(item.createTime) }}
-                  </p>
-
-                  <!-- H5 订单状态操作区 -->
-                  <div class="flex items-center gap-2.5">
-                    <!-- H5 订单状态文案 -->
-                    <span :class="['text-xs font-[700] leading-[15px]', getOrderStatusClass(item)]">
-                      {{ getOrderStatusText(item) }}
-                    </span>
-
-                    <!-- H5 订单详情按钮 -->
-                    <div
-                      class="flex h-5 w-5 items-center justify-center rounded-md bg-opacity-10 text-text-2"
-                    >
-                      <ArrowRightIcon class="h-3.5 w-3.5" />
+                      <!-- H5 订单金额文本 -->
+                      <span class="truncate text-base font-[700] leading-[19px] text-text-1">
+                        {{ formatDisplayAmount(Number(item.busiAmount ?? 0), item.currency) }}
+                      </span>
                     </div>
                   </div>
-                </div>
-              </button>
 
-              <!-- H5 加载中提示 -->
-              <p v-if="mobileLoading" class="py-3 text-center text-xs text-text-2">
-                {{ mobileRows.length === 0 ? t('common.loading') : t('common.loadingMore') }}
-              </p>
+                  <!-- H5 订单卡片底部 -->
+                  <div class="flex items-center justify-between px-3.5 py-3">
+                    <!-- H5 订单时间 -->
+                    <p class="text-xs leading-[15px] text-text-2">
+                      {{ formatMyOrderTime(item.createTime) }}
+                    </p>
 
-              <!-- H5 加载失败提示 -->
-              <p
-                v-else-if="mobileError"
-                class="py-3 text-center text-xs text-secondary-4"
-                @click="handleRetry"
-              >
-                {{ t('common.requestError') }}
-              </p>
+                    <!-- H5 订单状态操作区 -->
+                    <div class="flex items-center gap-2.5">
+                      <!-- H5 订单状态文案 -->
+                      <span
+                        :class="['text-xs font-[700] leading-[15px]', getOrderStatusClass(item)]"
+                      >
+                        {{ getOrderStatusText(item) }}
+                      </span>
 
-              <!-- H5 无更多数据提示 -->
-              <p
-                v-else-if="mobileFinished && mobileRows.length > 0"
-                class="py-3 text-center text-xs text-text-2"
-              >
-                {{ t('wallet.myOrdersPage.noMoreOrders') }}
-              </p>
+                      <!-- H5 订单详情按钮 -->
+                      <div
+                        class="flex h-5 w-5 items-center justify-center rounded-md bg-opacity-10 text-text-2"
+                      >
+                        <ArrowRightIcon class="h-3.5 w-3.5" />
+                      </div>
+                    </div>
+                  </div>
+                </button>
 
-              <!-- H5 无限滚动哨兵 -->
-              <div ref="loadMoreSentinel" class="h-px w-full"></div>
+                <!-- H5 加载中提示 -->
+                <p v-if="mobileLoading" class="py-3 text-center text-xs text-text-2">
+                  {{ mobileRows.length === 0 ? t('common.loading') : t('common.loadingMore') }}
+                </p>
+
+                <!-- H5 加载失败提示 -->
+                <p
+                  v-else-if="mobileError"
+                  class="py-3 text-center text-xs text-secondary-4"
+                  @click="handleRetry"
+                >
+                  {{ t('common.requestError') }}
+                </p>
+
+                <!-- H5 无更多数据提示 -->
+                <p
+                  v-else-if="mobileFinished && mobileRows.length > 0"
+                  class="py-3 text-center text-xs text-text-2"
+                >
+                  {{ t('wallet.myOrdersPage.noMoreOrders') }}
+                </p>
+
+                <!-- H5 无限滚动哨兵 -->
+                <div ref="loadMoreSentinel" class="h-px w-full"></div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- H5 筛选弹窗 -->
-        <FilterPopup
-          v-model:visible="showMobileFilterPopup"
-          v-model="mobileFilterValues"
-          :filter-groups="mobileFilterGroups"
-          @apply="handleMobileFilterApply"
-        />
-      </template>
+          <!-- H5 筛选弹窗 -->
+          <FilterPopup
+            v-model:visible="showMobileFilterPopup"
+            v-model="mobileFilterValues"
+            :filter-groups="mobileFilterGroups"
+            @apply="handleMobileFilterApply"
+          />
+        </div>
+      </Transition>
     </div>
 
     <!-- PC 端页面容器 -->
@@ -281,6 +289,9 @@ const isReady = ref(false)
 
 const activeTopTab = ref<OrderTab>('deposits')
 const selectedMobileOrder = ref<QueryMemberPayOrderPageRecord | null>(null)
+const mobileOrderTransitionName = computed(() =>
+  selectedMobileOrder.value ? 'order-detail-forward' : 'order-detail-back'
+)
 const orderTypeIconMap = ref<OrderTypeIconMap>({})
 
 const loadMoreSentinel = ref<HTMLElement | null>(null)
@@ -535,3 +546,38 @@ onMounted(() => {
   isReady.value = true
 })
 </script>
+
+<style scoped>
+.order-detail-forward-enter-active,
+.order-detail-forward-leave-active,
+.order-detail-back-enter-active,
+.order-detail-back-leave-active {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.order-detail-forward-enter-from {
+  transform: translateX(100%);
+}
+
+.order-detail-forward-leave-to {
+  transform: translateX(-100%);
+}
+
+.order-detail-back-enter-from {
+  transform: translateX(-100%);
+}
+
+.order-detail-back-leave-to {
+  transform: translateX(100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-detail-forward-enter-active,
+  .order-detail-forward-leave-active,
+  .order-detail-back-enter-active,
+  .order-detail-back-leave-active {
+    transition-duration: 1ms;
+  }
+}
+</style>
