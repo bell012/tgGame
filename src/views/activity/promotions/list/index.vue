@@ -62,44 +62,48 @@
       <div class="h5-header-spacer h-[49px]" />
       <div class="h-16" />
 
-      <div ref="mobileScrollRef" class="bottom-tab-content px-[14px] pb-4">
-        <PromotionsListSkeleton v-if="loading && list.length === 0" variant="mobile" />
+      <div ref="mobileScrollRef" class="bottom-tab-content filter-slide-stage">
+        <Transition :name="listSlideName">
+          <div :key="activeGroupCode" class="filter-slide-pane bg-bg-1 px-[14px] pb-4">
+            <PromotionsListSkeleton v-if="loading && list.length === 0" variant="mobile" />
 
-        <div v-else-if="list.length > 0" class="flex flex-col gap-3">
-          <button
-            v-for="item in list"
-            :key="item.rowId"
-            type="button"
-            class="relative w-full overflow-hidden rounded-[10px] bg-bg-2 text-left"
-            @click="openActivity(item)"
-          >
-            <span
-              v-if="hasPendingClaim(item)"
-              class="absolute right-2 top-2 z-[1] size-2 rounded-full bg-assistRed"
-            />
-            <div class="aspect-[1039/450] w-full overflow-hidden bg-bg-3">
-              <img
-                v-if="getPromotionCover(item)"
-                :src="getPromotionCover(item)"
-                :alt="getActivityTitle(item)"
-                class="h-full w-full object-cover"
-              />
+            <div v-else-if="list.length > 0" class="flex flex-col gap-3">
+              <button
+                v-for="item in list"
+                :key="item.rowId"
+                type="button"
+                class="relative w-full overflow-hidden rounded-[10px] bg-bg-2 text-left"
+                @click="openActivity(item)"
+              >
+                <span
+                  v-if="hasPendingClaim(item)"
+                  class="absolute right-2 top-2 z-[1] size-2 rounded-full bg-assistRed"
+                />
+                <div class="aspect-[1039/450] w-full overflow-hidden bg-bg-3">
+                  <img
+                    v-if="getPromotionCover(item)"
+                    :src="getPromotionCover(item)"
+                    :alt="getActivityTitle(item)"
+                    class="h-full w-full object-cover"
+                  />
+                </div>
+              </button>
+              <p v-if="loadingMore" class="py-3 text-center text-xs text-text-2">
+                {{ $t('common.loading') }}
+              </p>
             </div>
-          </button>
-          <p v-if="loadingMore" class="py-3 text-center text-xs text-text-2">
-            {{ $t('common.loading') }}
-          </p>
-        </div>
 
-        <ThemedEmptyState
-          v-else
-          :dark-image="defaultImgDark"
-          :light-image="defaultImgLight"
-          :message="$t('activityPromotions.empty')"
-          container-class="mt-8 justify-center"
-          image-class="mb-2.5 h-[200px] w-auto"
-          text-class="text-text-1 text-sm font-[700]"
-        />
+            <ThemedEmptyState
+              v-else
+              :dark-image="defaultImgDark"
+              :light-image="defaultImgLight"
+              :message="$t('activityPromotions.empty')"
+              container-class="mt-8 justify-center"
+              image-class="mb-2.5 h-[200px] w-auto"
+              text-class="text-text-1 text-sm font-[700]"
+            />
+          </div>
+        </Transition>
       </div>
     </div>
 
@@ -108,52 +112,59 @@
       :groups="groups"
       :active-group-code="activeGroupCode"
     >
-      <div class="min-h-[520px] overflow-hidden">
-        <PromotionsListSkeleton v-if="loading && list.length === 0" variant="desktop" />
+      <div class="filter-slide-stage min-h-[520px]">
+        <Transition :name="listSlideName">
+          <div
+            :key="activeGroupCode"
+            class="filter-slide-pane min-h-[520px] overflow-hidden bg-bg-1"
+          >
+            <PromotionsListSkeleton v-if="loading && list.length === 0" variant="desktop" />
 
-        <div v-else-if="list.length > 0">
-          <div class="flex flex-col gap-[10px]">
-            <button
-              v-for="item in list"
-              :key="item.rowId"
-              type="button"
-              class="relative w-full cursor-pointer overflow-hidden rounded-[12px] bg-bg-3 text-left"
-              @click="openActivity(item)"
-            >
-              <span
-                v-if="hasPendingClaim(item)"
-                class="absolute right-3 top-3 z-[1] size-2.5 rounded-full bg-assistRed"
-              />
-              <div class="aspect-[1032/240] w-full overflow-hidden bg-bg-3">
-                <img
-                  v-if="hasPromotionCover(item)"
-                  :src="getPromotionCover(item)"
-                  :alt="getActivityTitle(item)"
-                  class="h-full w-full object-cover"
-                  @error="markPromotionImageFailed(item.rowId)"
+            <div v-else-if="list.length > 0">
+              <div class="flex flex-col gap-[10px]">
+                <button
+                  v-for="item in list"
+                  :key="item.rowId"
+                  type="button"
+                  class="relative w-full cursor-pointer overflow-hidden rounded-[12px] bg-bg-3 text-left"
+                  @click="openActivity(item)"
+                >
+                  <span
+                    v-if="hasPendingClaim(item)"
+                    class="absolute right-3 top-3 z-[1] size-2.5 rounded-full bg-assistRed"
+                  />
+                  <div class="aspect-[1032/240] w-full overflow-hidden bg-bg-3">
+                    <img
+                      v-if="hasPromotionCover(item)"
+                      :src="getPromotionCover(item)"
+                      :alt="getActivityTitle(item)"
+                      class="h-full w-full object-cover"
+                      @error="markPromotionImageFailed(item.rowId)"
+                    />
+                  </div>
+                </button>
+              </div>
+
+              <div v-if="totalPages > 1" class="mt-5 flex justify-center">
+                <DesktopPagination
+                  :current-page="currentPage"
+                  :total-pages="totalPages"
+                  @change="onPageChange"
                 />
               </div>
-            </button>
-          </div>
+            </div>
 
-          <div v-if="totalPages > 1" class="mt-5 flex justify-center">
-            <DesktopPagination
-              :current-page="currentPage"
-              :total-pages="totalPages"
-              @change="onPageChange"
+            <ThemedEmptyState
+              v-else
+              :dark-image="defaultImgDark"
+              :light-image="defaultImgLight"
+              :message="$t('activityPromotions.empty')"
+              container-class="h-[480px] justify-center"
+              image-class="mb-2.5 h-[200px] w-auto"
+              text-class="text-text-1 text-sm font-[700]"
             />
           </div>
-        </div>
-
-        <ThemedEmptyState
-          v-else
-          :dark-image="defaultImgDark"
-          :light-image="defaultImgLight"
-          :message="$t('activityPromotions.empty')"
-          container-class="h-[480px] justify-center"
-          image-class="mb-2.5 h-[200px] w-auto"
-          text-class="text-text-1 text-sm font-[700]"
-        />
+        </Transition>
       </div>
     </PromotionsLayout>
   </div>
@@ -257,6 +268,11 @@ const activeGroupCode = computed(() => {
   return PROMOTION_COMPREHENSIVE_GROUP_CODE
 })
 const isComprehensiveActive = computed(() => isPromotionComprehensiveActive(activeGroupCode.value))
+const promotionGroupOrder = computed(() => [
+  PROMOTION_COMPREHENSIVE_GROUP_CODE,
+  ...groups.value.map(group => getPromotionGroupRouteKey(group))
+])
+const listSlideName = ref<'filter-slide-left' | 'filter-slide-right'>('filter-slide-left')
 
 const list = ref<ActivityListItem[]>([])
 const failedPromotionImageIds = ref<Record<string, true>>({})
@@ -400,6 +416,28 @@ const reloadList = () => {
   loadList(1, false)
 }
 
+/** 点右侧分组时内容向左滑出，点左侧时向右滑出，和体育分类切换一致。 */
+watch(activeGroupCode, (next, previous) => {
+  if (!previous || next === previous) {
+    return
+  }
+
+  const nextIndex = promotionGroupOrder.value.indexOf(next)
+  const previousIndex = promotionGroupOrder.value.indexOf(previous)
+  if (nextIndex < 0 || previousIndex < 0 || nextIndex === previousIndex) {
+    return
+  }
+
+  listSlideName.value = nextIndex > previousIndex ? 'filter-slide-left' : 'filter-slide-right'
+})
+
+const resetListForGroupSlide = () => {
+  list.value = []
+  loading.value = true
+  loadingMore.value = false
+  currentPage.value = 1
+}
+
 const scrollActiveTabIntoView = (groupCode: string) => {
   const container = mobileTabScrollRef.value
   if (!container || !groupCode) {
@@ -427,6 +465,7 @@ const switchGroup = (groupCode?: string) => {
   scrollActiveTabIntoView(groupCode)
 
   if (isMobile.value) {
+    resetListForGroupSlide()
     promotionsStore.setH5ListGroupCode(groupCode)
     replacePromotionsListUrl(groupCode)
     window.scrollTo({ top: 0 })
@@ -531,6 +570,7 @@ const handleMobileListRouteChange = () => {
   promotionsStore.setH5ListGroupCode(code)
 
   if (previousCode !== code) {
+    resetListForGroupSlide()
     window.scrollTo({ top: 0 })
     reloadList()
   }
@@ -588,6 +628,7 @@ watch(
       return
     }
 
+    resetListForGroupSlide()
     reloadList()
   }
 )

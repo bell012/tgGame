@@ -427,6 +427,11 @@ const getMainRouteViewKey = (currentRoute: RouteLocationNormalizedLoaded) => {
     return `sports-${localeKey}`
   }
 
+  // 活动分组切换在列表页内左右滑动，PC 不因分组地址变化重建页面。
+  if (!isMobile.value && baseRouteName === 'promotionsList') {
+    return `promotions-list-${localeKey}`
+  }
+
   if (baseRouteName === 'casino' || baseRouteName === 'casinoTabKey') {
     return `casino-${localeKey}`
   }
