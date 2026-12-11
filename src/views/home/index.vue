@@ -100,7 +100,7 @@
                     :class="value.xlArtClass"
                   />
                   <div
-                    class="absolute inset-y-0 left-0 hidden w-[58%] flex-col items-center justify-center gap-1.5 sm:flex sm:gap-[2.3346cqw] sm:max-lg:bottom-[10.9756%] sm:max-lg:top-auto sm:max-lg:w-full sm:max-lg:px-1"
+                    class="absolute inset-y-0 left-0 hidden w-[58%] flex-col items-center justify-center gap-1.5 sm:flex sm:gap-[2.3346cqw] sm:max-lg:bottom-[10.9756%] sm:max-lg:top-auto sm:max-lg:w-full sm:max-lg:px-1 lg:inset-y-auto lg:top-[20%] lg:justify-start"
                     :class="value.xlContentClass"
                   >
                     <img
