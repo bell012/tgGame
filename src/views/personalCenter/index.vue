@@ -352,6 +352,7 @@ import LanguagePopup from '@/views/personalCenter/components/LanguagePopup.vue'
 import ReferralPopup from '@/views/personalCenter/components/ReferralPopup.vue'
 import { storeToRefs } from 'pinia'
 import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
+import { useTabRevalidation } from '@/composables/useTabRevalidation'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -775,4 +776,6 @@ const initializePersonalCenter = async () => {
 onMounted(() => {
   void initializePersonalCenter()
 })
+
+useTabRevalidation(60_000, initializePersonalCenter)
 </script>
