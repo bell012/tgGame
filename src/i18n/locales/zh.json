@@ -2267,6 +2267,7 @@
       "unclaimedCount": "未领取数量",
       "depositedAmount": "已充值金额",
       "depositAmount": "充值金额",
+      "singleDepositAmount": "单笔充值",
       "rewardAmount": "奖励金额",
       "status": "状态",
       "rewardRate": "奖励",

@@ -194,10 +194,12 @@
                 </td>
                 <td :class="[bodyCellClass, 'text-text-2']">
                   <img
-                    :src="tier.achieved ? achievedStatusIcon : pendingStatusIcon"
+                    v-if="tier.achieved"
+                    :src="achievedStatusIcon"
                     alt=""
                     class="mx-auto h-4 w-4"
                   />
+                  <PendingStatusIcon v-else class="inline-block h-4 w-4 text-icon-2" />
                 </td>
               </tr>
             </tbody>
@@ -241,7 +243,7 @@ import { useI18n } from 'vue-i18n'
 import Api from '@/api'
 import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
 import achievedStatusIcon from '@/static/svg/promotions/check1.png'
-import pendingStatusIcon from '@/static/svg/promotions/check.svg?url'
+import PendingStatusIcon from '@/static/svg/promotions/check.svg?component'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { formatBalance, getCurrentCurrency } from '@/utils/locale'
 import type { PromotionRewardSummary, RechargePromotionDetailKind } from '../detail-presentation'

@@ -374,10 +374,22 @@ const descriptionText = computed(() => (isHtmlDescription.value ? '' : descripti
   font-weight: 700;
 }
 
+.promotion-reward-table.is-h5-check-in,
+.promotion-reward-table.is-pc-check-in {
+  border: 1px solid var(--color-opacity-10);
+}
+
 .promotion-reward-table.is-h5-check-in {
   width: 100%;
   border-radius: 12px;
   table-layout: fixed;
+}
+
+.promotion-reward-table.is-h5-check-in th,
+.promotion-reward-table.is-h5-check-in td,
+.promotion-reward-table.is-pc-check-in th,
+.promotion-reward-table.is-pc-check-in td {
+  border-color: var(--color-opacity-10);
 }
 
 .promotion-reward-table.is-h5-check-in th,
