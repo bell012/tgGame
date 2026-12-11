@@ -894,7 +894,14 @@
       "newUsers": "New Users",
       "teamUsers": "Team Users",
       "directUsers": "Direct Users",
-      "rechargeUsers": "Depositors"
+      "rechargeUsers": "Depositors",
+      "copyInviteCode": "Copy invite code",
+      "inviteCodeCopySuccess": "Invite code copied successfully",
+      "filter": "Filter",
+      "dateSelection": "Select date",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "lastSevenDays": "Last 7 days"
     },
     "title": "Referral",
     "pcTabs": {

@@ -1186,7 +1186,14 @@
       "newUsers": "新增用户",
       "teamUsers": "团队人数",
       "directUsers": "直属人数",
-      "rechargeUsers": "充值人数"
+      "rechargeUsers": "充值人数",
+      "copyInviteCode": "复制邀请码",
+      "inviteCodeCopySuccess": "邀请码复制成功",
+      "filter": "筛选",
+      "dateSelection": "选择日期",
+      "today": "今日",
+      "yesterday": "昨日",
+      "lastSevenDays": "近7日"
     },
     "title": "代理",
     "pcTabs": {
