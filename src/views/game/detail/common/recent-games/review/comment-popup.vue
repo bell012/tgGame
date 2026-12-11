@@ -1,6 +1,29 @@
 <template>
   <teleport to="body">
-    <transition name="comment-popup-fade">
+    <transition
+      :name="isMobile ? 'comment-popup-slide' : 'comment-popup-fade'"
+      :duration="isMobile ? { enter: 400, leave: 220 } : undefined"
+      :enter-active-class="
+        isMobile
+          ? '[&>.comment-popup-mask]:transition-opacity [&>.comment-popup-mask]:duration-[400ms] [&>.comment-popup-mask]:ease-out [&>.comment-popup-panel]:transition-transform [&>.comment-popup-panel]:duration-[400ms] [&>.comment-popup-panel]:ease-out'
+          : undefined
+      "
+      :enter-from-class="
+        isMobile
+          ? '[&>.comment-popup-mask]:opacity-0 [&>.comment-popup-panel]:translate-y-full'
+          : undefined
+      "
+      :leave-active-class="
+        isMobile
+          ? '[&>.comment-popup-mask]:transition-opacity [&>.comment-popup-mask]:duration-[220ms] [&>.comment-popup-mask]:ease-[ease] [&>.comment-popup-panel]:transition-transform [&>.comment-popup-panel]:duration-[220ms] [&>.comment-popup-panel]:ease-[ease]'
+          : undefined
+      "
+      :leave-to-class="
+        isMobile
+          ? '[&>.comment-popup-mask]:opacity-0 [&>.comment-popup-panel]:translate-y-full'
+          : undefined
+      "
+    >
       <div
         v-if="modelValue"
         class="fixed inset-0 z-[1200] flex items-end justify-center lg:items-center"
@@ -215,6 +238,7 @@
 import '@/views/game/detail/styles/colors.css'
 import { useThemeStore } from '@/stores/theme'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
+import { useIsMobile } from '@/composables/useMediaQuery'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CloseIcon from '@/static/svg/close.svg?component'
@@ -245,6 +269,7 @@ const emit = defineEmits<{
   (e: 'submit', content: string): void
 }>()
 const { t } = useI18n()
+const isMobile = useIsMobile()
 const themeStore = useThemeStore()
 const isLightTheme = computed(() => themeStore.theme === 'light')
 
