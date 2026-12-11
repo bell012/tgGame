@@ -53,30 +53,18 @@
             <template v-if="isMobile">
               <!-- 缓存容器保持稳定，Tab 切换只激活页面，不重建整棵组件树。 -->
               <!-- 登录身份变化时清理缓存，避免复用上一账号的页面数据。 -->
-              <Transition
-                name="bottom-tab"
-                :css="isBottomTabTransition"
-                @after-enter="finishBottomTabTransition"
-              >
-                <KeepAlive :key="layoutCacheScope" :max="8">
-                  <component
-                    :is="Component"
-                    v-if="shouldCacheMobileRoute(viewRoute)"
-                    :key="getMainRouteViewKey(viewRoute)"
-                  />
-                </KeepAlive>
-              </Transition>
-              <Transition
-                name="bottom-tab"
-                :css="isBottomTabTransition"
-                @after-enter="finishBottomTabTransition"
-              >
+              <KeepAlive :key="layoutCacheScope" :max="12">
                 <component
                   :is="Component"
-                  v-if="!shouldCacheMobileRoute(viewRoute)"
+                  v-if="shouldCacheMobileRoute(viewRoute)"
                   :key="getMainRouteViewKey(viewRoute)"
                 />
-              </Transition>
+              </KeepAlive>
+              <component
+                :is="Component"
+                v-if="!shouldCacheMobileRoute(viewRoute)"
+                :key="getMainRouteViewKey(viewRoute)"
+              />
             </template>
             <template v-else>
               <KeepAlive :key="layoutCacheScope">
@@ -393,8 +381,16 @@ const layoutCacheScope = computed(() =>
     : 'guest'
 )
 
-const BOTTOM_TAB_ROUTE_NAMES = ['Home', 'explore', 'casino', 'sports', 'chat-public']
-// 动画只作用于底部栏对应的五个一级页面，缓存规则仍独立处理。
+const BOTTOM_TAB_ROUTE_NAMES = [
+  'Home',
+  'explore',
+  'casino',
+  'sports',
+  'chat-public',
+  'promotionsList',
+  'deposit',
+  'personal-center'
+]
 const mainTabPaths = new Set([
   '/',
   '/promotions/comprehensive',
@@ -604,24 +600,8 @@ const handleReturnHome = (path: string) => {
   returnHomePath = path
 }
 
-const isBottomTabTransition = ref(false)
-
-const finishBottomTabTransition = () => {
-  isBottomTabTransition.value = false
-}
-
-const updateBottomTabTransition: NavigationGuard = (to, from) => {
-  const fromRoute = from as RouteLocationNormalizedLoaded
-  const toRoute = to as RouteLocationNormalizedLoaded
-  const fromPath = getMainTabPath(fromRoute)
-  const toPath = getMainTabPath(toRoute)
-  isBottomTabTransition.value =
-    isMobile.value && mainTabPaths.has(fromPath) && mainTabPaths.has(toPath) && fromPath !== toPath
-}
-
 const finishBottomTabNavigation: NavigationHookAfter = (to, _from, failure) => {
   if (isNavigationFailure(failure, NavigationFailureType.cancelled)) return
-  if (failure) isBottomTabTransition.value = false
   if (!failure && to.fullPath === returnHomePath) {
     mobileScrollPositions.delete(getMainRouteViewKey(to as RouteLocationNormalizedLoaded))
     documentScrollPositions.value.delete(getMainRouteViewKey(to as RouteLocationNormalizedLoaded))
@@ -1029,7 +1009,6 @@ const clearIdentityLayoutState = () => {
   documentScrollOwnerKey = undefined
   mobileScrollPositions.clear()
   returnHomePath = null
-  isBottomTabTransition.value = false
   handleNotificationPanelClose()
   // 当前页面继续处理登录状态变化；只丢弃上一个身份保留的下层页面。
   slideRouteStack.value = slideRouteStack.value.filter(
@@ -1038,7 +1017,6 @@ const clearIdentityLayoutState = () => {
 }
 
 // 监听与生命周期：保持原有注册顺序。
-const removeBottomTabTransitionGuard = router.beforeEach(updateBottomTabTransition)
 const removeDocumentScrollGuard = router.beforeEach(recordDocumentScroll)
 const removeBottomTabTransitionAfterEach = router.afterEach(finishBottomTabNavigation)
 const removeDocumentScrollAfterEach = router.afterEach((_to, _from, failure) => {
@@ -1054,14 +1032,12 @@ const removeNavigationErrorHandler = router.onError(() => {
     documentNavigationPending = false
     if (!documentScrollContext.value) releaseDocumentHistoryScroll()
   }
-  isBottomTabTransition.value = false
   returnHomePath = null
 })
 
 onBeforeUnmount(() => {
   layoutDisposed = true
   releaseDocumentHistoryScroll()
-  removeBottomTabTransitionGuard()
   removeDocumentScrollGuard()
   removeBottomTabTransitionAfterEach()
   removeDocumentScrollAfterEach()
