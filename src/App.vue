@@ -20,6 +20,7 @@ import GlobalTicketToast from '@/views/activity/ticket/GlobalTicketToast.vue'
 import LoginModal from '@/components/login_register/LoginModal.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useAuthModalStore } from '@/stores/authModal'
+import { useRedPacketPanelStore } from '@/stores/redPacketPanel'
 import { stripLocalePrefix } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
 
@@ -43,6 +44,7 @@ watch(
     if (!nextVisible || isMobile.value) return
 
     authModalStore.setVisible(false)
+    useRedPacketPanelStore().close()
     const tab = loginModalTab.value
 
     if (isLoginRoute.value) {
