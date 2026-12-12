@@ -2,6 +2,8 @@ import type { AgentApiResponse } from './agent'
 
 export interface MultiAgentBaseResult {
   amount?: number | string
+  parentAccount?: string
+  openStatus?: number
 }
 
 export interface MultiAgentTeamResult {
@@ -26,3 +28,16 @@ export interface MultiAgentPerformanceResult {
 export type MultiAgentBaseResponse = AgentApiResponse<MultiAgentBaseResult>
 export type MultiAgentTeamResponse = AgentApiResponse<MultiAgentTeamResult>
 export type MultiAgentPerformanceResponse = AgentApiResponse<MultiAgentPerformanceResult>
+
+export interface MultiAgentShareChannel {
+  shareName?: string
+  shareDomainImage?: string
+  shareDomainUrl?: string
+  customizeCopyWriting?: string
+}
+
+export interface MultiAgentShareResult {
+  shareConfigList?: MultiAgentShareChannel[]
+}
+
+export type MultiAgentShareResponse = AgentApiResponse<MultiAgentShareResult>

@@ -50,6 +50,7 @@
           :key="item.label"
           type="button"
           class="flex min-w-0 flex-col items-center gap-[10px]"
+          @click="item.action === 'register' && emit('register')"
         >
           <img :src="item.darkIcon" alt="" class="hidden size-[45px] dark:block" />
           <img :src="item.lightIcon" alt="" class="size-[45px] dark:hidden" />
@@ -199,6 +200,7 @@ const emit = defineEmits<{
   'copy-link': []
   'copy-code': []
   'open-date-filter': []
+  register: []
 }>()
 
 const commissionStats = computed(() => [
@@ -219,7 +221,8 @@ const quickActions = computed(() => [
   {
     label: t('referral.multi.openAccount'),
     darkIcon: promoteAccountDarkIcon,
-    lightIcon: promoteAccountLightIcon
+    lightIcon: promoteAccountLightIcon,
+    action: 'register'
   },
   {
     label: t('referral.multi.performance'),

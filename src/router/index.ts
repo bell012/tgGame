@@ -365,6 +365,21 @@ const baseRoutes: RouteRecordRaw[] = [
     }
   },
   {
+    path: 'referral/multi/register',
+    name: 'multiReferralRegister',
+    component: () => import('@/views/referral/multi/register/index.vue'),
+    meta: {
+      title: 'Register',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: {
+        documentScroll: true,
+        hideBottomBar: true,
+        hideTopNav: true
+      }
+    }
+  },
+  {
     path: 'referral/tasks',
     name: 'referralTasks',
     component: () => import('@/views/referral/single/tasks/index.vue'),

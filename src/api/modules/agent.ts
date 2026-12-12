@@ -30,7 +30,7 @@ export interface ClaimCommissionParam {
 
 export const callAgentAction = <TResult = unknown>(
   actionId: string,
-  param?: Record<string, unknown>,
+  param?: Record<string, unknown> | number,
   options?: AgentRequestOptions
 ): Promise<AgentApiResponse<TResult>> => {
   // 代理接口走统一入口，默认按 H5 渠道请求；PC 页面显式传入 3。

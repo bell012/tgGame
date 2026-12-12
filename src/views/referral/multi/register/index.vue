@@ -1,0 +1,425 @@
+<template>
+  <div class="min-h-svh bg-bg-1 pb-7 font-inter text-text-1">
+    <H5Header :title="t('referral.multi.register.title')" />
+    <main class="space-y-[14px] px-[14px] pt-[14px]">
+      <div
+        class="grid h-10 grid-cols-2 rounded-[8px] bg-bg-2 p-px text-center text-[13px] font-bold"
+      >
+        <button
+          type="button"
+          :class="tab === 'share' ? 'rounded-[8px] bg-bg-3 text-text-1' : 'text-text-2'"
+          @click="tab = 'share'"
+        >
+          {{ t('referral.multi.register.shareLink') }}
+        </button>
+        <button
+          type="button"
+          :class="tab === 'direct' ? 'rounded-[8px] bg-bg-3 text-text-1' : 'text-text-2'"
+          @click="tab = 'direct'"
+        >
+          {{ t('referral.multi.register.directRegistration') }}
+        </button>
+      </div>
+
+      <template v-if="tab === 'share'">
+        <section class="rounded-[10px] bg-bg-2 px-[14px] pb-[14px] pt-5">
+          <div
+            class="mx-auto flex size-[160px] items-center justify-center rounded-[14px] bg-white"
+          >
+            <img
+              v-if="qrCodeUrl"
+              :src="qrCodeUrl"
+              :alt="t('referral.multi.qrCode')"
+              class="size-[136px]"
+            />
+          </div>
+          <p class="mt-5 truncate rounded-[8px] border border-opacity-10 bg-bg-1 px-2 py-3 text-sm">
+            {{ promotionLink || '-' }}
+          </p>
+          <div class="mt-[14px] grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              class="h-[36px] rounded-[6px] bg-theme-primary text-[13px] font-bold text-text-4"
+              @click="saveQrCode"
+            >
+              {{ t('referral.multi.saveQrCode') }}
+            </button>
+            <button
+              type="button"
+              class="h-[36px] rounded-[6px] bg-theme-primary text-[13px] font-bold text-text-4"
+              @click="copyLink"
+            >
+              {{ t('referral.multi.copyLink') }}
+            </button>
+          </div>
+          <p class="mt-4 text-center text-[13px] leading-4 text-text-2">
+            {{ t('referral.multi.register.linkHint') }}
+          </p>
+          <div class="mt-5 border-t border-opacity-6 pt-[14px]">
+            <div class="flex items-center gap-[14px] text-sm text-text-2">
+              <span class="shrink-0">{{ t('referral.multi.register.myInviteCode') }}</span>
+              <div
+                class="flex h-[35px] min-w-0 flex-1 items-center justify-between rounded-[8px] bg-bg-3 px-[10px] text-base font-bold text-text-1"
+              >
+                <span class="truncate">{{ inviteCode || '-' }}</span>
+                <button
+                  type="button"
+                  :aria-label="t('referral.multi.copyInviteCode')"
+                  @click="copyCode"
+                >
+                  <img :src="copyIcon" alt="" class="size-4" />
+                </button>
+              </div>
+            </div>
+            <p class="mt-[14px] text-[13px] leading-4 text-text-2">
+              {{ t('referral.multi.register.inviteHintBefore') }}
+              <strong class="text-[#ff9822]">{{ inviteCode || '-' }}</strong>
+              {{ t('referral.multi.register.inviteHintAfter') }}
+            </p>
+            <div class="mt-[10px] space-y-4 rounded-[10px] bg-bg-3 p-[14px] text-sm">
+              <div class="flex justify-between">
+                <span class="text-text-2">{{ t('referral.multi.register.myId') }}</span><span>{{
+                  inviteCode || '-'
+                }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-text-2">{{ t('referral.multi.register.uplineId') }}</span><span>{{
+                  parentAccount || '--'
+                }}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section
+          class="flex gap-4 overflow-x-auto rounded-[10px] bg-bg-2 p-[14px] text-center text-xs"
+        >
+          <button
+            v-for="(item, index) in socialItems"
+            :key="`${item.name}-${index}`"
+            type="button"
+            class="w-[60px] shrink-0"
+            @click="copyLink"
+          >
+            <img :src="item.icon" alt="" class="mx-auto size-10 object-contain" />
+            <span class="mt-[6px] block">{{ item.name }}</span>
+          </button>
+        </section>
+      </template>
+
+      <template v-else>
+        <form class="space-y-4" @submit.prevent="createAccount">
+          <div>
+            <label for="agent-account" class="mb-2 block text-[13px]">{{
+              t('referral.multi.register.account')
+            }}</label><input
+              id="agent-account"
+              v-model.trim="form.account"
+              autocomplete="off"
+              class="agent-input"
+              :placeholder="t('referral.multi.register.accountPlaceholder')"
+            />
+            <p class="mt-1 text-xs text-text-2">{{ t('referral.multi.register.accountHint') }}</p>
+          </div>
+          <div>
+            <label for="agent-password" class="mb-2 block text-[13px]">{{
+              t('referral.multi.register.password')
+            }}</label>
+            <div class="relative">
+              <input
+                id="agent-password"
+                v-model="form.password"
+                :type="showPassword ? 'text' : 'password'"
+                autocomplete="new-password"
+                class="agent-input pr-10"
+                :placeholder="t('referral.multi.register.passwordPlaceholder')"
+              /><button
+                type="button"
+                class="absolute right-3 top-3 text-text-2"
+                @click="showPassword = !showPassword"
+              >
+                {{ showPassword ? '◉' : '◌' }}
+              </button>
+            </div>
+            <p class="mt-1 text-xs text-text-2">{{ t('referral.multi.register.passwordHint') }}</p>
+          </div>
+          <div>
+            <label for="agent-confirm" class="mb-2 block text-[13px]">{{
+              t('referral.multi.register.confirmPassword')
+            }}</label><input
+              id="agent-confirm"
+              v-model="form.confirmPassword"
+              type="password"
+              autocomplete="new-password"
+              class="agent-input"
+              :placeholder="t('referral.multi.register.confirmPlaceholder')"
+            />
+          </div>
+          <div>
+            <label for="agent-name" class="mb-2 block text-[13px]">{{
+              t('referral.multi.register.fullName')
+            }}</label><input
+              id="agent-name"
+              v-model.trim="form.fullName"
+              class="agent-input"
+              :placeholder="t('referral.multi.register.namePlaceholder')"
+            />
+          </div>
+          <div>
+            <label for="agent-captcha" class="mb-2 block text-[13px]">{{
+              t('referral.multi.register.verificationCode')
+            }}</label>
+            <div class="relative">
+              <input
+                id="agent-captcha"
+                v-model.trim="form.captchaCode"
+                class="agent-input pr-[105px]"
+                :placeholder="t('referral.multi.register.captchaPlaceholder')"
+              /><button
+                type="button"
+                class="absolute right-2 top-[8px] h-[28px] w-[88px] overflow-hidden"
+                :aria-label="t('referral.multi.register.refreshCaptcha')"
+                @click="loadCaptcha"
+              >
+                <img
+                  v-if="captchaImage"
+                  :src="captchaImage"
+                  alt=""
+                  class="h-full w-full object-cover"
+                />
+              </button>
+            </div>
+          </div>
+          <button
+            type="submit"
+            :disabled="submitting"
+            class="mt-2 h-[36px] w-full rounded-[6px] bg-theme-primary text-sm font-bold text-text-4 disabled:opacity-60"
+          >
+            {{ t('referral.multi.register.createAccount') }}
+          </button>
+        </form>
+        <section class="pt-1 text-[12px] leading-[15px] text-text-2">
+          <h2 class="mb-[10px] text-[13px] text-text-1">
+            {{ t('referral.multi.register.sharingRules') }}
+          </h2>
+          <p v-for="(rule, index) in rules" :key="index" class="mb-2">
+            {{ index + 1 }}、{{ rule }}
+          </p>
+        </section>
+      </template>
+    </main>
+
+    <div
+      v-if="showSharePopup"
+      class="fixed inset-0 z-[110] flex items-end bg-black/70"
+      @click.self="showSharePopup = false"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        class="w-full rounded-t-[16px] bg-bg-1 px-[14px] pb-[42px] pt-4 text-center"
+      >
+        <div class="relative text-base font-bold">
+          {{ t('referral.multi.register.share')
+          }}<button
+            type="button"
+            class="absolute right-0 top-0 flex size-[30px] items-center justify-center rounded-[7px] bg-bg-3"
+            @click="showSharePopup = false"
+          >
+            <img :src="closeIcon" alt="" class="size-[12px]" />
+          </button>
+        </div>
+        <img :src="successIcon" alt="" class="mx-auto mt-9 size-[64px]" />
+        <h2 class="mt-4 text-base font-bold text-theme-primary">
+          {{ t('referral.multi.register.linkCopied') }}
+        </h2>
+        <p class="mx-auto mt-2 max-w-[330px] text-sm leading-5 text-text-2">
+          {{ t('referral.multi.register.shareHint') }}
+        </p>
+        <button
+          type="button"
+          class="mt-7 h-[42px] w-[210px] rounded-[8px] bg-theme-primary font-bold text-text-4"
+          @click="showSharePopup = false"
+        >
+          {{ t('referral.multi.register.confirm') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import Api from '@/api'
+import H5Header from '@/components/common/H5Header.vue'
+import { useSiteConfigStore } from '@/stores/siteConfig'
+import { useUserStore } from '@/stores/user'
+import { copyTextWithFallback } from '@/utils/clipboard'
+import { getCurrentCurrency } from '@/utils/locale'
+import { StringExtension } from '@/utils/string-extension'
+import { globalShowToast } from '@/utils/toast'
+import QRCode from 'qrcode'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { resolveGameImageUrl } from '@/utils/image'
+import copyIcon from '@/static/img/referral/multi/register/copy.svg?url'
+import successIcon from '@/static/img/referral/multi/register/success.svg?url'
+import closeIcon from '@/static/img/referral/multi/register/close.svg?url'
+
+const { t, locale } = useI18n()
+const userStore = useUserStore()
+const siteConfigStore = useSiteConfigStore()
+const tab = ref<'share' | 'direct'>('share')
+const showSharePopup = ref(false)
+const showPassword = ref(false)
+const submitting = ref(false)
+const qrCodeUrl = ref('')
+const captchaKey = ref('')
+const captchaImage = ref('')
+const parentAccount = ref('')
+const socialItems = ref<{ name: string; icon: string }[]>([])
+const form = reactive({
+  account: '',
+  password: '',
+  confirmPassword: '',
+  fullName: '',
+  captchaCode: ''
+})
+const inviteCode = computed(() =>
+  String(userStore.userInfo?.rowId ?? userStore.acctInfo?.memberRowId ?? '')
+)
+const promotionLink = computed(() => {
+  const base = String(
+    siteConfigStore.config?.baseSiteConfig?.agent_share_url ??
+      siteConfigStore.config?.baseSiteConfig?.agentShareUrl ??
+      ''
+  ).trim()
+  if (!base || !inviteCode.value) return ''
+  try {
+    const url = new URL(base)
+    url.searchParams.set('id', inviteCode.value)
+    return url.toString()
+  } catch {
+    return `${base}${base.includes('?') ? '&' : '?'}id=${inviteCode.value}`
+  }
+})
+const rules = computed(() => [1, 2, 3, 4].map(index => t(`referral.multi.register.rule${index}`)))
+watch(
+  promotionLink,
+  async link => {
+    qrCodeUrl.value = link ? await QRCode.toDataURL(link, { width: 160, margin: 1 }) : ''
+  },
+  { immediate: true }
+)
+onMounted(() => {
+  userStore.syncStoredUserData()
+  void siteConfigStore.initSiteConfig()
+  void loadCaptcha()
+  void loadBaseInfo()
+  void loadShareChannels()
+})
+async function loadShareChannels() {
+  try {
+    const response = await Api.agentMulti.queryShareChannels({ channelId: '4' })
+    if (response.code !== 'C2') throw new Error(response.message)
+    socialItems.value = (response.result?.shareConfigList ?? [])
+      .map(item => ({
+        name: String(item.shareName ?? '').trim(),
+        icon: resolveGameImageUrl(item.shareDomainImage)
+      }))
+      .filter(item => item.name && item.icon)
+  } catch (error) {
+    console.error('[multi register] share channels failed:', error)
+    globalShowToast({
+      message:
+        error instanceof Error ? error.message : t('referral.multi.register.shareChannelsFailed'),
+      type: 'fail'
+    })
+  }
+}
+async function loadBaseInfo() {
+  try {
+    const response = await Api.agentMulti.queryBaseInfo({ channelId: '4' })
+    if (response.code === 'C2') parentAccount.value = response.result?.parentAccount ?? ''
+  } catch (error) {
+    console.error('[multi register] base info failed:', error)
+  }
+}
+async function loadCaptcha() {
+  try {
+    const response = await Api.auth.getCaptchaImage()
+    if (response.code !== 'C2') throw new Error(response.message)
+    captchaKey.value = response.result.captchaKey
+    const image = response.result.imageBase64
+    captchaImage.value = image.startsWith('data:') ? image : `data:image/png;base64,${image}`
+  } catch (error) {
+    console.error('[multi register] captcha failed:', error)
+    captchaImage.value = ''
+  }
+}
+async function copyLink() {
+  if (!promotionLink.value || !(await copyTextWithFallback(promotionLink.value))) {
+    globalShowToast({ message: t('referral.copyFailed'), type: 'fail' })
+    return
+  }
+  showSharePopup.value = true
+}
+async function copyCode() {
+  const copied = inviteCode.value && (await copyTextWithFallback(inviteCode.value))
+  globalShowToast({
+    message: t(copied ? 'referral.multi.inviteCodeCopySuccess' : 'referral.copyFailed'),
+    type: copied ? 'success' : 'fail'
+  })
+}
+function saveQrCode() {
+  globalShowToast({ message: t('referral.invitePoster.saveHint'), type: 'success' })
+}
+async function createAccount() {
+  if (submitting.value) return
+  if (!/^[a-zA-Z0-9]{6,15}$/.test(form.account)) return showError('accountInvalid')
+  if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,16}$/.test(form.password))
+    return showError('passwordInvalid')
+  if (form.password !== form.confirmPassword) return showError('passwordMismatch')
+  if (!form.fullName) return showError('nameRequired')
+  if (!form.captchaCode || !captchaKey.value) return showError('captchaRequired')
+  if (!inviteCode.value) return showError('inviteUnavailable')
+  submitting.value = true
+  try {
+    const response = await Api.agentMulti.registerSubAccount({
+      memberId: form.account,
+      memberPwd: StringExtension.md5(form.password),
+      nickName: form.fullName,
+      channelId: '4',
+      languageCode: locale.value,
+      requestMethod: 1,
+      currency: getCurrentCurrency().toUpperCase(),
+      invitationCode: inviteCode.value,
+      captchaCode: form.captchaCode,
+      captchaKey: captchaKey.value
+    })
+    if (response.code !== 'C2') throw new Error(response.message)
+    globalShowToast({ message: t('referral.multi.register.created'), type: 'success' })
+    form.account = ''
+    form.password = ''
+    form.confirmPassword = ''
+    form.fullName = ''
+    form.captchaCode = ''
+    tab.value = 'share'
+  } catch (error) {
+    globalShowToast({
+      message: error instanceof Error ? error.message : t('referral.multi.register.failed'),
+      type: 'fail'
+    })
+  } finally {
+    submitting.value = false
+    void loadCaptcha()
+  }
+}
+function showError(key: string) {
+  globalShowToast({ message: t(`referral.multi.register.${key}`), type: 'fail' })
+}
+</script>
+
+<style scoped>
+.agent-input {
+  @apply h-[42px] w-full rounded-[9px] border border-opacity-10 bg-bg-2 px-3 text-[13px] text-text-1 outline-none placeholder:text-text-2 focus:border-theme-primary;
+}
+</style>
