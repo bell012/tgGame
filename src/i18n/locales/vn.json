@@ -1260,7 +1260,14 @@
       "newUsers": "Người dùng mới",
       "teamUsers": "Thành viên đội",
       "directUsers": "Trực tiếp",
-      "rechargeUsers": "Người nạp"
+      "rechargeUsers": "Người nạp",
+      "teamDate": {
+        "today": "Hôm nay",
+        "yesterday": "Hôm qua",
+        "last7Days": "7 ngày gần đây",
+        "last15Days": "15 ngày gần đây",
+        "last30Days": "30 ngày gần đây"
+      }
     },
     "title": "Đại lý",
     "pcTabs": {

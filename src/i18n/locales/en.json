@@ -966,7 +966,14 @@
       "newUsers": "New Users",
       "teamUsers": "Team Users",
       "directUsers": "Direct Users",
-      "rechargeUsers": "Depositors"
+      "rechargeUsers": "Depositors",
+      "teamDate": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "last7Days": "Last 7 Days",
+        "last15Days": "Last 15 Days",
+        "last30Days": "Last 30 Days"
+      }
     },
     "title": "Referral",
     "pcTabs": {

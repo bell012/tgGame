@@ -128,6 +128,12 @@
               </span>
             </button>
           </div>
+          <div v-if="teamError" role="alert" class="px-3 pb-2 text-center text-xs text-secondary-4">
+            <span>{{ teamError === 'common.loadFailed' ? t(teamError) : teamError }}</span>
+            <button type="button" class="ml-2 text-theme-primary" @click="reloadTeam">
+              {{ t('common.retry') }}
+            </button>
+          </div>
           <div
             class="grid grid-cols-2 gap-y-[30px] border-t border-opacity-6 px-[14px] py-[14px] text-center"
           >
@@ -136,7 +142,7 @@
               :key="item.label"
               class="min-w-0 border-r border-opacity-6 px-1 even:border-r-0"
             >
-              <p class="text-[16px] font-bold">0</p>
+              <p class="text-[16px] font-bold">{{ item.value }}</p>
               <p class="mt-1 text-sm text-text-2">{{ item.label }}</p>
             </div>
           </div>
@@ -151,7 +157,7 @@
             class="grid grid-cols-4 py-[11px]"
             :class="row === 0 ? 'bg-bg-3' : ''"
           >
-            <span>0</span><span>20</span><span>66</span><span>188</span>
+            <span v-for="item in teamTableValues" :key="item.key">{{ item.value }}</span>
           </div>
         </div>
       </section>
@@ -167,6 +173,8 @@
 <script setup lang="ts">
 import H5Header from '@/components/common/H5Header.vue'
 import FilterPopup, { type FilterGroup } from '@/components/common/FilterPopup.vue'
+import { queryAgentMainTeam } from '@/api/modules/agent'
+import type { AgentMainTeam } from '@/api/interface/agent'
 import ArrowDownIcon from '@/static/svg/casino/dropdown_chevron.svg?component'
 import agentIntroDarkIcon from '@/static/svg/referral/multi/agent-intro-dark.svg?url'
 import agentIntroLightIcon from '@/static/svg/referral/multi/agent-intro-light.svg?url'
@@ -184,24 +192,52 @@ import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { navigateTo } from '@/utils/router'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useAgentContext } from './useAgentContext'
+import { useAgentData } from './useAgentData'
 
 const { t } = useI18n()
+const prefix = 'referral.multi'
 const showDateFilter = ref(false)
 const dateFilter = ref<Record<string, string | string[]>>({ time: 'today' })
+const { channelId, contextKey } = useAgentContext()
+const teamDateTypeMap = {
+  today: 1,
+  yesterday: 2,
+  last7Days: 3,
+  last15Days: 4,
+  last30Days: 5
+} as const
+const selectedTeamDate = computed(() => {
+  const value = dateFilter.value.time
+  return (Array.isArray(value) ? value[0] : value) || 'today'
+})
+const selectedTeamDateType = computed(
+  () => teamDateTypeMap[selectedTeamDate.value as keyof typeof teamDateTypeMap] ?? 1
+)
+const {
+  data: teamData,
+  loading: teamLoading,
+  error: teamError,
+  reload: reloadTeam
+} = useAgentData<AgentMainTeam>(
+  () => `${contextKey.value}:${selectedTeamDateType.value}`,
+  () => queryAgentMainTeam(selectedTeamDateType.value, { channelId: channelId.value })
+)
 const dateFilterGroups = computed<FilterGroup[]>(() => [
   {
     key: 'time',
     title: t('referral.detailsPage.dateSelection'),
     columns: 3,
-    options: ['all', 'today', 'yesterday', 'last3Days', 'last15Days', 'last30Days'].map(value => ({
+    options: Object.keys(teamDateTypeMap).map(value => ({
       value,
-      label: t(`referral.detailsPage.date.${value}`)
+      label: t(`${prefix}.teamDate.${value}`)
     }))
   }
 ])
 const selectedDateLabel = computed(
   () =>
-    dateFilterGroups.value[0]?.options.find(option => option.value === dateFilter.value.time)?.label
+    dateFilterGroups.value[0]?.options.find(option => option.value === selectedTeamDate.value)
+      ?.label
 )
 const commissionStats = computed(() => [
   { label: t('referral.multi.todayCommission'), value: '987.98' },
@@ -233,10 +269,10 @@ const quickActions = computed(() => [
   }
 ])
 const teamStats = computed(() => [
-  { label: t('referral.multi.depositAmount') },
-  { label: t('referral.multi.depositUsers') },
-  { label: t('referral.multi.betAmount') },
-  { label: t('referral.multi.betUsers') }
+  { label: t('referral.multi.depositAmount'), value: teamValue(teamData.value?.rechargeAmount) },
+  { label: t('referral.multi.depositUsers'), value: teamValue(teamData.value?.rechargePeopleNum) },
+  { label: t('referral.multi.betAmount'), value: teamValue(teamData.value?.betAmount) },
+  { label: t('referral.multi.betUsers'), value: teamValue(teamData.value?.betPeopleNum) }
 ])
 const teamColumns = computed(() => [
   t('referral.multi.newUsers'),
@@ -244,5 +280,16 @@ const teamColumns = computed(() => [
   t('referral.multi.directUsers'),
   t('referral.multi.rechargeUsers')
 ])
-const teamRows = [0, 1]
+const teamRows = [0]
+const teamTableValues = computed(() => [
+  { key: 'newUsers', value: teamValue(teamData.value?.newTeamNum) },
+  { key: 'teamUsers', value: teamValue(teamData.value?.teamTotal) },
+  { key: 'directUsers', value: teamValue(teamData.value?.subTeamNum) },
+  { key: 'rechargeUsers', value: teamValue(teamData.value?.rechargePeopleNum) }
+])
+
+function teamValue(value: number | string | null | undefined) {
+  if (teamLoading.value) return '—'
+  return value ?? 0
+}
 </script>

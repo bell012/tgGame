@@ -207,7 +207,8 @@ const detailRows = computed<DetailRowItem[]>(() =>
     },
     {
       label: t('deposit.order_created_at'),
-      value: createdAt.value
+      value: createdAt.value,
+      valueTextClass: 'min-w-0 flex-1 whitespace-normal break-words'
     },
     {
       label: t('deposit.order_deposit_method'),

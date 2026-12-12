@@ -154,6 +154,7 @@
           >
             <button
               class="absolute -right-2 -top-2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-bg-3"
+              style="border: 1px solid var(--color-opacity-10); box-sizing: border-box"
               @click.stop="showHistoryPanel = false"
             >
               <CloseIcon class="h-2.5 w-2.5 text-icon-2" />
