@@ -302,7 +302,8 @@
         v-model:visible="showLanguagePopup"
         :selected-language="localeStore.currentLanguage"
         :options="languageOptions"
-        @select="handleLanguageSelect"
+        @select="pendingLanguage = $event"
+        @closed="applyLanguage"
       />
     </Teleport>
 
@@ -312,6 +313,7 @@
         :selected-currency="currentCurrencyCode"
         :options="currencyOptions"
         @select="handleCurrencySelect"
+        @closed="currencyPopupClosing = false"
       />
     </Teleport>
   </div>
@@ -408,21 +410,26 @@ onBeforeUnmount(() => {
 const originalColorIconNumbers = new Set([16, 31])
 
 // 动态导入图标
+const menuIcons = new Map<number, ReturnType<typeof defineAsyncComponent>>()
 const getIcon = (iconNumber: number) => {
-  if (originalColorIconNumbers.has(iconNumber)) {
-    return defineAsyncComponent(
-      () => import(`@/static/svg/personalCenter/icon${iconNumber}.svg?skipsvgo`)
-    )
-  }
-
-  return defineAsyncComponent(
-    () => import(`@/static/svg/personalCenter/icon${iconNumber}.svg?component`)
-  )
+  const existing = menuIcons.get(iconNumber)
+  if (existing) return existing
+  const icon = originalColorIconNumbers.has(iconNumber)
+    ? defineAsyncComponent(
+        () => import(`@/static/svg/personalCenter/icon${iconNumber}.svg?skipsvgo`)
+      )
+    : defineAsyncComponent(
+        () => import(`@/static/svg/personalCenter/icon${iconNumber}.svg?component`)
+      )
+  menuIcons.set(iconNumber, icon)
+  return icon
 }
 
 const showReferralPopup = ref(false)
 const showLanguagePopup = ref(false)
 const showCurrencyPopup = ref(false)
+const pendingLanguage = ref<Locale>()
+const currencyPopupClosing = ref(false)
 const showSignOutPopup = ref(false)
 
 usePageScrollLock(
@@ -430,6 +437,8 @@ usePageScrollLock(
     showReferralPopup.value ||
     showLanguagePopup.value ||
     showCurrencyPopup.value ||
+    !!pendingLanguage.value ||
+    currencyPopupClosing.value ||
     showSignOutPopup.value
 )
 
@@ -797,11 +806,16 @@ const openCurrencyPopup = () => {
   showCurrencyPopup.value = true
 }
 
-const handleLanguageSelect = (code: Locale) => {
-  localeStore.setLanguage(code)
+// 语言切换会更新路由，等退场结束后再执行。
+const applyLanguage = () => {
+  const code = pendingLanguage.value
+  pendingLanguage.value = undefined
+  if (code) void localeStore.setLanguage(code)
 }
 
 const handleCurrencySelect = (code: string) => {
+  // 在余额刷新前同步币种。仅面板仍可见时，才等待退场结束释放滚动锁。
+  currencyPopupClosing.value = showCurrencyPopup.value
   setDisplayCurrency(code)
 }
 

@@ -127,12 +127,11 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
   }
 
   const isMethodTabActive = (option: PaymentMethodsOption) => {
-    return (
-      selectPaymentMethodsOption.value &&
-      option.paymentCode &&
-      selectPaymentMethodsOption.value.paymentCode &&
-      option.paymentCode === selectPaymentMethodsOption.value.paymentCode
-    )
+    // 同一 paymentCode 可以对应多条币种配置，缺少配置 ID 时只匹配当前选项。
+    const selected = selectPaymentMethodsOption.value
+    return option.rowId == null || option.rowId === ''
+      ? option === selected
+      : option.rowId === selected?.rowId
   }
 
   const handleMethodTabClick = async (option: PaymentMethodsOption) => {

@@ -8,15 +8,20 @@
       >
         <button
           v-for="(item, index) in paymentMethodsOptions"
-          :key="index"
+          :key="item.rowId === '' || item.rowId == null ? `method-${index}` : item.rowId"
           type="button"
           :ref="el => setMethodTabRef(el, index)"
           class="payment-method-tab flex shrink-0 items-center justify-center"
           :class="{ 'is-active': isMethodTabActive(item) }"
           @click="handleMethodTabPress(item, index)"
         >
-          <img v-if="item.customIcon" class="mr-2 h-[30px] object-contain" :src="item.customIcon" />
-          <span>{{ item.label }}</span>
+          <img
+            v-if="item.customIcon"
+            class="mr-2 size-[30px] shrink-0 object-contain"
+            :src="item.customIcon"
+            alt=""
+          />
+          <span class="min-w-0 truncate">{{ item.label }}</span>
         </button>
       </div>
     </div>

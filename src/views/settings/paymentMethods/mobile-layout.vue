@@ -10,7 +10,7 @@
       >
         <button
           v-for="(item, index) in paymentMethodsOptions"
-          :key="index"
+          :key="item.rowId === '' || item.rowId == null ? `method-${index}` : item.rowId"
           type="button"
           :ref="el => setMethodTabRef(el, index)"
           class="payment-method-tab flex shrink-0 items-center justify-center"

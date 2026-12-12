@@ -2,6 +2,7 @@
   <div>
     <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
       <H5Header
+        safe-top
         :title="$t('vouchers.myVouchers')"
         :show-sort="true"
         :right-icon="VoucherHistoryIcon"

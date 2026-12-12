@@ -472,18 +472,3 @@ const handleButtonClick = () => {
   if (showState.value === SHOW_STATE.claim) return handleClaim()
 }
 </script>
-
-<style scoped>
-.red-packet-popup-button {
-  background: linear-gradient(
-    180deg,
-    var(--color-red-packet-button-start) 0%,
-    var(--color-red-packet-button-end) 100%
-  );
-  box-shadow:
-    0 2px 0 0 var(--color-red-packet-button-shadow),
-    inset 0 -1px 6px 0 var(--color-red-packet-button-inset-bottom),
-    inset 0 1px 6px 0 var(--color-red-packet-button-inset-top);
-  text-shadow: 0 0.6px 0 var(--color-red-packet-button-highlight);
-}
-</style>

@@ -48,7 +48,7 @@
       @back="handleConversationBack"
       @search="searchVisible = true"
       @reply="startReply"
-      @claim-red-packet="handleRedPacketClaim"
+      @claim-red-packet="pendingRedPacketMessageId = $event.id"
       @view-claimed-red-packet="handleViewClaimedRedPacket"
       @load-older="handleLoadOlderMessages"
       @issue="handleIssueSelect"
@@ -100,6 +100,13 @@
       @close="previewVideo = ''"
     />
 
+    <RedPacketClaimPopup
+      v-if="pendingRedPacket"
+      display-mode="pc"
+      @close="pendingRedPacketMessageId = undefined"
+      @claim="confirmRedPacketClaim"
+    />
+
     <!-- PC 端红包领取成功提示。 -->
     <RedPacketSuccessPopup
       v-if="redPacketSuccessAmount !== null"
@@ -134,6 +141,7 @@ import ChatVideoPreview from './components/chat-video-preview.vue'
 import ConversationList from './components/conversation-list.vue'
 import ConversationView from './components/conversation-view.vue'
 import QuickIssueSheet from './components/quick-issue-sheet.vue'
+import RedPacketClaimPopup from './components/red-packet-claim-popup.vue'
 import RedPacketSuccessPopup from './components/red-packet-success-popup.vue'
 import { useChatComposer } from './composables/use-chat-composer'
 import { useChatRuntime } from './composables/use-chat-runtime'
@@ -167,7 +175,9 @@ const {
   loadAutoReplies,
   sendTextMessage,
   retryMessage,
-  claimRedPacket,
+  pendingRedPacketMessageId,
+  pendingRedPacket,
+  confirmRedPacketClaim,
   viewClaimedRedPacket,
   closeRedPacketSuccess,
   sendAutoReplyMessage,
@@ -237,11 +247,6 @@ const handleSearchLocate = async (messageId: string, keyword: string) => {
 /** 用户上滑至消息列表顶部时，读取当前会话更早的一页本地缓存记录。 */
 const handleLoadOlderMessages = () => {
   void loadOlderMessages()
-}
-
-/** 领取当前点击的客服红包，并在接口成功后显示领取结果。 */
-const handleRedPacketClaim = (message: ChatMessage) => {
-  void claimRedPacket(message)
 }
 
 /** 点击会员右侧已领取红包时，仅回看领取结果，不重复调用领取接口。 */

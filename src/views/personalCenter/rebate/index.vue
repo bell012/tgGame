@@ -2,6 +2,7 @@
   <div>
     <section v-if="isMobile" class="rebate-mobile-page bg-bg-1">
       <H5Header
+        safe-top
         :title="t('rebatePage.title')"
         :show-sort="true"
         :right-icon="supportHeaderIcon"

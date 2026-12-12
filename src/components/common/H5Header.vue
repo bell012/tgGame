@@ -1,13 +1,15 @@
 <template>
   <!-- H5 公共头部 -->
-  <div class="h5-header-spacer h-[49px]">
+  <div class="h5-header-spacer" :class="[heightClass, { 'shrink-0': props.safeTop }]">
     <div
       class="h5-header-bar"
-      :class="
+      :class="[
+        heightClass,
+        { 'pt-[env(safe-area-inset-top,0rem)]': props.safeTop },
         props.fixedTop
-          ? 'fixed left-0 top-0 z-[99] flex h-[49px] w-full items-center bg-bg-2 px-[10px]'
-          : 'relative z-[1] flex h-[49px] w-full items-center bg-bg-2 px-[10px]'
-      "
+          ? 'fixed left-0 top-0 z-[99] flex w-full items-center bg-bg-2 px-[10px]'
+          : 'relative z-[1] flex w-full items-center bg-bg-2 px-[10px]'
+      ]"
     >
       <!-- 左侧返回按钮 -->
       <div class="size-[33px] flex items-center justify-center">
@@ -46,7 +48,7 @@
 <script setup lang="ts">
 import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 import SiftIcon from '@/static/svg/sift.svg?component'
-import type { Component } from 'vue'
+import { computed, type Component } from 'vue'
 import { useRouter } from 'vue-router'
 
 interface Props {
@@ -57,6 +59,7 @@ interface Props {
   rightIcon?: Component
   rightIconClass?: string
   fixedTop?: boolean
+  safeTop?: boolean
   disableDefaultBack?: boolean
 }
 
@@ -69,6 +72,13 @@ const props = withDefaults(defineProps<Props>(), {
   fixedTop: true,
   disableDefaultBack: false
 })
+
+// 固定栏与占位同步计入顶部安全区，套壳仍沿用全局的高度和内边距。
+const heightClass = computed(() =>
+  props.safeTop
+    ? 'h-[calc(var(--app-shell-header-height)+env(safe-area-inset-top,0rem))]'
+    : 'h-[49px]'
+)
 
 const emit = defineEmits<{
   back: []
