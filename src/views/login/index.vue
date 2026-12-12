@@ -204,7 +204,7 @@ const switchPanel = (next: Panel) => {
 const goHome = () => navigateTo('/')
 
 const goBack = () => {
-  void router.replace(redirect.value)
+  void navigateTo('/', { replace: true })
 }
 
 watch(

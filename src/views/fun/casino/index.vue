@@ -24,7 +24,8 @@
           class="order-2 min-w-0 w-full lg:order-1 lg:flex-1"
           :class="{
             relative: !isMobile,
-            'casino-sticky-tabs': isMobile
+            'casino-sticky-tabs before:absolute before:inset-y-0 before:-inset-x-3.5 before:-z-10 before:bg-bg-1 sm:before:-inset-x-4':
+              isMobile
           }"
           :style="isMobile ? { '--casino-sticky-top': `${stickyTop}px` } : undefined"
         >
@@ -224,6 +225,9 @@
         ref="tabContentRef"
         class="tabs-content filter-slide-stage min-h-48"
         :class="[isLobbyContent ? 'max-sm:-mx-3.5' : 'max-sm:-mr-3.5', { 'order-3': isMobile }]"
+        :style="
+          isMobile && tabContentMinHeight ? { minHeight: `${tabContentMinHeight}px` } : undefined
+        "
       >
         <Transition :name="slideName">
           <div
@@ -307,6 +311,7 @@ const stickySentinelRef = ref<HTMLElement | null>(null)
 const stickyTabRef = ref<HTMLElement | null>(null)
 const tabContentRef = ref<HTMLElement | null>(null)
 const stickyTop = ref(layoutStore.TOPNAV_HEIGHT)
+const tabContentMinHeight = ref(0)
 const showLoginModal = ref(false)
 const showHistoryPanel = ref(false)
 const searchText = ref('')
@@ -418,6 +423,12 @@ const updateStickyTop = () => {
   if (!isMobile.value) return
   const topNav = document.querySelector<HTMLElement>('.top-nav')
   stickyTop.value = Math.max(0, topNav?.getBoundingClientRect().bottom ?? layoutStore.TOPNAV_HEIGHT)
+  // 为短列表和空态留足标签下方的一屏，分类切换时不会因文档变短而失去吸顶。
+  const viewportHeight = findScrollableParent(pageRootRef.value)?.clientHeight ?? window.innerHeight
+  tabContentMinHeight.value = Math.max(
+    0,
+    Math.ceil(viewportHeight - stickyTop.value - (stickyTabRef.value?.offsetHeight ?? 0))
+  )
 }
 
 const startStickyTracking = () => {
@@ -468,7 +479,7 @@ const scrollPageToTop = () => {
 
 let cancelPendingTabScroll: (() => void) | undefined
 
-// 分类切换时只在新内容可继续吸顶的情况下保留吸顶位置。
+// 分类切换保持标签吸顶，新列表从标签下方开始展示。
 const updateTabScrollAfterSwitch = (tabKey: string) => {
   cancelPendingTabScroll?.()
   if (!isMobile.value || !pageRootRef.value || !stickySentinelRef.value || !stickyTabRef.value) {
@@ -545,18 +556,7 @@ const updateTabScrollAfterSwitch = (tabKey: string) => {
     }
     if (pane.querySelector('[data-casino-content-loading]')) return
 
-    // 新旧面板在转场期间会重叠，按新面板实际内容计算，避免旧列表撑高结果。
-    const paneTop = pane.getBoundingClientRect().top
-    const contentBottom = Math.max(
-      paneTop,
-      ...Array.from(pane.children, child => child.getBoundingClientRect().bottom)
-    )
-    const currentScrollTop = scrollParent?.scrollTop ?? window.scrollY
-    const bottomPadding = parseFloat(getComputedStyle(pageRootRef.value!).paddingBottom) || 0
-    const naturalBottom = contentBottom - viewportTop + currentScrollTop + bottomPadding
-    const viewportHeight =
-      scrollParent?.clientHeight ?? window.visualViewport?.height ?? window.innerHeight
-    scrollTo(naturalBottom - viewportHeight >= anchor - 1 ? anchor : 0)
+    scrollTo(anchor)
     cleanup()
   }
 

@@ -6,31 +6,33 @@
  *   - Api.user.queryAcctInfo(data)
  */
 
-import * as onlineCustomer from './modules/online-customer'
-import * as auth from './modules/auth'
+import * as activity from './modules/activity'
 import * as agent from './modules/agent'
+import * as agentMulti from './modules/agent-multi'
+import * as auth from './modules/auth'
+import * as chat from './modules/chat'
+import * as creditLoan from './modules/credit-loan'
 import * as game from './modules/game'
+import * as hashGame from './modules/hash_game'
 import * as home from './modules/home'
 import * as notifications from './modules/notifications'
+import * as onlineCustomer from './modules/online-customer'
 import * as picture from './modules/picture'
 import * as record from './modules/record'
-import * as withdraw from './modules/withdraw'
+import * as redEnvelope from './modules/red-envelope'
+import * as rewardCenter from './modules/reward-center'
+import * as sport from './modules/sport'
+import * as task from './modules/task'
+import * as taskCenter from './modules/task-center'
 import * as user from './modules/user'
 import * as vip from './modules/vip'
 import * as wallet from './modules/wallet'
-import * as activity from './modules/activity'
-import * as chat from './modules/chat'
-import * as rewardCenter from './modules/reward-center'
-import * as task from './modules/task'
-import * as taskCenter from './modules/task-center'
-import * as sport from './modules/sport'
-import * as redEnvelope from './modules/red-envelope'
-import * as creditLoan from './modules/credit-loan'
-import * as hashGame from './modules/hash_game'
+import * as withdraw from './modules/withdraw'
 
 const Api = {
   onlineCustomer,
   agent, // 一级代理
+  agentMulti, // 无限代理
   notifications, // 模块
   auth, // 登录、注册、短信验证码
   game, // 游戏数据

@@ -1265,7 +1265,14 @@
         "last7Days": "近 7 日",
         "last15Days": "近 15 日",
         "last30Days": "近 30 日"
-      }
+      },
+      "copyInviteCode": "复制邀请码",
+      "inviteCodeCopySuccess": "邀请码复制成功",
+      "filter": "筛选",
+      "dateSelection": "选择日期",
+      "today": "今日",
+      "yesterday": "昨日",
+      "lastSevenDays": "近7日"
     },
     "title": "代理",
     "pcTabs": {

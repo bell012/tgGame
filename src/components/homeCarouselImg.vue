@@ -132,7 +132,7 @@ const progressKey = ref(0)
 const swipeRef = ref<SwipeInstance>()
 const swipeRootRef = ref<HTMLElement | null>(null)
 let swipeResizeObserver: ResizeObserver | undefined
-const AUTO_PLAY_INTERVAL_MS = 10000
+const AUTO_PLAY_INTERVAL_MS = 3000
 const MOUSE_SWIPE_DISTANCE = 50
 const MOUSE_DRAG_DISTANCE = 8
 let mouseStartX = 0

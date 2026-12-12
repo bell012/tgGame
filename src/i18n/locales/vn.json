@@ -1267,7 +1267,14 @@
         "last7Days": "7 ngày gần đây",
         "last15Days": "15 ngày gần đây",
         "last30Days": "30 ngày gần đây"
-      }
+      },
+      "copyInviteCode": "Sao chép mã mời",
+      "inviteCodeCopySuccess": "Đã sao chép mã mời thành công",
+      "filter": "Lọc",
+      "dateSelection": "Chọn ngày",
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "lastSevenDays": "7 ngày gần đây"
     },
     "title": "Đại lý",
     "pcTabs": {

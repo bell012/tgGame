@@ -27,7 +27,32 @@
         class="shrink-0 object-contain"
         :class="floating ? 'size-[15px] sm:size-5' : 'size-5'"
       />
-      <span class="min-w-0 truncate" :title="selectedBalanceText">{{ selectedBalanceText }}</span>
+      <span class="min-w-0 truncate" :title="selectedBalanceText">
+        <template v-if="isMobile && !floating">
+          <span class="sr-only">{{ selectedBalanceText }}</span>
+          <span aria-hidden="true" :class="{ 'balance-refreshing': balanceAnimating }">
+            <template
+              v-for="(item, index) in balanceCharacters"
+              :key="`${balanceAnimationRound}-${index}`"
+            >
+              <span
+                v-if="item.isDigit && balanceAnimating"
+                class="balance-digit relative inline-block overflow-hidden align-[-0.2em] leading-[1.2]"
+                :style="{ '--digit-delay': `${item.delay}ms` }"
+              >
+                <span class="invisible">{{ item.character }}</span>
+                <span class="balance-reel absolute left-0 top-0 w-full">
+                  <span v-for="step in 21" :key="step" class="block h-[1.2em]">
+                    {{ (Number(item.character) + step - 1) % 10 }}
+                  </span>
+                </span>
+              </span>
+              <template v-else>{{ item.character }}</template>
+            </template>
+          </span>
+        </template>
+        <template v-else>{{ selectedBalanceText }}</template>
+      </span>
       <DropdownIcon
         v-if="floating"
         class="size-2.5 shrink-0 text-icon-2 sm:size-3"
@@ -107,7 +132,7 @@ import SmartImage from '@/components/common/SmartImage.vue'
 import type { CurrencyOptionItem } from '@/components/common/currency-selector/currency-select-options'
 
 const { t } = useI18n()
-defineProps<{
+const props = defineProps<{
   floating?: boolean
   changeCurrency: (value: string) => Promise<boolean>
   disabled: boolean
@@ -116,6 +141,15 @@ const userStore = useUserStore()
 const refreshFeedbackActive = ref(false)
 const isRefreshBusy = computed(() => userStore.isRefreshingBalance || refreshFeedbackActive.value)
 let refreshFeedbackTimer: ReturnType<typeof setTimeout> | undefined
+const balanceAnimating = ref(false)
+const balanceAnimationRound = ref(0)
+let balanceAnimationTimer: ReturnType<typeof setTimeout> | undefined
+
+const stopBalanceAnimation = () => {
+  clearTimeout(balanceAnimationTimer)
+  balanceAnimationTimer = undefined
+  balanceAnimating.value = false
+}
 
 const clearRefreshFeedback = () => {
   clearTimeout(refreshFeedbackTimer)
@@ -123,15 +157,36 @@ const clearRefreshFeedback = () => {
   refreshFeedbackActive.value = false
 }
 
+const finishBalanceAnimationRound = () => {
+  if (userStore.isRefreshingBalance && isMobile.value && !props.floating) {
+    balanceAnimationRound.value += 1
+    balanceAnimationTimer = setTimeout(finishBalanceAnimationRound, 1300)
+    return
+  }
+  stopBalanceAnimation()
+  clearRefreshFeedback()
+}
+
 const refreshBalance = () => {
   if (isRefreshBusy.value) return
-  // 至少展示一圈动画，不延迟余额请求或结果更新。
   refreshFeedbackActive.value = true
-  refreshFeedbackTimer = setTimeout(clearRefreshFeedback, 2000)
+  if (isMobile.value && !props.floating) {
+    stopBalanceAnimation()
+    balanceAnimationRound.value = 0
+    balanceAnimating.value = true
+    // 数字回弹完成后统一结束反馈；请求尚未完成则继续下一轮。
+    balanceAnimationTimer = setTimeout(finishBalanceAnimationRound, 1300)
+  } else {
+    refreshFeedbackTimer = setTimeout(clearRefreshFeedback, 2000)
+  }
   void userStore.refreshBalance()
 }
-onDeactivated(clearRefreshFeedback)
-onBeforeUnmount(clearRefreshFeedback)
+const clearBalanceFeedback = () => {
+  clearRefreshFeedback()
+  stopBalanceAnimation()
+}
+onDeactivated(clearBalanceFeedback)
+onBeforeUnmount(clearBalanceFeedback)
 
 const isMobile = useIsMobile()
 const visible = ref(false)
@@ -168,6 +223,9 @@ provide('currency-select-options', selectOptions)
 provide('currency-select-balance-options', currencyOptions)
 
 const selectedId = computed(() => currentCurrencyCode.value)
+watch([currentCurrencyCode, isMobile, () => props.floating], () => {
+  if (balanceAnimating.value) clearBalanceFeedback()
+})
 provide('currency-select-selected-id', selectedId)
 
 const selectedData = computed(() => {
@@ -176,6 +234,14 @@ const selectedData = computed(() => {
 
 const selectedBalanceText = computed(() => {
   return isMobile.value ? currentCompactBalanceText.value : currentBalanceAmountText.value
+})
+
+const balanceCharacters = computed(() => {
+  let digitIndex = 0
+  return Array.from(selectedBalanceText.value, character => {
+    const isDigit = /[0-9]/.test(character)
+    return { character, isDigit, delay: isDigit ? Math.min(digitIndex++, 5) * 40 : 0 }
+  })
 })
 
 const handleSelect = (item: CurrencyOptionItem) => {
@@ -193,3 +259,49 @@ watch(
   { immediate: true }
 )
 </script>
+
+<style scoped>
+.balance-refreshing .balance-reel {
+  animation: balance-digit-roll calc(1000ms - var(--digit-delay)) cubic-bezier(0.15, 0.65, 0.25, 1)
+    var(--digit-delay) both;
+}
+
+.balance-refreshing .balance-digit {
+  animation: balance-digit-settle 500ms ease-out 800ms both;
+}
+
+@keyframes balance-digit-roll {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-24em);
+  }
+}
+
+@keyframes balance-digit-settle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-0.5em);
+  }
+  50% {
+    transform: translateY(0.18em);
+  }
+  73% {
+    transform: translateY(-0.16em);
+  }
+  87% {
+    transform: translateY(0.04em);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balance-refreshing .balance-reel,
+  .balance-refreshing .balance-digit {
+    animation: none;
+  }
+}
+</style>

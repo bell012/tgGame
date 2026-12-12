@@ -33,7 +33,7 @@ export interface ClaimCommissionParam {
   rowId: number
 }
 
-const callAgentAction = <TResult = unknown>(
+export const callAgentAction = <TResult = unknown>(
   actionId: string,
   param?: Record<string, unknown>,
   options?: AgentRequestOptions
