@@ -11,7 +11,7 @@
     >
       <!-- 明细图标 -->
       <img v-if="item.icon" :class="iconClass" :src="item.icon" alt="" />
-      <span class="min-w-0 flex-1 truncate">{{ item.value }}</span>
+      <span :class="item.valueTextClass || 'min-w-0 flex-1 truncate'">{{ item.value }}</span>
       <!-- 复制按钮容器 -->
       <div v-if="item.copyValue" :class="copyClass" @click.stop="emit('copy', item.copyValue)">
         <CopyIcon class="text-icon-2" :class="copyIconClass" />
@@ -31,6 +31,7 @@ export interface DetailRowItem {
   icon?: string
   valueClass?: string
   valueStyle?: CSSProperties
+  valueTextClass?: string
 }
 
 withDefaults(

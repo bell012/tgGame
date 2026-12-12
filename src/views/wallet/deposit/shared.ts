@@ -87,11 +87,11 @@ export const parseDepositSubColumnName = (item: QueryPaySubColumnItem, localeCod
       parsedName?.eng ||
       parsedName?.en ||
       parsedName?.zh ||
-      item.platformName ||
+      Object.values(parsedName).find(value => typeof value === 'string' && value.trim()) ||
       item.subColumnName
     )
   } catch {
-    return item.platformName || item.subColumnName
+    return item.subColumnName
   }
 }
 
@@ -198,7 +198,7 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
   const channelOptions = computed(() =>
     paySubColumns.value.map(item => ({
       rowId: item.rowId,
-      label: parseDepositLocalizedName(item.subColumnName, String(locale.value || 'eng')),
+      label: parseDepositSubColumnName(item, String(locale.value || 'eng')),
       bonusRatio: resolveDepositMethodBonusRatio(item)
     }))
   )

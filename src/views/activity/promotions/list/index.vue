@@ -129,14 +129,14 @@
                   v-for="item in list"
                   :key="item.rowId"
                   type="button"
-                  class="relative w-full cursor-pointer overflow-hidden rounded-[12px] bg-bg-3 text-left"
+                  class="relative w-full cursor-pointer overflow-hidden rounded-[12px] text-left"
                   @click="openActivity(item)"
                 >
                   <span
                     v-if="hasPendingClaim(item)"
                     class="absolute right-3 top-3 z-[1] size-2.5 rounded-full bg-assistRed"
                   />
-                  <div class="aspect-[1032/240] w-full overflow-hidden bg-bg-3">
+                  <div class="aspect-[1032/240] w-full overflow-hidden">
                     <img
                       v-if="hasPromotionCover(item)"
                       :src="getPromotionCover(item)"

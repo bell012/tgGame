@@ -57,6 +57,7 @@
     >
       <div
         class="absolute -right-1.5 -top-1.5 w-5 h-5 bg-[var(--color-background-level-3)] flex items-center justify-center rounded-3xl"
+        style="border: 1px solid var(--color-opacity-10); box-sizing: border-box"
         @click="isOpen = false"
       >
         <CloseIcon class="h-2.5 w-2.5 text-text-2" />

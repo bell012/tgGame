@@ -56,7 +56,7 @@
             :class="
               selectedSubColumn?.rowId === channel.rowId
                 ? 'bg-theme-primary text-text-4 font-bold'
-                : 'bg-opacity-6 text-text-3 font-medium'
+                : 'bg-opacity-6 text-text-2 font-medium'
             "
           >
             <DepositBonusBadge

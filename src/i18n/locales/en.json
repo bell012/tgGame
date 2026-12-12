@@ -967,6 +967,13 @@
       "teamUsers": "Team Users",
       "directUsers": "Direct Users",
       "rechargeUsers": "Depositors",
+      "teamDate": {
+        "today": "Today",
+        "yesterday": "Yesterday",
+        "last7Days": "Last 7 Days",
+        "last15Days": "Last 15 Days",
+        "last30Days": "Last 30 Days"
+      },
       "copyInviteCode": "Copy invite code",
       "inviteCodeCopySuccess": "Invite code copied successfully",
       "filter": "Filter",

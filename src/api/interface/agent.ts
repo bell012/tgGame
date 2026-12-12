@@ -48,6 +48,17 @@ export interface MultiAgentTeam {
   memberList?: MultiAgentMember[]
 }
 
+/** 代理中心首页团队统计（agent52）。 */
+export interface AgentMainTeam {
+  rechargeAmount?: AgentNumericValue
+  rechargePeopleNum?: AgentNumericValue
+  betAmount?: AgentNumericValue
+  betPeopleNum?: AgentNumericValue
+  newTeamNum?: AgentNumericValue
+  teamTotal?: AgentNumericValue
+  subTeamNum?: AgentNumericValue
+}
+
 /**
  * 任务配置 - 邀请注册奖励项
  */
