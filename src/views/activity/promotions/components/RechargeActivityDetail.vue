@@ -1,25 +1,60 @@
 <template>
   <div class="flex flex-col" :class="isDesktop ? 'gap-4' : 'gap-5'">
-    <section class="bg-bg-2" :class="isDesktop ? 'rounded-[20px] px-5 py-4' : 'rounded-[10px] p-3'">
-      <div :class="isDesktop ? 'flex items-center gap-4' : 'flex flex-col gap-3'">
+    <section
+      class="bg-bg-2"
+      :class="
+        isDesktopSingleDeposit
+          ? 'rounded-[16px] p-6'
+          : isDesktop
+            ? 'rounded-[20px] px-5 py-4'
+            : 'rounded-[10px] p-3'
+      "
+    >
+      <div
+        :class="
+          isDesktopSingleDeposit
+            ? 'flex flex-wrap items-center justify-end gap-x-9 gap-y-3'
+            : isDesktop
+              ? 'flex flex-wrap items-center justify-end gap-4'
+              : 'flex flex-col gap-3'
+        "
+      >
         <div
           class="min-w-0"
           :class="
             isDesktop
-              ? 'flex flex-1 items-center gap-2'
+              ? 'flex-auto'
               : isSingleDeposit
                 ? 'flex items-center justify-between gap-2'
                 : ''
           "
         >
-          <div v-if="isDesktop" class="flex min-w-0 flex-1 items-center gap-2">
-            <span class="text-sm text-text-1">{{
-              $t('activityPromotions.detail.pendingReward')
-            }}</span>
-            <span class="text-[28px] font-[700] leading-none text-theme-primary">
+          <div
+            v-if="isDesktop"
+            class="flex flex-wrap items-center"
+            :class="isDesktopSingleDeposit ? 'gap-x-4 gap-y-1' : 'gap-2'"
+          >
+            <span
+              v-if="isDesktopSingleDeposit"
+              class="flex items-center gap-2 text-base text-text-1"
+            >
+              <PendingRewardIcon aria-hidden="true" class="h-5 w-5 shrink-0" />
+              {{ $t('activityPromotions.detail.pendingReward') }}
+            </span>
+            <span v-else class="text-sm text-text-1">
+              {{ $t('activityPromotions.detail.pendingReward') }}
+            </span>
+            <span
+              class="font-[700] leading-none text-theme-primary"
+              :class="isDesktopSingleDeposit ? 'min-w-0 break-all text-[40px]' : 'text-[28px]'"
+            >
               {{ pendingAmountText }}
             </span>
-            <span v-if="summary.currency" class="text-sm text-text-1">
+            <span
+              v-if="summary.currency"
+              class="text-text-1"
+              :class="isDesktopSingleDeposit ? 'text-base' : 'text-sm'"
+            >
               ({{ summary.currency }})
             </span>
           </div>
@@ -56,8 +91,8 @@
           </p>
         </div>
         <p
-          v-if="isSingleDeposit && isDesktop"
-          class="shrink-0 whitespace-nowrap text-sm text-text-1"
+          v-if="isDesktopSingleDeposit"
+          class="shrink-0 whitespace-nowrap border-l border-icon-3 pl-4 text-xs leading-8 text-text-1"
         >
           {{ $t('activityPromotions.detail.currentRoundLabel')
           }}<span class="font-[700] text-theme-primary">{{ summary.currentRound }}</span
@@ -87,10 +122,11 @@
           class="shrink-0 rounded-lg px-8 font-[700] text-text-4 disabled:cursor-not-allowed"
           :class="[
             isDesktop
-              ? 'h-12 min-w-[168px] text-base'
+              ? 'h-12 w-[240px] max-w-full'
               : isSingleDeposit || isCumulativeDeposit
-                ? 'h-11 w-full text-sm'
-                : 'h-10 w-full text-sm',
+                ? 'h-11 w-full'
+                : 'h-10 w-full',
+            isDesktop && !isSingleDeposit ? 'text-base' : 'text-sm',
             canClaim ? 'bg-theme-primary' : 'bg-theme-2'
           ]"
           :disabled="!canClaim || claiming"
@@ -244,6 +280,7 @@ import Api from '@/api'
 import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
 import achievedStatusIcon from '@/static/svg/promotions/check1.png'
 import PendingStatusIcon from '@/static/svg/promotions/check.svg?component'
+import PendingRewardIcon from '@/static/svg/promotions/yongjin.svg?component'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { formatBalance, getCurrentCurrency } from '@/utils/locale'
 import type { PromotionRewardSummary, RechargePromotionDetailKind } from '../detail-presentation'
@@ -271,6 +308,7 @@ const claiming = ref(false)
 const isRateReward = computed(() => props.summary.moneyType === 2)
 const isRandomReward = computed(() => props.summary.moneyType === 1)
 const isSingleDeposit = computed(() => props.kind === 'singleDeposit')
+const isDesktopSingleDeposit = computed(() => props.isDesktop && isSingleDeposit.value)
 const isCumulativeDeposit = computed(() => props.kind === 'cumulativeDeposit')
 const headCellClass = computed(() =>
   props.isDesktop ? 'h-11 px-2 font-[700]' : 'h-[35px] px-1 font-[400]'
