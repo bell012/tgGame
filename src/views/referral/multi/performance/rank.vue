@@ -1,6 +1,10 @@
 <template>
   <div class="min-h-svh bg-bg-1 font-inter text-text-1">
-    <H5Header :title="t('referral.multi.performance')" />
+    <H5Header
+      :title="t('referral.multi.performance')"
+      disable-default-back
+      @back="returnToPerformance"
+    />
 
     <main class="mx-auto max-w-[600px] px-[14px] pt-[14px] pb-8">
       <form class="flex gap-[9px]" @submit.prevent="applySearch">
@@ -64,18 +68,22 @@ import { useIsMobile } from '@/composables/useMediaQuery'
 import emptyImage from '@/static/img/referral/multi/performance/empty.png'
 import searchIcon from '@/static/svg/referral/multi/performance/search.svg?url'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
-import { formatBalance } from '@/utils/locale'
+import { formatBalance, withLocalePrefix } from '@/utils/locale'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const isMobile = useIsMobile()
 const loading = ref(true)
 const ranks = ref<MultiAgentPerformanceRankItem[]>([])
 const memberIdInput = ref('')
 const searchedMemberId = ref('')
+function returnToPerformance() {
+  void router.replace(withLocalePrefix('/referral/multi/performance', locale.value))
+}
 const dateType = computed<MultiAgentDateType>(() => {
   const value = Number(route.query.dateType)
   return [0, 1, 2, 3, 4, 5].includes(value) ? (value as MultiAgentDateType) : 1

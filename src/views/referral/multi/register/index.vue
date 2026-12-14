@@ -98,7 +98,7 @@
             :key="`${item.name}-${index}`"
             type="button"
             class="w-[60px] shrink-0"
-            @click="copyLink"
+            @click="shareWithChannel"
           >
             <img :src="item.icon" alt="" class="mx-auto size-10 object-contain" />
             <span class="mt-[6px] block">{{ item.name }}</span>
@@ -265,24 +265,26 @@ import Api from '@/api'
 import type { LoginSetResult } from '@/api/interface/login_register'
 import H5Header from '@/components/common/H5Header.vue'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
-import AccountCreatedPopup from './AccountCreatedPopup.vue'
+import closeIcon from '@/static/img/referral/multi/register/close.svg?url'
+import copyIcon from '@/static/img/referral/multi/register/copy.svg?url'
+import successIcon from '@/static/img/referral/multi/register/success.svg?url'
+import eyeOffIcon from '@/static/svg/login/eye-off.svg?url'
+import eyeIcon from '@/static/svg/login/eye.svg?url'
 import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
 import { copyTextWithFallback } from '@/utils/clipboard'
-import { getCurrentCurrency } from '@/utils/locale'
+import { resolveGameImageUrl } from '@/utils/image'
+import { getCurrentCurrency, withLocalePrefix } from '@/utils/locale'
 import { StringExtension } from '@/utils/string-extension'
 import { globalShowToast } from '@/utils/toast'
 import QRCode from 'qrcode'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { resolveGameImageUrl } from '@/utils/image'
-import copyIcon from '@/static/img/referral/multi/register/copy.svg?url'
-import successIcon from '@/static/img/referral/multi/register/success.svg?url'
-import closeIcon from '@/static/img/referral/multi/register/close.svg?url'
-import eyeOffIcon from '@/static/svg/login/eye-off.svg?url'
-import eyeIcon from '@/static/svg/login/eye.svg?url'
+import { useRouter } from 'vue-router'
+import AccountCreatedPopup from './AccountCreatedPopup.vue'
 
 const { t, locale } = useI18n()
+const router = useRouter()
 const userStore = useUserStore()
 const siteConfigStore = useSiteConfigStore()
 const tab = ref<'share' | 'direct'>('share')
@@ -356,7 +358,10 @@ async function loadLoginSetting(): Promise<boolean> {
 
   loginSettingRequest = (async () => {
     try {
-      const response = await Api.auth.getLoginAndRegisterSetting({})
+      const response = await Api.auth.getLoginAndRegisterSetting(
+        {},
+        { preserveAuthTokenOnBootstrap: true }
+      )
       if (response.code !== 'C2' || !response.result) throw new Error(response.message)
       loginSetting.value = response.result
       loginSettingLoaded.value = true
@@ -420,6 +425,13 @@ async function copyLink() {
     globalShowToast({ message: t('referral.copyFailed'), type: 'fail' })
     return
   }
+  globalShowToast({ message: t('referral.copySuccess'), type: 'success' })
+}
+async function shareWithChannel() {
+  if (!promotionLink.value || !(await copyTextWithFallback(promotionLink.value))) {
+    globalShowToast({ message: t('referral.copyFailed'), type: 'fail' })
+    return
+  }
   showSharePopup.value = true
 }
 async function copyCode() {
@@ -434,7 +446,7 @@ function saveQrCode() {
 }
 function closeAccountCreatedPopup() {
   showAccountCreatedPopup.value = false
-  tab.value = 'share'
+  void router.replace(withLocalePrefix('/referral', locale.value))
 }
 async function createAccount() {
   if (submitting.value || waitingForSetting.value) return
@@ -491,7 +503,7 @@ function showError(key: string) {
 .agent-input {
   @apply h-[47px] w-full rounded-[10px] border border-opacity-10 bg-opacity-6 px-[14px] text-xs text-text-1 outline-none placeholder:text-text-3 focus:border-theme-primary;
 }
-.agent-account {
-  border-color: var(--color-theme-level-1);
+.agent-account:not(:focus) {
+  border-color: transparent;
 }
 </style>
