@@ -4,6 +4,8 @@
       :title="t('referral.multi.performance')"
       :show-sort="true"
       :right-icon="FilterIcon"
+      disable-default-back
+      @back="returnToReferral"
       @sort="showFilter = true"
     />
 
@@ -87,7 +89,7 @@ import chessIcon from '@/static/svg/referral/multi/performance/chess.svg?url'
 import hashIcon from '@/static/svg/referral/multi/performance/hash.svg?url'
 import FilterIcon from '@/static/svg/referral/multi/performance/filter.svg?component'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
-import { formatBalance } from '@/utils/locale'
+import { formatBalance, stripLocalePrefix, withLocalePrefix } from '@/utils/locale'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -96,7 +98,7 @@ type PerformanceTab = 'total' | 'direct' | 'agent'
 type PerformanceField = 'totalPerf' | 'oneselfBet' | 'teamBet'
 type CommissionField = 'amount' | 'oneselfRebate' | 'teamRebate'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const isMobile = useIsMobile()
 const showFilter = ref(false)
@@ -157,6 +159,15 @@ function formatMoney(value: unknown) {
   return formatBalance(Number.isFinite(amount) ? amount : 0)
 }
 
+function returnToReferral() {
+  const back = router.options.history.state.back
+  if (typeof back === 'string' && stripLocalePrefix(router.resolve(back).path) === '/referral') {
+    router.back()
+    return
+  }
+  void router.replace(withLocalePrefix('/referral', locale.value))
+}
+
 let requestId = 0
 watch(
   [selectedDateType, isMobile],
@@ -185,7 +196,7 @@ function applyFilter(values: Record<string, string | string[]>) {
 function openRank(code: string) {
   if (activeTab.value === 'total') return
   void router.push({
-    path: '/referral/multi/performance/rank',
+    path: withLocalePrefix('/referral/multi/performance/rank', locale.value),
     query: {
       sysGameTypeCode: code,
       perfType: activeTab.value === 'direct' ? '1' : '2',

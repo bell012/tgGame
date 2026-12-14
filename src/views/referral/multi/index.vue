@@ -13,8 +13,8 @@
     @copy-link="handleCopyLink"
     @copy-code="handleCopyCode"
     @open-date-filter="showDateFilterPopup = true"
-    @register="router.push('/referral/multi/register')"
-    @performance="router.push('/referral/multi/performance')"
+    @register="router.push(withLocalePrefix('/referral/multi/register', locale))"
+    @performance="router.push(withLocalePrefix('/referral/multi/performance', locale))"
   />
 
   <ClaimSuccessPopup
@@ -45,7 +45,7 @@ import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { copyTextWithFallback } from '@/utils/clipboard'
-import { formatBalance } from '@/utils/locale'
+import { formatBalance, withLocalePrefix } from '@/utils/locale'
 import { globalShowToast } from '@/utils/toast'
 import QRCode from 'qrcode'
 import { useRouter } from 'vue-router'
@@ -53,7 +53,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import H5Layout from './h5-layout.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const isMobile = useIsMobile()
 const userStore = useUserStore()

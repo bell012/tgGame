@@ -1,6 +1,10 @@
 <template>
   <div class="min-h-svh bg-bg-1 pb-7 font-inter text-text-1">
-    <H5Header :title="t('referral.multi.register.title')" />
+    <H5Header
+      :title="t('referral.multi.register.title')"
+      disable-default-back
+      @back="returnToReferral"
+    />
     <main class="space-y-[14px] px-[14px] pt-[14px]">
       <div
         class="grid h-10 grid-cols-2 rounded-[8px] bg-bg-2 p-px text-center text-[13px] font-bold"
@@ -274,7 +278,7 @@ import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
 import { copyTextWithFallback } from '@/utils/clipboard'
 import { resolveGameImageUrl } from '@/utils/image'
-import { getCurrentCurrency, withLocalePrefix } from '@/utils/locale'
+import { getCurrentCurrency, stripLocalePrefix, withLocalePrefix } from '@/utils/locale'
 import { StringExtension } from '@/utils/string-extension'
 import { globalShowToast } from '@/utils/toast'
 import QRCode from 'qrcode'
@@ -446,6 +450,14 @@ function saveQrCode() {
 }
 function closeAccountCreatedPopup() {
   showAccountCreatedPopup.value = false
+  void router.replace(withLocalePrefix('/referral', locale.value))
+}
+function returnToReferral() {
+  const back = router.options.history.state.back
+  if (typeof back === 'string' && stripLocalePrefix(router.resolve(back).path) === '/referral') {
+    router.back()
+    return
+  }
   void router.replace(withLocalePrefix('/referral', locale.value))
 }
 async function createAccount() {

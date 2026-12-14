@@ -49,12 +49,16 @@
         </div>
       </div>
 
-      <div v-if="!loading && filteredRanks.length === 0" class="pt-[104px] text-center">
-        <img :src="emptyImage" alt="" class="mx-auto h-[200px] w-[220px] object-contain" />
-        <p class="mt-[12px] text-[12px] font-medium text-text-1">
-          {{ t('referral.common.noData') }}
-        </p>
-      </div>
+      <ThemedEmptyState
+        v-if="!loading && filteredRanks.length === 0"
+        :dark-image="emptyImage"
+        :light-image="emptyLightImage"
+        image-alt=""
+        :message="t('referral.common.noData')"
+        container-class="pt-[104px] text-center"
+        image-class="h-[200px] w-[220px] object-contain"
+        text-class="mt-[12px] text-[12px] font-medium text-text-1"
+      />
     </main>
   </div>
 </template>
@@ -64,11 +68,13 @@ import Api from '@/api'
 import type { MultiAgentPerformanceRankItem } from '@/api/interface/agent-multi'
 import type { MultiAgentDateType } from '@/api/modules/agent-multi'
 import H5Header from '@/components/common/H5Header.vue'
+import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import emptyLightImage from '@/static/img/explore/default_white.png'
 import emptyImage from '@/static/img/referral/multi/performance/empty.png'
 import searchIcon from '@/static/svg/referral/multi/performance/search.svg?url'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
-import { formatBalance, withLocalePrefix } from '@/utils/locale'
+import { formatBalance, stripLocalePrefix, withLocalePrefix } from '@/utils/locale'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -82,6 +88,14 @@ const ranks = ref<MultiAgentPerformanceRankItem[]>([])
 const memberIdInput = ref('')
 const searchedMemberId = ref('')
 function returnToPerformance() {
+  const back = router.options.history.state.back
+  if (
+    typeof back === 'string' &&
+    stripLocalePrefix(router.resolve(back).path) === '/referral/multi/performance'
+  ) {
+    router.back()
+    return
+  }
   void router.replace(withLocalePrefix('/referral/multi/performance', locale.value))
 }
 const dateType = computed<MultiAgentDateType>(() => {
