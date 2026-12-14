@@ -78,10 +78,6 @@
                 class="relative w-full overflow-hidden rounded-[10px] bg-bg-2 text-left"
                 @click="openActivity(item)"
               >
-                <span
-                  v-if="hasPendingClaim(item)"
-                  class="absolute right-2 top-2 z-[1] size-2 rounded-full bg-assistRed"
-                />
                 <div class="aspect-[1039/450] w-full overflow-hidden bg-bg-3">
                   <img
                     v-if="getPromotionCover(item)"
@@ -132,10 +128,6 @@
                   class="relative w-full cursor-pointer overflow-hidden rounded-[12px] text-left"
                   @click="openActivity(item)"
                 >
-                  <span
-                    v-if="hasPendingClaim(item)"
-                    class="absolute right-3 top-3 z-[1] size-2.5 rounded-full bg-assistRed"
-                  />
                   <div class="aspect-[1032/240] w-full overflow-hidden">
                     <img
                       v-if="hasPromotionCover(item)"
@@ -175,7 +167,6 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import type { RouteLocationNormalized } from 'vue-router'
@@ -229,20 +220,6 @@ const isReady = ref(false)
 const promotionsStore = usePromotionsStore()
 const rewardCenterStore = useRewardCenterStore()
 const userStore = useUserStore()
-const { pendingRecords } = storeToRefs(rewardCenterStore)
-
-const pendingActivityIds = computed(() => {
-  const ids = new Set<string>()
-  pendingRecords.value.forEach(record => {
-    if (record.activityId != null && record.activityId !== '') {
-      ids.add(String(record.activityId))
-    }
-  })
-  return ids
-})
-
-const hasPendingClaim = (item: ActivityListItem) =>
-  item.rowId != null && pendingActivityIds.value.has(String(item.rowId))
 
 const canQueryPromotionList = () => {
   const { userInfo } = userStore.syncStoredUserData()

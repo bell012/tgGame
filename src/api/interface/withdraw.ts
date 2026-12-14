@@ -27,6 +27,7 @@ export interface QueryWithdrawManagerForm {
  * 提现方式配置项
  */
 export interface WithdrawManagerItem {
+  rowId?: number | string
   columnCode?: string | number
   paymentCode?: string | number
   paymentName?: string

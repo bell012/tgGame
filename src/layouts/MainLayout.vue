@@ -422,6 +422,9 @@ const getMainRouteViewKey = (currentRoute: RouteLocationNormalizedLoaded) => {
   const localeKey = String(currentRoute.params.locale || DEFAULT_LOCALE)
   const tabKey = String(currentRoute.params.tabKey || '')
 
+  // “我的”随 i18n 响应式更新，切换语言时复用当前页面，避免重建固定栏和余额。
+  if (isMobile.value && baseRouteName === 'personal-center') return 'bottom-tab-personal-center'
+
   // 球种路由由体育首页监听切换，不因 URL 变化重建页面及轮询。
   if (baseRouteName === 'sports') {
     return `sports-${localeKey}`

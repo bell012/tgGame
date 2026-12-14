@@ -1,9 +1,9 @@
 <template>
   <div>
     <transition name="popup-fade">
-      <div v-show="visible" class="fixed inset-0 z-[999] bg-mask-60-1" @click.self="close" />
+      <div v-show="visible" class="sheet-safe-mask z-[999] bg-mask-60-1" @click.self="close" />
     </transition>
-    <transition name="up-down">
+    <transition name="up-down" @after-leave="emit('closed')" @leave-cancelled="emit('closed')">
       <div v-show="visible" class="fixed left-0 bottom-0 z-[999] w-full">
         <div class="rounded-t-xl bg-bg-1 px-3 pb-10 pt-2.5">
           <div class="mb-3.5 flex items-center justify-between">
@@ -39,7 +39,6 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Locale } from '@/utils/locale'
 import CloseIcon from '@/static/svg/close.svg?component'
@@ -54,37 +53,18 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:visible': [value: boolean]
+  closed: []
   select: [value: Locale]
 }>()
 
 const { t } = useI18n()
-const CLOSE_ANIMATION_MS = 300
-let selectTimer: ReturnType<typeof window.setTimeout> | any = null
 
 const close = () => emit('update:visible', false)
 
 const handleSelect = (value: Locale) => {
+  if (value !== props.selectedLanguage) emit('select', value)
   close()
-
-  if (value === props.selectedLanguage) {
-    return
-  }
-
-  if (selectTimer) {
-    window.clearTimeout(selectTimer)
-  }
-
-  selectTimer = window.setTimeout(() => {
-    emit('select', value)
-    selectTimer = null
-  }, CLOSE_ANIMATION_MS)
 }
-
-onBeforeUnmount(() => {
-  if (selectTimer) {
-    window.clearTimeout(selectTimer)
-  }
-})
 </script>
 
 <style scoped lang="scss">

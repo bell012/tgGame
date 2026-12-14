@@ -97,18 +97,15 @@
             class="mt-[14px] flex items-center justify-between border-t border-opacity-6 pt-[14px]"
           >
             <span class="text-sm text-text-2">{{ t('referral.multi.inviteCode') }}</span>
-            <div
+            <button
+              type="button"
               class="flex h-[34px] w-[68%] items-center justify-between rounded-[8px] bg-bg-3 px-[10px]"
+              :aria-label="t('referral.multi.copyInviteCode')"
+              @click="emit('copy-code')"
             >
               <strong class="text-[16px]">{{ props.inviteCode || '-' }}</strong>
-              <button
-                type="button"
-                :aria-label="t('referral.multi.copyInviteCode')"
-                @click="emit('copy-code')"
-              >
-                <img :src="copyIcon" alt="" class="size-4" />
-              </button>
-            </div>
+              <img :src="copyIcon" alt="" class="size-4" />
+            </button>
           </div>
         </div>
       </section>

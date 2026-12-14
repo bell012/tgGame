@@ -4,7 +4,9 @@
     :class="
       props.panelMode
         ? 'notification-list-page h-full bg-bg-1'
-        : 'notification-list-page fixed inset-0 z-[60] overflow-y-auto bg-bg-1'
+        : isMobile
+          ? 'notification-list-page min-h-svh bg-bg-1'
+          : 'notification-list-page fixed inset-0 z-[60] overflow-y-auto bg-bg-1'
     "
   >
     <!-- 通知列表容器 -->
@@ -12,12 +14,15 @@
       :class="
         props.panelMode
           ? 'notifications-shell flex h-full min-h-0 flex-col bg-bg-1'
-          : 'notifications-shell min-h-screen bg-bg-1 sm:mx-auto sm:max-w-[420px]'
+          : isMobile
+            ? 'notifications-shell min-h-svh bg-bg-1'
+            : 'notifications-shell min-h-screen bg-bg-1 sm:mx-auto sm:max-w-[420px]'
       "
       style="font-family: Inter, avertastd, sans-serif"
     >
       <!-- 页面头部 -->
       <H5Header
+        :safe-top="isMobile && !props.panelMode"
         :title="notificationPageTitle"
         :show-sort="props.panelMode && !shouldShowMobileTransactionOrderDetail"
         :show-back="!props.panelMode"
@@ -34,6 +39,7 @@
       <main :class="notificationMainClass">
         <template v-if="shouldShowMobileTransactionOrderDetail && selectedTransactionOrder">
           <OrderDetailScrollPanel
+            document-scroll
             :order="selectedTransactionOrder"
             :tab="selectedTransactionTab"
             @copy-order-no="handleCopyOrderNo"
@@ -592,7 +598,9 @@ import { globalShowToast } from '@/utils/toast'
 import OrderDetailScrollPanel from '@/views/wallet/myOrders/OrderDetailScrollPanel.vue'
 import { copyTextWithFallback, type OrderTab } from '@/views/wallet/myOrders/shared'
 import { closeToast, showLoadingToast } from 'vant'
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useI18n } from 'vue-i18n'
 
 // 通知分类类型。
@@ -1004,6 +1012,35 @@ const shouldShowMobileTransactionOrderDetail = computed(
   () => isMobile.value && !props.panelMode && !!selectedTransactionOrder.value
 )
 
+usePageScrollLock(
+  () =>
+    isMobile.value &&
+    !props.panelMode &&
+    (showDeleteConfirm.value || transactionCryptoOrderPopShow.value)
+)
+
+// 交易详情与通知列表共用路由，跨页面返回仍交给 MainLayout。
+const route = useRoute()
+let listScrollTop = 0
+watch(shouldShowMobileTransactionOrderDetail, async (showDetail, _, onCleanup) => {
+  if (
+    !isMobile.value ||
+    props.panelMode ||
+    String(route.name).replace(/^Locale/, '') !== 'menuNotifications'
+  )
+    return
+  let cancelled = false
+  onCleanup(() => {
+    cancelled = true
+  })
+  const path = route.fullPath
+  if (showDetail) listScrollTop = window.scrollY
+  await nextTick()
+  if (!cancelled && isMobile.value && route.fullPath === path) {
+    window.scrollTo({ top: showDetail ? 0 : listScrollTop, behavior: 'instant' })
+  }
+})
+
 const shouldShowDesktopTransactionOrderDetail = computed(
   () => !isMobile.value && !!selectedTransactionOrder.value
 )
@@ -1020,7 +1057,7 @@ const notificationPageTitle = computed(() => {
 
 const notificationMainClass = computed(() => {
   if (shouldShowMobileTransactionOrderDetail.value) {
-    return 'page-body min-h-0 flex-1 overflow-y-auto overscroll-contain px-0 pb-0 pt-0'
+    return 'page-body pb-[env(safe-area-inset-bottom)]'
   }
 
   return props.panelMode

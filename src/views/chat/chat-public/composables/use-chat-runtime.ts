@@ -322,6 +322,7 @@ export function useChatRuntime() {
   const uploadingImage = ref(false)
   const redPacketClaimingMessageIds = ref<string[]>([])
   const claimedRedPacketIds = ref<string[]>([])
+  const pendingRedPacketMessageId = ref<string>()
   const redPacketSuccessAmount = ref<string | number | null>(null)
   const redPacketSuccessCurrency = ref('')
   const hasMoreCachedMessages = ref(false)
@@ -330,7 +331,8 @@ export function useChatRuntime() {
   let autoReplyRequestId = 0
   let serverHistoryHasMore = false
   let serverHistoryNextPage = 1
-  let serverHistoryRequestId = 0
+  // 即使重新进入同一客服，也不能把上一轮会话的异步结果写入新会话。
+  let conversationVersion = 0
   let loadingServerHistory = false
 
   /** 直接读取本地 config 中由 /sy/dlicgh 缓存的 customer_service_dealer。 */
@@ -612,10 +614,12 @@ export function useChatRuntime() {
   /** 将服务端 Socket 业务消息转换为聊天页面数据模型。 */
   const mapSocketMessage = (payload: ChatSocketMessage): ChatMessage => {
     const timestamp = Number(payload.timestamp) || Date.now()
-    const isOutgoing = payload.mine?.type === 'member'
+    // 快捷问题和答复都由会员端代发，回推和历史中的 mine 可能都是会员。
+    const isAutoAnswer = payload.contentType === 'autoReplyResp'
+    const isOutgoing = !isAutoAnswer && payload.mine?.type === 'member'
+    const author = isAutoAnswer && payload.mine?.type === 'member' ? payload.to : payload.mine
     const isVideo = payload.contentType === 'video'
-    const isAutoReply =
-      payload.contentType === 'autoReplyReq' || payload.contentType === 'autoReplyResp'
+    const isAutoReply = payload.contentType === 'autoReplyReq' || isAutoAnswer
     const redPacket = payload.contentType === 'redPack' ? parseChatRedPacket(payload.content) : null
     const isRedPacket = Boolean(redPacket)
     const isReply = payload.contentType === 'reply' || Boolean(payload.replyInfo)
@@ -663,9 +667,9 @@ export function useChatRuntime() {
       contentType: payload.contentType,
       socketContent: String(payload.content ?? ''),
       redPacket: redPacket || undefined,
-      authorId: String(payload.mine?.userId ?? ''),
-      authorName: decodeChatDisplayName(payload.mine?.nickName),
-      authorAvatar: resolveChatMediaUrl(payload.mine?.avatar),
+      authorId: String(author?.userId ?? ''),
+      authorName: decodeChatDisplayName(author?.nickName),
+      authorAvatar: resolveChatMediaUrl(author?.avatar),
       reply: replyInfo
         ? {
             id: String(replyInfo.replyToMsgId ?? ''),
@@ -801,7 +805,7 @@ export function useChatRuntime() {
   const loadServerHistoryPage = async (conversation: ConversationItem, page: number) => {
     if (isCurrentChatUserGuest.value || loadingServerHistory) return false
 
-    const requestId = serverHistoryRequestId
+    const version = conversationVersion
     const conversationCacheKey = getConversationCacheKey(
       currentChatUserId.value,
       dealerCode.value,
@@ -819,7 +823,7 @@ export function useChatRuntime() {
       )
       if (response.code !== 'C2') return false
       if (
-        requestId !== serverHistoryRequestId ||
+        version !== conversationVersion ||
         !activeConversation.value ||
         getConversationCacheKey(
           currentChatUserId.value,
@@ -849,7 +853,7 @@ export function useChatRuntime() {
     } catch {
       return false
     } finally {
-      if (requestId === serverHistoryRequestId) {
+      if (version === conversationVersion) {
         loadingServerHistory = false
       }
     }
@@ -1089,11 +1093,14 @@ export function useChatRuntime() {
   /** 建立选中客服的连接前读取对应 IndexedDB 消息缓存。 */
   const selectConversation = async (conversation: ConversationItem) => {
     disconnect()
-    serverHistoryRequestId += 1
+    conversationVersion += 1
     serverHistoryHasMore = false
     serverHistoryNextPage = 1
     loadingServerHistory = false
     activeConversation.value = conversation
+    pendingRedPacketMessageId.value = undefined
+    redPacketClaimingMessageIds.value = []
+    closeRedPacketSuccess()
     messages.value = []
     hasMoreCachedMessages.value = false
     const conversationCacheKey = getConversationCacheKey(
@@ -1115,23 +1122,7 @@ export function useChatRuntime() {
       return
     }
 
-    const member = buildMemberParticipant()
-    // 兼容旧版缓存：补齐原消息作者，保证引用回复可携带正确的用户身份。
-    messages.value = cachedPage.messages.map(message => ({
-      ...message,
-      authorId:
-        message.authorId || (message.direction === 'outgoing' ? member.userId : conversation.id),
-      authorName:
-        decodeChatDisplayName(message.authorName) ||
-        (message.direction === 'outgoing'
-          ? decodeChatDisplayName(member.nickName)
-          : decodeChatDisplayName(conversation.nickName)),
-      authorAvatar:
-        message.authorAvatar ||
-        (message.direction === 'outgoing'
-          ? member.avatar
-          : resolveChatMediaUrl(conversation.avatar))
-    }))
+    messages.value = hydrateCachedMessages(cachedPage.messages, conversation)
     messages.value.forEach(message => void hydrateReplyMediaFromCache(message))
     hasMoreCachedMessages.value = cachedPage.hasMore
     syncClaimedRedPacketIds()
@@ -1208,7 +1199,7 @@ export function useChatRuntime() {
       }
 
       const currentMessageIds = new Set(messages.value.map(message => message.id))
-      const olderMessages = cachedPage.messages.filter(
+      const olderMessages = hydrateCachedMessages(cachedPage.messages, conversation).filter(
         message => !currentMessageIds.has(message.id)
       )
       messages.value = [...olderMessages, ...messages.value]
@@ -1223,21 +1214,38 @@ export function useChatRuntime() {
   const hydrateCachedMessages = (cachedMessages: ChatMessage[], conversation: ConversationItem) => {
     const member = buildMemberParticipant()
 
-    return cachedMessages.map(message => ({
-      ...message,
-      authorId:
-        message.authorId || (message.direction === 'outgoing' ? member.userId : conversation.id),
-      authorName:
-        decodeChatDisplayName(message.authorName) ||
-        (message.direction === 'outgoing'
-          ? decodeChatDisplayName(member.nickName)
-          : decodeChatDisplayName(conversation.nickName)),
-      authorAvatar:
-        message.authorAvatar ||
-        (message.direction === 'outgoing'
-          ? member.avatar
-          : resolveChatMediaUrl(conversation.avatar))
-    }))
+    return cachedMessages.map((message): ChatMessage => {
+      // 旧缓存里的自动答复及其拆分附件也要按客服身份展示。
+      if (
+        message.direction === 'outgoing' &&
+        (message.contentType === 'autoReplyResp' ||
+          (message.type === 'image' && /:image:\d+$/.test(message.id)))
+      ) {
+        return {
+          ...message,
+          direction: 'incoming',
+          status: undefined,
+          authorId: conversation.id,
+          authorName: decodeChatDisplayName(conversation.nickName),
+          authorAvatar: resolveChatMediaUrl(conversation.avatar)
+        }
+      }
+      return {
+        ...message,
+        authorId:
+          message.authorId || (message.direction === 'outgoing' ? member.userId : conversation.id),
+        authorName:
+          decodeChatDisplayName(message.authorName) ||
+          (message.direction === 'outgoing'
+            ? decodeChatDisplayName(member.nickName)
+            : decodeChatDisplayName(conversation.nickName)),
+        authorAvatar:
+          message.authorAvatar ||
+          (message.direction === 'outgoing'
+            ? member.avatar
+            : resolveChatMediaUrl(conversation.avatar))
+      }
+    })
   }
 
   /** 搜索当前客服会话全部 IndexedDB 历史中的文本、自动回复和引用内容。 */
@@ -1305,7 +1313,7 @@ export function useChatRuntime() {
   /** 退出当前客服会话并重置当前会话的临时数据。 */
   const leaveConversation = () => {
     autoReplyRequestId += 1
-    serverHistoryRequestId += 1
+    conversationVersion += 1
     serverHistoryHasMore = false
     serverHistoryNextPage = 1
     loadingServerHistory = false
@@ -1313,6 +1321,8 @@ export function useChatRuntime() {
     sendConversationReadReceipt()
     disconnect()
     activeConversation.value = null
+    pendingRedPacketMessageId.value = undefined
+    closeRedPacketSuccess()
     messages.value = []
     hasMoreCachedMessages.value = false
     loadingOlderMessages.value = false
@@ -1437,10 +1447,27 @@ export function useChatRuntime() {
     return false
   }
 
+  // 仅记录消息 ID，弹窗打开期间收到已领取状态时，以当前会话的最新消息为准。
+  const pendingRedPacket = computed(() => {
+    const id = pendingRedPacketMessageId.value
+    if (!id) return
+    const message = messages.value.find(item => item.id === id)
+    if (message?.redPacket?.status !== 0) return
+    if (claimedRedPacketIds.value.includes(String(message.redPacket.id))) return
+    return message
+  })
+
+  const confirmRedPacketClaim = () => {
+    const message = pendingRedPacket.value
+    pendingRedPacketMessageId.value = undefined
+    if (message) void claimRedPacket(message)
+  }
+
   /** 领取待领取红包；成功后保留原消息并追加已领取记录与系统提示。 */
   const claimRedPacket = async (message: ChatMessage) => {
     const redPacket = message.redPacket
-    if (!redPacket || redPacket.status !== 0) return false
+    const conversation = activeConversation.value
+    if (!conversation || !redPacket || redPacket.status !== 0) return false
 
     const packetId = String(redPacket.id)
     if (
@@ -1450,6 +1477,11 @@ export function useChatRuntime() {
       return false
     }
 
+    const version = conversationVersion
+    const userId = currentChatUserId.value
+    const dealer = dealerCode.value
+    const isSameAccount = () => userId === currentChatUserId.value && dealer === dealerCode.value
+    const isCurrentClaim = () => version === conversationVersion && isSameAccount()
     redPacketClaimingMessageIds.value = [...redPacketClaimingMessageIds.value, message.id]
 
     try {
@@ -1461,11 +1493,13 @@ export function useChatRuntime() {
         throw new Error(response.message || i18n.global.t('chatPublic.redPacketClaimFailed'))
       }
 
+      // 同一会员切换客服后仍需刷新余额，消息和提示只属于发起领取的会话。
+      if (!isSameAccount()) return false
+      await userStore.refreshBalance({ force: true })
+      if (!isCurrentClaim()) return false
       const timestamp = Date.now()
       const mine = buildMemberParticipant()
-      const serviceName = activeConversation.value?.nickName || ''
-
-      await userStore.refreshBalance({ force: true })
+      const serviceName = conversation.nickName || ''
       // 领取成功后追加会员侧已领取红包，原客服侧待领取记录不替换。
       upsertMessage({
         id: 'red-pack-claimed:' + message.id,
@@ -1501,6 +1535,7 @@ export function useChatRuntime() {
       redPacketSuccessCurrency.value = redPacket.currency
       return true
     } catch (error) {
+      if (!isCurrentClaim()) return false
       globalShowToast({
         message:
           error instanceof Error ? error.message : i18n.global.t('chatPublic.redPacketClaimFailed'),
@@ -1508,9 +1543,11 @@ export function useChatRuntime() {
       })
       return false
     } finally {
-      redPacketClaimingMessageIds.value = redPacketClaimingMessageIds.value.filter(
-        messageId => messageId !== message.id
-      )
+      if (version === conversationVersion) {
+        redPacketClaimingMessageIds.value = redPacketClaimingMessageIds.value.filter(
+          messageId => messageId !== message.id
+        )
+      }
     }
   }
 
@@ -1705,6 +1742,7 @@ export function useChatRuntime() {
   }
 
   onBeforeUnmount(() => {
+    conversationVersion += 1
     // 路由直接离开会话时不会经过返回按钮，仍需在断开前提交一次已读回执。
     sendConversationReadReceipt()
     disconnect()
@@ -1737,7 +1775,9 @@ export function useChatRuntime() {
     loadAutoReplies,
     sendTextMessage,
     retryMessage,
-    claimRedPacket,
+    pendingRedPacketMessageId,
+    pendingRedPacket,
+    confirmRedPacketClaim,
     viewClaimedRedPacket,
     closeRedPacketSuccess,
     sendAutoReplyMessage,
