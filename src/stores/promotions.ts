@@ -152,9 +152,10 @@ export const usePromotionsStore = defineStore('promotions', () => {
       applyGroups()
       groupsLoaded.value = true
     } catch {
-      sourceGroups = []
-      groups.value = []
-      groupsLoaded.value = false
+      if (!groupsLoaded.value) {
+        sourceGroups = []
+        groups.value = []
+      }
     } finally {
       groupsLoading.value = false
     }

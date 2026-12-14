@@ -46,8 +46,10 @@ import { useUserStore } from '@/stores/user'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { copyTextWithFallback } from '@/utils/clipboard'
 import { formatBalance, withLocalePrefix } from '@/utils/locale'
+import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
 import { globalShowToast } from '@/utils/toast'
 import QRCode from 'qrcode'
+import { showImagePreview } from 'vant'
 import { useRouter } from 'vue-router'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -143,6 +145,7 @@ watch(
   promotionLink,
   async link => {
     const requestId = ++qrCodeRequestId
+    qrCodeUrl.value = ''
 
     try {
       const nextQrCodeUrl = link ? await QRCode.toDataURL(link, { width: 270, margin: 1 }) : ''
@@ -232,11 +235,33 @@ async function handleConfirmClaim() {
 }
 
 function handleSaveQrCode() {
+  const url = qrCodeUrl.value
+  if (!url) {
+    globalShowToast({ message: t('referral.invitePoster.saveFailed'), type: 'fail' })
+    return
+  }
+
+  const link = document.createElement('a')
+  if (
+    getWebRuntimeEnvironment().startsWith('ios') ||
+    /MicroMessenger/i.test(navigator.userAgent) ||
+    !('download' in link)
+  ) {
+    showImagePreview({ images: [url], showIndex: false, closeable: true })
+    globalShowToast(t('deposit.order_save_qr_code_preview_tip'))
+    return
+  }
+
+  link.href = url
+  link.download = 'invite-qr.png'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
   globalShowToast({ message: t('referral.invitePoster.saveHint'), type: 'success' })
 }
 
 async function handleCopyLink() {
-  const copied = await copyTextWithFallback(promotionLink.value)
+  const copied = await copyTextWithFallback(promotionLink.value).catch(() => false)
   globalShowToast({
     message: copied ? t('referral.copySuccess') : t('referral.copyFailed'),
     type: copied ? 'success' : 'fail'
@@ -244,7 +269,7 @@ async function handleCopyLink() {
 }
 
 async function handleCopyCode() {
-  const copied = await copyTextWithFallback(inviteCode.value)
+  const copied = await copyTextWithFallback(inviteCode.value).catch(() => false)
   globalShowToast({
     message: copied ? t('referral.multi.inviteCodeCopySuccess') : t('referral.copyFailed'),
     type: copied ? 'success' : 'fail'

@@ -41,12 +41,13 @@
           </div>
         </div>
 
-        <div
-          class="mt-[14px] sm:mt-6 pl-[13px] sm:pl-4 text-sm font-normal leading-normal text-secondary-7 underline underline-offset-[4px] cursor-pointer"
+        <button
+          type="button"
+          class="mt-[14px] sm:mt-6 pl-[13px] sm:pl-4 block text-left text-sm font-normal leading-normal text-secondary-7 no-underline cursor-pointer"
           @click.stop="paymentReceiptSampleShow = true"
         >
           {{ t('deposit.upload_view_btn_text') }}
-        </div>
+        </button>
 
         <div class="mt-[14px] sm:mt-6 pl-[13px] sm:pl-4 relative">
           <Uploader
@@ -72,8 +73,26 @@
               </div>
             </template>
             <div
-              class="box-border flex h-[100px] w-[100px] flex-col items-center justify-center gap-[7px] sm:gap-2 rounded-lg sm:rounded-xl border sm:border-[1.5px] border-dashed border-text-2 text-text-2 sm:h-[150px] sm:w-[150px]"
+              class="relative box-border flex h-[100px] w-[100px] flex-col items-center justify-center gap-[7px] sm:gap-2 rounded-lg sm:rounded-xl text-text-2 sm:h-[150px] sm:w-[150px]"
             >
+              <svg
+                class="pointer-events-none absolute inset-0 h-full w-full"
+                viewBox="0 0 100 100"
+                fill="none"
+                aria-hidden="true"
+              >
+                <rect
+                  x="1"
+                  y="1"
+                  width="98"
+                  height="98"
+                  rx="8"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-dasharray="4 4"
+                  vector-effect="non-scaling-stroke"
+                />
+              </svg>
               <div class="flex h-4 w-4 sm:h-6 sm:w-6 items-center justify-center">
                 <PlusIcon class="h-4 w-4 sm:h-6 sm:w-6" />
               </div>
@@ -86,9 +105,9 @@
           </Uploader>
         </div>
         <button
-          class="block mt-[30px] sm:mt-6 mx-auto h-10 sm:h-12 w-[calc(100%-26px)] sm:w-full rounded-lg text-text-4 text-sm font-bold"
+          class="upload-proof-submit block mt-[30px] sm:mt-6 mx-auto h-10 sm:h-12 w-[calc(100%-26px)] sm:w-full rounded-lg text-text-4 text-sm font-bold"
           :disabled="!canConfirmUpload"
-          :class="[!canConfirmUpload ? 'bg-theme-2 cursor-not-allowed' : 'btn-primary']"
+          :class="[!canConfirmUpload ? 'cursor-not-allowed' : 'bg-theme-primary']"
           @click.stop="handleConfirmUpload"
         >
           {{ t('deposit.upload_proof_confirm_btn_text') }}
@@ -292,6 +311,11 @@ const back = () => {
 defineExpose({ back })
 </script>
 <style scoped lang="scss">
+.upload-proof-submit:disabled {
+  background: var(--color-theme-level-2);
+  box-shadow: none;
+}
+
 .upload-proof-panel :deep(.van-uploader__preview-image) {
   overflow: hidden;
   border-radius: 8px;

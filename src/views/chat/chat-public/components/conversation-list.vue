@@ -85,7 +85,7 @@ watch(
   (enabled, _, onCleanup) => {
     if (!enabled) return
     const timer = setInterval(() => {
-      if (!props.loading) emit('refresh')
+      if (!document.hidden && !props.loading) emit('refresh')
     }, 3_000)
     onCleanup(() => clearInterval(timer))
   },

@@ -2,22 +2,21 @@
   <div class="flex flex-1 min-h-0 flex-col">
     <div v-if="useDocumentScroll" class="shrink-0" aria-hidden="true">
       <div class="h5-header-spacer h-[49px]" />
-      <div class="pt-4"><div class="h-[39px]" /></div>
     </div>
     <div :class="useDocumentScroll ? 'fixed inset-x-0 top-0 z-[99] bg-bg-1' : 'contents'">
       <slot v-if="useDocumentScroll" name="header" />
-      <div :class="tabHeaderWrapperClass">
-        <div :class="tabHeaderClass">
-          <button
-            v-for="tab in depositTabs"
-            :key="tab"
-            class="relative flex-1 transition-all duration-200 tab-button-new"
-            :class="getTabClass(tab)"
-            @click.stop="setActiveTab(tab)"
-          >
-            <span>{{ getTabLabel(tab) }}</span>
-          </button>
-        </div>
+    </div>
+    <div :class="tabHeaderWrapperClass">
+      <div :class="tabHeaderClass">
+        <button
+          v-for="tab in depositTabs"
+          :key="tab"
+          class="relative flex-1 transition-all duration-200 tab-button-new"
+          :class="getTabClass(tab)"
+          @click.stop="setActiveTab(tab)"
+        >
+          <span>{{ getTabLabel(tab) }}</span>
+        </button>
       </div>
     </div>
 
@@ -119,14 +118,12 @@ const panelMaxHeightClass = computed(() =>
 )
 
 const tabHeaderWrapperClass = computed(() =>
-  props.mode === 'pc'
-    ? ['w-full shrink-0 flex', PC_SEGMENTED_TABS_CLASS]
-    : 'w-full shrink-0 flex flex-col bg-bg-1 px-4 pt-4'
+  props.mode === 'pc' ? 'w-full shrink-0' : 'w-full shrink-0 flex flex-col bg-bg-1 px-4 pt-4'
 )
 
 const tabHeaderClass = computed(() =>
   props.mode === 'pc'
-    ? ['flex w-full', PC_SEGMENTED_TABS_CLASS]
+    ? ['flex w-full p-1', PC_SEGMENTED_TABS_CLASS]
     : 'flex h-[39px] rounded-[8px] bg-bg-4'
 )
 

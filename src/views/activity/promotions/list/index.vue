@@ -1,6 +1,6 @@
 <template>
   <div :class="{ 'bottom-tab-fixed-header': isMobile }">
-    <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
+    <div v-if="isMobile" class="min-h-svh bg-bg-1 sm:hidden">
       <div class="fixed inset-x-0 top-0 z-[99] bg-bg-1">
         <H5Header
           :fixed-top="false"
@@ -62,44 +62,47 @@
       <div class="h5-header-spacer h-[49px]" />
       <div class="h-16" />
 
-      <div ref="mobileScrollRef" class="bottom-tab-content px-[14px] pb-4">
-        <PromotionsListSkeleton v-if="loading && list.length === 0" variant="mobile" />
-
-        <div v-else-if="list.length > 0" class="flex flex-col gap-3">
-          <button
-            v-for="item in list"
-            :key="item.rowId"
-            type="button"
-            class="relative w-full overflow-hidden rounded-[10px] bg-bg-2 text-left"
-            @click="openActivity(item)"
-          >
-            <span
-              v-if="hasPendingClaim(item)"
-              class="absolute right-2 top-2 z-[1] size-2 rounded-full bg-assistRed"
-            />
-            <div class="aspect-[1039/450] w-full overflow-hidden bg-bg-3">
-              <img
-                v-if="getPromotionCover(item)"
-                :src="getPromotionCover(item)"
-                :alt="getActivityTitle(item)"
-                class="h-full w-full object-cover"
-              />
-            </div>
-          </button>
-          <p v-if="loadingMore" class="py-3 text-center text-xs text-text-2">
-            {{ $t('common.loading') }}
-          </p>
-        </div>
-
-        <ThemedEmptyState
-          v-else
-          :dark-image="defaultImgDark"
-          :light-image="defaultImgLight"
-          :message="$t('activityPromotions.empty')"
-          container-class="mt-8 justify-center"
-          image-class="mb-2.5 h-[200px] w-auto"
-          text-class="text-text-1 text-sm font-[700]"
+      <div ref="mobileScrollRef" class="bottom-tab-content filter-slide-stage">
+        <PromotionsListSkeleton
+          v-if="!hasFinishedFirstLoad"
+          variant="mobile"
+          class="px-[14px] pb-4"
         />
+        <Transition v-else :name="listSlideName">
+          <div :key="activeGroupCode" class="filter-slide-pane bg-bg-1 px-[14px] pb-4">
+            <div v-if="list.length > 0" class="flex flex-col gap-2.5">
+              <button
+                v-for="item in list"
+                :key="item.rowId"
+                type="button"
+                class="relative w-full overflow-hidden rounded-[10px] text-left"
+                @click="openActivity(item)"
+              >
+                <div class="aspect-[1039/450] w-full overflow-hidden">
+                  <img
+                    v-if="getPromotionCover(item)"
+                    :src="getPromotionCover(item)"
+                    :alt="getActivityTitle(item)"
+                    class="h-full w-full object-cover"
+                  />
+                </div>
+              </button>
+              <p v-if="loadingMore" class="py-3 text-center text-xs text-text-2">
+                {{ $t('common.loading') }}
+              </p>
+            </div>
+
+            <ThemedEmptyState
+              v-else-if="!loading"
+              :dark-image="defaultImgDark"
+              :light-image="defaultImgLight"
+              :message="$t('activityPromotions.empty')"
+              container-class="mt-8 justify-center"
+              image-class="mb-2.5 h-[200px] w-auto"
+              text-class="text-text-1 text-sm font-[700]"
+            />
+          </div>
+        </Transition>
       </div>
     </div>
 
@@ -108,52 +111,55 @@
       :groups="groups"
       :active-group-code="activeGroupCode"
     >
-      <div class="min-h-[520px] overflow-hidden">
-        <PromotionsListSkeleton v-if="loading && list.length === 0" variant="desktop" />
+      <div class="filter-slide-stage min-h-[520px]">
+        <Transition :name="listSlideName">
+          <div
+            :key="activeGroupCode"
+            class="filter-slide-pane min-h-[520px] overflow-hidden bg-bg-1"
+          >
+            <PromotionsListSkeleton v-if="loading && list.length === 0" variant="desktop" />
 
-        <div v-else-if="list.length > 0">
-          <div class="flex flex-col gap-[10px]">
-            <button
-              v-for="item in list"
-              :key="item.rowId"
-              type="button"
-              class="relative w-full cursor-pointer overflow-hidden rounded-[12px] bg-bg-3 text-left"
-              @click="openActivity(item)"
-            >
-              <span
-                v-if="hasPendingClaim(item)"
-                class="absolute right-3 top-3 z-[1] size-2.5 rounded-full bg-assistRed"
-              />
-              <div class="aspect-[1032/240] w-full overflow-hidden bg-bg-3">
-                <img
-                  v-if="hasPromotionCover(item)"
-                  :src="getPromotionCover(item)"
-                  :alt="getActivityTitle(item)"
-                  class="h-full w-full object-cover"
-                  @error="markPromotionImageFailed(item.rowId)"
+            <div v-else-if="list.length > 0">
+              <div class="flex flex-col gap-[10px]">
+                <button
+                  v-for="item in list"
+                  :key="item.rowId"
+                  type="button"
+                  class="relative w-full cursor-pointer overflow-hidden rounded-[12px] text-left"
+                  @click="openActivity(item)"
+                >
+                  <div class="aspect-[1032/240] w-full overflow-hidden">
+                    <img
+                      v-if="hasPromotionCover(item)"
+                      :src="getPromotionCover(item)"
+                      :alt="getActivityTitle(item)"
+                      class="h-full w-full object-cover"
+                      @error="markPromotionImageFailed(item.rowId)"
+                    />
+                  </div>
+                </button>
+              </div>
+
+              <div v-if="totalPages > 1" class="mt-5 flex justify-center">
+                <DesktopPagination
+                  :current-page="currentPage"
+                  :total-pages="totalPages"
+                  @change="onPageChange"
                 />
               </div>
-            </button>
-          </div>
+            </div>
 
-          <div v-if="totalPages > 1" class="mt-5 flex justify-center">
-            <DesktopPagination
-              :current-page="currentPage"
-              :total-pages="totalPages"
-              @change="onPageChange"
+            <ThemedEmptyState
+              v-else
+              :dark-image="defaultImgDark"
+              :light-image="defaultImgLight"
+              :message="$t('activityPromotions.empty')"
+              container-class="h-[480px] justify-center"
+              image-class="mb-2.5 h-[200px] w-auto"
+              text-class="text-text-1 text-sm font-[700]"
             />
           </div>
-        </div>
-
-        <ThemedEmptyState
-          v-else
-          :dark-image="defaultImgDark"
-          :light-image="defaultImgLight"
-          :message="$t('activityPromotions.empty')"
-          container-class="h-[480px] justify-center"
-          image-class="mb-2.5 h-[200px] w-auto"
-          text-class="text-text-1 text-sm font-[700]"
-        />
+        </Transition>
       </div>
     </PromotionsLayout>
   </div>
@@ -161,14 +167,15 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import type { RouteLocationNormalized } from 'vue-router'
 import type { ActivityListItem } from '@/api/interface/activity'
 import DesktopPagination from '@/components/common/DesktopPagination.vue'
 import H5Header from '@/components/common/H5Header.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useTabRevalidation } from '@/composables/useTabRevalidation'
 import { usePromotionsStore } from '@/stores/promotions'
 import { useRewardCenterStore } from '@/stores/rewardCenter'
 import { useUserStore } from '@/stores/user'
@@ -193,7 +200,6 @@ import {
   isPromotionGroupActive,
   PROMOTION_COMPREHENSIVE_GROUP_CODE,
   openActivityExternalJump,
-  parsePromotionsPath,
   fetchPromotionActivityRecords,
   resolvePromotionCoverSource,
   replacePromotionsListUrl,
@@ -205,30 +211,15 @@ import {
 const ACTIVITY_LIST_PAGE_SIZE = 15
 
 const route = useRoute()
+const router = useRouter()
 const { locale } = useI18n()
 const isMobile = useIsMobile()
 
-const handlePromotionRecordClick = () => {
-  navigateTo('/reward-center')
-}
+const handlePromotionRecordClick = () => navigateTo('/reward-center')
 const isReady = ref(false)
 const promotionsStore = usePromotionsStore()
 const rewardCenterStore = useRewardCenterStore()
 const userStore = useUserStore()
-const { pendingRecords } = storeToRefs(rewardCenterStore)
-
-const pendingActivityIds = computed(() => {
-  const ids = new Set<string>()
-  pendingRecords.value.forEach(record => {
-    if (record.activityId != null && record.activityId !== '') {
-      ids.add(String(record.activityId))
-    }
-  })
-  return ids
-})
-
-const hasPendingClaim = (item: ActivityListItem) =>
-  item.rowId != null && pendingActivityIds.value.has(String(item.rowId))
 
 const canQueryPromotionList = () => {
   const { userInfo } = userStore.syncStoredUserData()
@@ -244,8 +235,7 @@ const routeActiveGroupCode = computed(() => {
 })
 
 // 切换语言后同一分组的 rowId 可能变化，选中态和列表请求都使用映射后的当前语言分组 key。
-const activeGroupCode = computed(() => {
-  const code = routeActiveGroupCode.value
+const resolveListGroupCode = (code: string) => {
   if (!code || isPromotionComprehensiveActive(code)) {
     return PROMOTION_COMPREHENSIVE_GROUP_CODE
   }
@@ -254,12 +244,19 @@ const activeGroupCode = computed(() => {
     return currentCode
   }
   return PROMOTION_COMPREHENSIVE_GROUP_CODE
-})
+}
+const activeGroupCode = computed(() => resolveListGroupCode(routeActiveGroupCode.value))
 const isComprehensiveActive = computed(() => isPromotionComprehensiveActive(activeGroupCode.value))
+const promotionGroupOrder = computed(() => [
+  PROMOTION_COMPREHENSIVE_GROUP_CODE,
+  ...groups.value.map(group => getPromotionGroupRouteKey(group))
+])
+const listSlideName = ref<'filter-slide-left' | 'filter-slide-right'>('filter-slide-left')
 
 const list = ref<ActivityListItem[]>([])
 const failedPromotionImageIds = ref<Record<string, true>>({})
 const loading = ref(false)
+const hasFinishedFirstLoad = ref(false)
 const loadingMore = ref(false)
 const currentPage = ref(1)
 const totalPages = ref(1)
@@ -270,6 +267,7 @@ const justRestoredFromDetail = ref(false)
 
 let requestId = 0
 let skipNextRouteReload = false
+let lastMobileListGroupCode = ''
 
 const getPromotionCover = (item: ActivityListItem) =>
   toPromotionImageUrl(resolvePromotionCoverSource(item))
@@ -294,13 +292,6 @@ const isPromotionsListRoute = () => {
   return routeName === 'promotionsList'
 }
 
-/** 菜单等真实路由进入时，params 与地址栏一致 */
-const isSyncedListNavigation = () => {
-  const paramCode = String(route.params.groupCode || '')
-  const urlCode = parsePromotionsPath().groupCode
-  return Boolean(paramCode && urlCode && paramCode === urlCode)
-}
-
 const restoreMobileListGroupFromStore = () => {
   if (!isMobile.value || !isPromotionsListRoute()) {
     return
@@ -320,52 +311,50 @@ const restoreMobileListGroupFromStore = () => {
   })
 }
 
-const loadList = async (page: number, append: boolean) => {
-  const isComprehensive = isPromotionComprehensiveActive(activeGroupCode.value)
-  const listGroupCode = isComprehensive
-    ? ''
-    : resolveActivityListGroupCode(groups.value, activeGroupCode.value)
-  const groupRowId = isComprehensive
-    ? ''
-    : resolveActivityGroupRowId(groups.value, activeGroupCode.value)
-  if (!isComprehensive && !listGroupCode && !groupRowId) {
-    list.value = []
-    return
-  }
-
-  if (!canQueryPromotionList()) {
-    list.value = []
-    loading.value = false
-    loadingMore.value = false
-    return
-  }
-
-  requestId += 1
-  const currentRequestId = requestId
-
-  if (append) {
-    loadingMore.value = true
-  } else {
-    loading.value = true
-  }
-
+const loadList = async (page: number, append: boolean, revalidate = false) => {
+  const code = activeGroupCode.value
+  if (isMobile.value) lastMobileListGroupCode = code
+  const isComprehensive = isPromotionComprehensiveActive(code)
+  const listGroupCode = isComprehensive ? '' : resolveActivityListGroupCode(groups.value, code)
+  const groupRowId = isComprehensive ? '' : resolveActivityGroupRowId(groups.value, code)
+  const currentRequestId = ++requestId
   try {
-    const response = await fetchPromotionActivityRecords({
-      current: page,
-      size: ACTIVITY_LIST_PAGE_SIZE,
-      groupCode: listGroupCode,
-      groupRowId
-    })
+    if ((!isComprehensive && !listGroupCode && !groupRowId) || !canQueryPromotionList()) {
+      list.value = []
+      return
+    }
+
+    if (append) {
+      loadingMore.value = true
+    } else {
+      loading.value = true
+    }
+
+    const responses = await Promise.all(
+      Array.from({ length: revalidate ? page : 1 }, (_, index) =>
+        fetchPromotionActivityRecords({
+          current: revalidate ? index + 1 : page,
+          size: ACTIVITY_LIST_PAGE_SIZE,
+          groupCode: listGroupCode,
+          groupRowId
+        })
+      )
+    )
 
     if (currentRequestId !== requestId) {
       return
     }
 
-    const records = response.records
-    const pages = Number(response.pages ?? 1)
+    const records = responses
+      .flatMap(response => response.records)
+      .filter(
+        (item, index, all) =>
+          item.rowId == null || all.findIndex(candidate => candidate.rowId === item.rowId) === index
+      )
+    const pages = Number(responses[0]?.pages ?? 1)
 
     totalPages.value = pages > 0 ? pages : 1
-    currentPage.value = page
+    currentPage.value = revalidate ? Math.min(page, totalPages.value) : page
 
     if (append) {
       list.value = list.value.concat(records)
@@ -374,11 +363,12 @@ const loadList = async (page: number, append: boolean) => {
     }
     records.forEach(item => promotionsStore.saveActivityItem(item))
   } catch {
-    if (currentRequestId === requestId && !append) {
+    if (currentRequestId === requestId && !append && !revalidate) {
       list.value = []
     }
   } finally {
     if (currentRequestId === requestId) {
+      hasFinishedFirstLoad.value = true
       loading.value = false
       loadingMore.value = false
     }
@@ -388,6 +378,48 @@ const loadList = async (page: number, append: boolean) => {
 const reloadList = () => {
   currentPage.value = 1
   loadList(1, false)
+}
+
+/** 点右侧分组时内容向左滑出，点左侧时向右滑出，和体育分类切换一致。 */
+watch(activeGroupCode, (next, previous) => {
+  if (!previous || next === previous) {
+    return
+  }
+
+  const nextIndex = promotionGroupOrder.value.indexOf(next)
+  const previousIndex = promotionGroupOrder.value.indexOf(previous)
+  if (nextIndex < 0 || previousIndex < 0 || nextIndex === previousIndex) {
+    return
+  }
+
+  listSlideName.value = nextIndex > previousIndex ? 'filter-slide-left' : 'filter-slide-right'
+})
+
+const resetListForGroupSlide = () => {
+  list.value = []
+  loading.value = true
+  loadingMore.value = false
+  currentPage.value = 1
+}
+
+const loadMobileGroupIfChanged = () => {
+  // 综合是固定分类；其余入口要等分组就绪，才能将别名解析为实际 ID。
+  const canResolveGroup =
+    isReady.value || isPromotionComprehensiveActive(routeActiveGroupCode.value)
+  const code = canResolveGroup ? activeGroupCode.value : ''
+  if (lastMobileListGroupCode === code) return
+
+  if (lastMobileListGroupCode) {
+    resetListForGroupSlide()
+    window.scrollTo({ top: 0 })
+  }
+  if (!code) {
+    // 分组回包前从综合跳到具体分类，使在途的综合响应失效。
+    requestId++
+    lastMobileListGroupCode = ''
+    return
+  }
+  void loadList(1, false)
 }
 
 const scrollActiveTabIntoView = (groupCode: string) => {
@@ -410,7 +442,7 @@ const scrollActiveTabIntoView = (groupCode: string) => {
 }
 
 const switchGroup = (groupCode?: string) => {
-  if (!groupCode || groupCode === activeGroupCode.value) {
+  if (!isReady.value || !groupCode || groupCode === activeGroupCode.value) {
     return
   }
 
@@ -419,12 +451,7 @@ const switchGroup = (groupCode?: string) => {
   if (isMobile.value) {
     promotionsStore.setH5ListGroupCode(groupCode)
     replacePromotionsListUrl(groupCode)
-    window.scrollTo({ top: 0 })
-    currentPage.value = 1
-    // 切到综合时由分组状态监听拉全量列表，避免和这里重复请求。
-    if (!isPromotionComprehensiveActive(groupCode)) {
-      loadList(1, false)
-    }
+    loadMobileGroupIfChanged()
     return
   }
 
@@ -504,30 +531,19 @@ const openActivity = async (item: ActivityListItem) => {
 }
 
 const handleMobileListRouteChange = () => {
-  if (!isMobile.value || !isPromotionsListRoute()) {
+  // 分类 Tab 单独更新地址栏；只处理与当前地址一致的路由导航。
+  if (route.path !== window.location.pathname) {
     return
   }
 
-  if (!isReady.value) {
-    isReady.value = true
-  }
-
-  if (!isSyncedListNavigation()) {
-    return
-  }
-
-  const code = String(route.params.groupCode || '')
-  const previousCode = promotionsStore.h5ListGroupCode
+  const routeCode = String(route.params.groupCode || '')
+  const code = isReady.value ? resolveListGroupCode(routeCode) : routeCode
   promotionsStore.setH5ListGroupCode(code)
+  loadMobileGroupIfChanged()
 
-  if (previousCode !== code) {
-    window.scrollTo({ top: 0 })
-    reloadList()
+  if (isReady.value) {
+    void nextTick(() => scrollActiveTabIntoView(code))
   }
-
-  void nextTick(() => {
-    scrollActiveTabIntoView(code)
-  })
 }
 
 const getNormalizedRouteName = () => String(route.name || '').replace(/^Locale/, '')
@@ -555,6 +571,7 @@ watch(
 watch(
   () => route.params.groupCode,
   groupCode => {
+    if (!isPromotionsListRoute()) return
     const code = String(groupCode || '')
     if (!code) {
       return
@@ -565,10 +582,6 @@ watch(
       return
     }
 
-    if (!isReady.value) {
-      isReady.value = true
-    }
-
     if (isMobile.value) {
       if (justRestoredFromDetail.value || wasOnPromotionsDetail.value) {
         return
@@ -577,6 +590,8 @@ watch(
       return
     }
 
+    isReady.value = true
+    resetListForGroupSlide()
     reloadList()
   }
 )
@@ -587,60 +602,133 @@ watch(
     if (!isMobile.value || !isReady.value || !isPromotionsListRoute()) {
       return
     }
-    if (!isPromotionComprehensiveActive(code)) {
+    if (!isPromotionComprehensiveActive(code) || lastMobileListGroupCode === code) {
       return
     }
 
     replacePromotionsListUrl(PROMOTION_COMPREHENSIVE_GROUP_CODE)
-    window.scrollTo({ top: 0 })
-    reloadList()
-  }
+    loadMobileGroupIfChanged()
+  },
+  // 首屏设置默认分组时立即检查 isReady，避免随后重复更新地址和请求列表。
+  { flush: 'sync' }
 )
 
 watch(locale, () => {
   promotionsStore.syncGroupsLanguage()
-  if (isReady.value) {
+  if (isReady.value && isPromotionsListRoute()) {
     reloadList()
   }
 })
 
+// 只在 H5 首屏初始化期间观察导航。分组可以先渲染，地址等用户导航结束后再补齐。
+function trackMobileEntryNavigation() {
+  const entryPath = route.path
+  const entryGroup = String(route.params.groupCode || '')
+  let pendingTarget: RouteLocationNormalized | undefined
+  let initialGroup = ''
+  let disposed = false
+
+  const stopBefore = router.beforeEach(to => {
+    pendingTarget = to
+  })
+  const settle = (to: RouteLocationNormalized) => {
+    if (to !== pendingTarget) return
+    pendingTarget = undefined
+    syncEntryUrl()
+  }
+  const stopAfter = router.afterEach(settle)
+  const stopError = router.onError((_, to) => settle(to))
+  function stop() {
+    disposed = true
+    stopBefore()
+    stopAfter()
+    stopError()
+  }
+  onBeforeUnmount(stop)
+
+  function syncEntryUrl() {
+    if (!initialGroup || pendingTarget) return
+    // 离页后列表可能仍在缓存中，等真正返回再补齐未完成的分类地址。
+    if (entryGroup !== initialGroup && !isPromotionsListRoute()) return
+    stop()
+    // 分类 Tab 会直接更新地址栏，避免覆盖用户刚选的分类。
+    if (
+      entryGroup !== initialGroup &&
+      route.path === entryPath &&
+      window.location.pathname === entryPath
+    ) {
+      void router.replace({
+        name: route.name,
+        params: { ...route.params, groupCode: initialGroup },
+        query: route.query,
+        hash: route.hash
+      })
+    }
+  }
+
+  return (groupCode: string) => {
+    if (disposed) return
+    initialGroup = groupCode
+    if (route.path === entryPath) promotionsStore.setH5ListGroupCode(groupCode)
+    syncEntryUrl()
+  }
+}
+
 onMounted(async () => {
   const codeFromRoute = String(route.params.groupCode || '')
-  if (isMobile.value && (!codeFromRoute || isPromotionComprehensiveActive(codeFromRoute))) {
-    promotionsStore.setH5ListGroupCode(PROMOTION_COMPREHENSIVE_GROUP_CODE)
+  const setMobileEntryGroup =
+    isMobile.value && !isPromotionComprehensiveActive(codeFromRoute)
+      ? trackMobileEntryNavigation()
+      : undefined
+  if (isMobile.value) {
+    promotionsStore.setH5ListGroupCode(codeFromRoute || PROMOTION_COMPREHENSIVE_GROUP_CODE)
   }
 
   if (canQueryPromotionList()) {
-    await promotionsStore.loadGroups()
+    if (isMobile.value) loadMobileGroupIfChanged()
+    if (isMobile.value && promotionsStore.groupsLoading && !promotionsStore.groupsLoaded) {
+      // 布局已发起首次分组请求时，等它结束后再解析分类别名。
+      await new Promise<void>(resolve => {
+        watch(
+          () => promotionsStore.groupsLoading,
+          () => resolve(),
+          { once: true, flush: 'sync' }
+        )
+      })
+    } else {
+      await promotionsStore.loadGroups()
+    }
     void rewardCenterStore.fetchPendingRewards({ silent: true })
   }
 
-  const resolvedCode = isPromotionComprehensiveActive(codeFromRoute)
-    ? PROMOTION_COMPREHENSIVE_GROUP_CODE
-    : promotionsStore.resolveCurrentGroupRouteKey(codeFromRoute) || codeFromRoute
-  const isKnownGroup =
-    isPromotionComprehensiveActive(resolvedCode) ||
-    groups.value.some(group => getPromotionGroupRouteKey(group) === resolvedCode)
-  const initialCode =
-    !codeFromRoute || !isKnownGroup ? PROMOTION_COMPREHENSIVE_GROUP_CODE : resolvedCode
+  const initialCode = resolveListGroupCode(codeFromRoute)
 
-  if (isMobile.value) {
-    promotionsStore.setH5ListGroupCode(initialCode)
-  }
-
-  if (initialCode !== codeFromRoute) {
+  if (setMobileEntryGroup) {
+    setMobileEntryGroup(initialCode)
+  } else if (initialCode !== codeFromRoute) {
     skipNextRouteReload = true
     navigateTo(`/promotions/${initialCode}`, { replace: true })
   }
 
   isReady.value = true
-  reloadList()
-
   if (isMobile.value) {
+    loadMobileGroupIfChanged()
     void nextTick(() => {
-      scrollActiveTabIntoView(initialCode)
+      scrollActiveTabIntoView(activeGroupCode.value)
     })
+  } else {
+    reloadList()
   }
+})
+
+useTabRevalidation(60_000, async () => {
+  if (!isMobile.value || !isPromotionsListRoute() || !isReady.value || !canQueryPromotionList())
+    return
+  await Promise.all([
+    promotionsStore.loadGroups(true),
+    rewardCenterStore.fetchPendingRewards({ silent: true }),
+    loadList(currentPage.value, false, true)
+  ])
 })
 </script>
 

@@ -2,80 +2,76 @@
   <div>
     <div
       v-if="isReady && isMobile"
-      class="voucherHistory-mobile-page fixed inset-0 bg-bg-1 sm:hidden flex flex-col overflow-hidden"
+      class="min-h-svh bg-bg-1 pb-[env(safe-area-inset-bottom)] sm:hidden"
     >
-      <H5Header :title="$t('vouchers.voucherHistory')" :show-sort="true" @sort="handleSort" />
+      <H5Header
+        safe-top
+        :title="$t('vouchers.voucherHistory')"
+        :show-sort="true"
+        @sort="handleSort"
+      />
 
-      <div
-        ref="scrollRoot"
-        class="voucherHistory-scroll-root flex-1 min-h-0 overflow-y-auto overscroll-contain"
-      >
-        <div class="py-[20px] px-3.5">
-          <div class="flex items-center mb-[20px]">
-            <span class="text-sm font-[400] text-text-2">{{ $t('vouchers.totalBonusWon') }}：</span>
-            <span :class="['text-sm font-[700] text-secondary-7']">
-              {{ totalBonusWonText }}
-            </span>
-          </div>
+      <div class="py-[20px] px-3.5">
+        <div class="flex items-center mb-[20px]">
+          <span class="text-sm font-[400] text-text-2">{{ $t('vouchers.totalBonusWon') }}：</span>
+          <span :class="['text-sm font-[700] text-secondary-7']">
+            {{ totalBonusWonText }}
+          </span>
+        </div>
 
-          <!-- 错误字 -->
-          <div
-            v-if="error && dataList.length === 0"
-            class="flex flex-col items-center justify-center mt-[100px] gap-3"
-          >
-            <p class="text-secondary-4 text-xs font-[500]" @click="handleRetry">
-              {{ $t('common.requestError') }}
-            </p>
-          </div>
+        <!-- 错误字 -->
+        <div
+          v-if="error && dataList.length === 0"
+          class="flex flex-col items-center justify-center mt-[100px] gap-3"
+        >
+          <p class="text-secondary-4 text-xs font-[500]" @click="handleRetry">
+            {{ $t('common.requestError') }}
+          </p>
+        </div>
 
-          <!-- 空状态 -->
-          <div
-            v-else-if="!loading && dataList.length === 0"
-            class="flex flex-col items-center justify-center mt-[100px]"
-          >
-            <ThemedEmptyState
-              :dark-image="defaultImgDark"
-              :light-image="defaultImgLight"
-              :image-alt="$t('common.noData')"
-              :message="$t('common.noData')"
-              container-class="mt-0"
-              image-class="h-[200px] w-auto mb-2.5"
-              text-class="text-text-1 text-xs font-[500]"
-            />
-          </div>
+        <!-- 空状态 -->
+        <div
+          v-else-if="!loading && dataList.length === 0"
+          class="flex flex-col items-center justify-center mt-[100px]"
+        >
+          <ThemedEmptyState
+            :dark-image="defaultImgDark"
+            :light-image="defaultImgLight"
+            :image-alt="$t('common.noData')"
+            :message="$t('common.noData')"
+            container-class="mt-0"
+            image-class="h-[200px] w-auto mb-2.5"
+            text-class="text-text-1 text-xs font-[500]"
+          />
+        </div>
 
-          <!-- 列表 -->
-          <div v-else class="flex flex-col gap-[10px]">
-            <div
-              v-for="item in dataList"
-              :key="item.id"
-              class="rounded-[10px] bg-bg-2 px-3.5 py-3.5"
-            >
-              <div class="flex items-center">
-                <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-[700] text-text-1">{{ item.name }}</p>
-                  <p class="mt-[7px] truncate text-[10px] text-text-3">
-                    {{ $t('vouchers.usedAt') }}: {{ item.usedAtText }}
-                  </p>
-                </div>
-                <span v-if="item.amountText" :class="['text-lg font-[700] text-text-1']">
-                  {{ item.amountText }}
-                </span>
+        <!-- 列表 -->
+        <div v-else class="flex flex-col gap-[10px]">
+          <div v-for="item in dataList" :key="item.id" class="rounded-[10px] bg-bg-2 px-3.5 py-3.5">
+            <div class="flex items-center">
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-[700] text-text-1">{{ item.name }}</p>
+                <p class="mt-[7px] truncate text-[10px] text-text-3">
+                  {{ $t('vouchers.usedAt') }}: {{ item.usedAtText }}
+                </p>
               </div>
+              <span v-if="item.amountText" :class="['text-lg font-[700] text-text-1']">
+                {{ item.amountText }}
+              </span>
             </div>
-
-            <p v-if="loading" class="py-3 text-center text-xs text-text-2">
-              {{ dataList.length === 0 ? $t('common.loading') : $t('common.loadingMore') }}
-            </p>
-            <p
-              v-else="finished && dataList.length > 0"
-              class="py-3 text-center text-xs text-text-2"
-            >
-              {{ $t('betHistory.noMore') }}
-            </p>
-
-            <div ref="loadMoreSentinel" class="h-px w-full"></div>
           </div>
+
+          <p v-if="loading" class="py-3 text-center text-xs text-text-2">
+            {{ dataList.length === 0 ? $t('common.loading') : $t('common.loadingMore') }}
+          </p>
+          <p
+            v-else-if="finished && dataList.length > 0"
+            class="py-3 text-center text-xs text-text-2"
+          >
+            {{ $t('betHistory.noMore') }}
+          </p>
+
+          <div ref="loadMoreSentinel" class="h-px w-full"></div>
         </div>
       </div>
 
@@ -117,14 +113,13 @@ const { t } = useI18n()
 const isMobile = useIsMobile()
 const isReady = ref(false)
 
-usePageScrollLock(() => isMobile.value)
+const showFilterPopup = ref(false)
+usePageScrollLock(() => isMobile.value && showFilterPopup.value, { preventTouchMove: true })
 
-const scrollRoot = ref<HTMLElement | null>(null)
 const loadMoreSentinel = ref<HTMLElement | null>(null)
 
 const { filterValues, dataList, loading, finished, error, totalBonusWonText, refresh } =
   useVoucherHistoryInfinitePage({
-    scrollRoot,
     sentinel: loadMoreSentinel,
     enabled: () => isReady.value && isMobile.value
   })
@@ -142,8 +137,6 @@ const filterGroups = computed<FilterGroup[]>(() => [
     columns: 2
   }
 ])
-
-const showFilterPopup = ref(false)
 
 const handleSort = () => {
   showFilterPopup.value = true
@@ -165,18 +158,3 @@ onMounted(() => {
   isReady.value = true
 })
 </script>
-
-<style scoped lang="scss">
-.voucherHistory-mobile-page {
-  height: 100vh;
-  height: 100dvh;
-  overscroll-behavior: none;
-}
-
-.voucherHistory-scroll-root {
-  overscroll-behavior: contain;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-}
-</style>

@@ -28,7 +28,7 @@
         </div>
         <p
           v-if="headerTitle"
-          class="text-center text-[24px] font-[700] leading-[29px] text-secondary-9"
+          class="text-center text-[24px] font-[700] leading-[29px] text-secondary-7 dark:text-secondary-9"
         >
           {{ headerTitle }}
         </p>

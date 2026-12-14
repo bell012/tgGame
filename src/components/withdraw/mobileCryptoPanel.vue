@@ -86,18 +86,20 @@
       <div class="mt-5">
         <div class="text-xs font-normal leading-normal">{{ t('withdraw.amount') }}</div>
         <div
-          class="mt-2 p-3 flex items-center w-full rounded-lg bg-input-3 border border-opacity-10 focus-within:border-theme-primary focus-within:ring-0"
+          class="mt-2.5 flex h-[45px] w-full items-center gap-[7px] rounded-[8px] border border-transparent bg-opacity-6 px-[14px] text-base focus-within:border-theme-primary"
         >
-          <span class="mr-2 shrink-0 text-lg font-bold leading-none text-theme-primary">{{
-            currencySymbol
-          }}</span>
+          <span
+            class="inline-flex h-5 min-w-5 shrink-0 items-center text-xl leading-5 text-theme-primary"
+          >
+            {{ currencySymbol }}
+          </span>
           <input
             type="number"
             v-model="amountModel"
             :placeholder="t('withdraw.amount_placeholder')"
-            class="flex-1 min-w-0 text-base font-bold bg-transparent outline-none focus:outline-none focus:ring-0 placeholder:text-xs placeholder:font-normal"
+            class="min-w-0 flex-1 bg-transparent font-bold text-text-1 outline-none placeholder:text-xs placeholder:font-normal placeholder:text-text-3 focus:outline-none focus:ring-0"
           />
-          <div v-if="amountModel && youGetAmount" class="ml-2 flex shrink-0 items-center">
+          <div v-if="amountModel && youGetAmount" class="flex shrink-0 items-center">
             <p class="mr-1 whitespace-nowrap text-xs text-text-1">
               {{ t('withdraw.you_get') }} ≈ {{ youGetAmount }}
             </p>

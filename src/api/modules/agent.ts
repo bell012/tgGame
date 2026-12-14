@@ -1,5 +1,11 @@
 import type {
   AgentApiResponse,
+  AgentMainTeam,
+  MultiAgentReport,
+  MultiAgentGameType,
+  MultiAgentCommissionTier,
+  MultiAgentCommissionTiersParam,
+  MultiAgentTeam,
   QueryEstimatedCommissionResponse,
   QueryReferralCommissionBoostAmountResponse,
   QueryReferralDetailsChartStatsResponse,
@@ -49,6 +55,36 @@ export const callAgentAction = <TResult = unknown>(
     ...toastOptions
   })
 }
+
+export const queryMultiAgentReport = (
+  param: { dateType: 1 | 2; perfType: 0 | 1 | 2; currencyCode: string },
+  options?: AgentRequestOptions
+) => callAgentAction<MultiAgentReport>('agent55', { ...param }, options)
+
+export const queryMultiAgentGameTypes = (options?: AgentRequestOptions) =>
+  callAgentAction<MultiAgentGameType[]>('agent02', {}, options)
+
+export const queryMultiAgentCommissionTiers = (
+  param: MultiAgentCommissionTiersParam,
+  options?: AgentRequestOptions
+) => {
+  const { sysGameTypeCode, currencyCode } = param
+  const body: Record<string, string> = { sysGameTypeCode }
+  if (currencyCode?.trim()) body.currencyCode = currencyCode.trim()
+  return callAgentAction<MultiAgentCommissionTier[]>('agent09', body, options)
+}
+
+export const queryMultiAgentTeam = (
+  param: { perfType: 1 | 2 | 3; currencyCode: string },
+  options?: AgentRequestOptions
+) => callAgentAction<MultiAgentTeam>('agent56', { ...param }, options)
+
+// agent52：查询代理中心首页团队统计，dateType 1 今天、2 昨天、3 近 7 天、4 近 15 天、5 近 30 天。
+export const queryAgentMainTeam = (
+  dateType: 1 | 2 | 3 | 4 | 5,
+  options?: AgentRequestOptions
+): Promise<AgentApiResponse<AgentMainTeam>> =>
+  callAgentAction('agent52', { actionId: 'agent52', dateType }, options)
 
 // agent75：查询当前登录一级代理未领取佣金总额。
 export const queryEstimatedCommission = (

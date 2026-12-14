@@ -1,10 +1,10 @@
 <template>
   <div
-    :class="
-      isDesktop
-        ? 'flex flex-col gap-4 p-4'
-        : 'flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-3.5'
-    "
+    class="flex flex-col"
+    :class="[
+      isDesktop ? 'gap-4 px-4 pb-4' : 'min-h-0 flex-1 gap-5 overflow-y-auto p-3.5',
+      { 'pt-4': isDesktop && !rechargeKind }
+    ]"
   >
     <img
       v-if="showOrdinaryTopImage"
@@ -125,11 +125,9 @@ import {
   getCheckInRewardMatrixColumns,
   getCheckInRewardMatrixRows,
   getPromotionRewardSummary,
-  isTypedRechargeActivity,
   PROMOTION_DETAIL_BANNERS,
   PROMOTION_DETAIL_MOBILE_BANNERS,
   resolvePromotionDetailKind,
-  resolveRechargeDetailKind,
   type PromotionDetailKind,
   type RechargePromotionDetailKind
 } from '../detail-presentation'
@@ -154,6 +152,7 @@ const props = withDefaults(
   defineProps<{
     activity: ActivityListItem | null
     rechargeActivity?: unknown
+    rechargeKind: RechargePromotionDetailKind | null
     variant?: 'mobile' | 'desktop'
   }>(),
   {
@@ -177,14 +176,9 @@ const { currentCurrencyCode } = useDisplayCurrency()
 const isDesktop = computed(() => props.variant === 'desktop')
 const channelTerminal = computed(() => (isDesktop.value ? 'pc' : 'h5'))
 
-const rechargeKind = computed((): RechargePromotionDetailKind | null =>
-  isTypedRechargeActivity(props.activity)
-    ? resolveRechargeDetailKind(props.activity, props.rechargeActivity)
-    : null
-)
-const detailKind = computed(() => rechargeKind.value ?? resolvePromotionDetailKind(props.activity))
+const detailKind = computed(() => props.rechargeKind ?? resolvePromotionDetailKind(props.activity))
 const isOrdinaryActivity = computed(() => Number(props.activity?.type) === 0)
-const showRechargeTable = computed(() => Boolean(rechargeKind.value))
+const showRechargeTable = computed(() => Boolean(props.rechargeKind))
 const isCheckInMatrix = computed(() => detailKind.value === 'checkIn')
 const isRewardMatrix = computed(() => isCheckInMatrix.value || detailKind.value === 'electronic')
 const rewardMatrixRows = computed(() => {
@@ -266,7 +260,7 @@ const bannerExtra = computed(() => {
     return t('activityPromotions.detail.longTerm')
   }
   const endDate =
-    rechargeKind.value || detailKind.value === 'singleDeposit'
+    props.rechargeKind || detailKind.value === 'singleDeposit'
       ? formatEndDate(props.activity?.endDate)
       : ''
   return endDate ? t('checkIn.promoEndsAt', { date: endDate }) : ''
@@ -374,10 +368,22 @@ const descriptionText = computed(() => (isHtmlDescription.value ? '' : descripti
   font-weight: 700;
 }
 
+.promotion-reward-table.is-h5-check-in,
+.promotion-reward-table.is-pc-check-in {
+  border: 1px solid var(--color-opacity-10);
+}
+
 .promotion-reward-table.is-h5-check-in {
   width: 100%;
   border-radius: 12px;
   table-layout: fixed;
+}
+
+.promotion-reward-table.is-h5-check-in th,
+.promotion-reward-table.is-h5-check-in td,
+.promotion-reward-table.is-pc-check-in th,
+.promotion-reward-table.is-pc-check-in td {
+  border-color: var(--color-opacity-10);
 }
 
 .promotion-reward-table.is-h5-check-in th,

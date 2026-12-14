@@ -4,13 +4,24 @@
     :data-document-scroll-background="documentScrollDrawer ? '' : undefined"
     :style="documentBackgroundStyle"
   >
+    <!-- APP 下载弹窗 -->
+    <HomeDownloadBar
+      v-if="showHomeDownloadBar && homeDownloadConfig"
+      :logo-url="homeDownloadConfig.logoUrl"
+      :site-name="homeDownloadConfig.siteName"
+      @close="homeDownloadDismissed = true"
+    />
+
     <!-- 顶部导航 -->
     <TopNav
       v-if="showTopNav"
       ref="topNavRef"
       :sidebar-collapsed="isSidebarCollapsed"
       :style="topNavStyle"
-      :class="{ 'invisible [&_*]:!invisible': isMainAreaCovered }"
+      :class="{
+        'invisible [&_*]:!invisible': isMainAreaCovered,
+        'top-nav-below-download mt-[59px]': showHomeDownloadBar
+      }"
       :inert="isMainAreaCovered"
       @toggle-sidebar="toggleSidebar"
       @notification-click="handleNotificationClick"
@@ -53,30 +64,18 @@
             <template v-if="isMobile">
               <!-- 缓存容器保持稳定，Tab 切换只激活页面，不重建整棵组件树。 -->
               <!-- 登录身份变化时清理缓存，避免复用上一账号的页面数据。 -->
-              <Transition
-                name="bottom-tab"
-                :css="isBottomTabTransition"
-                @after-enter="finishBottomTabTransition"
-              >
-                <KeepAlive :key="layoutCacheScope" :max="8">
-                  <component
-                    :is="Component"
-                    v-if="shouldCacheMobileRoute(viewRoute)"
-                    :key="getMainRouteViewKey(viewRoute)"
-                  />
-                </KeepAlive>
-              </Transition>
-              <Transition
-                name="bottom-tab"
-                :css="isBottomTabTransition"
-                @after-enter="finishBottomTabTransition"
-              >
+              <KeepAlive :key="layoutCacheScope" :max="12">
                 <component
                   :is="Component"
-                  v-if="!shouldCacheMobileRoute(viewRoute)"
+                  v-if="shouldCacheMobileRoute(viewRoute)"
                   :key="getMainRouteViewKey(viewRoute)"
                 />
-              </Transition>
+              </KeepAlive>
+              <component
+                :is="Component"
+                v-if="!shouldCacheMobileRoute(viewRoute)"
+                :key="getMainRouteViewKey(viewRoute)"
+              />
             </template>
             <template v-else>
               <KeepAlive :key="layoutCacheScope">
@@ -205,9 +204,12 @@ import { usePageScrollLockState } from '@/composables/usePageScrollLock'
 import { useNativeHistoryTransition } from '@/composables/useNativeHistoryTransition'
 import { useCheckInModalStore } from '@/stores/checkInModal'
 import { useLayoutStore } from '@/stores/layout'
+import { useLocaleStore } from '@/stores/locale'
+import { useSiteConfigStore } from '@/stores/siteConfig'
 import { usePromotionsStore } from '@/stores/promotions'
 import { useRedPacketPanelStore } from '@/stores/redPacketPanel'
 import { useUserStore } from '@/stores/user'
+import { isAppShell } from '@/utils/app-shell'
 import {
   setPageScaleTransform,
   takeGameCardAnchor,
@@ -220,6 +222,8 @@ import {
   withLocalePrefix
 } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
+import { resolveGameImageUrl } from '@/utils/image'
+import HomeDownloadBar from '@/components/HomeDownloadBar.vue'
 import NotificationDetailPage from '@/views/menu/notifications/detail/index.vue'
 import NotificationListPage from '@/views/menu/notifications/index.vue'
 import { storeToRefs } from 'pinia'
@@ -300,6 +304,40 @@ const lastResolvedDeviceMode = ref<boolean | null>(null)
 const hasViewportModeInitialized = ref(false)
 const route = useRoute()
 const router = useRouter()
+
+const localeStore = useLocaleStore()
+const siteConfigStore = useSiteConfigStore()
+const homeDownloadDismissed = ref(false)
+const isHomeRoute = computed(() => stripLocalePrefix(route.path) === '/')
+// 复用项目的壳包识别，路由变化时重新判断，兼容入口参数及已保存的壳包状态。
+const isShellEnvironment = computed(() => {
+  void route.fullPath
+  return isAppShell()
+})
+
+// 下载栏只使用 H5 站点中当前语言的配置，不回退到其他语言或渠道。
+const homeDownloadConfig = computed(() => {
+  const site = siteConfigStore.config?.site?.find(item => String(item.siteLayoutId).trim() === '4')
+  const language = site?.siteLanguage?.find(
+    item => item.languageCode?.trim().toLowerCase() === localeStore.currentLanguage.toLowerCase()
+  )
+  const siteName = language?.siteName?.trim() || ''
+  const logo = language?.siteLogoUrl?.trim() || ''
+  return siteName && logo ? { siteName, logoUrl: resolveGameImageUrl(logo) } : null
+})
+const showHomeDownloadBar = computed(
+  () =>
+    isMobile.value &&
+    isHomeRoute.value &&
+    !isShellEnvironment.value &&
+    !homeDownloadDismissed.value &&
+    !!homeDownloadConfig.value
+)
+
+// 关闭状态只保留在本次首页访问中，重新进入首页或刷新后重新展示。
+watch(isHomeRoute, (isHome, wasHome) => {
+  if (isHome && !wasHome) homeDownloadDismissed.value = false
+})
 
 // 路由展示：主区域、背景页和抽屉层。
 // 滑动路由栈
@@ -393,8 +431,16 @@ const layoutCacheScope = computed(() =>
     : 'guest'
 )
 
-const BOTTOM_TAB_ROUTE_NAMES = ['Home', 'explore', 'casino', 'sports', 'chat-public']
-// 动画只作用于底部栏对应的五个一级页面，缓存规则仍独立处理。
+const BOTTOM_TAB_ROUTE_NAMES = [
+  'Home',
+  'explore',
+  'casino',
+  'sports',
+  'chat-public',
+  'promotionsList',
+  'deposit',
+  'personal-center'
+]
 const mainTabPaths = new Set([
   '/',
   '/promotions/comprehensive',
@@ -426,9 +472,17 @@ const getMainRouteViewKey = (currentRoute: RouteLocationNormalizedLoaded) => {
   const localeKey = String(currentRoute.params.locale || DEFAULT_LOCALE)
   const tabKey = String(currentRoute.params.tabKey || '')
 
+  // “我的”随 i18n 响应式更新，切换语言时复用当前页面，避免重建固定栏和余额。
+  if (isMobile.value && baseRouteName === 'personal-center') return 'bottom-tab-personal-center'
+
   // 球种路由由体育首页监听切换，不因 URL 变化重建页面及轮询。
   if (baseRouteName === 'sports') {
     return `sports-${localeKey}`
+  }
+
+  // 活动分组切换在列表页内左右滑动，PC 不因分组地址变化重建页面。
+  if (!isMobile.value && baseRouteName === 'promotionsList') {
+    return `promotions-list-${localeKey}`
   }
 
   if (baseRouteName === 'casino' || baseRouteName === 'casinoTabKey') {
@@ -604,24 +658,8 @@ const handleReturnHome = (path: string) => {
   returnHomePath = path
 }
 
-const isBottomTabTransition = ref(false)
-
-const finishBottomTabTransition = () => {
-  isBottomTabTransition.value = false
-}
-
-const updateBottomTabTransition: NavigationGuard = (to, from) => {
-  const fromRoute = from as RouteLocationNormalizedLoaded
-  const toRoute = to as RouteLocationNormalizedLoaded
-  const fromPath = getMainTabPath(fromRoute)
-  const toPath = getMainTabPath(toRoute)
-  isBottomTabTransition.value =
-    isMobile.value && mainTabPaths.has(fromPath) && mainTabPaths.has(toPath) && fromPath !== toPath
-}
-
 const finishBottomTabNavigation: NavigationHookAfter = (to, _from, failure) => {
   if (isNavigationFailure(failure, NavigationFailureType.cancelled)) return
-  if (failure) isBottomTabTransition.value = false
   if (!failure && to.fullPath === returnHomePath) {
     mobileScrollPositions.delete(getMainRouteViewKey(to as RouteLocationNormalizedLoaded))
     documentScrollPositions.value.delete(getMainRouteViewKey(to as RouteLocationNormalizedLoaded))
@@ -939,9 +977,13 @@ const mainStyle = computed(() => {
 
   if (isMobile.value) {
     if (isDocumentScrollRoute(mainAreaRoute.value)) {
-      return { marginBottom: hideBottomBar.value ? '0px' : 'var(--mobile-bottom-tab-space)' }
+      return {
+        marginTop: showHomeDownloadBar.value ? '59px' : undefined,
+        marginBottom: hideBottomBar.value ? '0px' : 'var(--mobile-bottom-tab-space)'
+      }
     }
     return {
+      marginTop: showHomeDownloadBar.value ? '59px' : undefined,
       marginBottom: hideBottomBar.value
         ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
         : 'var(--mobile-bottom-tab-space)'
@@ -1029,7 +1071,6 @@ const clearIdentityLayoutState = () => {
   documentScrollOwnerKey = undefined
   mobileScrollPositions.clear()
   returnHomePath = null
-  isBottomTabTransition.value = false
   handleNotificationPanelClose()
   // 当前页面继续处理登录状态变化；只丢弃上一个身份保留的下层页面。
   slideRouteStack.value = slideRouteStack.value.filter(
@@ -1038,7 +1079,6 @@ const clearIdentityLayoutState = () => {
 }
 
 // 监听与生命周期：保持原有注册顺序。
-const removeBottomTabTransitionGuard = router.beforeEach(updateBottomTabTransition)
 const removeDocumentScrollGuard = router.beforeEach(recordDocumentScroll)
 const removeBottomTabTransitionAfterEach = router.afterEach(finishBottomTabNavigation)
 const removeDocumentScrollAfterEach = router.afterEach((_to, _from, failure) => {
@@ -1054,14 +1094,12 @@ const removeNavigationErrorHandler = router.onError(() => {
     documentNavigationPending = false
     if (!documentScrollContext.value) releaseDocumentHistoryScroll()
   }
-  isBottomTabTransition.value = false
   returnHomePath = null
 })
 
 onBeforeUnmount(() => {
   layoutDisposed = true
   releaseDocumentHistoryScroll()
-  removeBottomTabTransitionGuard()
   removeDocumentScrollGuard()
   removeBottomTabTransitionAfterEach()
   removeDocumentScrollAfterEach()

@@ -27,6 +27,7 @@ export interface QueryWithdrawManagerForm {
  * 提现方式配置项
  */
 export interface WithdrawManagerItem {
+  rowId?: number | string
   columnCode?: string | number
   paymentCode?: string | number
   paymentName?: string
@@ -42,6 +43,10 @@ export interface WithdrawManagerItem {
   defaultOrderIcon?: string
   quickAmts?: string
   currency?: string
+  /**
+   * 是否快捷提现 0 否 1 是
+   */
+  quickWithdrawal?: number
   [key: string]: unknown
 }
 
@@ -210,6 +215,14 @@ export interface SubmitTransferOrderForm {
   verifyCode?: string
   modifyBy?: string
   currencyCode?: string
+  /**
+   * 取款相同 ip 人数，前端固定传 0
+   */
+  sameIp: number
+  /**
+   * 是否快捷提现 0 否 1 是，取当前提现方式配置
+   */
+  quickWithdrawal: number
   [key: string]: unknown
 }
 

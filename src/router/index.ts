@@ -380,6 +380,21 @@ const baseRoutes: RouteRecordRaw[] = [
     }
   },
   {
+    path: 'referral/multi/team',
+    name: 'referralMultiTeam',
+    component: () => import('@/views/referral/multi/team/index.vue'),
+    meta: {
+      title: '我的团队',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: {
+        documentScroll: true,
+        hideBottomBar: true,
+        hideTopNav: true
+      }
+    }
+  },
+  {
     path: 'referral/multi/performance',
     name: 'multiReferralPerformance',
     component: () => import('@/views/referral/multi/performance/index.vue'),
@@ -399,6 +414,36 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: { documentScroll: true, hideBottomBar: true, hideTopNav: true }
+    }
+  },
+  {
+    path: 'referral/multi/introduction',
+    name: 'referralMultiIntroduction',
+    component: () => import('@/views/referral/multi/introduction/index.vue'),
+    meta: {
+      title: '代理介绍',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: {
+        documentScroll: true,
+        hideBottomBar: true,
+        hideTopNav: true
+      }
+    }
+  },
+  {
+    path: 'referral/multi/report',
+    name: 'referralMultiReport',
+    component: () => import('@/views/referral/multi/report/index.vue'),
+    meta: {
+      title: '代理报表',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: {
+        documentScroll: true,
+        hideBottomBar: true,
+        hideTopNav: true
+      }
     }
   },
   {
@@ -521,6 +566,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -861,6 +907,23 @@ const baseRoutes: RouteRecordRaw[] = [
     }
   },
   {
+    path: 'deposit2',
+    name: 'deposit2',
+    component: () => import('@/views/wallet/deposit/deposit2.vue'),
+    meta: {
+      title: '充值',
+      description: '充值',
+      requiresAuth: true,
+      mobileOnly: true,
+      slideTransition: true,
+      mobile: {
+        documentScroll: true,
+        hideBottomBar: true,
+        hideTopNav: true
+      }
+    }
+  },
+  {
     path: 'my-orders',
     name: 'my-orders',
     component: () => import('@/views/wallet/myOrders/index.vue'),
@@ -1027,6 +1090,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }

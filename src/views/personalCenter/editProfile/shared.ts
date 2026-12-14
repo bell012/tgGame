@@ -17,6 +17,8 @@ import {
   type AvatarFrameId
 } from '@/utils/profile-customization'
 import {
+  handleNicknameCompositionEnd as handleNicknameCompositionEndEvent,
+  handleNicknameCompositionStart as handleNicknameCompositionStartEvent,
   handleNicknameInput as handleNicknameInputEvent,
   isValidNickname
 } from '@/utils/phone-input'
@@ -168,12 +170,16 @@ export const useEditProfile = (options?: { onSaved?: () => void }) => {
   }
 
   /**
-   * 处理昵称输入
+   * 处理昵称输入。组字期间不回写，避免 iOS 中文输入法把拼音重复拼进昵称。
    */
-  const handleNickNameChange = (event: Event) =>
-    handleNicknameInputEvent(event, value => {
-      nickName.value = value
-    })
+  const applyNickName = (value: string) => {
+    nickName.value = value
+  }
+  const handleNickNameCompositionStart = (event: CompositionEvent) =>
+    handleNicknameCompositionStartEvent(event)
+  const handleNickNameCompositionEnd = (event: CompositionEvent) =>
+    handleNicknameCompositionEndEvent(event, applyNickName)
+  const handleNickNameChange = (event: Event) => handleNicknameInputEvent(event, applyNickName)
 
   /**
    * 选择头像框，未解锁的头像框不可选中。
@@ -557,6 +563,8 @@ export const useEditProfile = (options?: { onSaved?: () => void }) => {
     cropImageStyle,
     avatarFrameOptions,
     handleNickNameChange,
+    handleNickNameCompositionStart,
+    handleNickNameCompositionEnd,
     selectAvatarFrame,
     openAvatarActionSheet,
     closeAvatarActionSheet,

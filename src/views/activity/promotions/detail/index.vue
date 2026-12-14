@@ -12,16 +12,23 @@
     <PromotionDetailContent
       :activity="activeActivity"
       :recharge-activity="rechargeActivityDetail"
+      :recharge-kind="rechargeKind"
       variant="mobile"
       @claimed="reloadRechargeActivity"
     />
   </section>
 
-  <PromotionsLayout v-else-if="isReady" :groups="menuGroups" :active-group-code="groupCode">
+  <PromotionsLayout
+    v-else-if="isReady"
+    :groups="menuGroups"
+    :active-group-code="groupCode"
+    :wide-content="rechargeKind === 'singleDeposit'"
+  >
     <div class="min-h-[520px]">
       <PromotionDetailContent
         :activity="activeActivity"
         :recharge-activity="rechargeActivityDetail"
+        :recharge-kind="rechargeKind"
         variant="desktop"
         @claimed="reloadRechargeActivity"
       />
@@ -42,7 +49,7 @@ import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { usePromotionsStore } from '@/stores/promotions'
 import { navigateTo } from '@/utils/router'
 import PromotionDetailContent from '../components/PromotionDetailContent.vue'
-import { isTypedRechargeActivity } from '../detail-presentation'
+import { isTypedRechargeActivity, resolveRechargeDetailKind } from '../detail-presentation'
 import PromotionsLayout from '../layout.vue'
 import {
   getVisiblePromotionGroups,
@@ -78,6 +85,11 @@ const groupCode = computed(() => {
 const activityId = computed(() => String(route.params.activityId || ''))
 const activeActivity = ref<ActivityListItem | null>(null)
 const rechargeActivityDetail = ref<unknown>(null)
+const rechargeKind = computed(() =>
+  isTypedRechargeActivity(activeActivity.value)
+    ? resolveRechargeDetailKind(activeActivity.value, rechargeActivityDetail.value)
+    : null
+)
 const isReady = ref(false)
 
 let rechargeActivityRequestKey = ''

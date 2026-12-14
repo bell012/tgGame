@@ -1,5 +1,8 @@
 <template>
-  <div class="max-w-[1336px] mx-auto pt-[14px] px-[14px]">
+  <div
+    class="mx-auto pt-[14px] px-[14px]"
+    :class="wideContent ? 'max-w-[1396px]' : 'max-w-[1336px]'"
+  >
     <h2 class="text-xl font-[700] text-text-1 mb-4">{{ $t('activityPromotions.title') }}</h2>
     <div class="flex justify-center gap-6">
       <aside class="w-[280px] flex-shrink-0">
@@ -67,6 +70,7 @@ import {
 const props = defineProps<{
   groups: ActivityGroupItem[]
   activeGroupCode: string
+  wideContent?: boolean
 }>()
 
 const route = useRoute()

@@ -12,7 +12,7 @@ import mayaIcon from '@/static/img/payment/maya.png'
 import shopeePayIcon from '@/static/svg/coin/shopeePay.svg?url'
 import { formatTimestamp, getHistoryTimeRange } from '@/utils/date'
 import { resolveGameImageUrl } from '@/utils/image'
-import { getFormattedBalance } from '@/utils/locale'
+import { getFormattedBalance, getLanguageCode } from '@/utils/locale'
 
 type TranslateFn = (key: string) => string
 export interface OrderTypeMeta {
@@ -177,6 +177,25 @@ export const getMyOrderTypeValue = (
 ): Exclude<OrderTypeFilter, 'all'> =>
   resolveTypeValueByMethodName(parseOrderMethodName(record.subColumnName, localeKey))
 
+const getWithdrawOrderTypeKeys = (record: QueryMemberPayOrderPageRecord) =>
+  [record.subColumnCode, record.cardType]
+    .filter(value => value !== null && value !== undefined && String(value).trim() !== '')
+    .map(value => `withdraw:${value}`)
+
+const getWithdrawOrderTypeMeta = (
+  record: QueryMemberPayOrderPageRecord,
+  orderTypeIconMap: OrderTypeIconMap
+) => {
+  if (String(record.orderType) !== '1') return undefined
+
+  for (const key of getWithdrawOrderTypeKeys(record)) {
+    const meta = orderTypeIconMap[key]
+    if (meta?.icon || meta?.label) return meta
+  }
+
+  return undefined
+}
+
 /**
  * 返回订单支付方式名称。
  */
@@ -185,6 +204,11 @@ export const getMyOrderTypeLabel = (
   localeKey = 'eng',
   orderTypeIconMap: OrderTypeIconMap = {}
 ) => {
+  const withdrawLabel = getWithdrawOrderTypeMeta(record, orderTypeIconMap)?.label
+  if (withdrawLabel) {
+    return parseOrderMethodName(withdrawLabel, localeKey) || withdrawLabel
+  }
+
   const columnLabel = orderTypeIconMap[`${record.categoryId}:${record.subColumnCode}`]?.label
 
   if (String(record.orderType) === '1' && columnLabel) {
@@ -202,7 +226,13 @@ export const getMyOrderTypeIcon = (
   localeKey = 'eng',
   orderTypeIconMap: OrderTypeIconMap = {}
 ) => {
-  const matchedIcon = orderTypeIconMap[`${record.categoryId}:${record.subColumnCode}`]?.icon
+  const withdrawIcon = getWithdrawOrderTypeMeta(record, orderTypeIconMap)?.icon
+  if (withdrawIcon) return withdrawIcon
+
+  const matchedIcon =
+    orderTypeIconMap[`sub:${record.subColumnCode}`]?.icon ||
+    orderTypeIconMap[`${record.categoryId}:${record.subColumnCode}`]?.icon ||
+    orderTypeIconMap[`column:${record.columnCode}`]?.icon
   if (matchedIcon) return matchedIcon
 
   const methodName = parseOrderMethodName(record.subColumnName, localeKey).trim().toLowerCase()
@@ -221,37 +251,130 @@ export const getMyOrderTypeIcon = (
   return fallbackType ? TYPE_ICON_MAP[fallbackType] : ''
 }
 
+const collectNumericIds = (values: Array<number | null | undefined>) => [
+  ...new Set(values.map(value => Number(value)).filter(id => Number.isFinite(id) && id >= 0))
+]
+
+const readSubColumnIcon = (item: QueryPaySubColumnItem) =>
+  toOrderTypeImageUrl(item.logoImg || item.platformLogo)
+
+let payColumnIconMapCache: OrderTypeIconMap | null = null
+let payColumnIconMapPromise: Promise<OrderTypeIconMap> | null = null
+
+const loadPayColumnIconMap = async (): Promise<OrderTypeIconMap> => {
+  if (payColumnIconMapCache) return payColumnIconMapCache
+  if (payColumnIconMapPromise) return payColumnIconMapPromise
+
+  payColumnIconMapPromise = (async () => {
+    const response = await Api.wallet.queryPayColumnPage({
+      page: { current: 1, size: 9999 },
+      languageCode: getLanguageCode()
+    })
+    const items = Array.isArray(response.result) ? response.result : []
+    const iconMap: OrderTypeIconMap = {}
+
+    for (const item of items) {
+      const icon = toOrderTypeImageUrl(item.defaultOrderIcon || item.columnIco)
+      if (!icon || item.columnCode == null) continue
+      iconMap[`column:${item.columnCode}`] = { icon, label: '' }
+    }
+
+    payColumnIconMapCache = iconMap
+    return iconMap
+  })().catch(error => {
+    payColumnIconMapPromise = null
+    throw error
+  })
+
+  return payColumnIconMapPromise
+}
+
 /**
  * 加载订单支付方式图标映射。
+ * 子栏目 logo 按 rowId（订单 subColumnCode）索引，栏目默认订单图按 columnCode 索引。
  */
 export const loadMyOrderTypeIconMap = async (
   records: QueryMemberPayOrderPageRecord[]
 ): Promise<OrderTypeIconMap> => {
-  const categoryIds = [
-    ...new Set(
-      records
-        .filter(item => item.categoryId !== null && item.categoryId !== undefined)
-        .map(item => Number(item.categoryId))
-        .filter(id => Number.isFinite(id) && id >= 0)
+  const columnCodes = collectNumericIds(records.map(item => item.columnCode))
+  const categoryIds = collectNumericIds(records.map(item => item.categoryId))
+  const [columnIconMap, columnResponses, categoryResponses] = await Promise.all([
+    loadPayColumnIconMap().catch(() => ({}) as OrderTypeIconMap),
+    Promise.allSettled(
+      columnCodes.map(columnCode =>
+        Api.wallet.queryPaySubColumnPage({
+          page: { current: 1, size: 9999 },
+          param: { columnCode }
+        })
+      )
+    ),
+    Promise.allSettled(
+      categoryIds.map(categoryId =>
+        Api.wallet.queryPaySubColumnPage({
+          page: { current: 1, size: 9999 },
+          param: { categoryId }
+        })
+      )
     )
-  ]
-  const responses = await Promise.allSettled(
-    categoryIds.map(categoryId =>
-      Api.wallet.queryPaySubColumnPage({ page: { current: 1, size: 9999 }, param: { categoryId } })
-    )
-  )
+  ])
 
-  return responses.reduce<OrderTypeIconMap>((iconMap, response, index) => {
-    if (response.status !== 'fulfilled' || !response.value.success) return iconMap
+  const iconMap: OrderTypeIconMap = { ...columnIconMap }
+  const absorb = (items: QueryPaySubColumnItem[], categoryId?: number) => {
+    for (const item of items) {
+      const icon = readSubColumnIcon(item)
+      if (!icon || item.rowId == null) continue
+      iconMap[`sub:${item.rowId}`] = { icon, label: '' }
+      if (categoryId != null) iconMap[`${categoryId}:${item.rowId}`] = { icon, label: '' }
+    }
+  }
+
+  for (const response of [...columnResponses, ...categoryResponses]) {
+    if (response.status !== 'fulfilled' || !response.value.success) continue
     const items: QueryPaySubColumnItem[] = Array.isArray(response.value.result)
       ? response.value.result
       : []
+    const categoryId = categoryResponses.includes(response)
+      ? categoryIds[categoryResponses.indexOf(response)]
+      : undefined
+    absorb(items, categoryId)
+  }
+
+  return iconMap
+}
+
+let withdrawOrderTypeIconMapCache: OrderTypeIconMap | null = null
+let withdrawOrderTypeIconMapPromise: Promise<OrderTypeIconMap> | null = null
+
+/**
+ * 加载提现方式图标和名称。paymentCode 对应订单 subColumnCode / cardType。
+ */
+export const loadWithdrawOrderTypeIconMap = async (): Promise<OrderTypeIconMap> => {
+  if (withdrawOrderTypeIconMapCache) return withdrawOrderTypeIconMapCache
+  if (withdrawOrderTypeIconMapPromise) return withdrawOrderTypeIconMapPromise
+
+  withdrawOrderTypeIconMapPromise = (async () => {
+    const response = await Api.withdraw.queryWithdrawManager()
+    const items = Array.isArray(response.result) ? response.result : []
+    const iconMap: OrderTypeIconMap = {}
+
     for (const item of items) {
-      const icon = toOrderTypeImageUrl(item.logoImg)
-      if (icon) iconMap[`${categoryIds[index]}:${item.rowId}`] = { icon, label: '' }
+      if (Number(item.status ?? 0) !== 1) continue
+      if (item.paymentCode == null || String(item.paymentCode).trim() === '') continue
+
+      iconMap[`withdraw:${item.paymentCode}`] = {
+        icon: toOrderTypeImageUrl(item.defaultOrderIcon ?? item.logo ?? item.logoSelect ?? ''),
+        label: String(item.paymentName ?? '')
+      }
     }
+
+    withdrawOrderTypeIconMapCache = iconMap
     return iconMap
-  }, {})
+  })().catch(error => {
+    withdrawOrderTypeIconMapPromise = null
+    throw error
+  })
+
+  return withdrawOrderTypeIconMapPromise
 }
 
 /**

@@ -24,17 +24,13 @@
         <div class="h-4 w-24 rounded bg-bg-4" />
         <div class="h-4 flex-1 max-w-28 rounded bg-bg-4" />
       </div>
-      <div class="mt-2 h-[45px] rounded-lg border border-opacity-10 bg-bg-4" />
+      <div class="mt-2.5 h-[45px] rounded-[8px] bg-opacity-6" />
 
-      <div class="mt-3.5">
-        <div class="rounded-tl-lg rounded-tr-lg bg-bg-4 p-2.5">
-          <div class="grid grid-cols-3 gap-2">
-            <div v-for="index in 6" :key="`preset-${index}`" class="h-10 rounded-[5px] bg-bg-2" />
-          </div>
+      <div class="mt-3.5 flex flex-col items-center gap-[6px] rounded-[8px] bg-bg-11 p-[10px]">
+        <div class="grid w-full grid-cols-3 gap-[6px]">
+          <div v-for="index in 6" :key="`preset-${index}`" class="h-10 rounded-[7px] bg-bg-10" />
         </div>
-        <div class="relative -mt-3 rounded-bl-lg rounded-br-lg bg-bg-4 p-1.5">
-          <div class="mx-auto h-4 w-[52px] rounded-[5px] bg-bg-2" />
-        </div>
+        <div class="h-[17px] w-[52px] rounded-[5px] bg-bg-10" />
       </div>
 
       <div class="mt-5 h-10 rounded-lg bg-bg-4" />

@@ -203,7 +203,7 @@ import {
   type RedEnvelopeShowState
 } from '@/api/interface/red-envelope'
 import clockIcon from '@/static/svg/red-packet/clock.svg?url'
-import coinIcon from '@/static/svg/red-packet/coin.svg?url'
+import coinIcon from '@/static/svg/red-packet/coin.png'
 import hiddenAmountIcon from '@/static/svg/red-packet/hidden-amount.svg?url'
 import popupBgOpened from '@/static/svg/red-packet/popup-bg-opened.webp'
 import popupBgProgress from '@/static/svg/red-packet/popup-bg-progress.svg?url'
@@ -472,18 +472,3 @@ const handleButtonClick = () => {
   if (showState.value === SHOW_STATE.claim) return handleClaim()
 }
 </script>
-
-<style scoped>
-.red-packet-popup-button {
-  background: linear-gradient(
-    180deg,
-    var(--color-red-packet-button-start) 0%,
-    var(--color-red-packet-button-end) 100%
-  );
-  box-shadow:
-    0 2px 0 0 var(--color-red-packet-button-shadow),
-    inset 0 -1px 6px 0 var(--color-red-packet-button-inset-bottom),
-    inset 0 1px 6px 0 var(--color-red-packet-button-inset-top);
-  text-shadow: 0 0.6px 0 var(--color-red-packet-button-highlight);
-}
-</style>

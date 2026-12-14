@@ -3,7 +3,7 @@
     <transition name="popup-fade">
       <div v-show="visible" class="sheet-safe-mask z-[999] bg-mask-60-1" @click.self="close" />
     </transition>
-    <transition name="up-down">
+    <transition name="up-down" @after-leave="emit('closed')" @leave-cancelled="emit('closed')">
       <div v-show="visible" class="fixed left-0 bottom-0 z-[999] w-full">
         <div class="rounded-t-xl bg-bg-1 px-3 pb-2.5 pt-2.5">
           <div class="flex items-center justify-between">
@@ -50,6 +50,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:visible': [value: boolean]
+  closed: []
   select: [value: string]
 }>()
 

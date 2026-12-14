@@ -76,7 +76,7 @@
               documentScroll ? 'relative min-h-dvh' : 'fixed inset-0 bg-mask-60-1 overflow-hidden'
             "
             :style="{ zIndex: props.overlayZIndex }"
-            @click="handleClose"
+            @click="handleDismiss"
           >
             <transition
               name="drawer-slide"
@@ -111,7 +111,7 @@
                       </div>
                       <button
                         class="w-7 h-7 bg-opacity-10 rounded-md flex items-center justify-center"
-                        @click="handleClose"
+                        @click="handleDismiss"
                       >
                         <CloseIcon class="h-2.5 w-2.5 text-text-1" />
                       </button>
@@ -728,11 +728,14 @@ import LoginRegisterFormCore from './LoginRegisterFormCore.vue'
 import LoginPolicySheet from './LoginPolicySheet.vue'
 import PhoneAreaCodePopup from './PhoneAreaCodePopup.vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import FoldIconH5 from '@/static/svg/foldH5.svg?component'
+import { stripLocalePrefix } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
 import type { LoginSetResult } from '@/api/interface/login_register'
 
 const { t, locale } = useI18n()
+const route = useRoute()
 interface Props {
   visible: boolean
   defaultTab?: 'signin' | 'signup'
@@ -955,14 +958,19 @@ const handleAuthTabSwitch = (tab: 'signin' | 'signup') => {
 /**
  * 关闭 H5 登录/注册页并重置表单状态。
  */
-const handleClose = () => {
+const handleClose = (returnHomeFromMenu = false) => {
   showDrawer.value = false
   closeAllAreaCodeSheets()
   setTimeout(() => {
     loginFormRef.value?.resetForm()
     emit('update:visible', false)
+    if (returnHomeFromMenu && stripLocalePrefix(route.path) === '/menu') {
+      void navigateTo('/', { replace: true })
+    }
   }, 350)
 }
+
+const handleDismiss = () => handleClose(true)
 
 /**
  * 关闭 H5 登录/注册页并跳转到菜单页。
@@ -982,7 +990,7 @@ const handleNavigateToMenu = () => {
  */
 const handleGuestContinue = () => {
   closeAllAreaCodeSheets()
-  handleClose()
+  handleDismiss()
 }
 
 /** 打开注册协议和隐私政策弹窗。 */

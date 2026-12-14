@@ -1,6 +1,10 @@
 <template>
   <div class="personal-center-mobile-page w-full bg-bg-1">
-    <div class="sticky top-0 z-10 bg-bg-1">
+    <div aria-hidden="true" :style="{ height: `${headerHeight}px` }" />
+    <div
+      ref="headerRef"
+      class="fixed inset-x-0 top-[var(--app-shell-top-safe-offset)] z-10 bg-bg-1"
+    >
       <!-- 用户信息区域 -->
       <div class="px-3.5 pt-3.5">
         <div class="mb-3.5 flex items-center cursor-pointer" @click="goToMyProfile">
@@ -97,7 +101,7 @@
           <div class="grid grid-cols-2 gap-2.5">
             <button
               class="bg-bg-3 h-[34px] rounded-lg text-xs font-bold text-text-1 flex items-center justify-center"
-              @click.stop="navigateTo('/deposit')"
+              @click.stop="navigateTo('/deposit2')"
             >
               <DepositIocn class="w-5 h-5 text-text-1" />
               <div class="ml-[5px]">
@@ -298,7 +302,8 @@
         v-model:visible="showLanguagePopup"
         :selected-language="localeStore.currentLanguage"
         :options="languageOptions"
-        @select="handleLanguageSelect"
+        @select="pendingLanguage = $event"
+        @closed="applyLanguage"
       />
     </Teleport>
 
@@ -308,6 +313,7 @@
         :selected-currency="currentCurrencyCode"
         :options="currencyOptions"
         @select="handleCurrencySelect"
+        @closed="currencyPopupClosing = false"
       />
     </Teleport>
   </div>
@@ -331,6 +337,7 @@ import SignOut from '@/static/svg/personalCenter/icon18.svg?component'
 import WithdrawIcon from '@/static/svg/personalCenter/icon2.svg?component'
 import MoonIcon from '@/static/svg/personalCenter/icon32.svg?component'
 import SunIcon from '@/static/svg/personalCenter/icon33.svg?component'
+import MyOrdersIcon from '@/static/svg/side/newIcon/my-orders.svg?component'
 import { useLocaleStore } from '@/stores/locale'
 import { useNotificationIndicatorStore } from '@/stores/notificationIndicator'
 import { useThemeStore } from '@/stores/theme'
@@ -351,7 +358,16 @@ import CurrencyPopup from '@/views/personalCenter/components/CurrencyPopup.vue'
 import LanguagePopup from '@/views/personalCenter/components/LanguagePopup.vue'
 import ReferralPopup from '@/views/personalCenter/components/ReferralPopup.vue'
 import { storeToRefs } from 'pinia'
-import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  nextTick,
+  onActivated,
+  onBeforeUnmount,
+  onMounted,
+  ref
+} from 'vue'
+import { useTabRevalidation } from '@/composables/useTabRevalidation'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -369,24 +385,51 @@ const { currentCurrencyCode, currentBalanceText, currencyOptions, setDisplayCurr
 const { totalUnreadCount } = storeToRefs(notificationIndicatorStore)
 const { myVipInfo, vipList } = storeToRefs(vipStore)
 
+// 固定头部脱离文档流，按实际高度占位以适应昵称换行和字体缩放。
+const headerRef = ref<HTMLElement | null>(null)
+const headerHeight = ref(80)
+let headerResizeObserver: ResizeObserver | undefined
+const measureHeader = () => {
+  const height = headerRef.value?.getBoundingClientRect().height ?? 0
+  if (height > 0) headerHeight.value = height
+}
+onMounted(() => {
+  measureHeader()
+  if (typeof ResizeObserver !== 'undefined' && headerRef.value) {
+    headerResizeObserver = new ResizeObserver(measureHeader)
+    headerResizeObserver.observe(headerRef.value)
+  }
+  window.addEventListener('resize', measureHeader)
+})
+onActivated(() => void nextTick(measureHeader))
+onBeforeUnmount(() => {
+  headerResizeObserver?.disconnect()
+  window.removeEventListener('resize', measureHeader)
+})
+
 const originalColorIconNumbers = new Set([16, 31])
 
 // 动态导入图标
+const menuIcons = new Map<number, ReturnType<typeof defineAsyncComponent>>()
 const getIcon = (iconNumber: number) => {
-  if (originalColorIconNumbers.has(iconNumber)) {
-    return defineAsyncComponent(
-      () => import(`@/static/svg/personalCenter/icon${iconNumber}.svg?skipsvgo`)
-    )
-  }
-
-  return defineAsyncComponent(
-    () => import(`@/static/svg/personalCenter/icon${iconNumber}.svg?component`)
-  )
+  const existing = menuIcons.get(iconNumber)
+  if (existing) return existing
+  const icon = originalColorIconNumbers.has(iconNumber)
+    ? defineAsyncComponent(
+        () => import(`@/static/svg/personalCenter/icon${iconNumber}.svg?skipsvgo`)
+      )
+    : defineAsyncComponent(
+        () => import(`@/static/svg/personalCenter/icon${iconNumber}.svg?component`)
+      )
+  menuIcons.set(iconNumber, icon)
+  return icon
 }
 
 const showReferralPopup = ref(false)
 const showLanguagePopup = ref(false)
 const showCurrencyPopup = ref(false)
+const pendingLanguage = ref<Locale>()
+const currencyPopupClosing = ref(false)
 const showSignOutPopup = ref(false)
 
 usePageScrollLock(
@@ -394,6 +437,8 @@ usePageScrollLock(
     showReferralPopup.value ||
     showLanguagePopup.value ||
     showCurrencyPopup.value ||
+    !!pendingLanguage.value ||
+    currencyPopupClosing.value ||
     showSignOutPopup.value
 )
 
@@ -553,6 +598,12 @@ const quickActions = computed(() => [
     name: t('personalCenter.betHistory'),
     icon: getIcon(8),
     handler: () => navigateTo('/bet-history')
+  },
+  {
+    id: 'my-orders',
+    name: t('wallet.myOrders'),
+    icon: MyOrdersIcon,
+    handler: () => navigateTo('/my-orders')
   }
 ])
 
@@ -755,11 +806,16 @@ const openCurrencyPopup = () => {
   showCurrencyPopup.value = true
 }
 
-const handleLanguageSelect = (code: Locale) => {
-  localeStore.setLanguage(code)
+// 语言切换会更新路由，等退场结束后再执行。
+const applyLanguage = () => {
+  const code = pendingLanguage.value
+  pendingLanguage.value = undefined
+  if (code) void localeStore.setLanguage(code)
 }
 
 const handleCurrencySelect = (code: string) => {
+  // 在余额刷新前同步币种。仅面板仍可见时，才等待退场结束释放滚动锁。
+  currencyPopupClosing.value = showCurrencyPopup.value
   setDisplayCurrency(code)
 }
 
@@ -775,4 +831,6 @@ const initializePersonalCenter = async () => {
 onMounted(() => {
   void initializePersonalCenter()
 })
+
+useTabRevalidation(60_000, initializePersonalCenter)
 </script>

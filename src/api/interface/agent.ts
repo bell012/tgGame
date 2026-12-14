@@ -12,6 +12,59 @@ export interface AgentApiResponse<TResult = unknown> {
   result?: TResult
 }
 
+export type AgentNumericValue = number | string | null
+
+export interface MultiAgentReport {
+  commission?: AgentNumericValue
+  teamGameAmount?: AgentNumericValue
+  teamBet?: AgentNumericValue
+  teamBetNum?: AgentNumericValue
+  totalRechargeNum?: AgentNumericValue
+  teamTotal?: AgentNumericValue
+}
+
+export interface MultiAgentGameType {
+  sysGameTypeCode: string
+  sysGameTypeName?: string
+}
+
+/** agent09 查询佣金档位 */
+export interface MultiAgentCommissionTiersParam {
+  sysGameTypeCode: string
+  currencyCode?: string
+}
+
+export interface MultiAgentCommissionTier {
+  levelName?: string
+  minVal?: AgentNumericValue
+  maxVal?: AgentNumericValue
+  commissionRatio?: AgentNumericValue
+}
+
+export interface MultiAgentMember {
+  userAccount?: string
+  userId?: string | number
+  betAmount?: AgentNumericValue
+}
+
+export interface MultiAgentTeam {
+  teamTotal?: AgentNumericValue
+  totalRechargeNum?: AgentNumericValue
+  teamBetNum?: AgentNumericValue
+  memberList?: MultiAgentMember[]
+}
+
+/** 代理中心首页团队统计（agent52）。 */
+export interface AgentMainTeam {
+  rechargeAmount?: AgentNumericValue
+  rechargePeopleNum?: AgentNumericValue
+  betAmount?: AgentNumericValue
+  betPeopleNum?: AgentNumericValue
+  newTeamNum?: AgentNumericValue
+  teamTotal?: AgentNumericValue
+  subTeamNum?: AgentNumericValue
+}
+
 /**
  * 任务配置 - 邀请注册奖励项
  */

@@ -26,7 +26,7 @@
           @back="handleConversationBack"
           @search="searchVisible = true"
           @reply="startReply"
-          @claim-red-packet="handleRedPacketClaim"
+          @claim-red-packet="pendingRedPacketMessageId = $event.id"
           @view-claimed-red-packet="handleViewClaimedRedPacket"
           @load-older="handleLoadOlderMessages"
           @issue="handleIssueSelect"
@@ -48,9 +48,15 @@
           @view-video="openVideoViewer"
         />
 
+        <RedPacketClaimPopup
+          v-if="pendingRedPacket"
+          @close="pendingRedPacketMessageId = undefined"
+          @claim="confirmRedPacketClaim"
+        />
+
         <!-- 红包领取成功提示。 -->
         <RedPacketSuccessPopup
-          v-if="redPacketSuccessAmount !== null"
+          v-if="isCurrentPage && redPacketSuccessAmount !== null"
           :amount="redPacketSuccessAmount"
           :currency="redPacketSuccessCurrency"
           @close="closeRedPacketSuccess"
@@ -132,6 +138,7 @@ import ChatVideoPreview from './components/chat-video-preview.vue'
 import ChatSearchOverlay from './components/chat-search-overlay.vue'
 import ConversationView from './components/conversation-view.vue'
 import QuickIssueSheet from './components/quick-issue-sheet.vue'
+import RedPacketClaimPopup from './components/red-packet-claim-popup.vue'
 import RedPacketSuccessPopup from './components/red-packet-success-popup.vue'
 import { useChatViewport } from './composables/use-chat-viewport'
 import { useChatComposer } from './composables/use-chat-composer'
@@ -180,7 +187,9 @@ const {
   loadAutoReplies,
   sendTextMessage,
   retryMessage,
-  claimRedPacket,
+  pendingRedPacketMessageId,
+  pendingRedPacket,
+  confirmRedPacketClaim,
   viewClaimedRedPacket,
   closeRedPacketSuccess,
   sendAutoReplyMessage,
@@ -274,11 +283,6 @@ const handleConversationBack = () => {
 /** 用户上滑至消息列表顶部时，读取当前会话更早的一页本地缓存记录。 */
 const handleLoadOlderMessages = () => {
   void loadOlderMessages()
-}
-
-/** 领取当前点击的客服红包，并在接口成功后显示领取结果。 */
-const handleRedPacketClaim = (message: ChatMessage) => {
-  void claimRedPacket(message)
 }
 
 /** 点击会员右侧已领取红包时，仅回看领取结果，不重复调用领取接口。 */
@@ -408,6 +412,7 @@ onMounted(() => {
 
 // 快速返回后再次前进时，抽屉实例可能尚未卸载，补齐此前取消的初始化。
 watch(isCurrentPage, current => {
+  if (!current) pendingRedPacketMessageId.value = undefined
   if (current && !activeConversation.value) void loadConversation()
 })
 

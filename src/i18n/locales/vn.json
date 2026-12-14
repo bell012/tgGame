@@ -1,4 +1,55 @@
 {
+  "app_install": {
+    "title": "Cài đặt ứng dụng",
+    "add_to_home": "Thêm vào màn hình chính",
+    "download_app": "Tải ứng dụng",
+    "quick_install": "Cài đặt nhanh",
+    "download_unavailable": "Hiện chưa có liên kết tải xuống.",
+    "ios_title": "Cài đặt ứng dụng iOS",
+    "android_title": "Cài đặt ứng dụng Android",
+    "verified_apple": "Được Apple xác minh; có thể tải và cài đặt an toàn.",
+    "verified": "Tải xuống và cài đặt ứng dụng.",
+    "guide_google": {
+      "step1": "Nhấn “Thêm vào màn hình chính”.",
+      "step2": "Nhấn biểu tượng “Thêm”.",
+      "step3": "Nhấn “Thêm vào màn hình chính”.",
+      "step4": "Nhấn “Thêm”."
+    },
+    "guide_safari": {
+      "step1": "Nhấn biểu tượng “Thêm”.",
+      "step2": "Nhấn “Chia sẻ”.",
+      "step3": "Nhấn “Thêm vào màn hình chính”.",
+      "step4": "Nhấn “Thêm”."
+    },
+    "ios_desktop": {
+      "step1": "Dùng trình duyệt để thêm trang này vào màn hình chính.",
+      "step2": "Nhấn nút Chia sẻ trong trình duyệt.",
+      "step3": "Chọn Thêm vào màn hình chính.",
+      "step4": "Sau khi thêm, nhấn biểu tượng ứng dụng trên màn hình chính để sử dụng."
+    },
+    "android_desktop": {
+      "step1": "Mở menu trình duyệt.",
+      "step2": "Chọn Thêm vào màn hình chính hoặc Cài đặt ứng dụng.",
+      "step3": "Xác nhận cài đặt khi được yêu cầu.",
+      "step4": "Sau khi thêm, nhấn biểu tượng ứng dụng trên màn hình chính để sử dụng."
+    },
+    "ios_download": {
+      "step1": "Nhấn nút ở trên để tải tệp cài đặt.",
+      "step2": "Mở Cài đặt > Cài đặt chung > Quản lý thiết bị.",
+      "step3": "Tìm và tin cậy nhà phát triển khi được yêu cầu.",
+      "step4": "Sau khi cài đặt, nhấn biểu tượng ứng dụng trên màn hình chính để sử dụng."
+    },
+    "android_download": {
+      "step1": "Nhấn nút ở trên để tải tệp cài đặt.",
+      "step2": "Mở tệp đã tải xuống.",
+      "step3": "Cho phép cài đặt từ nguồn này nếu được yêu cầu.",
+      "step4": "Sau khi cài đặt, nhấn biểu tượng ứng dụng trên màn hình chính để sử dụng."
+    }
+  },
+  "home_download_bar": {
+    "download": "Tải xuống",
+    "close": "Đóng"
+  },
   "hashGame": {
     "games": "Trò chơi Hash",
     "online": "Trực tuyến",
@@ -1209,6 +1260,78 @@
         "failed": "Không thể tạo tài khoản.",
         "shareChannelsFailed": "Không thể tải kênh chia sẻ."
       },
+      "teamPage": {
+        "activeToday": "Hoạt động hôm nay",
+        "memberIdPlaceholder": "Nhập ID thành viên",
+        "search": "Tìm kiếm",
+        "rank": "Hạng",
+        "account": "Tài khoản",
+        "id": "ID",
+        "performance": "Doanh số"
+      },
+      "introductionPage": {
+        "agentSuffix": " Đại lý",
+        "rebateByCurrency": "{amount} {currency} / 10.000",
+        "title": "Chi tiết",
+        "sports": "Đại lý thể thao",
+        "live": "Đại lý casino",
+        "slots": "Đại lý slot",
+        "cards": "Đại lý bài",
+        "tableTitle": "Ví dụ hoa hồng đại lý không giới hạn",
+        "level": "Cấp đại lý",
+        "performance": "Doanh số",
+        "rebate": "Hoa hồng",
+        "rebateAmount": "{amount} trên 10.000",
+        "calculationTitle": "Cách tính hoa hồng",
+        "directTitle": "Hoa hồng trực tiếp =",
+        "directFormula": "Tỷ lệ hoa hồng tổng doanh số × doanh số cá nhân trực tiếp",
+        "agentTitle": "Hoa hồng đại lý =",
+        "agentFormula": "(Tỷ lệ hoa hồng tổng doanh số − tỷ lệ hoa hồng tổng doanh số đại lý trực tiếp) × doanh số nhóm đại lý trực tiếp",
+        "aTitle": "Hoa hồng A nhận =",
+        "aFormula": "(Hoa hồng trực tiếp B1 + hoa hồng đại lý B1) + hoa hồng trực tiếp B2 + hoa hồng trực tiếp B3",
+        "bTitle": "Hoa hồng B1 nhận =",
+        "bFormula": "Hoa hồng trực tiếp C2 + hoa hồng trực tiếp C3",
+        "coverTitle": "Đại lý hoa hồng",
+        "coverSubtitle": "Câu hỏi thường gặp",
+        "tiers": [
+          "Thành viên 01",
+          "Vượt thành viên",
+          "Đại lý",
+          "Đại lý II",
+          "Đồng",
+          "Bạc",
+          "Vàng",
+          "Bạch kim",
+          "Kim cương",
+          "Cổ đông",
+          "Cổ đông vàng",
+          "Cổ đông bạch kim",
+          "Cổ đông tối cao"
+        ],
+        "thresholds": [
+          "0+",
+          "10,000+",
+          "30,000+",
+          "100,000+",
+          "200,000+",
+          "400,000+",
+          "600,000+",
+          "800,000+",
+          "1,000,000+",
+          "1,500,000+",
+          "3,000,000+",
+          "5,000,000+",
+          "20,000,000+"
+        ]
+      },
+      "reportPage": {
+        "all": "Tất cả",
+        "direct": "Trực tiếp",
+        "indirect": "Gián tiếp",
+        "commissionIncome": "Thu nhập hoa hồng",
+        "teamProfit": "Lợi nhuận nhóm",
+        "teamBet": "Cược của nhóm"
+      },
       "title": "Trung tâm đại lý",
       "claimableAmount": "Số tiền có thể nhận",
       "claim": "Nhận",
@@ -1234,6 +1357,13 @@
       "teamUsers": "Thành viên đội",
       "directUsers": "Trực tiếp",
       "rechargeUsers": "Người nạp",
+      "teamDate": {
+        "today": "Hôm nay",
+        "yesterday": "Hôm qua",
+        "last7Days": "7 ngày gần đây",
+        "last15Days": "15 ngày gần đây",
+        "last30Days": "30 ngày gần đây"
+      },
       "copyInviteCode": "Sao chép mã mời",
       "inviteCodeCopySuccess": "Đã sao chép mã mời thành công",
       "filter": "Lọc",

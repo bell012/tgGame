@@ -2,6 +2,7 @@
   <div :class="{ 'bottom-tab-fixed-header': isMobile }">
     <div v-if="isMobile" class="min-h-[calc(100svh-var(--mobile-bottom-tab-space))] bg-bg-1">
       <DepositPageContent
+        :key="depositIntentKey"
         v-model="tabType"
         mode="mobile"
         document-scroll
@@ -47,6 +48,7 @@ const isMobile = useIsMobile()
 const { depositPageRefreshKey } = useDepositPageRefresh()
 const route = useRoute()
 const tabType = ref<DepositTabType>(DEPOSIT_TABS[0])
+const depositIntentKey = ref(0)
 
 /** 读取任务中心充值跳转指定的法币或数字币页签。 */
 const resolveTaskCenterDepositTab = (value: unknown): DepositTabType =>
@@ -63,9 +65,12 @@ const initialMethodCode = computed(() =>
 
 /** 路由携带任务中心充值意图时，使用后台已判定的页签。 */
 watch(
-  () => route.query.taskCenterTab,
-  value => {
+  () => [route.name, route.query.taskCenterTab, route.query.taskCenterMethodCode] as const,
+  ([name, value, methodCode]) => {
+    if (String(name || '').replace(/^Locale/, '') !== 'deposit') return
+    if (value == null && methodCode == null) return
     tabType.value = resolveTaskCenterDepositTab(value)
+    depositIntentKey.value++
   },
   { immediate: true }
 )

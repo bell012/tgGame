@@ -52,7 +52,7 @@
         v-model.trim="feedbackContentModel"
         maxlength="500"
         :placeholder="placeholderText"
-        class="resize-none rounded-[8px] bg-bg-3 px-3 py-2.5 text-text-1 outline-none placeholder:text-text-3"
+        class="resize-none break-all rounded-[8px] bg-bg-3 px-3 py-2.5 text-text-1 outline-none placeholder:text-text-3"
         :class="
           isPcMode
             ? 'mt-4 h-[104px] w-[424px] text-[14px] leading-[20px]'

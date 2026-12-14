@@ -355,11 +355,10 @@ export const useVoucherHistoryPagedPage = () => {
 /**
  * H5 端组合式逻辑：使用 useInfiniteScroll 实现下拉加载更多。
  *
- * 入参：scrollRoot / sentinel / enabled，分别对应滚动容器、底部哨兵元素和启用条件。
+ * H5 由根文档滚动，使用浏览器视口观察底部哨兵。
  * 返回：filterValues、dataList、loading、finished、error、totalBonusWon 以及 refresh。
  */
 export const useVoucherHistoryInfinitePage = (options: {
-  scrollRoot: Ref<HTMLElement | null>
   sentinel: Ref<HTMLElement | null>
   enabled: () => boolean
 }) => {
@@ -392,7 +391,6 @@ export const useVoucherHistoryInfinitePage = (options: {
     refresh
   } = useInfiniteScroll<Item, Awaited<ReturnType<typeof Api.activity.recordList>>>({
     sentinel: options.sentinel,
-    root: options.scrollRoot,
     enabled: options.enabled,
     pageSize: VOUCHER_HISTORY_PAGE_SIZE,
     load: ({ page, pageSize }) => fetchPage(page, pageSize),

@@ -1,4 +1,55 @@
 {
+  "app_install": {
+    "title": "安装应用",
+    "add_to_home": "安装到桌面",
+    "download_app": "下载应用",
+    "quick_install": "快速安装",
+    "download_unavailable": "当前暂无可用的下载地址。",
+    "ios_title": "安装 iOS 应用",
+    "android_title": "安装 Android 应用",
+    "verified_apple": "经过 Apple 验证，可安全下载和安装。",
+    "verified": "下载并安装应用。",
+    "guide_google": {
+      "step1": "点击“添加到主屏幕”。",
+      "step2": "点击“更多”图标。",
+      "step3": "点击“添加到主屏幕”。",
+      "step4": "点击“添加”。"
+    },
+    "guide_safari": {
+      "step1": "点击“更多”图标。",
+      "step2": "点击“分享”。",
+      "step3": "点击“添加到主屏幕”。",
+      "step4": "点击“添加”。"
+    },
+    "ios_desktop": {
+      "step1": "在浏览器中将此页面添加到主屏幕。",
+      "step2": "点击浏览器中的分享按钮。",
+      "step3": "选择添加到主屏幕。",
+      "step4": "添加后，点击主屏幕上的应用图标即可使用。"
+    },
+    "android_desktop": {
+      "step1": "打开浏览器菜单。",
+      "step2": "选择添加到主屏幕或安装应用。",
+      "step3": "出现提示时确认安装。",
+      "step4": "添加后，点击主屏幕上的应用图标即可使用。"
+    },
+    "ios_download": {
+      "step1": "点击上方按钮下载安装文件。",
+      "step2": "打开设备的设置 > 通用 > 设备管理。",
+      "step3": "根据提示找到并信任开发者。",
+      "step4": "安装后，点击主屏幕上的应用图标即可使用。"
+    },
+    "android_download": {
+      "step1": "点击上方按钮下载安装文件。",
+      "step2": "打开下载完成的文件。",
+      "step3": "如有提示，请允许从此来源安装应用。",
+      "step4": "安装后，点击主屏幕上的应用图标即可使用。"
+    }
+  },
+  "home_download_bar": {
+    "download": "下载",
+    "close": "关闭"
+  },
   "hashGame": {
     "games": "哈希游戏",
     "online": "在线",
@@ -1207,6 +1258,78 @@
         "failed": "开户失败。",
         "shareChannelsFailed": "分享渠道加载失败。"
       },
+      "teamPage": {
+        "activeToday": "今日活跃",
+        "memberIdPlaceholder": "请输入会员ID",
+        "search": "查询",
+        "rank": "排名",
+        "account": "账号",
+        "id": "ID",
+        "performance": "业绩"
+      },
+      "introductionPage": {
+        "agentSuffix": "代理",
+        "rebateByCurrency": "每万返{amount} {currency}",
+        "title": "详情",
+        "sports": "体育代理",
+        "live": "真人代理",
+        "slots": "电子代理",
+        "cards": "棋牌代理",
+        "tableTitle": "无限代理佣金示例表",
+        "level": "代理级别",
+        "performance": "业绩额度",
+        "rebate": "返佣金额",
+        "rebateAmount": "每万返{amount}元",
+        "calculationTitle": "返佣计算方式",
+        "directTitle": "直属返佣=",
+        "directFormula": "总业绩返佣比*直属自营业绩",
+        "agentTitle": "代理返佣=",
+        "agentFormula": "(总业绩返佣比-直属代理总业绩返佣比)*直属代理团队业绩",
+        "aTitle": "A获得佣金=",
+        "aFormula": "(B1直属返佣+B1代理返佣)+B2直属返佣+B3直属返佣",
+        "bTitle": "B1获得佣金=",
+        "bFormula": "C2直属返佣+C3直属返佣",
+        "coverTitle": "佣金代理",
+        "coverSubtitle": "常见问题",
+        "tiers": [
+          "会员级01",
+          "超越会员级",
+          "代理",
+          "代理II级",
+          "青铜级",
+          "白银级",
+          "黄金级",
+          "铂金级",
+          "钻石级",
+          "股东级",
+          "黄金股东级",
+          "铂金股东级",
+          "至尊股东级"
+        ],
+        "thresholds": [
+          "0万+",
+          "1万+",
+          "3万+",
+          "10万+",
+          "20万+",
+          "40万+",
+          "60万+",
+          "80万+",
+          "100万+",
+          "150万+",
+          "300万+",
+          "500万+",
+          "2000万+"
+        ]
+      },
+      "reportPage": {
+        "all": "全部",
+        "direct": "直属",
+        "indirect": "非直属",
+        "commissionIncome": "佣金收入",
+        "teamProfit": "团队盈利",
+        "teamBet": "团队投注"
+      },
       "title": "代理中心",
       "claimableAmount": "可领取金额",
       "claim": "领取",
@@ -1232,6 +1355,13 @@
       "teamUsers": "团队人数",
       "directUsers": "直属人数",
       "rechargeUsers": "充值人数",
+      "teamDate": {
+        "today": "今日",
+        "yesterday": "昨日",
+        "last7Days": "近 7 日",
+        "last15Days": "近 15 日",
+        "last30Days": "近 30 日"
+      },
       "copyInviteCode": "复制邀请码",
       "inviteCodeCopySuccess": "邀请码复制成功",
       "filter": "筛选",
@@ -2272,6 +2402,7 @@
       "unclaimedCount": "未领取数量",
       "depositedAmount": "已充值金额",
       "depositAmount": "充值金额",
+      "singleDepositAmount": "单笔充值",
       "rewardAmount": "奖励金额",
       "status": "状态",
       "rewardRate": "奖励",

@@ -1,0 +1,8 @@
+.multi-segmented-tabs {
+  --multi-segmented-track-bg: var(--color-background-level-4);
+  --multi-segmented-active-bg: var(--color-background-level-2);
+  --multi-segmented-active-text: var(--color-text-level-1);
+  --multi-segmented-inactive-text: var(--color-text-level-2);
+  --multi-segmented-radius: 8px;
+  --multi-segmented-height: 39px;
+}

@@ -1,20 +1,14 @@
 <template>
-  <div
-    class="mt-[14px]"
-    :class="{
-      'bets-list--h5-light': isH5Light,
-      'bets-list--h5-dark': isH5Dark
-    }"
-  >
+  <div class="mt-[14px]">
     <!-- Header -->
     <div class="grid lg:grid-cols-2 grid-cols-1 gap-[14px]">
-      <h2 class="flex items-center text-[14px] font-extrabold text-primary">
+      <h2 class="flex items-center text-base font-bold text-text-1 sm:text-xl">
         {{ t('casino.latest_bet') }}
       </h2>
       <div class="flex w-full lg:w-auto lg:justify-end items-center sm:justify-start justify-start">
         <div
           class="bet-tabs flex w-full lg:w-auto items-center"
-          :class="isMobile ? 'rounded-[10px]' : PC_SEGMENTED_TABS_CLASS"
+          :class="isMobile ? 'rounded-lg bg-bg-8' : PC_SEGMENTED_TABS_CLASS"
         >
           <button
             v-for="(tab, index) in tabs"
@@ -23,6 +17,7 @@
               'bet-tab',
               'flex-1 lg:flex-none',
               { active: activeTab === index },
+              isMobile ? (activeTab === index ? 'bg-bg-7 text-text-1' : 'text-text-2') : '',
               !isMobile
                 ? [PC_SEGMENTED_TAB_CLASS, getPcSegmentedTabStateClass(activeTab === index)]
                 : ''
@@ -35,7 +30,9 @@
       </div>
     </div>
     <!-- Table -->
-    <div class="table-wrap filter-slide-stage">
+    <div
+      class="filter-slide-stage relative mt-3 w-full overflow-hidden rounded-lg bg-bg-2 sm:rounded-xl"
+    >
       <Transition :name="slideName">
         <div
           v-if="activeTab !== 2"
@@ -43,38 +40,54 @@
           class="filter-slide-pane table-scroll-shell relative h-[430px] w-full overflow-hidden [overflow-anchor:none]"
         >
           <table
-            class="table [&_td]:px-3 sm:[&_td]:px-4"
+            class="w-full table-fixed border-collapse border-spacing-0 font-['Inter'] text-xs font-medium leading-[18px] text-text-2 sm:text-sm sm:font-bold sm:leading-normal"
             role="table"
             style="overflow-anchor: none"
           >
-            <thead class="table-head pc-only" role="rowgroup">
-              <tr role="row" class="text-text-2">
-                <th>{{ t('gameDetail.betId') }}</th>
-                <th class="sm:w-auto">{{ t('gameDetail.bet') }}</th>
-                <th>{{ t('home.Multiplier') }}</th>
-                <th class="text-right">{{ t('gameDetail.profit') }}</th>
+            <thead class="bg-bg-2" role="rowgroup">
+              <tr role="row" class="h-[39px] sm:h-12">
+                <th
+                  class="w-[27.09%] px-2.5 py-2.5 text-left font-medium sm:font-bold sm:w-1/4 sm:px-6 sm:py-0"
+                >
+                  {{ t('gameDetail.betId') }}
+                </th>
+                <th
+                  class="w-[23.05%] px-2.5 py-2.5 text-center font-medium sm:font-bold sm:w-1/4 sm:px-0 sm:py-0"
+                >
+                  {{ t('gameDetail.bet') }}
+                </th>
+                <th
+                  class="w-[23.05%] px-2.5 py-2.5 text-center font-medium sm:font-bold sm:w-1/4 sm:px-0 sm:py-0"
+                >
+                  {{ t('home.Multiplier') }}
+                </th>
+                <th
+                  class="w-[26.81%] px-2.5 py-2.5 text-right font-medium sm:font-bold sm:w-1/4 sm:px-6 sm:py-0"
+                >
+                  {{ t('gameDetail.profit') }}
+                </th>
               </tr>
             </thead>
             <tbody v-if="isLoading">
               <tr
                 v-for="index in MAX_VISIBLE_ROWS"
                 :key="`skeleton-${index}`"
-                class="h-[39px]"
+                class="h-[39px] sm:h-12"
                 :class="[index % 2 === 1 ? 'bg-bg-3' : 'bg-bg-2']"
               >
-                <td class="h-[39px] px-3">
+                <td class="h-[39px] px-2.5 py-2.5 sm:h-12 sm:px-6 sm:py-0">
                   <div class="h-3.5 w-24 max-w-full rounded bg-text-2/10" />
                 </td>
-                <td class="h-[39px] px-3">
+                <td class="h-[39px] px-2.5 py-2.5 sm:h-12 sm:px-6 sm:py-0">
                   <div class="flex items-center justify-center gap-1">
                     <div class="h-3.5 w-10 rounded bg-text-2/10" />
                     <div class="h-3 w-3 shrink-0 rounded-full bg-text-2/10" />
                   </div>
                 </td>
-                <td class="h-[39px] px-3">
+                <td class="h-[39px] px-2.5 py-2.5 sm:h-12 sm:px-6 sm:py-0">
                   <div class="mx-auto h-3.5 w-10 rounded bg-text-2/10" />
                 </td>
-                <td class="h-[39px] px-3">
+                <td class="h-[39px] px-2.5 py-2.5 sm:h-12 sm:px-6 sm:py-0">
                   <div class="ml-auto flex w-[73px] items-center justify-end gap-1 sm:w-[88px]">
                     <div class="h-3.5 w-12 rounded bg-text-2/10 sm:w-16" />
                     <div class="h-3 w-3 shrink-0 rounded-full bg-text-2/10" />
@@ -82,39 +95,40 @@
                 </td>
               </tr>
             </tbody>
-            <tbody v-else-if="rows.length">
+            <tbody v-else-if="rows.length" ref="rowsBody" class="[clip-path:inset(0)]">
               <tr
                 v-for="(item, index) in rows"
-                :key="`row-${index}`"
+                :key="item.id"
+                class="h-[39px] sm:h-12"
                 :class="[index % 2 === 0 ? 'bg-bg-3' : 'bg-bg-2']"
               >
-                <td class="h-[39px] px-3 text-text-1 truncate">
-                  <span class="text-text-1 truncate">
+                <td class="px-2.5 py-2.5 text-text-1 sm:px-6 sm:py-0">
+                  <span class="block truncate">
                     {{ item.betId }}
                   </span>
                 </td>
-                <td class="cell" role="cell">
-                  <div class="flex items-center justify-center">
-                    <span class="order-1">{{ item.bet }}</span>
+                <td class="px-2.5 py-2.5 sm:px-0 sm:py-0" role="cell">
+                  <div class="flex items-center justify-center gap-1">
+                    <span class="min-w-0 truncate">{{ item.bet }}</span>
                     <SmartImage
                       :src="currentCurrencyIcon"
-                      class="icon object-contain shrink-0 order-2"
+                      class="size-3 object-contain shrink-0"
                       :alt="currentRequestCurrency"
                     />
                   </div>
                 </td>
-                <td class="h-[39px] px-3 text-text-1 truncate">
-                  {{ item.payout }}{{ multiplierUnit }}
+                <td class="px-2.5 py-2.5 text-center sm:px-0 sm:py-0">
+                  <span class="mx-auto block max-w-[60px] truncate"
+                    >{{ item.payout }}{{ multiplierUnit }}</span
+                  >
                 </td>
-                <td class="profit-cell h-[39px] px-3">
-                  <div class="flex items-center justify-end gap-1">
+                <td class="px-2.5 py-2.5 text-right sm:px-6 sm:py-0">
+                  <div
+                    class="ml-auto flex w-[73px] max-w-full items-center justify-end gap-1 sm:w-auto"
+                  >
                     <span
                       class="order-1"
-                      :class="
-                        item.profitNumber >= 0
-                          ? 'text-[var(--color-secondary-level-4)]'
-                          : 'text-[#ff4d4f]'
-                      "
+                      :class="item.profitNumber >= 0 ? 'text-secondary-4' : 'text-text-2'"
                     >
                       {{ item.profitNumber >= 0 ? '+' : '' }}{{ item.profit }}
                     </span>
@@ -171,9 +185,8 @@ import defaultImgLight from '@/static/img/explore/default_white.png'
 import { getCurrencyImageByCode } from '@/utils/locale'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import { useThemeStore } from '@/stores/theme'
 import { useUserStore } from '@/stores/user'
-import { computed, inject, onBeforeUnmount, ref, watch, type ComputedRef } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, ref, watch, type ComputedRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import SmartImage from '@/components/common/SmartImage.vue'
 import { storeToRefs } from 'pinia'
@@ -188,9 +201,6 @@ const switchTab = (index: number) => {
 }
 const { t } = useI18n()
 const isMobile = useIsMobile()
-const themeStore = useThemeStore()
-const isH5Light = computed(() => isMobile.value && themeStore.theme === 'light')
-const isH5Dark = computed(() => isMobile.value && themeStore.theme === 'dark')
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 const isLoggedIn = computed(() => Boolean(userInfo.value?.traceId))
@@ -217,6 +227,7 @@ interface IRow {
 }
 
 const rows = ref<IRow[]>([])
+const rowsBody = ref<HTMLTableSectionElement | null>(null)
 const betSourceRows = ref<IRow[]>([])
 const isLoading = ref(false)
 
@@ -314,8 +325,17 @@ const fetchBetRecords = async () => {
 let betAutoScrollTimer: number | null = null
 let betNextScrollIndex = 0
 let deferBetInitialAutoScroll = true
+let betAnimationVersion = 0
+const betRowAnimations = new Set<Animation>()
+
+const stopBetRowAnimations = () => {
+  betAnimationVersion += 1
+  betRowAnimations.forEach(animation => animation.cancel())
+  betRowAnimations.clear()
+}
 
 const stopBetAutoScroll = () => {
+  stopBetRowAnimations()
   if (betAutoScrollTimer != null) {
     window.clearTimeout(betAutoScrollTimer)
     betAutoScrollTimer = null
@@ -333,7 +353,38 @@ const scheduleNextBetScroll = () => {
       return
     }
 
+    const body = rowsBody.value
+    const shouldAnimate = body && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const exitingRow = shouldAnimate ? body.lastElementChild?.cloneNode(true) : undefined
+    const animationVersion = betAnimationVersion
     rows.value = [nextRow, ...rows.value.slice(0, MAX_VISIBLE_ROWS - 1)]
+    if (shouldAnimate) {
+      void nextTick(() => {
+        if (
+          animationVersion !== betAnimationVersion ||
+          rowsBody.value !== body ||
+          !body.isConnected
+        )
+          return
+        if (exitingRow instanceof HTMLElement) {
+          exitingRow.setAttribute('aria-hidden', 'true')
+          body.appendChild(exitingRow)
+        }
+        body.querySelectorAll('tr').forEach(row => {
+          const animation = row.animate(
+            [{ transform: 'translateY(-100%)' }, { transform: 'translateY(0)' }],
+            { duration: 450, easing: 'ease-out' }
+          )
+          betRowAnimations.add(animation)
+          const cleanup = () => {
+            betRowAnimations.delete(animation)
+            if (row === exitingRow) row.remove()
+          }
+          animation.onfinish = cleanup
+          animation.oncancel = cleanup
+        })
+      })
+    }
     betNextScrollIndex = (betNextScrollIndex + 1) % list.length
     scheduleNextBetScroll()
   }, delay)
@@ -402,12 +453,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.latest-wrap {
-  padding: 12px;
-  border-radius: 12px;
-  font-size: 14px;
-}
-
 .bet-tabs {
   height: 39px;
   padding: 0;
@@ -430,98 +475,11 @@ onBeforeUnmount(() => {
   font-weight: 700;
   transition:
     background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
     color 0.2s ease;
 }
 
 .bet-tab.active {
   box-shadow: none;
-}
-
-.table-wrap {
-  margin-top: 14px;
-  width: 100%;
-  box-sizing: border-box;
-  overflow: hidden;
-  border-radius: 10px;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-  text-align: center;
-}
-
-.table tbody td:not([colspan]) {
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  vertical-align: middle;
-}
-.table td:nth-child(1),
-.table th:nth-child(1) {
-  text-align: left;
-}
-.high-roller-table td:nth-child(3),
-.high-roller-table th:nth-child(3) {
-  text-align: center;
-}
-.table-head th {
-  padding: 10px 14px;
-  height: 39px;
-  font-weight: 700;
-  white-space: nowrap;
-  box-sizing: border-box;
-  background: var(--color-background-level-2);
-}
-
-.table-row {
-  padding: 0;
-}
-
-.table tbody tr td:not([colspan]) {
-  vertical-align: middle;
-  box-sizing: border-box;
-  height: 39px;
-  min-height: 39px;
-  max-height: 39px;
-}
-
-.cell {
-  gap: 8px;
-  overflow: hidden;
-  height: 39px;
-}
-
-.profit-cell {
-  font-size: 14px;
-}
-
-.icon {
-  height: 20px;
-  flex: 0 0 20px;
-  display: inline;
-  margin: 0 4px;
-}
-/* 进入 / 离开动画 */
-.latestList-enter-active,
-.latestList-leave-active {
-  transition: all 0.3s ease;
-}
-.live-enter-from {
-  opacity: 0;
-  transform: translateY(-1px);
-}
-
-.live-leave-to {
-  opacity: 0;
-  transform: translateY(1px);
-}
-
-/* 排序移动动画（关键） */
-.latestList-move {
-  transition: transform 0.3s ease;
 }
 
 @media (max-width: 1023px) {
@@ -531,169 +489,17 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 480px) {
-  .bet-tabs {
-    width: 100%;
-    height: 39px;
-    padding: 0;
-    gap: 0;
-  }
-
   .bet-tab {
-    flex: 1;
-    height: 100%;
-    min-height: 0;
-    padding: 6px 6px;
-    text-align: center;
+    padding: 6px;
     font-size: 13px;
     line-height: 1.1;
-  }
-
-  .bet-tab.active {
-    box-shadow: none;
-  }
-
-  .table-head th {
-    padding: 8px 6px;
-    font-size: 12px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .table tbody tr td:not([colspan]) {
-    height: 39px !important;
-    min-height: 39px !important;
-    max-height: 39px !important;
-    padding: 0 6px !important;
-    font-size: 12px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .high-roller-table td:nth-child(1),
-  .high-roller-table th:nth-child(1) {
-    width: 26%;
-  }
-
-  .high-roller-table td:nth-child(2),
-  .high-roller-table th:nth-child(2) {
-    width: 23%;
-  }
-
-  .high-roller-table td:nth-child(3),
-  .high-roller-table th:nth-child(3) {
-    width: 24%;
-  }
-
-  .high-roller-table td:nth-child(4),
-  .high-roller-table th:nth-child(4) {
-    width: 27%;
-  }
-
-  .high-roller-table td:nth-child(1) span,
-  .high-roller-table td:nth-child(2) span {
-    white-space: nowrap;
-  }
-
-  .high-roller-table td:nth-child(3),
-  .high-roller-table td:nth-child(4),
-  .high-roller-table td:nth-child(4) span {
-    white-space: nowrap;
   }
 }
 
 @media (max-width: 375px) {
-  .bet-tabs {
-    width: 100%;
-    height: 39px;
-  }
-
   .bet-tab {
-    flex: 1;
-    height: 100%;
-    min-height: 0;
     padding: 6px 3px;
-    text-align: center;
     font-size: 10px;
-  }
-
-  .table-head th {
-    padding: 8px 6px;
-    font-size: 11px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .table tbody tr td:not([colspan]) {
-    height: 39px !important;
-    min-height: 39px !important;
-    max-height: 39px !important;
-    padding: 0 6px !important;
-    font-size: 12px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .table:not(.high-roller-table) td:nth-child(1),
-  .table:not(.high-roller-table) th:nth-child(1) {
-    width: 27%;
-  }
-
-  .table:not(.high-roller-table) td:nth-child(2),
-  .table:not(.high-roller-table) th:nth-child(2) {
-    width: 20%;
-  }
-
-  .table:not(.high-roller-table) td:nth-child(3),
-  .table:not(.high-roller-table) th:nth-child(3) {
-    width: 24%;
-  }
-
-  .table:not(.high-roller-table) td:nth-child(4),
-  .table:not(.high-roller-table) th:nth-child(4) {
-    width: 29%;
-  }
-
-  .table:not(.high-roller-table) td:nth-child(1) span,
-  .table:not(.high-roller-table) td:nth-child(2),
-  .table:not(.high-roller-table) td:nth-child(3) span,
-  .table:not(.high-roller-table) td:nth-child(4) span {
-    white-space: nowrap;
-  }
-
-  .high-roller-table td:nth-child(1),
-  .high-roller-table th:nth-child(1) {
-    width: 25%;
-  }
-
-  .high-roller-table td:nth-child(2),
-  .high-roller-table th:nth-child(2) {
-    width: 22%;
-  }
-
-  .high-roller-table td:nth-child(3),
-  .high-roller-table th:nth-child(3) {
-    width: 24%;
-  }
-
-  .high-roller-table td:nth-child(4),
-  .high-roller-table th:nth-child(4) {
-    width: 29%;
-  }
-
-  .high-roller-table td:nth-child(3),
-  .high-roller-table td:nth-child(4),
-  .high-roller-table td:nth-child(4) span {
-    white-space: nowrap;
-  }
-
-  .icon {
-    height: 14px;
-    flex: 0 0 14px;
-    margin: 0 2px;
-  }
-
-  .cell {
-    height: 39px;
   }
 }
 
@@ -702,84 +508,5 @@ onBeforeUnmount(() => {
     font-size: 14px;
     line-height: 20px;
   }
-
-  .table-head th {
-    font-size: 14px;
-    line-height: 20px;
-  }
-
-  .table tbody tr td:not([colspan]) {
-    font-size: 14px;
-    line-height: 20px;
-  }
-
-  :deep(.detail-high-roller-table table) {
-    font-size: 14px;
-    line-height: 20px;
-  }
-}
-
-/* H5 + 浅色主题：Latest Bet 区域样式 */
-.bets-list--h5-light .bet-tabs {
-  background: var(--color-background-level-8);
-}
-
-.bets-list--h5-light .bet-tab {
-  color: var(--color-text-level-2);
-  background: var(--color-background-level-8);
-}
-
-.bets-list--h5-light .bet-tab.active {
-  background: var(--color-background-level-2);
-  color: var(--color-text-level-1);
-}
-
-.bets-list--h5-light .table-wrap,
-.bets-list--h5-light .table-scroll-shell {
-  background: var(--color-background-level-8);
-}
-
-.bets-list--h5-light .table-head th {
-  background: var(--color-background-level-2);
-  font-weight: 400;
-}
-
-.bets-list--h5-light .table tbody tr,
-.bets-list--h5-light .table tbody tr td {
-  background: var(--color-background-level-8) !important;
-}
-
-.bets-list--h5-light .table-wrap :deep(.detail-high-roller-table) {
-  background: var(--color-background-level-8) !important;
-}
-
-.bets-list--h5-light .table-wrap :deep(.detail-high-roller-table table) {
-  font-weight: 400;
-}
-
-.bets-list--h5-light .table-wrap :deep(.detail-high-roller-table thead),
-.bets-list--h5-light .table-wrap :deep(.detail-high-roller-table thead td) {
-  background: var(--color-background-level-2) !important;
-  font-weight: 400;
-}
-
-.bets-list--h5-light .table-wrap :deep(.detail-high-roller-table tbody tr),
-.bets-list--h5-light .table-wrap :deep(.detail-high-roller-table tbody tr td) {
-  background: var(--color-background-level-8) !important;
-}
-
-/* H5 + 深色主题：Latest Bet 区域 Tab 样式 */
-.bets-list--h5-dark .bet-tabs {
-  background: var(--color-background-level-2);
-}
-
-.bets-list--h5-dark .bet-tab {
-  color: var(--color-text-level-2);
-  background: var(--color-background-level-2);
-}
-
-.bets-list--h5-dark .bet-tab.active {
-  background: var(--color-background-level-3);
-  color: var(--color-text-level-1);
 }
 </style>

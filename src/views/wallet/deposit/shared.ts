@@ -1,4 +1,5 @@
 import Api from '@/api'
+import usdtIcon from '@/static/img/crypto/USDT.png'
 import type {
   QueryPayCategoryItem,
   QueryPayColumnItem,
@@ -9,6 +10,7 @@ import type {
   SubmitPayOrderPageForm
 } from '@/api/interface/wallet'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
+import { useTabRevalidation } from '@/composables/useTabRevalidation'
 import { isOrderTerminalStatus } from '@/constants/orderStatus'
 import { useUserStore } from '@/stores/user'
 import { resolvePayChannelTabKey } from '@/constants/payChannelTabs'
@@ -35,7 +37,7 @@ import { defaultFiatOrder, type FiatOrderType } from './components/order/orderTy
 export type DepositTabType = 'Fiat' | 'Crypto'
 export type DepositPageMode = 'mobile' | 'pc'
 
-export const DEPOSIT_TABS: DepositTabType[] = ['Fiat', 'Crypto']
+export const DEPOSIT_TABS: DepositTabType[] = ['Crypto', 'Fiat']
 
 export const getDepositTabI18nKey = (tab: DepositTabType) =>
   tab === 'Crypto' ? 'deposit.tabs.crypto' : 'deposit.tabs.fiat'
@@ -66,6 +68,19 @@ export const createDepositWageringOptions = (discountList: QueryPayQuickAmountCo
     ratio: Number(item.ratio) || 0
   }))
 
+type DepositTipTranslator = (key: string, params?: Record<string, number>) => string
+
+export const formatDepositWageringTip = (
+  multiple: number | null | undefined,
+  translate: DepositTipTranslator
+) => {
+  const value = Number(multiple)
+  if (Number.isFinite(value) && value > 0) {
+    return translate('deposit.wagering_multiple', { multiple: value })
+  }
+  return translate('deposit.withdrawal_no_wagering_tip')
+}
+
 export const parseDepositLocalizedName = (value: string, localeCode: string) => {
   try {
     const parsedName = JSON.parse(value)
@@ -85,11 +100,11 @@ export const parseDepositSubColumnName = (item: QueryPaySubColumnItem, localeCod
       parsedName?.eng ||
       parsedName?.en ||
       parsedName?.zh ||
-      item.platformName ||
+      Object.values(parsedName).find(value => typeof value === 'string' && value.trim()) ||
       item.subColumnName
     )
   } catch {
-    return item.platformName || item.subColumnName
+    return item.subColumnName
   }
 }
 
@@ -179,23 +194,34 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
   const coinOptions = computed(() =>
     payMethods.value.map(item => ({
       columnCode: item.columnCode,
-      label: parseDepositLocalizedName(item.columnName, String(locale.value || 'eng')),
-      icon: toDepositPayImageUrl(item.columnIco)
+      label: ['5', '44'].includes(resolveColumnPayChannelCode(item))
+        ? 'USDT'
+        : parseDepositLocalizedName(item.columnName, String(locale.value || 'eng')),
+      icon: ['5', '44'].includes(resolveColumnPayChannelCode(item))
+        ? usdtIcon
+        : toDepositPayImageUrl(item.columnIco)
     }))
   )
   const selectedCoinIcon = computed(() =>
-    toDepositPayImageUrl(selectedMethod.value?.columnIco ?? '')
+    ['5', '44'].includes(resolveColumnPayChannelCode(selectedMethod.value))
+      ? usdtIcon
+      : toDepositPayImageUrl(selectedMethod.value?.columnIco ?? '')
   )
 
   const channelOptions = computed(() =>
     paySubColumns.value.map(item => ({
       rowId: item.rowId,
-      label: parseDepositLocalizedName(item.subColumnName, String(locale.value || 'eng')),
+      label: parseDepositSubColumnName(item, String(locale.value || 'eng')),
       bonusRatio: resolveDepositMethodBonusRatio(item)
     }))
   )
   const wageringOptions = computed(() => createDepositWageringOptions(discountList.value))
   const showWageringSection = computed(() => wageringOptions.value.length > 1)
+  const wageringTipText = computed(() =>
+    formatDepositWageringTip(selectedDiscountItem.value?.multiple, (key, params) =>
+      params ? t(key, params) : t(key)
+    )
+  )
   const showChannelSection = computed(() => paySubColumns.value.length > 0)
   const isManualAmountAllowed = computed(() => selectedSubColumn.value?.manualAmountIn !== 0)
   const selectedPayChannelCode = computed(() => resolveColumnPayChannelCode(selectedMethod.value))
@@ -328,8 +354,10 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
     }
   }
 
-  const loadPaySubColumnPage = async (columnCode: number) => {
+  const loadPaySubColumnPage = async (columnCode: number, preserve = false) => {
     const requestId = ++subColumnRequestId
+    const previousSubColumn = selectedSubColumn.value?.rowId
+    const previousDiscount = selectedDiscountItem.value?.rowId
     try {
       const param: QueryPaySubColumnPageForm = {
         page: {
@@ -342,16 +370,33 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
       }
       const response = await Api.wallet.queryPaySubColumnPage(param)
       if (requestId !== subColumnRequestId) return
+      if (
+        preserve &&
+        (selectedSubColumn.value?.rowId !== previousSubColumn ||
+          selectedDiscountItem.value?.rowId !== previousDiscount)
+      )
+        return
       ensureApiBusinessSuccess(response)
       const result: QueryPaySubColumnItem[] = Array.isArray(response.result) ? response.result : []
 
       paySubColumns.value = result
-      selectedSubColumn.value = result[0] ?? null
-      selectedDiscountItem.value = discountList.value[0] ?? null
+      selectedSubColumn.value =
+        (preserve && result.find(item => item.rowId === previousSubColumn)) || result[0] || null
+      selectedDiscountItem.value =
+        (preserve && discountList.value.find(item => item.rowId === previousDiscount)) ||
+        discountList.value[0] ||
+        null
+      if (
+        preserve &&
+        (selectedSubColumn.value?.rowId !== previousSubColumn ||
+          selectedDiscountItem.value?.rowId !== previousDiscount)
+      )
+        clearAmount()
       syncPresetAmounts()
     } catch (error) {
       if (requestId !== subColumnRequestId) return
       console.error('queryPaySubColumnPage failed', error)
+      if (preserve) return
       paySubColumns.value = []
       selectedSubColumn.value = null
       selectedDiscountItem.value = null
@@ -359,7 +404,8 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
     }
   }
 
-  const loadPayColumnPage = async () => {
+  const loadPayColumnPage = async (preserve = false) => {
+    const previousMethod = selectedMethod.value?.columnCode
     try {
       const response = await Api.wallet.queryPayColumnPage({
         page: {
@@ -371,6 +417,7 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
       })
 
       ensureApiBusinessSuccess(response)
+      if (preserve && selectedMethod.value?.columnCode !== previousMethod) return
       const result = Array.isArray(response.result) ? response.result : []
       payMethods.value = result.filter(item =>
         CRYPTO_DEPOSIT_CHANNEL_CODES.includes(resolveColumnPayChannelCode(item))
@@ -379,6 +426,9 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
       // 任务中心传入方式编码时优先精确选中，未匹配则保留充值页原有默认方式。
       const initialMethodCode = String(options.initialMethodCode ?? '').trim()
       const defaultMethod =
+        (preserve
+          ? payMethods.value.find(item => item.columnCode === previousMethod)
+          : undefined) ??
         payMethods.value.find(item => String(item.columnCode) === initialMethodCode) ??
         payMethods.value[0] ??
         null
@@ -392,9 +442,11 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
       }
 
       selectedMethod.value = defaultMethod
-      await loadPaySubColumnPage(defaultMethod.columnCode)
+      if (preserve && defaultMethod.columnCode !== previousMethod) clearAmount()
+      await loadPaySubColumnPage(defaultMethod.columnCode, preserve)
     } catch (error) {
       console.error('queryPayColumnPage failed', error)
+      if (preserve) return
       payMethods.value = []
       selectedMethod.value = null
       paySubColumns.value = []
@@ -485,6 +537,10 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
     document.addEventListener('visibilitychange', handleVisibilityChange)
   })
 
+  useTabRevalidation(60_000, () => {
+    if (options.documentScroll && !orderPopShow.value) return loadPayColumnPage(true)
+  })
+
   onBeforeUnmount(() => {
     document.removeEventListener('visibilitychange', handleVisibilityChange)
     stopOrderPolling()
@@ -504,10 +560,12 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
     presetAmounts,
     coinOptions,
     selectedCoinIcon,
+    selectedPayChannelCode,
     channelOptions,
     wageringOptions,
     showChannelSection,
     showWageringSection,
+    wageringTipText,
     isManualAmountAllowed,
     amountPlaceholder,
     isDepositDisabled,
@@ -588,6 +646,11 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
   // 有充值方式时展示方式卡片（含仅 1 条）；没有充值方式时保留不可用提示。
   const showMethodSection = computed(() => methods.value.length > 0 || !methodsLoading.value)
   const showWageringSection = computed(() => wageringOptions.value.length > 1)
+  const wageringTipText = computed(() =>
+    formatDepositWageringTip(selectedDiscountItem.value?.multiple, (key, params) =>
+      params ? t(key, params) : t(key)
+    )
+  )
   const amountPlaceholder = computed(() =>
     isManualAmountAllowed.value
       ? t('deposit.deposit_amount_input_or_select_placeholder')
@@ -642,8 +705,10 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
     return list[0] ?? null
   }
 
-  const loadMethods = async (categoryId: number) => {
+  const loadMethods = async (categoryId: number, preserve = false) => {
     const requestId = ++methodsRequestId
+    const previousMethod = selectedMethod.value?.rowId
+    const previousDiscount = selectedDiscountItem.value?.rowId
     methodsLoading.value = true
 
     try {
@@ -657,13 +722,31 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
       const response = await Api.wallet.queryPaySubColumnPage(param)
       ensureApiBusinessSuccess(response)
       if (requestId !== methodsRequestId) return
+      if (
+        preserve &&
+        (selectedMethod.value?.rowId !== previousMethod ||
+          selectedDiscountItem.value?.rowId !== previousDiscount)
+      )
+        return
 
       const result: QueryPaySubColumnItem[] = Array.isArray(response.result) ? response.result : []
       methods.value = result
-      applySelectedMethod(pickDefaultMethod(result))
+      const matched = preserve && result.find(item => item.rowId === previousMethod)
+      if (matched) {
+        selectedMethod.value = matched
+        selectedDiscountItem.value =
+          discountList.value.find(item => item.rowId === previousDiscount) ??
+          discountList.value[0] ??
+          null
+        if (selectedDiscountItem.value?.rowId !== previousDiscount) clearAmount()
+        syncPresetAmounts()
+      } else {
+        applySelectedMethod(pickDefaultMethod(result))
+      }
     } catch (error) {
       console.error('queryPaySubColumnPage failed', error)
       if (requestId !== methodsRequestId) return
+      if (preserve) return
 
       methods.value = []
       applySelectedMethod(null)
@@ -674,27 +757,33 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
     }
   }
 
-  const loadCategories = async () => {
+  const loadCategories = async (preserve = false) => {
+    const previousCategory = selectedCategoryId.value
     try {
       const response = await Api.wallet.queryPayCategoryList({
         languageCode: getLanguageCode(),
         currency: currentCurrencyCode.value || getCurrentCurrency()
       })
       ensureApiBusinessSuccess(response)
+      if (preserve && selectedCategoryId.value !== previousCategory) return
       categories.value = Array.isArray(response.result) ? response.result : []
     } catch (error) {
       console.error('queryPayCategoryList failed', error)
+      if (preserve) return
       categories.value = []
     }
 
-    const firstCategoryId = categoryOptions.value[0]?.id ?? null
+    const firstCategoryId =
+      (preserve && categoryOptions.value.find(item => item.id === previousCategory)?.id) ||
+      categoryOptions.value[0]?.id ||
+      null
     selectedCategoryId.value = firstCategoryId
     if (firstCategoryId === null) {
       methodsRequestId++
       methods.value = []
       applySelectedMethod(null)
     } else {
-      await loadMethods(firstCategoryId)
+      await loadMethods(firstCategoryId, preserve && firstCategoryId === previousCategory)
     }
     payColumnLoaded.value = true
     isInitialLoading.value = false
@@ -863,6 +952,10 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
     document.addEventListener('visibilitychange', handleVisibilityChange)
   })
 
+  useTabRevalidation(60_000, () => {
+    if (options.documentScroll && !orderPopShow.value) return loadCategories(true)
+  })
+
   onBeforeUnmount(() => {
     document.removeEventListener('visibilitychange', handleVisibilityChange)
     stopOrderPolling()
@@ -888,6 +981,7 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
     wageringOptions,
     showMethodSection,
     showWageringSection,
+    wageringTipText,
     amountPlaceholder,
     isAmountInputHighlighted,
     clearAmount,
