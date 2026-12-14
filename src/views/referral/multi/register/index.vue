@@ -107,21 +107,21 @@
       </template>
 
       <template v-else>
-        <form class="space-y-4" @submit.prevent="createAccount">
+        <form class="space-y-[18px]" @submit.prevent="createAccount">
           <div>
-            <label for="agent-account" class="mb-2 block text-[13px]">{{
+            <label for="agent-account" class="mb-[7px] block text-sm">{{
               t('referral.multi.register.account')
             }}</label><input
               id="agent-account"
               v-model.trim="form.account"
               autocomplete="off"
-              class="agent-input"
+              class="agent-input agent-account"
               :placeholder="t('referral.multi.register.accountPlaceholder')"
             />
             <p class="mt-1 text-xs text-text-2">{{ t('referral.multi.register.accountHint') }}</p>
           </div>
           <div>
-            <label for="agent-password" class="mb-2 block text-[13px]">{{
+            <label for="agent-password" class="mb-[7px] block text-sm">{{
               t('referral.multi.register.password')
             }}</label>
             <div class="relative">
@@ -134,28 +134,40 @@
                 :placeholder="t('referral.multi.register.passwordPlaceholder')"
               /><button
                 type="button"
-                class="absolute right-3 top-3 text-text-2"
+                class="absolute right-3 top-0 flex h-[47px] items-center justify-center"
+                :aria-label="t('referral.multi.register.togglePassword')"
                 @click="showPassword = !showPassword"
               >
-                {{ showPassword ? '◉' : '◌' }}
+                <img :src="showPassword ? eyeIcon : eyeOffIcon" alt="" class="size-4" />
               </button>
             </div>
             <p class="mt-1 text-xs text-text-2">{{ t('referral.multi.register.passwordHint') }}</p>
           </div>
           <div>
-            <label for="agent-confirm" class="mb-2 block text-[13px]">{{
+            <label for="agent-confirm" class="mb-[7px] block text-sm">{{
               t('referral.multi.register.confirmPassword')
-            }}</label><input
-              id="agent-confirm"
-              v-model="form.confirmPassword"
-              type="password"
-              autocomplete="new-password"
-              class="agent-input"
-              :placeholder="t('referral.multi.register.confirmPlaceholder')"
-            />
+            }}</label>
+            <div class="relative">
+              <input
+                id="agent-confirm"
+                v-model="form.confirmPassword"
+                :type="showConfirmPassword ? 'text' : 'password'"
+                autocomplete="new-password"
+                class="agent-input pr-10"
+                :placeholder="t('referral.multi.register.confirmPlaceholder')"
+              />
+              <button
+                type="button"
+                class="absolute right-3 top-0 flex h-[47px] items-center justify-center"
+                :aria-label="t('referral.multi.register.togglePassword')"
+                @click="showConfirmPassword = !showConfirmPassword"
+              >
+                <img :src="showConfirmPassword ? eyeIcon : eyeOffIcon" alt="" class="size-4" />
+              </button>
+            </div>
           </div>
           <div>
-            <label for="agent-name" class="mb-2 block text-[13px]">{{
+            <label for="agent-name" class="mb-[7px] block text-sm">{{
               t('referral.multi.register.fullName')
             }}</label><input
               id="agent-name"
@@ -165,7 +177,7 @@
             />
           </div>
           <div>
-            <label for="agent-captcha" class="mb-2 block text-[13px]">{{
+            <label for="agent-captcha" class="mb-[7px] block text-sm">{{
               t('referral.multi.register.verificationCode')
             }}</label>
             <div class="relative">
@@ -176,7 +188,7 @@
                 :placeholder="t('referral.multi.register.captchaPlaceholder')"
               /><button
                 type="button"
-                class="absolute right-2 top-[8px] h-[28px] w-[88px] overflow-hidden"
+                class="absolute right-3 top-[11px] h-[25px] w-[95px] overflow-hidden"
                 :aria-label="t('referral.multi.register.refreshCaptcha')"
                 @click="loadCaptcha"
               >
@@ -192,13 +204,13 @@
           <button
             type="submit"
             :disabled="submitting"
-            class="mt-2 h-[36px] w-full rounded-[6px] bg-theme-primary text-sm font-bold text-text-4 disabled:opacity-60"
+            class="!mt-[27px] h-10 w-full rounded-[8px] bg-theme-primary text-sm font-bold text-text-4 disabled:opacity-60"
           >
             {{ t('referral.multi.register.createAccount') }}
           </button>
         </form>
         <section class="pt-1 text-[12px] leading-[15px] text-text-2">
-          <h2 class="mb-[10px] text-[13px] text-text-1">
+          <h2 class="mb-[10px] text-[15px] text-text-1">
             {{ t('referral.multi.register.sharingRules') }}
           </h2>
           <p v-for="(rule, index) in rules" :key="index" class="mb-2">
@@ -263,6 +275,8 @@ import { resolveGameImageUrl } from '@/utils/image'
 import copyIcon from '@/static/img/referral/multi/register/copy.svg?url'
 import successIcon from '@/static/img/referral/multi/register/success.svg?url'
 import closeIcon from '@/static/img/referral/multi/register/close.svg?url'
+import eyeOffIcon from '@/static/svg/login/eye-off.svg?url'
+import eyeIcon from '@/static/svg/login/eye.svg?url'
 
 const { t, locale } = useI18n()
 const userStore = useUserStore()
@@ -270,6 +284,7 @@ const siteConfigStore = useSiteConfigStore()
 const tab = ref<'share' | 'direct'>('share')
 const showSharePopup = ref(false)
 const showPassword = ref(false)
+const showConfirmPassword = ref(false)
 const submitting = ref(false)
 const qrCodeUrl = ref('')
 const captchaKey = ref('')
@@ -420,6 +435,9 @@ function showError(key: string) {
 
 <style scoped>
 .agent-input {
-  @apply h-[42px] w-full rounded-[9px] border border-opacity-10 bg-bg-2 px-3 text-[13px] text-text-1 outline-none placeholder:text-text-2 focus:border-theme-primary;
+  @apply h-[47px] w-full rounded-[10px] border border-opacity-10 bg-opacity-6 px-[14px] text-xs text-text-1 outline-none placeholder:text-text-3 focus:border-theme-primary;
+}
+.agent-account {
+  border-color: var(--color-theme-level-1);
 }
 </style>

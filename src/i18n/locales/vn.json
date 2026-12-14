@@ -1183,6 +1183,7 @@
         "accountHint": "6–15 ký tự chữ hoặc số.",
         "password": "Mật khẩu",
         "passwordPlaceholder": "Nhập mật khẩu",
+        "togglePassword": "Hiện hoặc ẩn mật khẩu",
         "passwordHint": "8–16 ký tự gồm chữ hoa, chữ thường, số và ký hiệu.",
         "confirmPassword": "Xác nhận mật khẩu",
         "confirmPlaceholder": "Nhập lại mật khẩu",

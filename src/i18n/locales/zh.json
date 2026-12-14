@@ -1181,6 +1181,7 @@
         "accountHint": "6–15 位数字或字母与数字。",
         "password": "密码",
         "passwordPlaceholder": "请输入密码",
+        "togglePassword": "切换密码显示",
         "passwordHint": "8–16 位，包含大小写字母、数字和符号。",
         "confirmPassword": "确认密码",
         "confirmPlaceholder": "请再次输入密码",
