@@ -1327,6 +1327,14 @@
         "all": "全部",
         "direct": "直属",
         "indirect": "非直属",
+        "date": {
+          "all": "全部",
+          "today": "今日",
+          "yesterday": "昨日",
+          "last3Days": "近3天",
+          "last15Days": "近15天",
+          "last30Days": "近30天"
+        },
         "commissionIncome": "佣金收入",
         "teamProfit": "团队盈利",
         "teamBet": "团队投注"

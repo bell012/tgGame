@@ -1035,6 +1035,14 @@
         "all": "All",
         "direct": "Direct",
         "indirect": "Indirect",
+        "date": {
+          "all": "All",
+          "today": "Today",
+          "yesterday": "Yesterday",
+          "last3Days": "Last 3 Days",
+          "last15Days": "Last 15 Days",
+          "last30Days": "Last 30 Days"
+        },
         "commissionIncome": "Commission Income",
         "teamProfit": "Team Profit",
         "teamBet": "Team Bets"

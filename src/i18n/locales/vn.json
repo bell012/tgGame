@@ -1329,6 +1329,14 @@
         "all": "Tất cả",
         "direct": "Trực tiếp",
         "indirect": "Gián tiếp",
+        "date": {
+          "all": "Tất cả",
+          "today": "Hôm nay",
+          "yesterday": "Hôm qua",
+          "last3Days": "3 ngày gần đây",
+          "last15Days": "15 ngày gần đây",
+          "last30Days": "30 ngày gần đây"
+        },
         "commissionIncome": "Thu nhập hoa hồng",
         "teamProfit": "Lợi nhuận nhóm",
         "teamBet": "Cược của nhóm"

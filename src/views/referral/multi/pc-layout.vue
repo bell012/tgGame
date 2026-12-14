@@ -124,7 +124,7 @@
           <button
             type="button"
             class="flex items-center gap-3 text-base font-bold text-text-3"
-            @click="navigateTo('/referral/multi/team')"
+            @click="showTeamModal = true"
           >
             {{ t('referral.multi.viewMore') }}
             <img :src="teamArrowIcon" alt="" class="size-4 -scale-y-100" />
@@ -183,6 +183,7 @@
         </div>
       </section>
     </div>
+    <PcTeamMoreModal :visible="showTeamModal" @close="showTeamModal = false" />
   </PcAgentFrame>
 </template>
 
@@ -197,6 +198,7 @@ import { navigateTo } from '@/utils/router'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PcAgentFrame from './PcAgentFrame.vue'
+import PcTeamMoreModal from './team/PcTeamMoreModal.vue'
 
 interface Props {
   claimableAmount: string
@@ -219,6 +221,7 @@ const emit = defineEmits<{
 }>()
 const { t } = useI18n()
 const dateMenuOpen = ref(false)
+const showTeamModal = ref(false)
 const dateOptions = computed(
   () =>
     [

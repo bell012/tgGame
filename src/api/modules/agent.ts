@@ -57,7 +57,7 @@ export const callAgentAction = <TResult = unknown>(
 }
 
 export const queryMultiAgentReport = (
-  param: { dateType: 1 | 2; perfType: 0 | 1 | 2; currencyCode: string },
+  param: { dateType?: 1 | 2 | 3 | 4 | 5; perfType: 0 | 1 | 2; currencyCode: string },
   options?: AgentRequestOptions
 ) => callAgentAction<MultiAgentReport>('agent55', { ...param }, options)
 

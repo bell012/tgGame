@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-svh min-w-0 bg-bg-1 pb-10 font-inter text-text-1">
+  <div v-if="isMobile" class="min-h-svh min-w-0 bg-bg-1 pb-10 font-inter text-text-1">
     <H5Header
       :title="t(`${prefix}.title`)"
       show-sort
@@ -118,10 +118,96 @@
       </div>
     </main>
   </div>
+  <PcAgentFrame v-else current-tab="introduction">
+    <main class="space-y-6" :aria-busy="tierLoading || categoryLoading">
+      <div class="flex flex-wrap gap-3" role="tablist" :aria-label="t(`${prefix}.title`)">
+        <button
+          v-for="tab in tabs"
+          :id="`pc-intro-tab-${tab.value}`"
+          :key="tab.value"
+          type="button"
+          role="tab"
+          aria-controls="pc-intro-content"
+          :aria-selected="activeTab === tab.value"
+          class="h-[52px] min-w-[154px] rounded-full px-6 text-sm font-bold transition-colors"
+          :class="activeTab === tab.value ? 'bg-theme-primary text-text-4' : 'bg-bg-2 text-text-2'"
+          @click="selectTab(tab.value)"
+        >
+          {{ tab.label }}
+        </button>
+      </div>
+
+      <div
+        v-if="categoryError || tierError"
+        role="alert"
+        class="py-4 text-center text-sm text-text-2"
+      >
+        <p>{{ displayError }}</p>
+        <button type="button" class="mt-2 text-theme-primary" @click="reload">
+          {{ t('common.retry') }}
+        </button>
+      </div>
+
+      <div
+        id="pc-intro-content"
+        role="tabpanel"
+        :aria-labelledby="`pc-intro-tab-${activeTab}`"
+        class="space-y-6"
+      >
+        <section aria-labelledby="pc-commission-example-title">
+          <h2 id="pc-commission-example-title" class="mb-3 text-base font-bold">
+            {{ t(`${prefix}.tableTitle`) }}
+          </h2>
+          <MultiAgentIntroductionSkeleton v-if="tierLoading && !tierError" />
+          <div v-else class="overflow-hidden rounded-[10px] bg-bg-2">
+            <table class="w-full table-fixed text-center text-sm leading-5">
+              <thead class="text-text-2">
+                <tr>
+                  <th
+                    v-for="column in ['level', 'performance', 'rebate']"
+                    :key="column"
+                    scope="col"
+                    class="px-4 py-4 font-bold"
+                  >
+                    {{ t(`${prefix}.${column}`) }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(tier, index) in tiers" :key="index" class="odd:bg-bg-3">
+                  <td class="px-4 py-[14px]">{{ tier.levelName ?? '—' }}</td>
+                  <td class="px-4 py-[14px]">
+                    {{ formatIntroPerformance(tier.minVal, tier.maxVal) }}
+                  </td>
+                  <td class="px-4 py-[14px]">{{ formatRebateCell(tier.commissionRatio) }}</td>
+                </tr>
+                <tr v-if="!tierLoading && !tierError && tiers.length === 0">
+                  <td colspan="3" class="px-4 py-8 text-text-2">{{ t('common.noData') }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="pc-commission-calculation-title">
+          <h2 id="pc-commission-calculation-title" class="mb-3 text-base font-bold">
+            {{ t(`${prefix}.calculationTitle`) }}
+          </h2>
+          <div class="space-y-5 rounded-[10px] bg-bg-2 p-6 text-sm leading-5">
+            <div v-for="formula in ['direct', 'agent', 'a', 'b']" :key="formula">
+              <p>{{ t(`${prefix}.${formula}Title`) }}</p>
+              <p class="whitespace-pre-line text-text-2">{{ t(`${prefix}.${formula}Formula`) }}</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </PcAgentFrame>
 </template>
 
 <script setup lang="ts">
 import H5Header from '@/components/common/H5Header.vue'
+import PcAgentFrame from '../PcAgentFrame.vue'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import commissionCover from '@/static/img/referral/multi/commission-cover.webp'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
@@ -139,10 +225,12 @@ import { navigateTo } from '@/utils/router'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { useIsMobile } from '@/composables/useMediaQuery'
 
 const prefix = 'referral.multi.introductionPage'
 const { t } = useI18n()
 const router = useRouter()
+const isMobile = useIsMobile()
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 const { currencyCode, channelId, contextKey } = useAgentContext()
 const activeTab = ref('')
