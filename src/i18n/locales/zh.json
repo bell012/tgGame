@@ -1225,6 +1225,7 @@
         "uplineId": "上级 ID：",
         "share": "分享",
         "linkCopied": "链接已复制",
+        "pcShareCopied": "专属链接已复制成功",
         "shareHint": "将您的邀请链接粘贴到聊天中分享。",
         "confirm": "确认",
         "account": "账号",

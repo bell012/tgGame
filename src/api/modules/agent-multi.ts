@@ -8,6 +8,8 @@ import type {
 import { callAgentAction, type AgentRequestOptions } from './agent'
 import request from '@/utils/request'
 import type { RegisterForm, RegisterResponse } from '@/api/interface/login_register'
+import { isMobileViewport } from '@/composables/useMediaQuery'
+import { isAppShell } from '@/utils/app-shell'
 
 export type MultiAgentDateType = 0 | 1 | 2 | 3 | 4 | 5
 
@@ -42,7 +44,7 @@ export const registerSubAccount = (data: RegisterForm): Promise<RegisterResponse
   request({
     url: '/mc/newMember',
     method: 'post',
-    data: { ...data, deviceType: 'H5' },
+    data: { ...data, deviceType: isAppShell() || isMobileViewport() ? 'H5' : 'PC' },
     showSuccessToast: false,
     showErrorToast: false
   })

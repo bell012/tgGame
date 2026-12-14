@@ -933,6 +933,7 @@
         "uplineId": "Upline ID:",
         "share": "Share",
         "linkCopied": "Link copied",
+        "pcShareCopied": "Exclusive link copied successfully",
         "shareHint": "Paste your invitation link into a conversation to share it.",
         "confirm": "Confirm",
         "account": "Account",

@@ -1,5 +1,18 @@
 <template>
-  <div class="min-h-svh bg-bg-1 pb-7 font-inter text-text-1">
+  <PcLayout
+    v-if="!isMobile"
+    :qr-code-url="qrCodeUrl"
+    :promotion-link="promotionLink"
+    :invite-code="inviteCode"
+    :parent-account="parentAccount"
+    :social-items="socialItems"
+    @open-direct="showDirectPopup = true"
+    @copy-link="copyLink"
+    @copy-code="copyCode"
+    @save-qr-code="saveQrCode"
+    @share-channel="shareWithChannel"
+  />
+  <div v-else class="min-h-svh bg-bg-1 pb-7 font-inter text-text-1">
     <H5Header
       :title="t('referral.multi.register.title')"
       disable-default-back
@@ -102,7 +115,7 @@
             :key="`${item.name}-${index}`"
             type="button"
             class="w-[60px] shrink-0"
-            @click="shareWithChannel"
+            @click="shareWithChannel(item.name)"
           >
             <img :src="item.icon" alt="" class="mx-auto size-10 object-contain" />
             <span class="mt-[6px] block">{{ item.name }}</span>
@@ -223,51 +236,71 @@
         </section>
       </template>
     </main>
-
+  </div>
+  <div
+    v-if="showSharePopup && isMobile"
+    class="fixed inset-0 z-[110] flex items-end bg-black/70 sm:items-center sm:justify-center"
+    @click.self="showSharePopup = false"
+  >
     <div
-      v-if="showSharePopup"
-      class="fixed inset-0 z-[110] flex items-end bg-black/70"
-      @click.self="showSharePopup = false"
+      role="dialog"
+      aria-modal="true"
+      class="w-full rounded-t-[16px] bg-bg-1 px-[14px] pb-[42px] pt-4 text-center sm:max-w-[440px] sm:rounded-[16px]"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-        class="w-full rounded-t-[16px] bg-bg-1 px-[14px] pb-[42px] pt-4 text-center"
-      >
-        <div class="relative text-base font-bold">
-          {{ t('referral.multi.register.share')
-          }}<button
-            type="button"
-            class="absolute right-0 top-0 flex size-[30px] items-center justify-center rounded-[7px] bg-bg-3"
-            @click="showSharePopup = false"
-          >
-            <img :src="closeIcon" alt="" class="size-[12px]" />
-          </button>
-        </div>
-        <img :src="successIcon" alt="" class="mx-auto mt-9 size-[64px]" />
-        <h2 class="mt-4 text-base font-bold text-theme-primary">
-          {{ t('referral.multi.register.linkCopied') }}
-        </h2>
-        <p class="mx-auto mt-2 max-w-[330px] text-sm leading-5 text-text-2">
-          {{ t('referral.multi.register.shareHint') }}
-        </p>
-        <button
+      <div class="relative text-base font-bold">
+        {{ t('referral.multi.register.share')
+        }}<button
           type="button"
-          class="mt-7 h-[42px] w-[210px] rounded-[8px] bg-theme-primary font-bold text-text-4"
+          class="absolute right-0 top-0 flex size-[30px] items-center justify-center rounded-[7px] bg-bg-3"
           @click="showSharePopup = false"
         >
-          {{ t('referral.multi.register.confirm') }}
+          <img :src="closeIcon" alt="" class="size-[12px]" />
         </button>
       </div>
+      <img :src="successIcon" alt="" class="mx-auto mt-9 size-[64px]" />
+      <h2 class="mt-4 text-base font-bold text-theme-primary">
+        {{ t('referral.multi.register.linkCopied') }}
+      </h2>
+      <p class="mx-auto mt-2 max-w-[330px] text-sm leading-5 text-text-2">
+        {{ t('referral.multi.register.shareHint') }}
+      </p>
+      <button
+        type="button"
+        class="mt-7 h-[42px] w-[210px] rounded-[8px] bg-theme-primary font-bold text-text-4"
+        @click="showSharePopup = false"
+      >
+        {{ t('referral.multi.register.confirm') }}
+      </button>
     </div>
-    <AccountCreatedPopup :visible="showAccountCreatedPopup" @close="closeAccountCreatedPopup" />
   </div>
+  <PcShareSuccessPopup
+    :visible="showSharePopup && !isMobile"
+    :channel-name="selectedShareChannel"
+    @close="showSharePopup = false"
+  />
+  <PcDirectAccountPopup
+    :visible="showDirectPopup && !isMobile"
+    :form="form"
+    :show-captcha="showCaptcha"
+    :captcha-image="captchaImage"
+    :show-password="showPassword"
+    :show-confirm-password="showConfirmPassword"
+    :submitting="submitting"
+    :rules="rules"
+    @close="showDirectPopup = false"
+    @create-account="createAccount"
+    @update-field="updateFormField"
+    @toggle-password="togglePassword"
+    @refresh-captcha="loadCaptcha"
+  />
+  <AccountCreatedPopup :visible="showAccountCreatedPopup" @close="closeAccountCreatedPopup" />
 </template>
 
 <script setup lang="ts">
 import Api from '@/api'
 import type { LoginSetResult } from '@/api/interface/login_register'
 import H5Header from '@/components/common/H5Header.vue'
+import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import closeIcon from '@/static/img/referral/multi/register/close.svg?url'
 import copyIcon from '@/static/img/referral/multi/register/copy.svg?url'
@@ -287,15 +320,25 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import AccountCreatedPopup from './AccountCreatedPopup.vue'
+import PcDirectAccountPopup from './PcDirectAccountPopup.vue'
+import PcLayout from './pc-layout.vue'
+import PcShareSuccessPopup from './PcShareSuccessPopup.vue'
 
 const { t, locale } = useI18n()
 const router = useRouter()
 const userStore = useUserStore()
 const siteConfigStore = useSiteConfigStore()
+const isMobile = useIsMobile()
+const currentAgentChannelId = computed(() => (isMobile.value ? '4' : '3') as '3' | '4')
 const tab = ref<'share' | 'direct'>('share')
 const showSharePopup = ref(false)
+const selectedShareChannel = ref('')
+const showDirectPopup = ref(false)
 const showAccountCreatedPopup = ref(false)
-usePageScrollLock(() => showAccountCreatedPopup.value, { preventTouchMove: true })
+usePageScrollLock(
+  () => showSharePopup.value || showDirectPopup.value || showAccountCreatedPopup.value,
+  { preventTouchMove: true }
+)
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
 const submitting = ref(false)
@@ -315,6 +358,13 @@ const form = reactive({
   fullName: '',
   captchaCode: ''
 })
+function updateFormField(key: keyof typeof form, value: string) {
+  form[key] = value
+}
+function togglePassword(key: 'password' | 'confirmPassword') {
+  if (key === 'password') showPassword.value = !showPassword.value
+  else showConfirmPassword.value = !showConfirmPassword.value
+}
 const inviteCode = computed(() =>
   String(userStore.userInfo?.rowId ?? userStore.acctInfo?.memberRowId ?? '')
 )
@@ -385,7 +435,9 @@ async function loadLoginSetting(): Promise<boolean> {
 }
 async function loadShareChannels() {
   try {
-    const response = await Api.agentMulti.queryShareChannels({ channelId: '4' })
+    const response = await Api.agentMulti.queryShareChannels({
+      channelId: currentAgentChannelId.value
+    })
     if (response.code !== 'C2') throw new Error(response.message)
     socialItems.value = (response.result?.shareConfigList ?? [])
       .map(item => ({
@@ -404,7 +456,7 @@ async function loadShareChannels() {
 }
 async function loadBaseInfo() {
   try {
-    const response = await Api.agentMulti.queryBaseInfo({ channelId: '4' })
+    const response = await Api.agentMulti.queryBaseInfo({ channelId: currentAgentChannelId.value })
     if (response.code === 'C2') parentAccount.value = response.result?.parentAccount ?? ''
   } catch (error) {
     console.error('[multi register] base info failed:', error)
@@ -432,11 +484,12 @@ async function copyLink() {
   }
   globalShowToast({ message: t('referral.copySuccess'), type: 'success' })
 }
-async function shareWithChannel() {
+async function shareWithChannel(channelName = '') {
   if (!promotionLink.value || !(await copyTextWithFallback(promotionLink.value))) {
     globalShowToast({ message: t('referral.copyFailed'), type: 'fail' })
     return
   }
+  selectedShareChannel.value = channelName
   showSharePopup.value = true
 }
 async function copyCode() {
@@ -485,7 +538,7 @@ async function createAccount() {
       memberId: form.account,
       memberPwd: StringExtension.md5(form.password),
       nickName: form.fullName,
-      channelId: '4',
+      channelId: currentAgentChannelId.value,
       languageCode: locale.value,
       requestMethod: 1,
       currency: getCurrentCurrency().toUpperCase(),
@@ -498,6 +551,7 @@ async function createAccount() {
     form.confirmPassword = ''
     form.fullName = ''
     form.captchaCode = ''
+    showDirectPopup.value = false
     showAccountCreatedPopup.value = true
   } catch (error) {
     globalShowToast({

@@ -1,5 +1,6 @@
 <template>
   <H5Layout
+    v-if="isMobile"
     :claimable-amount="claimableAmount"
     :commission-amounts="commissionAmounts"
     :promotion-link="promotionLink"
@@ -15,6 +16,22 @@
     @open-date-filter="showDateFilterPopup = true"
     @register="router.push(withLocalePrefix('/referral/multi/register', locale))"
     @performance="router.push(withLocalePrefix('/referral/multi/performance', locale))"
+  />
+  <PcLayout
+    v-else
+    :claimable-amount="claimableAmount"
+    :promotion-link="promotionLink"
+    :qr-code-url="qrCodeUrl"
+    :invite-code="inviteCode"
+    :date-label="dateLabel"
+    :overview="overview"
+    :team-values="teamValues"
+    :team-summary="teamSummary"
+    @claim="handleClaimClick"
+    @copy-link="handleCopyLink"
+    @copy-code="handleCopyCode"
+    @view-qr="handleViewQrCode"
+    @select-date="selectedDateType = $event"
   />
 
   <ClaimSuccessPopup
@@ -54,6 +71,7 @@ import { useRouter } from 'vue-router'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import H5Layout from './h5-layout.vue'
+import PcLayout from './pc-layout.vue'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -117,6 +135,11 @@ const teamSummary = computed(() => ({
   teamUsers: formatCount(activeTeam.value?.teamTotal),
   directUsers: formatCount(activeTeam.value?.subTeamNum),
   rechargeUsers: formatCount(activeTeam.value?.rechargePeopleNum)
+}))
+const overview = computed(() => ({
+  total: formatCount(teamResults.value[1]?.teamTotal),
+  today: formatCount(teamResults.value[1]?.newTeamNum),
+  yesterday: formatCount(teamResults.value[2]?.newTeamNum)
 }))
 const dateOptions = computed(() => [
   { label: t('referral.multi.today'), value: '1' },
@@ -258,6 +281,11 @@ function handleSaveQrCode() {
   link.click()
   link.remove()
   globalShowToast({ message: t('referral.invitePoster.saveHint'), type: 'success' })
+}
+
+function handleViewQrCode() {
+  if (!qrCodeUrl.value) return
+  showImagePreview({ images: [qrCodeUrl.value], showIndex: false, closeable: true })
 }
 
 async function handleCopyLink() {
