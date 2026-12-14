@@ -156,7 +156,7 @@
           </div>
 
           <p class="text-[11px] leading-[13px] text-secondary-7">
-            {{ t('deposit.withdrawal_no_wagering_tip') }}
+            {{ wageringTipText }}
           </p>
 
           <!-- 预设金额 -->
@@ -289,6 +289,7 @@ const {
   wageringOptions,
   showMethodSection,
   showWageringSection,
+  wageringTipText,
   amountPlaceholder,
   selectPresetAmount,
   resolveMethodIcon,

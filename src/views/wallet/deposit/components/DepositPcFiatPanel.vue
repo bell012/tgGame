@@ -167,7 +167,7 @@
           </div>
         </div>
         <p class="text-xs leading-[15px] text-secondary-7">
-          {{ t('deposit.withdrawal_no_wagering_tip') }}
+          {{ wageringTipText }}
         </p>
       </div>
 
@@ -292,6 +292,7 @@ const {
   wageringOptions,
   showMethodSection,
   showWageringSection,
+  wageringTipText,
   amountPlaceholder,
   clearAmount,
   selectPresetAmount,

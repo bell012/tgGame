@@ -163,7 +163,7 @@
 
           <!-- 提款流水提示文案 -->
           <p class="text-xs leading-[15px] text-secondary-7">
-            {{ t('deposit.withdrawal_no_wagering_tip') }}
+            {{ wageringTipText }}
           </p>
         </div>
 
@@ -301,6 +301,7 @@ const {
   wageringOptions,
   showChannelSection,
   showWageringSection,
+  wageringTipText,
   isManualAmountAllowed,
   amountPlaceholder,
   isDepositDisabled,

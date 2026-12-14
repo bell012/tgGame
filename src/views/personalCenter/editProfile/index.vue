@@ -32,6 +32,8 @@
             autocapitalize="off"
             autocomplete="off"
             class="mt-[7px] h-[40px] w-full rounded-lg border border-input-2 bg-input-1 px-3 py-[13px] text-xs font-[700] text-text-1 outline-none placeholder:text-text-2"
+            @compositionstart="handleNickNameCompositionStart"
+            @compositionend="handleNickNameCompositionEnd"
             @input="handleNickNameChange"
           />
           <p class="mt-[7px] text-xs text-text-3">
@@ -204,6 +206,8 @@ const {
   canSave,
   cropImageStyle,
   handleNickNameChange,
+  handleNickNameCompositionStart,
+  handleNickNameCompositionEnd,
   openAvatarActionSheet,
   closeAvatarActionSheet,
   triggerAvatarInput,

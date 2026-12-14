@@ -68,6 +68,19 @@ export const createDepositWageringOptions = (discountList: QueryPayQuickAmountCo
     ratio: Number(item.ratio) || 0
   }))
 
+type DepositTipTranslator = (key: string, params?: Record<string, number>) => string
+
+export const formatDepositWageringTip = (
+  multiple: number | null | undefined,
+  translate: DepositTipTranslator
+) => {
+  const value = Number(multiple)
+  if (Number.isFinite(value) && value > 0) {
+    return translate('deposit.wagering_multiple', { multiple: value })
+  }
+  return translate('deposit.withdrawal_no_wagering_tip')
+}
+
 export const parseDepositLocalizedName = (value: string, localeCode: string) => {
   try {
     const parsedName = JSON.parse(value)
@@ -204,6 +217,11 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
   )
   const wageringOptions = computed(() => createDepositWageringOptions(discountList.value))
   const showWageringSection = computed(() => wageringOptions.value.length > 1)
+  const wageringTipText = computed(() =>
+    formatDepositWageringTip(selectedDiscountItem.value?.multiple, (key, params) =>
+      params ? t(key, params) : t(key)
+    )
+  )
   const showChannelSection = computed(() => paySubColumns.value.length > 0)
   const isManualAmountAllowed = computed(() => selectedSubColumn.value?.manualAmountIn !== 0)
   const selectedPayChannelCode = computed(() => resolveColumnPayChannelCode(selectedMethod.value))
@@ -547,6 +565,7 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
     wageringOptions,
     showChannelSection,
     showWageringSection,
+    wageringTipText,
     isManualAmountAllowed,
     amountPlaceholder,
     isDepositDisabled,
@@ -627,6 +646,11 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
   // 有充值方式时展示方式卡片（含仅 1 条）；没有充值方式时保留不可用提示。
   const showMethodSection = computed(() => methods.value.length > 0 || !methodsLoading.value)
   const showWageringSection = computed(() => wageringOptions.value.length > 1)
+  const wageringTipText = computed(() =>
+    formatDepositWageringTip(selectedDiscountItem.value?.multiple, (key, params) =>
+      params ? t(key, params) : t(key)
+    )
+  )
   const amountPlaceholder = computed(() =>
     isManualAmountAllowed.value
       ? t('deposit.deposit_amount_input_or_select_placeholder')
@@ -957,6 +981,7 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
     wageringOptions,
     showMethodSection,
     showWageringSection,
+    wageringTipText,
     amountPlaceholder,
     isAmountInputHighlighted,
     clearAmount,

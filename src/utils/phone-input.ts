@@ -332,14 +332,59 @@ export const isValidNickname = (value: string): boolean => {
   return /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9]{6,20}$/.test(value)
 }
 
+const composingNicknameInputs = new WeakSet<HTMLInputElement>()
+
+const isNicknameInputComposing = (event: Event) => {
+  const input = event.target as HTMLInputElement | null
+  if (!input) {
+    return false
+  }
+
+  return composingNicknameInputs.has(input) || Boolean((event as InputEvent).isComposing)
+}
+
+const commitNicknameInput = (input: HTMLInputElement, callback: (value: string) => void) => {
+  const formatted = formatNickname(input.value)
+  callback(formatted)
+  input.value = formatted
+}
+
 /**
- * 处理昵称输入事件
+ * 拼音组字开始。组字期间不要改写输入框，否则 iOS 会把未确认拼音重复拼进昵称。
+ */
+export const handleNicknameCompositionStart = (event: CompositionEvent) => {
+  const input = event.target as HTMLInputElement | null
+  if (input) {
+    composingNicknameInputs.add(input)
+  }
+}
+
+/**
+ * 拼音组字结束后再格式化昵称。
+ */
+export const handleNicknameCompositionEnd = (
+  event: CompositionEvent,
+  callback: (value: string) => void
+) => {
+  const input = event.target as HTMLInputElement | null
+  if (!input) {
+    return
+  }
+
+  composingNicknameInputs.delete(input)
+  commitNicknameInput(input, callback)
+}
+
+/**
+ * 处理昵称输入事件。组字未结束时保持输入法原文。
  * @param event 输入事件
  * @param callback 回调函数，用于更新昵称
  */
 export const handleNicknameInput = (event: Event, callback: (value: string) => void) => {
+  if (isNicknameInputComposing(event)) {
+    return
+  }
+
   const input = event.target as HTMLInputElement
-  const formatted = formatNickname(input.value)
-  callback(formatted)
-  input.value = formatted
+  commitNicknameInput(input, callback)
 }
