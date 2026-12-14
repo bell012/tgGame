@@ -909,8 +909,11 @@
         "passwordMismatch": "Passwords do not match.",
         "nameRequired": "Enter the full name.",
         "captchaRequired": "Enter the verification code.",
+        "settingLoadFailed": "Unable to load registration settings. Please try again.",
         "inviteUnavailable": "Invitation code is unavailable.",
         "created": "Account created successfully.",
+        "createdPopupTitle": "Account Created Successfully!",
+        "createdPopupOk": "OK",
         "failed": "Unable to create account.",
         "shareChannelsFailed": "Unable to load sharing channels."
       },

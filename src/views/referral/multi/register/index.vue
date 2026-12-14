@@ -176,7 +176,7 @@
               :placeholder="t('referral.multi.register.namePlaceholder')"
             />
           </div>
-          <div>
+          <div v-if="showCaptcha">
             <label for="agent-captcha" class="mb-[7px] block text-sm">{{
               t('referral.multi.register.verificationCode')
             }}</label>
@@ -256,12 +256,16 @@
         </button>
       </div>
     </div>
+    <AccountCreatedPopup :visible="showAccountCreatedPopup" @close="closeAccountCreatedPopup" />
   </div>
 </template>
 
 <script setup lang="ts">
 import Api from '@/api'
+import type { LoginSetResult } from '@/api/interface/login_register'
 import H5Header from '@/components/common/H5Header.vue'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
+import AccountCreatedPopup from './AccountCreatedPopup.vue'
 import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
 import { copyTextWithFallback } from '@/utils/clipboard'
@@ -283,12 +287,18 @@ const userStore = useUserStore()
 const siteConfigStore = useSiteConfigStore()
 const tab = ref<'share' | 'direct'>('share')
 const showSharePopup = ref(false)
+const showAccountCreatedPopup = ref(false)
+usePageScrollLock(() => showAccountCreatedPopup.value, { preventTouchMove: true })
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
 const submitting = ref(false)
 const qrCodeUrl = ref('')
 const captchaKey = ref('')
 const captchaImage = ref('')
+const loginSetting = ref<LoginSetResult | null>(null)
+const loginSettingLoaded = ref(false)
+const waitingForSetting = ref(false)
+let loginSettingRequest: Promise<boolean> | null = null
 const parentAccount = ref('')
 const socialItems = ref<{ name: string; icon: string }[]>([])
 const form = reactive({
@@ -301,6 +311,7 @@ const form = reactive({
 const inviteCode = computed(() =>
   String(userStore.userInfo?.rowId ?? userStore.acctInfo?.memberRowId ?? '')
 )
+const showCaptcha = computed(() => Number(loginSetting.value?.imageCaptchaEnabled) === 1)
 const promotionLink = computed(() => {
   const base = String(
     siteConfigStore.config?.baseSiteConfig?.agent_share_url ??
@@ -324,13 +335,44 @@ watch(
   },
   { immediate: true }
 )
+watch(showCaptcha, enabled => {
+  if (enabled) {
+    void loadCaptcha()
+    return
+  }
+  captchaKey.value = ''
+  captchaImage.value = ''
+  form.captchaCode = ''
+})
 onMounted(() => {
   userStore.syncStoredUserData()
   void siteConfigStore.initSiteConfig()
-  void loadCaptcha()
+  void loadLoginSetting()
   void loadBaseInfo()
   void loadShareChannels()
 })
+async function loadLoginSetting(): Promise<boolean> {
+  if (loginSettingRequest) return loginSettingRequest
+
+  loginSettingRequest = (async () => {
+    try {
+      const response = await Api.auth.getLoginAndRegisterSetting({})
+      if (response.code !== 'C2' || !response.result) throw new Error(response.message)
+      loginSetting.value = response.result
+      loginSettingLoaded.value = true
+      return true
+    } catch (error) {
+      loginSetting.value = null
+      loginSettingLoaded.value = false
+      console.error('[multi register] login setting failed:', error)
+      return false
+    }
+  })()
+
+  const loaded = await loginSettingRequest
+  loginSettingRequest = null
+  return loaded
+}
 async function loadShareChannels() {
   try {
     const response = await Api.agentMulti.queryShareChannels({ channelId: '4' })
@@ -359,6 +401,10 @@ async function loadBaseInfo() {
   }
 }
 async function loadCaptcha() {
+  if (!showCaptcha.value) return
+  captchaKey.value = ''
+  captchaImage.value = ''
+  form.captchaCode = ''
   try {
     const response = await Api.auth.getCaptchaImage()
     if (response.code !== 'C2') throw new Error(response.message)
@@ -367,7 +413,6 @@ async function loadCaptcha() {
     captchaImage.value = image.startsWith('data:') ? image : `data:image/png;base64,${image}`
   } catch (error) {
     console.error('[multi register] captcha failed:', error)
-    captchaImage.value = ''
   }
 }
 async function copyLink() {
@@ -387,14 +432,25 @@ async function copyCode() {
 function saveQrCode() {
   globalShowToast({ message: t('referral.invitePoster.saveHint'), type: 'success' })
 }
+function closeAccountCreatedPopup() {
+  showAccountCreatedPopup.value = false
+  tab.value = 'share'
+}
 async function createAccount() {
-  if (submitting.value) return
+  if (submitting.value || waitingForSetting.value) return
+  if (!loginSettingLoaded.value) {
+    waitingForSetting.value = true
+    const loaded = await loadLoginSetting()
+    waitingForSetting.value = false
+    if (!loaded) return showError('settingLoadFailed')
+  }
   if (!/^[a-zA-Z0-9]{6,15}$/.test(form.account)) return showError('accountInvalid')
   if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,16}$/.test(form.password))
     return showError('passwordInvalid')
   if (form.password !== form.confirmPassword) return showError('passwordMismatch')
   if (!form.fullName) return showError('nameRequired')
-  if (!form.captchaCode || !captchaKey.value) return showError('captchaRequired')
+  if (showCaptcha.value && (!form.captchaCode || !captchaKey.value))
+    return showError('captchaRequired')
   if (!inviteCode.value) return showError('inviteUnavailable')
   submitting.value = true
   try {
@@ -407,17 +463,15 @@ async function createAccount() {
       requestMethod: 1,
       currency: getCurrentCurrency().toUpperCase(),
       invitationCode: inviteCode.value,
-      captchaCode: form.captchaCode,
-      captchaKey: captchaKey.value
+      ...(showCaptcha.value ? { captchaCode: form.captchaCode, captchaKey: captchaKey.value } : {})
     })
     if (response.code !== 'C2') throw new Error(response.message)
-    globalShowToast({ message: t('referral.multi.register.created'), type: 'success' })
     form.account = ''
     form.password = ''
     form.confirmPassword = ''
     form.fullName = ''
     form.captchaCode = ''
-    tab.value = 'share'
+    showAccountCreatedPopup.value = true
   } catch (error) {
     globalShowToast({
       message: error instanceof Error ? error.message : t('referral.multi.register.failed'),
@@ -425,7 +479,7 @@ async function createAccount() {
     })
   } finally {
     submitting.value = false
-    void loadCaptcha()
+    if (showCaptcha.value) void loadCaptcha()
   }
 }
 function showError(key: string) {

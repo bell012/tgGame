@@ -1201,8 +1201,11 @@
         "passwordMismatch": "两次密码不一致。",
         "nameRequired": "请输入姓名。",
         "captchaRequired": "请输入验证码。",
+        "settingLoadFailed": "注册配置加载失败，请重试。",
         "inviteUnavailable": "邀请码暂不可用。",
         "created": "开户成功。",
+        "createdPopupTitle": "开户成功！",
+        "createdPopupOk": "确定",
         "failed": "开户失败。",
         "shareChannelsFailed": "分享渠道加载失败。"
       },

@@ -1203,8 +1203,11 @@
         "passwordMismatch": "Mật khẩu không khớp.",
         "nameRequired": "Nhập họ tên.",
         "captchaRequired": "Nhập mã xác minh.",
+        "settingLoadFailed": "Không thể tải cấu hình đăng ký. Vui lòng thử lại.",
         "inviteUnavailable": "Mã mời chưa có sẵn.",
         "created": "Tạo tài khoản thành công.",
+        "createdPopupTitle": "Tạo tài khoản thành công!",
+        "createdPopupOk": "OK",
         "failed": "Không thể tạo tài khoản.",
         "shareChannelsFailed": "Không thể tải kênh chia sẻ."
       },
