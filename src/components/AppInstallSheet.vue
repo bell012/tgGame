@@ -31,12 +31,9 @@
           <div
             class="overflow-y-auto px-[14px] pt-[14px] pb-[max(1.875rem,env(safe-area-inset-bottom))]"
           >
-            <div
-              v-if="supportsHomeScreen"
-              class="mb-[14px] flex h-[39px] rounded-[8px] bg-bg-2"
-              role="tablist"
-            >
+            <div class="mb-[14px] flex h-[39px] rounded-[8px] bg-bg-2" role="tablist">
               <button
+                v-if="supportsHomeScreen"
                 type="button"
                 role="tab"
                 :aria-selected="activeTab === 'desktop'"
