@@ -944,6 +944,10 @@ defineExpose({
   z-index: 50;
   overflow: visible;
 }
+/* 下载栏显示时，导航紧接下载栏；关闭后恢复原来的顶部定位。 */
+.top-nav.top-nav-below-download {
+  top: var(--app-shell-top-safe-offset);
+}
 .top-nav-inner {
   --top-nav-scale: 1;
   height: v-bind('layoutStore.TOPNAV_HEIGHT + "px"');

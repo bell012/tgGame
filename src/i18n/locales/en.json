@@ -1,4 +1,55 @@
 {
+  "app_install": {
+    "title": "Install App",
+    "add_to_home": "Add to Home Screen",
+    "download_app": "Download App",
+    "quick_install": "Quick Install",
+    "download_unavailable": "The download is currently unavailable.",
+    "ios_title": "Installed an iOS app",
+    "android_title": "Installed an Android app",
+    "verified_apple": "Verified by Apple; safe to download and install.",
+    "verified": "Download and install the app.",
+    "guide_google": {
+      "step1": "Tap “Add to Home Screen”.",
+      "step2": "Tap the “More” icon.",
+      "step3": "Tap “Add to Home Screen”.",
+      "step4": "Tap “Add”."
+    },
+    "guide_safari": {
+      "step1": "Tap the “More” icon.",
+      "step2": "Tap the \"Share\".",
+      "step3": "Tap “Add to Home Screen”.",
+      "step4": "Tap “Add”."
+    },
+    "ios_desktop": {
+      "step1": "Use your browser to add this page to your home screen.",
+      "step2": "Tap the Share button in the browser.",
+      "step3": "Choose Add to Home Screen.",
+      "step4": "Once added, tap the app icon on your home screen to start using it."
+    },
+    "android_desktop": {
+      "step1": "Open the browser menu.",
+      "step2": "Choose Add to Home screen or Install app.",
+      "step3": "Confirm the installation when prompted.",
+      "step4": "Once added, tap the app icon on your home screen to start using it."
+    },
+    "ios_download": {
+      "step1": "Click the button above to download the installation file.",
+      "step2": "Open your device's Settings > General > Device Management.",
+      "step3": "Find and trust the developer when prompted.",
+      "step4": "Once installed, tap the app icon on your home screen to start using it."
+    },
+    "android_download": {
+      "step1": "Click the button above to download the installation file.",
+      "step2": "Open the downloaded file.",
+      "step3": "Allow installation from this source if prompted.",
+      "step4": "Once installed, tap the app icon on your home screen to start using it."
+    }
+  },
+  "home_download_bar": {
+    "download": "Download",
+    "close": "Close"
+  },
   "hashGame": {
     "games": "Hash Games",
     "online": "online",

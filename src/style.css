@@ -53,6 +53,12 @@
     transform-origin: left center !important;
   }
 
+  /* 下载栏占据状态栏下方空间，导航本身不再重复添加顶部安全区。 */
+  html.android-app-shell .top-nav.top-nav-below-download {
+    height: var(--app-shell-header-height) !important;
+    padding-top: 0 !important;
+  }
+
   html.android-app-shell .h5-header-spacer,
   html.android-app-shell .h5-header-bar,
   html.android-app-shell .personal-center-mobile-header,

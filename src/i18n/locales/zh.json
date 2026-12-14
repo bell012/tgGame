@@ -1,4 +1,55 @@
 {
+  "app_install": {
+    "title": "安装应用",
+    "add_to_home": "安装到桌面",
+    "download_app": "下载应用",
+    "quick_install": "快速安装",
+    "download_unavailable": "当前暂无可用的下载地址。",
+    "ios_title": "安装 iOS 应用",
+    "android_title": "安装 Android 应用",
+    "verified_apple": "经过 Apple 验证，可安全下载和安装。",
+    "verified": "下载并安装应用。",
+    "guide_google": {
+      "step1": "点击“添加到主屏幕”。",
+      "step2": "点击“更多”图标。",
+      "step3": "点击“添加到主屏幕”。",
+      "step4": "点击“添加”。"
+    },
+    "guide_safari": {
+      "step1": "点击“更多”图标。",
+      "step2": "点击“分享”。",
+      "step3": "点击“添加到主屏幕”。",
+      "step4": "点击“添加”。"
+    },
+    "ios_desktop": {
+      "step1": "在浏览器中将此页面添加到主屏幕。",
+      "step2": "点击浏览器中的分享按钮。",
+      "step3": "选择添加到主屏幕。",
+      "step4": "添加后，点击主屏幕上的应用图标即可使用。"
+    },
+    "android_desktop": {
+      "step1": "打开浏览器菜单。",
+      "step2": "选择添加到主屏幕或安装应用。",
+      "step3": "出现提示时确认安装。",
+      "step4": "添加后，点击主屏幕上的应用图标即可使用。"
+    },
+    "ios_download": {
+      "step1": "点击上方按钮下载安装文件。",
+      "step2": "打开设备的设置 > 通用 > 设备管理。",
+      "step3": "根据提示找到并信任开发者。",
+      "step4": "安装后，点击主屏幕上的应用图标即可使用。"
+    },
+    "android_download": {
+      "step1": "点击上方按钮下载安装文件。",
+      "step2": "打开下载完成的文件。",
+      "step3": "如有提示，请允许从此来源安装应用。",
+      "step4": "安装后，点击主屏幕上的应用图标即可使用。"
+    }
+  },
+  "home_download_bar": {
+    "download": "下载",
+    "close": "关闭"
+  },
   "hashGame": {
     "games": "哈希游戏",
     "online": "在线",
