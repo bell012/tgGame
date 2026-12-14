@@ -23,7 +23,7 @@
           <div class="h-4 w-24 rounded bg-bg-4" />
           <div class="h-4 w-28 rounded bg-bg-4" />
         </div>
-        <div class="mt-2 h-[45px] rounded-lg bg-bg-4" />
+        <div class="mt-2.5 h-[45px] rounded-[8px] bg-opacity-6" />
       </div>
 
       <div class="mt-3.5 h-4 w-32 rounded bg-bg-4" />

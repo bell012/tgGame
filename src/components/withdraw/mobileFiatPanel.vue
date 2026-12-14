@@ -82,58 +82,53 @@
         </div>
       </div>
       <div
-        class="mt-2.5 p-3.5 flex items-center w-full rounded-lg bg-input-3 border border-opacity-10 focus-within:border-theme-primary focus-within:ring-0"
+        class="mt-2.5 flex h-[45px] w-full items-center gap-[7px] rounded-[8px] border border-transparent bg-opacity-6 px-[14px] text-base focus-within:border-theme-primary"
       >
-        <span class="mr-2 text-lg font-bold leading-none text-theme-primary">{{
-          currencySymbol
-        }}</span>
+        <span class="inline-flex size-5 shrink-0 items-center text-xl leading-5 text-theme-primary">
+          {{ currencySymbol }}
+        </span>
         <input
           type="number"
           v-model="amountModel"
           :placeholder="t('withdraw.amount_placeholder')"
-          class="flex-1 text-base font-bold leading-normal text-text-1 bg-transparent outline-none focus:outline-none focus:ring-0 placeholder:text-xs placeholder:font-normal"
+          class="min-w-0 flex-1 bg-transparent font-bold text-text-1 outline-none placeholder:text-xs placeholder:font-normal placeholder:text-text-3 focus:outline-none focus:ring-0"
         />
       </div>
-      <div v-if="quickAmounts && quickAmounts.length > 0" class="mt-4 w-full relative">
+      <div
+        v-if="quickAmounts && quickAmounts.length > 0"
+        class="mt-3.5 flex w-full flex-col items-center gap-[6px] rounded-[8px] bg-bg-11 p-[10px]"
+      >
         <div
           ref="presetsRef"
-          class="grid grid-cols-3 gap-2 bg-bg-4 p-2.5 transition-all duration-300"
-          :class="{
-            'max-h-64 overflow-y-auto': expanded,
-            'max-h-[106px] overflow-hidden': !expanded,
-            'rounded-tl-lg rounded-tr-lg': showExpandButton,
-            'rounded-lg': !showExpandButton
-          }"
+          class="grid w-full grid-cols-3 gap-[6px] transition-all duration-300"
+          :class="expanded ? 'max-h-64 overflow-y-auto' : 'max-h-[86px] overflow-hidden'"
         >
           <button
             v-for="(item, index) in quickAmounts"
             :key="`${item.amount ?? index}`"
             type="button"
-            class="rounded-lg py-[7px] text-base lg:hover:bg-theme-primary"
+            class="flex h-10 items-center justify-center rounded-[7px] text-base leading-[19px]"
             :class="[
               Number(item.amount ?? 0) === Number(amount ?? 0)
                 ? 'bg-theme-primary text-text-4'
-                : 'bg-bg-2 text-text-1'
+                : 'bg-bg-10 text-text-1'
             ]"
             @click="applyQuickAmount(item)"
           >
-            {{ formatQuickAmount(item.amount) }}
+            <span class="font-bold">{{ formatQuickAmount(item.amount) }}</span>
           </button>
         </div>
-        <div
+        <button
           v-if="showExpandButton"
-          class="relative z-10 -mt-3 w-full rounded-bl-lg rounded-br-lg bg-bg-4 p-1.5"
+          type="button"
+          class="flex h-[17px] items-center gap-[5px] text-[11px] leading-[13px] text-text-3"
+          :aria-expanded="expanded"
+          @click="expanded = !expanded"
         >
-          <button
-            type="button"
-            class="mx-auto flex items-center gap-1 text-xs text-text-3 transition lg:hover:text-text-1"
-            @click="expanded = !expanded"
-          >
-            {{ expanded ? t('gameDetail.collapse') : t('gameDetail.expand') }}
-            <ExpandUpDoubleIcon v-if="expanded" class="h-2 w-[9px]" />
-            <ExpandDownDoubleIcon v-else class="h-2 w-[9px]" />
-          </button>
-        </div>
+          {{ expanded ? t('gameDetail.collapse') : t('gameDetail.expand') }}
+          <ExpandUpDoubleIcon v-if="expanded" class="h-2 w-[9px]" />
+          <ExpandDownDoubleIcon v-else class="h-2 w-[9px]" />
+        </button>
       </div>
       <button
         class="mt-6 w-full h-10 flex items-center justify-center rounded-lg font-semibold text-text-4"
