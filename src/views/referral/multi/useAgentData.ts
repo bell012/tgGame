@@ -12,7 +12,6 @@ export function useAgentData<T>(
   let disposed = false
   const reload = async () => {
     const currentId = ++requestId
-    data.value = null
     error.value = ''
     loading.value = key() !== null && !disposed
     if (!loading.value) return

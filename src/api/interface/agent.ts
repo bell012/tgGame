@@ -28,6 +28,12 @@ export interface MultiAgentGameType {
   sysGameTypeName?: string
 }
 
+/** agent09 查询佣金档位 */
+export interface MultiAgentCommissionTiersParam {
+  sysGameTypeCode: string
+  currencyCode?: string
+}
+
 export interface MultiAgentCommissionTier {
   levelName?: string
   minVal?: AgentNumericValue

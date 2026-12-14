@@ -4,6 +4,7 @@ import type {
   MultiAgentReport,
   MultiAgentGameType,
   MultiAgentCommissionTier,
+  MultiAgentCommissionTiersParam,
   MultiAgentTeam,
   QueryEstimatedCommissionResponse,
   QueryReferralCommissionBoostAmountResponse,
@@ -64,9 +65,14 @@ export const queryMultiAgentGameTypes = (options?: AgentRequestOptions) =>
   callAgentAction<MultiAgentGameType[]>('agent02', {}, options)
 
 export const queryMultiAgentCommissionTiers = (
-  param: { sysGameTypeCode: string; currencyCode: string },
+  param: MultiAgentCommissionTiersParam,
   options?: AgentRequestOptions
-) => callAgentAction<MultiAgentCommissionTier[]>('agent09', { ...param }, options)
+) => {
+  const { sysGameTypeCode, currencyCode } = param
+  const body: Record<string, string> = { sysGameTypeCode }
+  if (currencyCode?.trim()) body.currencyCode = currencyCode.trim()
+  return callAgentAction<MultiAgentCommissionTier[]>('agent09', body, options)
+}
 
 export const queryMultiAgentTeam = (
   param: { perfType: 1 | 2 | 3; currencyCode: string },

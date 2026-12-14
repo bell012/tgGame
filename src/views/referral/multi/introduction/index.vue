@@ -4,22 +4,15 @@
       :title="t(`${prefix}.title`)"
       show-sort
       :right-icon="CustomerServiceIcon"
+      right-icon-class="intro-header-service-icon size-3.5 text-text-1"
       disable-default-back
       @back="handleBack"
       @sort="openOnlineCustomer"
     />
 
-    <main class="min-w-0 space-y-5 px-[14px] pt-[14px]" :aria-busy="loading">
-      <p v-if="loading" role="status" class="text-center text-xs text-text-2">
-        {{ t('common.loading') }}
-      </p>
-      <div v-else-if="error" role="alert" class="text-center text-xs text-text-2">
-        <p>{{ error === 'common.loadFailed' ? t(error) : error }}</p>
-        <button type="button" class="mt-2 text-theme-primary" @click="reload">
-          {{ t('common.retry') }}
-        </button>
-      </div>
+    <main class="min-w-0 space-y-5 px-[14px] pt-[14px]" :aria-busy="tierLoading || categoryLoading">
       <div
+        ref="tabsContainerRef"
         class="intro-tabs flex gap-2 overflow-x-auto overscroll-x-contain"
         role="tablist"
         :aria-label="t('referral.multi.introduction')"
@@ -35,10 +28,17 @@
           :tabindex="activeTab === tab.value ? 0 : -1"
           class="min-h-[30px] min-w-[88px] shrink-0 rounded-full px-4 py-1.5 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-theme-primary"
           :class="activeTab === tab.value ? 'bg-theme-primary text-text-4' : 'bg-bg-2 text-text-2'"
-          @click="activeTab = tab.value"
+          @click="selectTab(tab.value)"
           @keydown="handleTabKeydown($event, tab.value)"
         >
           {{ tab.label }}
+        </button>
+      </div>
+
+      <div v-if="categoryError || tierError" role="alert" class="text-center text-xs text-text-2">
+        <p>{{ displayError }}</p>
+        <button type="button" class="mt-2 text-theme-primary" @click="reload">
+          {{ t('common.retry') }}
         </button>
       </div>
 
@@ -53,7 +53,8 @@
           <h2 id="commission-example-title" class="mb-2 text-sm font-bold">
             {{ t(`${prefix}.tableTitle`) }}
           </h2>
-          <div class="overflow-hidden rounded-[10px] bg-bg-2">
+          <MultiAgentIntroductionSkeleton v-if="tierLoading && !tierError" />
+          <div v-else class="overflow-hidden rounded-[10px] bg-bg-2">
             <table class="w-full table-fixed text-center text-xs leading-[18px]">
               <thead class="text-text-2">
                 <tr>
@@ -71,18 +72,13 @@
                 <tr v-for="(tier, index) in tiers" :key="index" class="odd:bg-bg-3">
                   <td class="break-words px-1 py-[9px]">{{ tier.levelName ?? '—' }}</td>
                   <td class="break-words px-1 py-[9px]">
-                    {{ formatThreshold(tier.minVal, tier.maxVal) }}
+                    {{ formatIntroPerformance(tier.minVal, tier.maxVal) }}
                   </td>
                   <td class="break-words px-1 py-[9px]">
-                    {{
-                      t(`${prefix}.rebateByCurrency`, {
-                        amount: tier.commissionRatio ?? 0,
-                        currency: currencyCode
-                      })
-                    }}
+                    {{ formatRebateCell(tier.commissionRatio) }}
                   </td>
                 </tr>
-                <tr v-if="!loading && !error && tiers.length === 0">
+                <tr v-if="!tierLoading && !tierError && tiers.length === 0">
                   <td colspan="3" class="px-3 py-6 text-text-2">{{ t('common.noData') }}</td>
                 </tr>
               </tbody>
@@ -131,10 +127,16 @@ import commissionCover from '@/static/img/referral/multi/commission-cover.webp'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { queryMultiAgentGameTypes, queryMultiAgentCommissionTiers } from '@/api/modules/agent'
 import type { AgentNumericValue } from '@/api/interface/agent'
+import MultiAgentIntroductionSkeleton from './MultiAgentIntroductionSkeleton.vue'
+import {
+  formatIntroPerformance,
+  formatIntroRebateAmount,
+  shouldUseYuanRebateLabel
+} from './formatIntroFields'
 import { useAgentData } from '../useAgentData'
 import { useAgentContext } from '../useAgentContext'
 import { navigateTo } from '@/utils/router'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -144,6 +146,25 @@ const router = useRouter()
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 const { currencyCode, channelId, contextKey } = useAgentContext()
 const activeTab = ref('')
+const tabsContainerRef = ref<HTMLElement | null>(null)
+
+function centerActiveTab() {
+  const container = tabsContainerRef.value
+  const activeId = activeTab.value
+  if (!container || !activeId) return
+  const button = container.querySelector<HTMLElement>(`#intro-tab-${CSS.escape(activeId)}`)
+  if (!button) return
+  const maxScroll = container.scrollWidth - container.clientWidth
+  const targetLeft = button.offsetLeft - (container.clientWidth - button.offsetWidth) / 2
+  container.scrollLeft = Math.min(maxScroll, Math.max(0, targetLeft))
+}
+
+function selectTab(value: string) {
+  if (activeTab.value === value) return
+  activeTab.value = value
+  void nextTick(centerActiveTab)
+}
+
 const categoryQuery = useAgentData(
   () => contextKey.value,
   () => queryMultiAgentGameTypes({ channelId: channelId.value })
@@ -164,6 +185,9 @@ watch(
   },
   { immediate: true }
 )
+watch([activeTab, tabs, () => t('referral.multi.introductionPage.agentSuffix')], () => {
+  void nextTick(centerActiveTab)
+})
 const tierQuery = useAgentData(
   () => (activeTab.value ? `${contextKey.value}:${activeTab.value}` : null),
   () =>
@@ -173,14 +197,31 @@ const tierQuery = useAgentData(
     )
 )
 const tiers = computed(() => tierQuery.data.value ?? [])
-const loading = computed(() => categoryQuery.loading.value || tierQuery.loading.value)
-const error = computed(() => categoryQuery.error.value || tierQuery.error.value)
-function reload() {
-  return categoryQuery.error.value ? categoryQuery.reload() : tierQuery.reload()
+const categoryLoading = computed(() => categoryQuery.loading.value)
+const tierLoading = computed(() => tierQuery.loading.value)
+const categoryError = computed(() => categoryQuery.error.value)
+const tierError = computed(() => tierQuery.error.value)
+const displayError = computed(() => {
+  const message = categoryError.value || tierError.value
+  return message === 'common.loadFailed' ? t(message) : message
+})
+
+function formatRebateCell(ratio: AgentNumericValue | undefined) {
+  const amount = formatIntroRebateAmount(ratio)
+  if (shouldUseYuanRebateLabel(currencyCode.value)) {
+    return t(`${prefix}.rebateAmount`, { amount })
+  }
+  return t(`${prefix}.rebateByCurrency`, { amount, currency: currencyCode.value })
 }
-function formatThreshold(min: AgentNumericValue | undefined, max: AgentNumericValue | undefined) {
-  if (min == null) return '—'
-  return max == null ? `${min}+` : `${min}–${max}`
+
+function reload() {
+  const tasks: Promise<void>[] = []
+  if (categoryError.value) tasks.push(categoryQuery.reload())
+  if (tierError.value) tasks.push(tierQuery.reload())
+  if (!tasks.length) {
+    tasks.push(categoryQuery.reload(), tierQuery.reload())
+  }
+  return Promise.all(tasks)
 }
 
 function handleTabKeydown(event: KeyboardEvent, current: string) {
@@ -205,10 +246,8 @@ function handleTabKeydown(event: KeyboardEvent, current: string) {
       return
   }
   event.preventDefault()
-  activeTab.value = categories[nextIndex]!
-  const button = document.getElementById(`intro-tab-${activeTab.value}`)
-  button?.focus()
-  button?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  selectTab(categories[nextIndex]!)
+  document.getElementById(`intro-tab-${activeTab.value}`)?.focus()
 }
 
 function handleBack() {
@@ -227,5 +266,9 @@ function handleBack() {
 
 .intro-tabs::-webkit-scrollbar {
   display: none;
+}
+
+:deep(.intro-header-service-icon path) {
+  fill: currentColor;
 }
 </style>

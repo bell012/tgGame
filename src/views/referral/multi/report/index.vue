@@ -9,16 +9,7 @@
     />
 
     <main class="space-y-[14px] px-[14px] pt-[14px]" :aria-busy="loading">
-      <p v-if="loading" role="status" class="text-center text-xs text-text-2">
-        {{ t('common.loading') }}
-      </p>
-      <div v-else-if="error" role="alert" class="text-center text-xs text-text-2">
-        <p>{{ error === 'common.loadFailed' ? t(error) : error }}</p>
-        <button type="button" class="mt-2 text-theme-primary" @click="reload">
-          {{ t('common.retry') }}
-        </button>
-      </div>
-      <div class="grid grid-cols-3 rounded-[8px] bg-bg-2" role="tablist">
+      <div class="multi-segmented-tabs" role="tablist">
         <button
           v-for="tab in tabs"
           :id="`report-tab-${tab.value}`"
@@ -27,15 +18,23 @@
           role="tab"
           aria-controls="report-stats"
           :aria-selected="activeTeam === tab.value"
-          class="min-h-10 rounded-[8px] px-1 py-2 text-[13px] font-bold"
-          :class="activeTeam === tab.value ? 'bg-opacity-5 text-text-1' : 'text-text-2'"
+          class="multi-segmented-tab"
+          :class="{ 'multi-segmented-tab--active': activeTeam === tab.value }"
           @click="activeTeam = tab.value"
         >
           {{ tab.label }}
         </button>
       </div>
 
+      <div v-if="error" role="alert" class="text-center text-xs text-text-2">
+        <p>{{ error === 'common.loadFailed' ? t(error) : error }}</p>
+        <button type="button" class="mt-2 text-theme-primary" @click="reload">
+          {{ t('common.retry') }}
+        </button>
+      </div>
+      <MultiAgentReportSkeleton v-else-if="loading" :ariaLabelledby="`report-tab-${activeTeam}`" />
       <section
+        v-else
         id="report-stats"
         role="tabpanel"
         :aria-labelledby="`report-tab-${activeTeam}`"
@@ -59,6 +58,7 @@
 <script setup lang="ts">
 import FilterPopup, { type FilterGroup } from '@/components/common/FilterPopup.vue'
 import H5Header from '@/components/common/H5Header.vue'
+import MultiAgentReportSkeleton from './MultiAgentReportSkeleton.vue'
 import { queryMultiAgentReport } from '@/api/modules/agent'
 import { useAgentData } from '../useAgentData'
 import { useAgentContext } from '../useAgentContext'
@@ -114,7 +114,11 @@ const stats = computed(() =>
     { key: 'teamTotal', label: t('referral.multi.teamUsers') }
   ].map(item => ({
     ...item,
-    value: data.value ? String(data.value[item.key as keyof typeof data.value] ?? 0) : '—'
+    value: data.value
+      ? String(data.value[item.key as keyof typeof data.value] ?? 0)
+      : loading.value
+        ? ''
+        : '—'
   }))
 )
 
@@ -126,3 +130,43 @@ function handleBack() {
   }
 }
 </script>
+
+<style scoped>
+@import '../colors.css';
+
+.multi-segmented-tabs {
+  display: flex;
+  height: var(--multi-segmented-height);
+  border-radius: var(--multi-segmented-radius);
+  background: var(--multi-segmented-track-bg);
+}
+
+.multi-segmented-tab {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--multi-segmented-inactive-text);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    font-size 0.2s ease;
+}
+
+.multi-segmented-tab--active {
+  border-radius: var(--multi-segmented-radius);
+  background: var(--multi-segmented-active-bg);
+  font-size: 14px;
+  color: var(--multi-segmented-active-text);
+}
+
+.multi-segmented-tab:active {
+  transform: scale(0.98);
+}
+</style>
