@@ -106,6 +106,8 @@ export interface DlicghSiteLanguage {
 export interface DlicghSiteItem {
   siteLayoutId?: string | number
   siteLanguage?: DlicghSiteLanguage[]
+  android_upgraded_url?: string
+  upgraded_url?: string
   [key: string]: unknown
 }
 
