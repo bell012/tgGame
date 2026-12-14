@@ -365,6 +365,21 @@ const baseRoutes: RouteRecordRaw[] = [
     }
   },
   {
+    path: 'referral/multi/register',
+    name: 'multiReferralRegister',
+    component: () => import('@/views/referral/multi/register/index.vue'),
+    meta: {
+      title: 'Register',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: {
+        documentScroll: true,
+        hideBottomBar: true,
+        hideTopNav: true
+      }
+    }
+  },
+  {
     path: 'referral/multi/team',
     name: 'referralMultiTeam',
     component: () => import('@/views/referral/multi/team/index.vue'),
@@ -377,6 +392,28 @@ const baseRoutes: RouteRecordRaw[] = [
         hideBottomBar: true,
         hideTopNav: true
       }
+    }
+  },
+  {
+    path: 'referral/multi/performance',
+    name: 'multiReferralPerformance',
+    component: () => import('@/views/referral/multi/performance/index.vue'),
+    meta: {
+      title: 'Performance',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: { documentScroll: true, hideBottomBar: true, hideTopNav: true }
+    }
+  },
+  {
+    path: 'referral/multi/performance/rank',
+    name: 'multiReferralPerformanceRank',
+    component: () => import('@/views/referral/multi/performance/rank.vue'),
+    meta: {
+      title: 'Performance',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: { documentScroll: true, hideBottomBar: true, hideTopNav: true }
     }
   },
   {

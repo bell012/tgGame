@@ -75,10 +75,10 @@
                 v-for="item in list"
                 :key="item.rowId"
                 type="button"
-                class="relative w-full overflow-hidden rounded-[10px] bg-bg-2 text-left"
+                class="relative w-full overflow-hidden rounded-[10px] text-left"
                 @click="openActivity(item)"
               >
-                <div class="aspect-[1039/450] w-full overflow-hidden bg-bg-3">
+                <div class="aspect-[1039/450] w-full overflow-hidden">
                   <img
                     v-if="getPromotionCover(item)"
                     :src="getPromotionCover(item)"

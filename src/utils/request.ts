@@ -58,6 +58,7 @@ declare module 'axios' {
   export interface AxiosRequestConfig extends ApiResponseToastOptions {
     skipRequestEncryption?: boolean
     directEncryptedPayload?: boolean
+    preserveAuthTokenOnBootstrap?: boolean
   }
 }
 
@@ -424,7 +425,8 @@ service.interceptors.response.use(
       if (xhr && xhr.getResponseHeader) {
         const contentLengths = xhr.getResponseHeader('content-lengths')
         const xAuthToken = xhr.getResponseHeader('x-auth-token')
-        if (contentLengths && xAuthToken) {
+        // 已登录的代理开户页只读取配置，不能用匿名初始化令牌覆盖当前会话。
+        if (!response.config.preserveAuthTokenOnBootstrap && contentLengths && xAuthToken) {
           localStorage.setItem('contentLength', contentLengths)
           localStorage.setItem('xAuthToken', xAuthToken)
         }

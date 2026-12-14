@@ -203,7 +203,7 @@ import {
   type RedEnvelopeShowState
 } from '@/api/interface/red-envelope'
 import clockIcon from '@/static/svg/red-packet/clock.svg?url'
-import coinIcon from '@/static/svg/red-packet/coin.svg?url'
+import coinIcon from '@/static/svg/red-packet/coin.png'
 import hiddenAmountIcon from '@/static/svg/red-packet/hidden-amount.svg?url'
 import popupBgOpened from '@/static/svg/red-packet/popup-bg-opened.webp'
 import popupBgProgress from '@/static/svg/red-packet/popup-bg-progress.svg?url'

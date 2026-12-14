@@ -31,11 +31,15 @@ const getAuthDeviceType = (): 'PC' | 'H5' => (isAppShell() || isMobileViewport()
  * @param data 登陆注册设置数据
  * @returns Promise<LoginSetResponse>
  */
-export function getLoginAndRegisterSetting(data: {}): Promise<LoginSetResponse> {
+export function getLoginAndRegisterSetting(
+  data: {},
+  options?: { preserveAuthTokenOnBootstrap?: boolean }
+): Promise<LoginSetResponse> {
   return request({
     url: '/bd/getLoginAndRegisterSetting',
     method: 'post',
     data,
+    preserveAuthTokenOnBootstrap: options?.preserveAuthTokenOnBootstrap,
     showSuccessToast: false, // 不显示成功轻提示
     showErrorToast: false // 不显示失败轻提示
   })

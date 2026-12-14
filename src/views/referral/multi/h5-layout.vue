@@ -50,7 +50,7 @@
           :key="item.label"
           type="button"
           class="flex min-w-0 flex-col items-center gap-[10px]"
-          @click="item.path && navigateTo(item.path)"
+          @click="handleQuickAction(item)"
         >
           <img :src="item.darkIcon" alt="" class="hidden size-[45px] dark:block" />
           <img :src="item.lightIcon" alt="" class="size-[45px] dark:hidden" />
@@ -64,11 +64,14 @@
         </h2>
         <div class="rounded-[10px] bg-bg-2 p-[14px]">
           <div class="flex gap-[10px]">
-            <img
-              :src="props.qrCodeUrl"
-              :alt="t('referral.multi.qrCode')"
-              class="size-[90px] shrink-0 rounded-[8px] bg-white object-cover"
-            />
+            <div class="size-[90px] shrink-0 rounded-[8px] bg-white">
+              <img
+                v-if="props.qrCodeUrl"
+                :src="props.qrCodeUrl"
+                :alt="t('referral.multi.qrCode')"
+                class="size-full rounded-[8px] object-cover"
+              />
+            </div>
             <div class="min-w-0 flex-1">
               <div
                 class="flex h-[53px] items-center overflow-hidden rounded-[8px] bg-bg-3 px-2 text-xs leading-4 text-text-2"
@@ -209,6 +212,8 @@ const emit = defineEmits<{
   'copy-link': []
   'copy-code': []
   'open-date-filter': []
+  register: []
+  performance: []
 }>()
 
 const commissionStats = computed(() => [
@@ -229,12 +234,14 @@ const quickActions = computed(() => [
   {
     label: t('referral.multi.openAccount'),
     darkIcon: promoteAccountDarkIcon,
-    lightIcon: promoteAccountLightIcon
+    lightIcon: promoteAccountLightIcon,
+    action: 'register'
   },
   {
     label: t('referral.multi.performance'),
     darkIcon: performanceDarkIcon,
-    lightIcon: performanceLightIcon
+    lightIcon: performanceLightIcon,
+    action: 'performance'
   },
   {
     label: t('referral.multi.report'),
@@ -249,6 +256,11 @@ const quickActions = computed(() => [
     path: '/referral/multi/introduction'
   }
 ])
+function handleQuickAction(item: { action?: string; path?: string }) {
+  if (item.action === 'register') emit('register')
+  else if (item.action === 'performance') emit('performance')
+  else if (item.path) navigateTo(item.path)
+}
 const teamStats = computed(() => [
   { label: t('referral.multi.depositAmount'), value: props.teamValues[0] },
   { label: t('referral.multi.depositUsers'), value: props.teamValues[1] },
