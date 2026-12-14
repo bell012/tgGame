@@ -1,4 +1,55 @@
 {
+  "app_install": {
+    "title": "Cài đặt ứng dụng",
+    "add_to_home": "Thêm vào màn hình chính",
+    "download_app": "Tải ứng dụng",
+    "quick_install": "Cài đặt nhanh",
+    "download_unavailable": "Hiện chưa có liên kết tải xuống.",
+    "ios_title": "Cài đặt ứng dụng iOS",
+    "android_title": "Cài đặt ứng dụng Android",
+    "verified_apple": "Được Apple xác minh; có thể tải và cài đặt an toàn.",
+    "verified": "Tải xuống và cài đặt ứng dụng.",
+    "guide_google": {
+      "step1": "Nhấn “Thêm vào màn hình chính”.",
+      "step2": "Nhấn biểu tượng “Thêm”.",
+      "step3": "Nhấn “Thêm vào màn hình chính”.",
+      "step4": "Nhấn “Thêm”."
+    },
+    "guide_safari": {
+      "step1": "Nhấn biểu tượng “Thêm”.",
+      "step2": "Nhấn “Chia sẻ”.",
+      "step3": "Nhấn “Thêm vào màn hình chính”.",
+      "step4": "Nhấn “Thêm”."
+    },
+    "ios_desktop": {
+      "step1": "Dùng trình duyệt để thêm trang này vào màn hình chính.",
+      "step2": "Nhấn nút Chia sẻ trong trình duyệt.",
+      "step3": "Chọn Thêm vào màn hình chính.",
+      "step4": "Sau khi thêm, nhấn biểu tượng ứng dụng trên màn hình chính để sử dụng."
+    },
+    "android_desktop": {
+      "step1": "Mở menu trình duyệt.",
+      "step2": "Chọn Thêm vào màn hình chính hoặc Cài đặt ứng dụng.",
+      "step3": "Xác nhận cài đặt khi được yêu cầu.",
+      "step4": "Sau khi thêm, nhấn biểu tượng ứng dụng trên màn hình chính để sử dụng."
+    },
+    "ios_download": {
+      "step1": "Nhấn nút ở trên để tải tệp cài đặt.",
+      "step2": "Mở Cài đặt > Cài đặt chung > Quản lý thiết bị.",
+      "step3": "Tìm và tin cậy nhà phát triển khi được yêu cầu.",
+      "step4": "Sau khi cài đặt, nhấn biểu tượng ứng dụng trên màn hình chính để sử dụng."
+    },
+    "android_download": {
+      "step1": "Nhấn nút ở trên để tải tệp cài đặt.",
+      "step2": "Mở tệp đã tải xuống.",
+      "step3": "Cho phép cài đặt từ nguồn này nếu được yêu cầu.",
+      "step4": "Sau khi cài đặt, nhấn biểu tượng ứng dụng trên màn hình chính để sử dụng."
+    }
+  },
+  "home_download_bar": {
+    "download": "Tải xuống",
+    "close": "Đóng"
+  },
   "hashGame": {
     "games": "Trò chơi Hash",
     "online": "Trực tuyến",

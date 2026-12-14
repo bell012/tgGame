@@ -4,13 +4,24 @@
     :data-document-scroll-background="documentScrollDrawer ? '' : undefined"
     :style="documentBackgroundStyle"
   >
+    <!-- APP 下载弹窗 -->
+    <HomeDownloadBar
+      v-if="showHomeDownloadBar && homeDownloadConfig"
+      :logo-url="homeDownloadConfig.logoUrl"
+      :site-name="homeDownloadConfig.siteName"
+      @close="homeDownloadDismissed = true"
+    />
+
     <!-- 顶部导航 -->
     <TopNav
       v-if="showTopNav"
       ref="topNavRef"
       :sidebar-collapsed="isSidebarCollapsed"
       :style="topNavStyle"
-      :class="{ 'invisible [&_*]:!invisible': isMainAreaCovered }"
+      :class="{
+        'invisible [&_*]:!invisible': isMainAreaCovered,
+        'top-nav-below-download mt-[59px]': showHomeDownloadBar
+      }"
       :inert="isMainAreaCovered"
       @toggle-sidebar="toggleSidebar"
       @notification-click="handleNotificationClick"
@@ -193,6 +204,8 @@ import { usePageScrollLockState } from '@/composables/usePageScrollLock'
 import { useNativeHistoryTransition } from '@/composables/useNativeHistoryTransition'
 import { useCheckInModalStore } from '@/stores/checkInModal'
 import { useLayoutStore } from '@/stores/layout'
+import { useLocaleStore } from '@/stores/locale'
+import { useSiteConfigStore } from '@/stores/siteConfig'
 import { usePromotionsStore } from '@/stores/promotions'
 import { useRedPacketPanelStore } from '@/stores/redPacketPanel'
 import { useUserStore } from '@/stores/user'
@@ -208,6 +221,8 @@ import {
   withLocalePrefix
 } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
+import { resolveGameImageUrl } from '@/utils/image'
+import HomeDownloadBar from '@/components/HomeDownloadBar.vue'
 import NotificationDetailPage from '@/views/menu/notifications/detail/index.vue'
 import NotificationListPage from '@/views/menu/notifications/index.vue'
 import { storeToRefs } from 'pinia'
@@ -288,6 +303,34 @@ const lastResolvedDeviceMode = ref<boolean | null>(null)
 const hasViewportModeInitialized = ref(false)
 const route = useRoute()
 const router = useRouter()
+
+const localeStore = useLocaleStore()
+const siteConfigStore = useSiteConfigStore()
+const homeDownloadDismissed = ref(false)
+const isHomeRoute = computed(() => stripLocalePrefix(route.path) === '/')
+
+// 下载栏只使用 H5 站点中当前语言的配置，不回退到其他语言或渠道。
+const homeDownloadConfig = computed(() => {
+  const site = siteConfigStore.config?.site?.find(item => String(item.siteLayoutId).trim() === '4')
+  const language = site?.siteLanguage?.find(
+    item => item.languageCode?.trim().toLowerCase() === localeStore.currentLanguage.toLowerCase()
+  )
+  const siteName = language?.siteName?.trim() || ''
+  const logo = language?.siteLogoUrl?.trim() || ''
+  return siteName && logo ? { siteName, logoUrl: resolveGameImageUrl(logo) } : null
+})
+const showHomeDownloadBar = computed(
+  () =>
+    isMobile.value &&
+    isHomeRoute.value &&
+    !homeDownloadDismissed.value &&
+    !!homeDownloadConfig.value
+)
+
+// 关闭状态只保留在本次首页访问中，重新进入首页或刷新后重新展示。
+watch(isHomeRoute, (isHome, wasHome) => {
+  if (isHome && !wasHome) homeDownloadDismissed.value = false
+})
 
 // 路由展示：主区域、背景页和抽屉层。
 // 滑动路由栈
@@ -927,9 +970,13 @@ const mainStyle = computed(() => {
 
   if (isMobile.value) {
     if (isDocumentScrollRoute(mainAreaRoute.value)) {
-      return { marginBottom: hideBottomBar.value ? '0px' : 'var(--mobile-bottom-tab-space)' }
+      return {
+        marginTop: showHomeDownloadBar.value ? '59px' : undefined,
+        marginBottom: hideBottomBar.value ? '0px' : 'var(--mobile-bottom-tab-space)'
+      }
     }
     return {
+      marginTop: showHomeDownloadBar.value ? '59px' : undefined,
       marginBottom: hideBottomBar.value
         ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
         : 'var(--mobile-bottom-tab-space)'
