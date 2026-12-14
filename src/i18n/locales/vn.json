@@ -1239,7 +1239,32 @@
       "dateSelection": "Chọn ngày",
       "today": "Hôm nay",
       "yesterday": "Hôm qua",
-      "lastSevenDays": "7 ngày gần đây"
+      "lastSevenDays": "7 ngày gần đây",
+      "performancePage": {
+        "total": "Tổng",
+        "direct": "Trực tiếp",
+        "agent": "Đại lý",
+        "turnover": "Doanh số",
+        "commission": "Hoa hồng",
+        "dateSelection": "Chọn ngày",
+        "all": "Tất cả",
+        "last7Days": "7 ngày qua",
+        "last15Days": "15 ngày qua",
+        "last30Days": "30 ngày qua",
+        "electronic": "Điện tử",
+        "fishing": "Bắn cá",
+        "sports": "Thể thao",
+        "live": "Trực tiếp",
+        "chess": "Cờ bài",
+        "hash": "Xổ số Hash",
+        "memberIdPlaceholder": "Nhập ID thành viên",
+        "query": "Tìm kiếm",
+        "ranking": "Hạng",
+        "account": "Tài khoản",
+        "todayAgentPerformance": "Doanh số đại lý hôm nay",
+        "todayDirectPerformance": "Doanh số trực tiếp hôm nay",
+        "rankPerformance": "{type} {date}"
+      }
     },
     "title": "Đại lý",
     "pcTabs": {

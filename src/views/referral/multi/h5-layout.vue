@@ -59,7 +59,7 @@
             :key="item.label"
             type="button"
             class="flex min-w-0 flex-col items-center gap-[10px]"
-            @click="item.action === 'register' && emit('register')"
+            @click="handleQuickAction(item.action)"
           >
             <img :src="item.darkIcon" alt="" class="hidden size-[45px] dark:block" />
             <img :src="item.lightIcon" alt="" class="size-[45px] dark:hidden" />
@@ -216,6 +216,7 @@ const emit = defineEmits<{
   'copy-code': []
   'open-date-filter': []
   register: []
+  performance: []
 }>()
 
 const commissionStats = computed(() => [
@@ -242,7 +243,8 @@ const quickActions = computed(() => [
   {
     label: t('referral.multi.performance'),
     darkIcon: performanceDarkIcon,
-    lightIcon: performanceLightIcon
+    lightIcon: performanceLightIcon,
+    action: 'performance'
   },
   {
     label: t('referral.multi.report'),
@@ -255,6 +257,10 @@ const quickActions = computed(() => [
     lightIcon: agentIntroLightIcon
   }
 ])
+function handleQuickAction(action?: string) {
+  if (action === 'register') emit('register')
+  if (action === 'performance') emit('performance')
+}
 const teamStats = computed(() => [
   { label: t('referral.multi.depositAmount'), value: props.teamValues[0] },
   { label: t('referral.multi.depositUsers'), value: props.teamValues[1] },

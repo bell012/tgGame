@@ -19,11 +19,29 @@ export interface MultiAgentTeamResult {
 export interface MultiAgentPerformanceItem {
   amount?: number | string
   sysGameTypeCode?: string
+  sysGameTypeName?: string
+  oneselfBet?: number | string
+  teamBet?: number | string
+  totalPerf?: number | string
+  oneselfRebate?: number | string
+  teamRebate?: number | string
 }
 
 export interface MultiAgentPerformanceResult {
+  oneselfBet?: number | string
+  teamBet?: number | string
+  totalPerf?: number | string
   typeList?: MultiAgentPerformanceItem[]
 }
+
+export interface MultiAgentPerformanceRankItem {
+  userId?: string | number
+  userAccount?: string
+  ranking?: number
+  totalBet?: number | string
+}
+
+export type MultiAgentPerformanceRankResponse = AgentApiResponse<MultiAgentPerformanceRankItem[]>
 
 export type MultiAgentBaseResponse = AgentApiResponse<MultiAgentBaseResult>
 export type MultiAgentTeamResponse = AgentApiResponse<MultiAgentTeamResult>

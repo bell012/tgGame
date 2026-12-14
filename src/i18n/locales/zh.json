@@ -1237,7 +1237,32 @@
       "dateSelection": "选择日期",
       "today": "今日",
       "yesterday": "昨日",
-      "lastSevenDays": "近7日"
+      "lastSevenDays": "近7日",
+      "performancePage": {
+        "total": "总业绩",
+        "direct": "直属业绩",
+        "agent": "代理业绩",
+        "turnover": "业绩",
+        "commission": "佣金",
+        "dateSelection": "日期选择",
+        "all": "全部",
+        "last7Days": "近7天",
+        "last15Days": "近15天",
+        "last30Days": "近30天",
+        "electronic": "电子",
+        "fishing": "捕鱼",
+        "sports": "体育",
+        "live": "视讯",
+        "chess": "棋牌",
+        "hash": "哈希彩",
+        "memberIdPlaceholder": "请输入会员ID",
+        "query": "查询",
+        "ranking": "排名",
+        "account": "账号",
+        "todayAgentPerformance": "今日代理业绩",
+        "todayDirectPerformance": "今日直属业绩",
+        "rankPerformance": "{date}{type}"
+      }
     },
     "title": "代理",
     "pcTabs": {

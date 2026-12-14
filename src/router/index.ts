@@ -380,6 +380,28 @@ const baseRoutes: RouteRecordRaw[] = [
     }
   },
   {
+    path: 'referral/multi/performance',
+    name: 'multiReferralPerformance',
+    component: () => import('@/views/referral/multi/performance/index.vue'),
+    meta: {
+      title: 'Performance',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: { documentScroll: true, hideBottomBar: true, hideTopNav: true }
+    }
+  },
+  {
+    path: 'referral/multi/performance/rank',
+    name: 'multiReferralPerformanceRank',
+    component: () => import('@/views/referral/multi/performance/rank.vue'),
+    meta: {
+      title: 'Performance',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: { documentScroll: true, hideBottomBar: true, hideTopNav: true }
+    }
+  },
+  {
     path: 'referral/tasks',
     name: 'referralTasks',
     component: () => import('@/views/referral/single/tasks/index.vue'),

@@ -945,7 +945,32 @@
       "dateSelection": "Select date",
       "today": "Today",
       "yesterday": "Yesterday",
-      "lastSevenDays": "Last 7 days"
+      "lastSevenDays": "Last 7 days",
+      "performancePage": {
+        "total": "Total",
+        "direct": "Direct",
+        "agent": "Agent",
+        "turnover": "Performance",
+        "commission": "Commission",
+        "dateSelection": "Date Selection",
+        "all": "All",
+        "last7Days": "Last 7 Days",
+        "last15Days": "Last 15 Days",
+        "last30Days": "Last 30 Days",
+        "electronic": "Slots",
+        "fishing": "Fishing",
+        "sports": "Sports",
+        "live": "Live Casino",
+        "chess": "Chess",
+        "hash": "Hash Lottery",
+        "memberIdPlaceholder": "Enter Member ID",
+        "query": "Search",
+        "ranking": "Rank",
+        "account": "Account",
+        "todayAgentPerformance": "Today's Agent Performance",
+        "todayDirectPerformance": "Today's Direct Performance",
+        "rankPerformance": "{date} {type} Performance"
+      }
     },
     "title": "Referral",
     "pcTabs": {

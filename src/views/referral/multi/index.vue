@@ -14,6 +14,7 @@
     @copy-code="handleCopyCode"
     @open-date-filter="showDateFilterPopup = true"
     @register="router.push('/referral/multi/register')"
+    @performance="router.push('/referral/multi/performance')"
   />
 
   <ClaimSuccessPopup
