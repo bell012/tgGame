@@ -209,6 +209,7 @@ import { useSiteConfigStore } from '@/stores/siteConfig'
 import { usePromotionsStore } from '@/stores/promotions'
 import { useRedPacketPanelStore } from '@/stores/redPacketPanel'
 import { useUserStore } from '@/stores/user'
+import { isAppShell } from '@/utils/app-shell'
 import {
   setPageScaleTransform,
   takeGameCardAnchor,
@@ -308,6 +309,11 @@ const localeStore = useLocaleStore()
 const siteConfigStore = useSiteConfigStore()
 const homeDownloadDismissed = ref(false)
 const isHomeRoute = computed(() => stripLocalePrefix(route.path) === '/')
+// 复用项目的壳包识别，路由变化时重新判断，兼容入口参数及已保存的壳包状态。
+const isShellEnvironment = computed(() => {
+  void route.fullPath
+  return isAppShell()
+})
 
 // 下载栏只使用 H5 站点中当前语言的配置，不回退到其他语言或渠道。
 const homeDownloadConfig = computed(() => {
@@ -323,6 +329,7 @@ const showHomeDownloadBar = computed(
   () =>
     isMobile.value &&
     isHomeRoute.value &&
+    !isShellEnvironment.value &&
     !homeDownloadDismissed.value &&
     !!homeDownloadConfig.value
 )
