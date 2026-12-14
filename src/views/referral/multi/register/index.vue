@@ -145,7 +145,7 @@
                 <img :src="showPassword ? eyeIcon : eyeOffIcon" alt="" class="size-4" />
               </button>
             </div>
-            <p class="mt-1 text-xs text-text-2">{{ t('referral.multi.register.passwordHint') }}</p>
+            <p class="mt-1 text-xs text-text-2">{{ t('common.enter_password') }}</p>
           </div>
           <div>
             <label for="agent-confirm" class="mb-[7px] block text-sm">{{
@@ -279,6 +279,7 @@ import { useUserStore } from '@/stores/user'
 import { copyTextWithFallback } from '@/utils/clipboard'
 import { resolveGameImageUrl } from '@/utils/image'
 import { getCurrentCurrency, stripLocalePrefix, withLocalePrefix } from '@/utils/locale'
+import { isValidPassword } from '@/utils/phone-input'
 import { StringExtension } from '@/utils/string-extension'
 import { globalShowToast } from '@/utils/toast'
 import QRCode from 'qrcode'
@@ -469,8 +470,10 @@ async function createAccount() {
     if (!loaded) return showError('settingLoadFailed')
   }
   if (!/^[a-zA-Z0-9]{6,15}$/.test(form.account)) return showError('accountInvalid')
-  if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).{8,16}$/.test(form.password))
-    return showError('passwordInvalid')
+  if (!isValidPassword(form.password)) {
+    globalShowToast({ message: t('common.passwordRuleInvalid'), type: 'fail' })
+    return
+  }
   if (form.password !== form.confirmPassword) return showError('passwordMismatch')
   if (!form.fullName) return showError('nameRequired')
   if (showCaptcha.value && (!form.captchaCode || !captchaKey.value))
