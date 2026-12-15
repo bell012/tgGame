@@ -274,6 +274,9 @@
     "notice": "Please gamble responsibly. Participation by individuals under the age of 18 is prohibited."
   },
   "loginRegister": {
+    "logIn": "Log In",
+    "rememberMe": "Remember me",
+    "forgotPassword": "Forgot password",
     "justBrowsing": "Just Browsing",
     "agreementPrefix": "I am at least 18 years old and agree to the",
     "agreementMiddle": "and",

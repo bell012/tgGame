@@ -120,7 +120,7 @@
                     <MainLogoIcon v-else class="h-[49px] w-[150px] max-w-[58%] text-text-1" />
                     <button
                       type="button"
-                      class="auth-mobile-browse flex h-[29px] shrink-0 items-center gap-1 rounded-full border border-opacity-10 bg-bg-6 px-2 text-xs font-medium text-text-1"
+                      class="auth-mobile-browse flex h-[29px] shrink-0 items-center gap-1 rounded-full border border-opacity-6 bg-mask-20 px-2 text-xs font-medium text-text-1"
                       @click="handleGuestContinue"
                     >
                       {{ t('loginRegister.justBrowsing') }}
@@ -141,7 +141,7 @@
                     <div
                       v-if="loginMethodTabs.length > 0"
                       ref="methodTabsRef"
-                      class="auth-method-tabs auth-method-tabs-mobile flex gap-6 mb-[20px]"
+                      class="auth-method-tabs auth-method-tabs-mobile flex"
                     >
                       <button
                         v-for="method in loginMethodTabs"
@@ -377,7 +377,7 @@
                     <div
                       v-if="signupMethodTabs.length > 0"
                       ref="methodTabsRef"
-                      class="auth-method-tabs auth-method-tabs-mobile flex gap-6 mb-[20px]"
+                      class="auth-method-tabs auth-method-tabs-mobile flex"
                     >
                       <button
                         v-for="method in signupMethodTabs"
@@ -766,9 +766,8 @@ const updateMethodIndicatorPosition = () => {
   const activeButton = tabs?.querySelector<HTMLElement>('.tab-button-new.is-active')
   if (!tabs || !indicator || !activeButton) return
 
-  const centerOffset =
-    activeButton.offsetLeft + activeButton.offsetWidth / 2 - indicator.offsetWidth / 2
-  indicator.style.transform = `translateX(${centerOffset}px)`
+  indicator.style.width = `${activeButton.offsetWidth}px`
+  indicator.style.transform = `translateX(${activeButton.offsetLeft}px)`
 }
 
 onMounted(updateMethodIndicatorPosition)
@@ -1068,15 +1067,15 @@ const handleLoginSuccess = () => {
 }
 
 .auth-mobile-form :deep(.auth-method-tabs-mobile) {
-  gap: 0;
+  gap: 50px;
+  padding-left: 18px;
   margin-bottom: 16px;
 }
 
 .auth-mobile-form :deep(.auth-method-tabs-mobile .tab-button-new) {
   display: flex;
   min-width: 0;
-  flex: 1;
-  justify-content: center;
+  text-align: left;
   padding-bottom: 6px;
   font-size: 16px;
   line-height: 1.2;

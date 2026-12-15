@@ -68,7 +68,7 @@
             v-for="method in activeTab === 'signin' ? loginMethodTabs : signupMethodTabs"
             :key="method.key"
             :data-method="method.key"
-            class="tab-button-new relative min-w-16 px-1 pb-3 font-inter text-lg font-[700] transition-colors duration-200"
+            class="tab-button-new relative min-w-16 px-1 pb-3 min-[1366px]:min-w-0 min-[1366px]:pb-2 min-[1366px]:leading-6 font-inter text-lg font-[700] transition-colors duration-200"
             :class="
               (activeTab === 'signin' ? activeLoginMethod : activeSignupMethod) === method.key
                 ? 'is-active text-text-1'
@@ -85,15 +85,17 @@
           <div
             v-if="(activeTab === 'signin' ? loginMethodTabs : signupMethodTabs).length"
             ref="methodIndicatorRef"
-            class="auth-method-indicator auth-method-indicator-desktop"
+            class="auth-method-indicator auth-method-indicator-desktop min-[1366px]:hidden"
           ></div>
         </div>
 
         <!-- 登录 -->
         <template v-if="activeTab === 'signin'">
-          <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-4 min-[1366px]:gap-6">
             <div>
-              <div class="mb-2 text-sm font-[700] text-text-1">{{ t('common.account') }}</div>
+              <div class="mb-2 text-sm font-[700] text-text-1 min-[1366px]:sr-only">
+                {{ t('common.account') }}
+              </div>
               <div ref="signinAreaCodeAnchorRef" class="relative">
                 <KeyIcon
                   v-if="activeLoginMethod === 'username'"
@@ -149,7 +151,9 @@
             </div>
 
             <div v-if="showSigninPassword">
-              <div class="mb-2 text-sm font-[700] text-text-1">{{ t('common.password') }}</div>
+              <div class="mb-2 text-sm font-[700] text-text-1 min-[1366px]:sr-only">
+                {{ t('common.password') }}
+              </div>
               <div class="relative">
                 <PasswordIcon class="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2" />
                 <input
@@ -176,7 +180,7 @@
             </div>
 
             <div v-if="showSigninSmsCode">
-              <div class="mb-2 text-sm font-[700] text-text-1">
+              <div class="mb-2 text-sm font-[700] text-text-1 min-[1366px]:sr-only">
                 {{ t('common.verification') }}
               </div>
               <div class="relative">
@@ -206,7 +210,9 @@
             </div>
 
             <div v-if="showSigninCaptcha">
-              <div class="mb-2 text-sm font-[700] text-text-1">{{ t('common.captcha') }}</div>
+              <div class="mb-2 text-sm font-[700] text-text-1 min-[1366px]:sr-only">
+                {{ t('common.captcha') }}
+              </div>
               <div class="relative">
                 <SafeIcon class="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2" />
                 <input
@@ -221,7 +227,7 @@
                     v-if="captchaImageUrl"
                     :src="captchaImageUrl"
                     alt=""
-                    class="h-full w-full object-cover"
+                    class="h-full w-full object-contain"
                   />
                   <span v-else>{{
                     isCaptchaLoading ? t('common.loading') : t('common.captcha')
@@ -230,7 +236,10 @@
               </div>
             </div>
 
-            <div v-if="showSigninPassword" class="flex items-center justify-between">
+            <div
+              v-if="showSigninPassword"
+              class="flex items-center justify-between min-[1366px]:-mt-2"
+            >
               <label
                 class="flex cursor-pointer items-center"
                 @click="handleCheckboxClick('rememberMe')"
@@ -250,11 +259,11 @@
                   />
                 </div>
                 <span class="ml-2 text-sm font-[400] text-text-2">{{
-                  t('common.remember_me')
+                  t('loginRegister.rememberMe')
                 }}</span>
               </label>
               <a href="#" class="text-sm font-[400] text-text-2" @click.prevent="openResetPassword"
-                >{{ t('common.forget_password') }}?</a
+                >{{ t('loginRegister.forgotPassword') }}?</a
               >
             </div>
           </div>
@@ -265,7 +274,7 @@
             :disabled="!isSigninValid"
             @click="handleLogin"
           >
-            {{ t('home.sign_In') }}
+            {{ t('loginRegister.logIn') }}
           </button>
 
           <div class="mt-6 text-center text-sm font-[700] text-text-2">
@@ -282,7 +291,7 @@
 
         <!-- 注册 -->
         <template v-else-if="activeTab === 'signup'">
-          <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-4 min-[1366px]:gap-6">
             <div ref="signupAreaCodeAnchorRef" class="relative">
               <KeyIcon
                 v-if="activeSignupMethod === 'username'"
@@ -423,7 +432,7 @@
                   v-if="captchaImageUrl"
                   :src="captchaImageUrl"
                   alt=""
-                  class="h-full w-full object-cover"
+                  class="h-full w-full object-contain"
                 />
                 <span v-else>{{
                   isCaptchaLoading ? t('common.loading') : t('common.captcha')
@@ -495,14 +504,6 @@
             </button>
           </div>
         </template>
-
-        <button
-          type="button"
-          class="mt-4 text-center text-sm font-[700] text-theme-primary"
-          @click="handleGuestContinue"
-        >
-          {{ t('common.continue') }}
-        </button>
 
         <PhoneAreaCodePopup
           v-if="activeTab === 'signin' && activeLoginMethod === 'phone'"
@@ -659,10 +660,6 @@ const handleRegisterSuccess = () => {
   void router.replace(props.redirect)
 }
 
-const handleGuestContinue = () => {
-  void router.replace(props.redirect)
-}
-
 const openPolicySheet = () => {
   showPolicySheet.value = true
 }
@@ -674,6 +671,12 @@ const handleAuthTabSwitch = (tab: AuthTab, setActiveTab: (tab: AuthTab) => void)
 </script>
 
 <style scoped>
+@media (min-width: 1366px) {
+  .tab-button-new.is-active {
+    box-shadow: inset 0 -4px var(--color-theme-level-1);
+  }
+}
+
 .tab-button-new:active {
   transform: scale(0.98);
 }

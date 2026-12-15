@@ -2,6 +2,7 @@
   <MobileAuthDocument
     v-if="isMobile"
     :visible="modelValue"
+    :reset-password="showResetPassword"
     :panel="`${activeTab}:${showResetPassword}`"
     v-slot="{ documentScroll }"
   >

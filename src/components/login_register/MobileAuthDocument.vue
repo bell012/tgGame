@@ -9,6 +9,7 @@
       <div
         v-if="visible"
         class="auth-document-surface auth-document-surface--dark bg-bg-1 bg-[image:var(--auth-page-gradient)] z-[10000] w-full"
+        :style="resetPassword ? undefined : { '--auth-page-gradient': 'none' }"
         :class="documentScroll ? 'relative min-h-dvh' : 'fixed inset-0 overflow-hidden'"
       >
         <div
@@ -31,7 +32,7 @@ import { usePageScrollLockState } from '@/composables/usePageScrollLock'
 import { useThemeStore } from '@/stores/theme'
 import { syncIdleStatusBarColor } from '@/utils/sheetStatusBar'
 
-const props = defineProps<{ visible: boolean; panel: string }>()
+const props = defineProps<{ visible: boolean; panel: string; resetPassword: boolean }>()
 const route = useRoute()
 const isMobile = useIsMobile()
 const pageLock = usePageScrollLockState()
@@ -52,6 +53,7 @@ const syncStatusBarColor = (variable: string) => {
 const getAuthStatusBarColor = () => {
   // H5 登录/注册稿件固定使用深色主题，即使站点其余页面切到浅色模式。
   const base = '#242626'
+  if (!props.resetPassword) return base
   const hex = /^#([\da-f]{6})$/i.exec(base)
   if (!hex) return base
 
@@ -66,7 +68,7 @@ const getAuthStatusBarColor = () => {
 }
 
 watch(
-  [documentScroll, () => themeStore.theme],
+  [documentScroll, () => themeStore.theme, () => props.resetPassword],
   (_, __, onCleanup) => {
     if (!documentScroll.value) return
     statusBarColor.value = getAuthStatusBarColor()

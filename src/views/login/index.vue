@@ -1,104 +1,191 @@
 <template>
   <div :class="shellClass">
-    <header
-      class="pointer-events-none absolute inset-x-0 z-10 flex items-center justify-between"
-      :class="headerClass"
-    >
-      <button type="button" class="pointer-events-auto flex items-center" @click="goHome">
-        <SmartImage v-if="logoUrl" :src="logoUrl" alt="" :class="logoClass" />
-        <MainLogoIcon v-else :class="[logoClass, 'text-text-1']" />
-      </button>
-      <button
-        type="button"
-        class="pointer-events-auto flex items-center gap-1 rounded-full border border-opacity-10 bg-opacity-10 px-4 py-3 text-sm font-bold text-text-1"
-        @click="goBack"
-      >
-        {{ t('loginRegister.justBrowsing') }}
-        <BrowseArrowIcon class="size-4 shrink-0" />
-      </button>
-    </header>
+    <template v-if="isPcLogin">
+      <div class="pc-login-stage">
+        <header
+          class="pc-login-header pointer-events-none absolute inset-x-0 z-10 flex items-center justify-between"
+        >
+          <button type="button" class="pointer-events-auto flex items-center" @click="goHome">
+            <span class="login-brand flex items-center font-inter font-bold">
+              <span class="login-brand-mark shrink-0" aria-hidden="true">
+                <TgMarkIcon class="block size-full" />
+              </span>
+              <span class="login-brand-text">TG.GAME</span>
+            </span>
+          </button>
+          <button
+            type="button"
+            class="login-browse pointer-events-auto border border-opacity-6 bg-mask-20 text-text-1"
+            @click="goBack"
+          >
+            <span>{{ t('loginRegister.justBrowsing') }}</span>
+            <span class="login-browse-icon shrink-0 text-text-1" aria-hidden="true">
+              <BrowseArrowIcon class="block size-full" />
+            </span>
+          </button>
+        </header>
 
-    <section v-if="isPcLogin" class="relative flex h-full w-[58%] min-w-0 flex-col pb-[70px]">
-      <div class="pointer-events-none absolute inset-x-0 top-[7.87%] h-[84.26%]">
-        <div class="relative h-[89.67%] w-full">
-          <LoginHeroScene class="absolute inset-x-0 bottom-0 aspect-[20/13] w-full" />
+        <div class="pc-login-body relative flex h-full min-h-0">
+          <!-- Figma 1494:382：左栏 640×820；景物 640×469 + Stay Untamed -->
+          <section class="pc-login-art relative min-h-0 min-w-0">
+            <div class="pc-login-artwork">
+              <LottiePlayer
+                path="/lottie/login/ipad-landscape/data.json"
+                class="pointer-events-none absolute inset-0 size-full"
+              />
+            </div>
+            <h1 class="pc-login-title text-center font-inter font-bold text-text-1">
+              {{ t('common.stay_untamed') }}
+            </h1>
+          </section>
+
+          <section class="pc-login-form flex min-w-0 items-center justify-center">
+            <div class="pc-login-card bg-bg-1">
+              <template v-if="panel === 'resetPassword'">
+                <ResetPasswordDesktop @reset-success="switchPanel('login')" />
+                <div class="mt-6 text-center text-sm font-[700] text-text-2">
+                  {{ t('common.have_account') }}
+                  <button type="button" class="text-theme-primary" @click="switchPanel('login')">
+                    {{ t('common.log_in_now') }}
+                  </button>
+                </div>
+              </template>
+              <LoginPageForm
+                v-else
+                :default-tab="panel === 'register' ? 'signup' : 'signin'"
+                :login-setting="loginSetting"
+                :redirect="redirect"
+                @switch-tab="tab => switchPanel(tab === 'signup' ? 'register' : 'login')"
+                @open-reset-password="switchPanel('resetPassword')"
+              />
+            </div>
+          </section>
         </div>
       </div>
-      <div class="mx-auto mt-auto flex w-[524px] max-w-full flex-col gap-1.5 text-center">
-        <h1 class="font-inter text-[76px] font-[700] leading-[1.2]">
-          {{ t('common.stay_untamed') }}
-        </h1>
-        <p class="font-inter text-[20px] font-[600] leading-[1.2]">
-          {{ t('common.sign_up_get_welcome_bonus') }}
-        </p>
-      </div>
-      <ul class="mt-4 flex items-center justify-center gap-[27px]">
-        <template v-for="(reward, index) in rewards" :key="reward.label">
-          <li v-if="index > 0" class="h-[54px] w-px bg-opacity-6" aria-hidden="true"></li>
-          <li class="flex items-center gap-2.5">
-            <img :src="reward.icon" alt="" class="h-[25px] w-[25px]" />
-            <div class="flex flex-col gap-[3px] whitespace-nowrap">
-              <span class="text-[21px] font-[700] leading-[1.2] text-text-1">{{
-                reward.value
-              }}</span>
-              <span class="text-[13px] leading-[1.2] text-text-2">{{ reward.label }}</span>
-            </div>
-          </li>
-        </template>
-      </ul>
-    </section>
+    </template>
 
-    <section
-      v-else-if="isIpadLandscape"
-      class="flex w-[54.24%] min-w-0 flex-col items-center px-6 pt-[7.87vh]"
-    >
-      <div class="flex w-full max-w-[640px] flex-col items-center">
-        <div class="aspect-[640/469] w-full">
-          <LottiePlayer
-            path="/lottie/login/ipad-landscape/data.json"
-            class="pointer-events-none h-full w-full"
+    <!-- iPad 竖屏：Figma 820×1180 -->
+    <template v-else-if="isIpadPortrait">
+      <header
+        class="pointer-events-none absolute inset-x-0 top-8 z-20 flex items-center justify-between px-8"
+      >
+        <button type="button" class="pointer-events-auto flex items-center" @click="goHome">
+          <span class="login-brand flex items-center font-inter font-bold">
+            <span class="login-brand-mark shrink-0" aria-hidden="true">
+              <TgMarkIcon class="block size-full" />
+            </span>
+            <span class="login-brand-text">TG.GAME</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          class="login-browse pointer-events-auto border border-opacity-6 bg-mask-20 text-text-1"
+          @click="goBack"
+        >
+          <span>{{ t('loginRegister.justBrowsing') }}</span>
+          <span class="login-browse-icon shrink-0 text-text-1" aria-hidden="true">
+            <BrowseArrowIcon class="block size-full" />
+          </span>
+        </button>
+      </header>
+
+      <section class="ipad-portrait-hero relative w-full shrink-0 overflow-hidden">
+        <LottiePlayer
+          path="/lottie/login/app/data.json"
+          class="pointer-events-none absolute inset-0 size-full object-cover"
+        />
+        <div class="login-hero-mask-top pointer-events-none absolute inset-x-0 top-0 z-[1]" />
+        <div class="login-hero-mask-bottom pointer-events-none absolute inset-x-0 bottom-0 z-[1]" />
+      </section>
+
+      <section class="ipad-portrait-form relative z-10 mx-auto w-[min(580px,70.73%)] px-0 pb-10">
+        <div class="ipad-login-card bg-bg-1">
+          <template v-if="panel === 'resetPassword'">
+            <ResetPasswordDesktop @reset-success="switchPanel('login')" />
+            <div class="mt-6 text-center text-sm font-[700] text-text-2">
+              {{ t('common.have_account') }}
+              <button type="button" class="text-theme-primary" @click="switchPanel('login')">
+                {{ t('common.log_in_now') }}
+              </button>
+            </div>
+          </template>
+          <LoginPageForm
+            v-else
+            :default-tab="panel === 'register' ? 'signup' : 'signin'"
+            :login-setting="loginSetting"
+            :redirect="redirect"
+            @switch-tab="tab => switchPanel(tab === 'signup' ? 'register' : 'login')"
+            @open-reset-password="switchPanel('resetPassword')"
           />
         </div>
-        <LoginIpadHeroCopy class="mt-0 w-full max-w-[469px]" />
-      </div>
-    </section>
+      </section>
+    </template>
 
-    <section v-else class="relative aspect-[820/600] w-full shrink-0">
-      <LottiePlayer
-        path="/lottie/login/ipad-portrait/data.json"
-        class="pointer-events-none h-full w-full"
-      />
-      <div class="ipad-hero-fade pointer-events-none absolute inset-x-0 bottom-0 h-[44%]"></div>
-      <LoginIpadHeroCopy class="absolute inset-x-0 bottom-0 z-[1] px-6 pb-2" />
-    </section>
+    <!-- iPad 横屏 -->
+    <template v-else>
+      <header
+        class="pointer-events-none absolute inset-x-0 top-12 z-10 flex items-center justify-between px-12"
+      >
+        <button type="button" class="pointer-events-auto flex items-center" @click="goHome">
+          <span class="login-brand flex items-center font-inter font-bold">
+            <span class="login-brand-mark shrink-0" aria-hidden="true">
+              <TgMarkIcon class="block size-full" />
+            </span>
+            <span class="login-brand-text">TG.GAME</span>
+          </span>
+        </button>
+        <button
+          type="button"
+          class="login-browse pointer-events-auto border border-opacity-6 bg-mask-20 text-text-1"
+          @click="goBack"
+        >
+          <span>{{ t('loginRegister.justBrowsing') }}</span>
+          <span class="login-browse-icon shrink-0 text-text-1" aria-hidden="true">
+            <BrowseArrowIcon class="block size-full" />
+          </span>
+        </button>
+      </header>
 
-    <section :class="formSectionClass">
-      <div :class="isIpadPortrait ? 'w-full' : cardClass">
-        <template v-if="panel === 'resetPassword'">
-          <ResetPasswordDesktop @reset-success="switchPanel('login')" />
-          <div class="mt-6 text-center text-sm font-[700] text-text-2">
-            {{ t('common.have_account') }}
-            <button type="button" class="text-theme-primary" @click="switchPanel('login')">
-              {{ t('common.log_in_now') }}
-            </button>
+      <section
+        class="relative flex min-w-0 w-[max(54.24%,640px)] items-center justify-center overflow-hidden"
+      >
+        <div class="login-artwork relative w-full max-w-[640px]">
+          <div class="relative aspect-[640/469] w-full overflow-visible">
+            <LottiePlayer
+              path="/lottie/login/ipad-landscape/data.json"
+              class="pointer-events-none absolute inset-0 size-full"
+            />
           </div>
-        </template>
-        <LoginPageForm
-          v-else
-          :default-tab="panel === 'register' ? 'signup' : 'signin'"
-          :login-setting="loginSetting"
-          :redirect="redirect"
-          @switch-tab="tab => switchPanel(tab === 'signup' ? 'register' : 'login')"
-          @open-reset-password="switchPanel('resetPassword')"
-        />
-      </div>
-    </section>
+        </div>
+      </section>
+
+      <section class="flex min-w-0 flex-1 items-center justify-center px-6">
+        <div class="ipad-login-card w-[412px] max-w-full bg-bg-1">
+          <template v-if="panel === 'resetPassword'">
+            <ResetPasswordDesktop @reset-success="switchPanel('login')" />
+            <div class="mt-6 text-center text-sm font-[700] text-text-2">
+              {{ t('common.have_account') }}
+              <button type="button" class="text-theme-primary" @click="switchPanel('login')">
+                {{ t('common.log_in_now') }}
+              </button>
+            </div>
+          </template>
+          <LoginPageForm
+            v-else
+            :default-tab="panel === 'register' ? 'signup' : 'signin'"
+            :login-setting="loginSetting"
+            :redirect="redirect"
+            @switch-tab="tab => switchPanel(tab === 'signup' ? 'register' : 'login')"
+            @open-reset-password="switchPanel('resetPassword')"
+          />
+        </div>
+      </section>
+    </template>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Api from '@/api'
@@ -106,19 +193,13 @@ import type { LoginSetResult } from '@/api/interface/login_register'
 import LottiePlayer from '@/components/LottiePlayer.vue'
 import ResetPasswordDesktop from '@/components/login_register/ResetPasswordDesktop.vue'
 import { useIsMobile, useMediaQuery } from '@/composables/useMediaQuery'
-import MainLogoIcon from '@/static/svg/main-logo.svg?component'
-import BrowseArrowIcon from '@/static/svg/login/browse-direction.svg?component'
-import rewardGiftIcon from '@/static/svg/login-page/reward-gift.svg?url'
-import rewardPerksIcon from '@/static/svg/login-page/reward-perks.svg?url'
-import rewardSpinIcon from '@/static/svg/login-page/reward-spin.svg?url'
+import BrowseArrowIcon from '@/static/svg/login/browse-arrow.svg?component'
+import TgMarkIcon from '@/static/svg/login-page/tg-mark.svg?component'
 import { useAuthModalStore } from '@/stores/authModal'
-import { useLocaleStore } from '@/stores/locale'
 import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
 import { stripLocalePrefix } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
-import LoginHeroScene from './components/LoginHeroScene.vue'
-import LoginIpadHeroCopy from './components/LoginIpadHeroCopy.vue'
 import LoginPageForm from './components/LoginPageForm.vue'
 import './colors.css'
 
@@ -134,44 +215,15 @@ const isIpadPortrait = computed(() => !isPcLogin.value && !isIpadLandscape.value
 const authModalStore = useAuthModalStore()
 const userStore = useUserStore()
 const siteConfigStore = useSiteConfigStore()
-const { currentLanguage } = storeToRefs(useLocaleStore())
-
-const logoUrl = computed(() => siteConfigStore.getHomeTopLogoUrl(3, currentLanguage.value))
-const logoClass = 'h-12 w-[150px] object-contain object-left'
-
-const rewards = computed(() => [
-  { icon: rewardGiftIcon, value: '470%', label: t('common.welcome_deposit_bonus') },
-  { icon: rewardSpinIcon, value: '5 BTC', label: t('common.free_daily_lucky_spin') },
-  {
-    icon: rewardPerksIcon,
-    value: t('common.free_perks'),
-    label: t('common.daily_free_rewards_bonuses')
-  }
-])
-
-const cardClass =
-  'login-card w-[412px] max-w-full rounded-[18px] border border-[color:var(--color-login-card-border)] bg-[var(--color-login-card-bg)] px-[26px] py-[30px] backdrop-blur-[2px]'
 
 const shellClass = computed(() => {
+  if (isPcLogin.value) {
+    return 'relative flex h-screen min-h-[720px] w-full items-center justify-center overflow-hidden bg-bg-1 text-text-1'
+  }
   if (isIpadPortrait.value) {
     return 'relative flex min-h-dvh w-full flex-col overflow-x-hidden overflow-y-auto bg-bg-1 text-text-1'
   }
-  if (isIpadLandscape.value) {
-    return 'relative flex h-dvh min-h-[640px] w-full overflow-hidden bg-bg-1 text-text-1'
-  }
-  return 'relative flex h-screen min-h-[720px] w-full overflow-hidden bg-bg-1 text-text-1'
-})
-
-const headerClass = computed(() => {
-  if (isPcLogin.value) return 'top-[54px] px-20'
-  if (isIpadLandscape.value) return 'top-12 px-12'
-  return 'top-8 px-8'
-})
-
-const formSectionClass = computed(() => {
-  if (isPcLogin.value) return 'flex w-[42%] min-w-0 items-center justify-center px-6'
-  if (isIpadLandscape.value) return 'flex min-w-0 flex-1 items-center justify-center px-6'
-  return 'mx-auto w-full max-w-[580px] px-8 pb-10 pt-6'
+  return 'relative flex h-dvh min-h-[640px] w-full overflow-hidden bg-bg-1 text-text-1'
 })
 
 const queryTab = () => (route.query.tab === 'register' ? 'register' : 'login')
@@ -238,16 +290,183 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.login-card {
-  box-shadow: var(--color-login-card-shadow);
+/* Figma 1180×820 舞台：1920 / 2560 按短边等比放大并居中。 */
+.pc-login-stage {
+  container-type: size;
+  position: relative;
+  width: min(100vw, calc(100vh * 1180 / 820));
+  height: min(100vh, calc(100vw * 820 / 1180));
+  max-width: 100%;
+  max-height: 100%;
 }
 
-.ipad-hero-fade {
+.pc-login-header {
+  top: 4.0678cqw;
+  padding-inline: 4.0678cqw;
+}
+
+/* Figma 1494:555 / 1494:559 — Logo 40+gap12+35；先逛逛 150×45 */
+.login-brand {
+  gap: 12px;
+}
+
+.login-brand-mark {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.login-brand-text {
+  font-size: 35px;
+  font-weight: 700;
+  line-height: 42px;
+  white-space: nowrap;
+  background-image: linear-gradient(
+    90deg,
+    var(--color-login-brand-from) 0%,
+    var(--color-login-brand-to) 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.login-browse {
+  box-sizing: border-box;
+  display: flex;
+  height: 45px;
+  width: fit-content;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 80px;
+  /* 背景 color-mask-20；描边 --color-opacity-6（由 class 绑定 token） */
+  border-width: 1px;
+  border-style: solid;
+  padding-inline: 16px;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.login-browse-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+/* PC 舞台内按 1180 基准用 cqw 等比缩放 */
+.pc-login-stage .login-brand {
+  gap: 1.0169cqw;
+}
+
+.pc-login-stage .login-brand-mark {
+  width: 3.3898cqw;
+  height: 3.3898cqw;
+}
+
+.pc-login-stage .login-brand-text {
+  font-size: 2.9661cqw;
+  line-height: 1.2;
+}
+
+.pc-login-stage .login-browse {
+  height: 3.8136cqw;
+  width: fit-content;
+  gap: 0.339cqw;
+  border-radius: 6.7797cqw;
+  padding-inline: 1.3559cqw;
+  font-size: 1.1864cqw;
+}
+
+.pc-login-stage .login-browse-icon {
+  width: 1.3559cqw;
+  height: 1.3559cqw;
+}
+
+.pc-login-art {
+  position: relative;
+  width: calc(640 / 1180 * 100%);
+  height: 100%;
+}
+
+.pc-login-form {
+  width: calc(540 / 1180 * 100%);
+}
+
+/*
+ * Figma 1494:383 景物源素材：640×469，
+ * top: calc(50% - 34.5px) + translateY(-50%)
+ * 软边由 Lottie「圆润渐隐」层自带，不再叠 CSS 色罩（深浅主题都靠透明边缘融 bg-1）
+ */
+.pc-login-artwork {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 4.2073%);
+  width: 100%;
+  aspect-ratio: 640 / 469;
+  transform: translateY(-50%);
+  overflow: visible;
+}
+
+/* Figma 1494:430：top calc(50% + 212px)，字号 48 */
+.pc-login-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 24.8537%);
+  margin: 0;
+  font-size: 4.0678cqw;
+  line-height: 1.20833;
+  z-index: 2;
+}
+
+.pc-login-card,
+.ipad-login-card {
+  border-radius: 18px;
+  border: 1px solid var(--color-opacity-6);
+  /* Figma：表单底框 --color-background-level-1 */
+  background-color: var(--color-background-level-1);
+  padding: 32px;
+  box-shadow: 0 14px 18px rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(2px);
+}
+
+.pc-login-card {
+  width: calc(426 / 540 * 100%);
+  max-width: 100%;
+}
+
+/* Figma：主视觉 820×600，上下遮罩（顶 182 / 底 130） */
+.ipad-portrait-hero {
+  aspect-ratio: 820 / 600;
+}
+
+.ipad-portrait-form {
+  /* 表单顶边对齐稿面 y=528，相对画板宽上移 72/820 */
+  margin-top: -8.7805%;
+}
+
+/* iPad 竖屏上下遮罩：用 bg-1 color-mix，深浅主题自动融入页面底色 */
+.login-hero-mask-top {
+  height: 30.333%;
   background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    color-mix(in srgb, var(--color-background-level-1) 70%, transparent) 36%,
-    color-mix(in srgb, var(--color-background-level-1) 94%, transparent) 71%,
+    180deg,
+    var(--color-background-level-1) 0%,
+    color-mix(in srgb, var(--color-background-level-1) 0%, transparent) 100%
+  );
+}
+
+.login-hero-mask-bottom {
+  height: 21.667%;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-background-level-1) 0%, transparent) 0%,
+    color-mix(in srgb, var(--color-background-level-1) 70%, transparent) 35.577%,
+    color-mix(in srgb, var(--color-background-level-1) 94%, transparent) 70.63%,
     var(--color-background-level-1) 100%
   );
 }
