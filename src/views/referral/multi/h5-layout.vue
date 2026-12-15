@@ -172,10 +172,10 @@
 
 <script setup lang="ts">
 import H5Header from '@/components/common/H5Header.vue'
-import ArrowDownIcon from '@/static/svg/casino/dropdown_chevron.svg?component'
 import coinBackImage from '@/static/img/referral/multi/coin-back.png'
 import coinFrontImage from '@/static/img/referral/multi/coin-front.png'
 import copyIcon from '@/static/img/referral/multi/copy-icon.svg?url'
+import ArrowDownIcon from '@/static/svg/casino/dropdown_chevron.svg?component'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import agentIntroDarkIcon from '@/static/svg/referral/multi/agent-intro-dark.svg?url'
 import agentIntroLightIcon from '@/static/svg/referral/multi/agent-intro-light.svg?url'

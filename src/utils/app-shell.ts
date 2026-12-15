@@ -8,6 +8,7 @@ const ANDROID_APP_SHELL_BOTTOM_OFFSET = '12px'
 const APP_SHELL_STORAGE_KEY = 'tg.androidAppShell'
 const APP_SHELL_SESSION_KEY = 'tg.androidAppShell.session'
 const APP_SHELL_PLATFORM_KEY = 'tg.appShell.platform'
+const APP_SHELL_ENTRY_QUERIES_KEY = 'tg.appShell.entryQueries'
 const APP_SHELL_COOKIE_KEY = 'tg_android_app_shell'
 const APP_SHELL_QUERY_KEYS = ['app_shell', 'appShell', 'tg_app_shell']
 const APP_SHELL_QUERY_VALUES = new Set(['1', 'true', 'android', 'ios', 'apk', 'webview'])
@@ -79,6 +80,38 @@ function hasAppShellQueryValue(win: AppShellWindow, values: Set<string>) {
   return getSearchCandidates(win).some(search => hasQueryValue(search, values))
 }
 
+// shellType === '2' IOS套壳  shellType === '3'安卓套壳
+function getShellEntryPlatform(queries: string[]): 'ios' | 'android' | null {
+  for (const search of queries) {
+    const shellType = new URLSearchParams(search).get('shellType')?.trim()
+    if (shellType === '2') return 'ios'
+    if (shellType === '3') return 'android'
+  }
+  return null
+}
+
+/** 首次套壳入口的完整查询参数，包含重复参数和 hash 中的查询参数。 */
+export function getAppShellEntryQueries(): string[] {
+  try {
+    const stored = localStorage.getItem(APP_SHELL_ENTRY_QUERIES_KEY)
+    if (!stored) return []
+    const queries: unknown = JSON.parse(stored)
+    return Array.isArray(queries) && queries.every(query => typeof query === 'string')
+      ? queries
+      : []
+  } catch {
+    return []
+  }
+}
+
+function persistAppShellEntryQueries(queries: string[]) {
+  try {
+    localStorage.setItem(APP_SHELL_ENTRY_QUERIES_KEY, JSON.stringify(queries))
+  } catch {
+    // 无法使用本地存储时仍使用当前会话和设备信息识别。
+  }
+}
+
 function hasQueryValue(search: string, values: Set<string>) {
   const params = new URLSearchParams(search)
 
@@ -143,6 +176,7 @@ function clearAppShellFlag() {
   try {
     localStorage.removeItem(APP_SHELL_STORAGE_KEY)
     localStorage.removeItem(APP_SHELL_PLATFORM_KEY)
+    localStorage.removeItem(APP_SHELL_ENTRY_QUERIES_KEY)
   } catch {
     // Storage can be unavailable in some embedded WebViews.
   }
@@ -209,8 +243,12 @@ function scheduleAppShellSafeAreaReapply(topOffset: string) {
 }
 
 function resolveAppShellPlatform(appWindow: AppShellWindow, userAgent: string): 'ios' | 'android' {
+  const entryPlatform = getShellEntryPlatform(getSearchCandidates(appWindow))
+  if (entryPlatform) return entryPlatform
   if (hasAppShellQueryValue(appWindow, new Set(['ios']))) return 'ios'
   if (hasAppShellQueryValue(appWindow, new Set(['android', 'apk']))) return 'android'
+  const storedEntryPlatform = getShellEntryPlatform(getAppShellEntryQueries())
+  if (storedEntryPlatform) return storedEntryPlatform
 
   // 首次入口的参数可能在路由切换后消失，保留平台以便刷新后继续使用正确的偏移。
   try {
@@ -239,8 +277,12 @@ function persistAppShellPlatform(platform: 'ios' | 'android') {
 function resolveAppShellMatchState() {
   const appWindow = window as AppShellWindow
   const userAgent = navigator.userAgent
+  const entryQueries = getSearchCandidates(appWindow)
+  const entryPlatform = getShellEntryPlatform(entryQueries)
+  const storedEntryPlatform = getShellEntryPlatform(getAppShellEntryQueries())
   const disabledByQuery = hasAppShellQueryValue(appWindow, APP_SHELL_QUERY_DISABLED_VALUES)
-  const queryMatched = hasAppShellQueryValue(appWindow, APP_SHELL_QUERY_VALUES)
+  const queryMatched =
+    hasAppShellQueryValue(appWindow, APP_SHELL_QUERY_VALUES) || Boolean(entryPlatform)
   const nativeSignalMatched = hasNativeAppShellSignal(appWindow)
   const customUaMatched =
     isAndroidUserAgent(userAgent) && APP_SHELL_USER_AGENT_PATTERN.test(userAgent)
@@ -255,6 +297,7 @@ function resolveAppShellMatchState() {
   const shellMatched =
     !disabledByQuery &&
     (queryMatched ||
+      Boolean(storedEntryPlatform) ||
       sessionStoredMatched ||
       persistentStoredMatchedInShellLikeEnv ||
       nativeSignalMatched ||
@@ -264,6 +307,8 @@ function resolveAppShellMatchState() {
   return {
     appWindow,
     userAgent,
+    entryQueries,
+    entryPlatform,
     disabledByQuery,
     queryMatched,
     nativeSignalMatched,
@@ -311,6 +356,7 @@ export function initAppShellSafeArea() {
 
   const platform = resolveAppShellPlatform(state.appWindow, state.userAgent)
   const topOffset = platform === 'ios' ? IOS_APP_SHELL_TOP_OFFSET : ANDROID_APP_SHELL_TOP_OFFSET
+  if (state.entryPlatform) persistAppShellEntryQueries(state.entryQueries)
   document.documentElement.classList.toggle(IOS_APP_SHELL_CLASS, platform === 'ios')
   persistAppShellFlag()
   persistAppShellPlatform(platform)

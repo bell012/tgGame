@@ -10,18 +10,21 @@
       </button>
       <button
         type="button"
-        class="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-[6.75px] bg-opacity-10 text-text-1"
+        class="pointer-events-auto flex items-center gap-1 rounded-full border border-opacity-10 bg-opacity-10 px-4 py-3 text-sm font-bold text-text-1"
         @click="goBack"
       >
-        <ReturnHomeIcon class="h-9 w-9" />
+        {{ t('loginRegister.justBrowsing') }}
+        <BrowseArrowIcon class="size-4 shrink-0" />
       </button>
     </header>
 
-    <section v-if="isPcLogin" class="flex w-[58%] min-w-0 flex-col pb-[70px]">
-      <div class="relative min-h-0 flex-1">
-        <LoginHeroScene class="absolute inset-0" />
+    <section v-if="isPcLogin" class="relative flex h-full w-[58%] min-w-0 flex-col pb-[70px]">
+      <div class="pointer-events-none absolute inset-x-0 top-[7.87%] h-[84.26%]">
+        <div class="relative h-[89.67%] w-full">
+          <LoginHeroScene class="absolute inset-x-0 bottom-0 aspect-[20/13] w-full" />
+        </div>
       </div>
-      <div class="mx-auto flex w-[524px] max-w-full flex-col gap-1.5 text-center">
+      <div class="mx-auto mt-auto flex w-[524px] max-w-full flex-col gap-1.5 text-center">
         <h1 class="font-inter text-[76px] font-[700] leading-[1.2]">
           {{ t('common.stay_untamed') }}
         </h1>
@@ -47,7 +50,7 @@
 
     <section
       v-else-if="isIpadLandscape"
-      class="flex w-[54.24%] min-w-0 flex-col items-center justify-center px-6 pb-8 pt-20"
+      class="flex w-[54.24%] min-w-0 flex-col items-center px-6 pt-[7.87vh]"
     >
       <div class="flex w-full max-w-[640px] flex-col items-center">
         <div class="aspect-[640/469] w-full">
@@ -104,7 +107,7 @@ import LottiePlayer from '@/components/LottiePlayer.vue'
 import ResetPasswordDesktop from '@/components/login_register/ResetPasswordDesktop.vue'
 import { useIsMobile, useMediaQuery } from '@/composables/useMediaQuery'
 import MainLogoIcon from '@/static/svg/main-logo.svg?component'
-import ReturnHomeIcon from '@/static/svg/login-page/return-home.svg?component'
+import BrowseArrowIcon from '@/static/svg/login/browse-direction.svg?component'
 import rewardGiftIcon from '@/static/svg/login-page/reward-gift.svg?url'
 import rewardPerksIcon from '@/static/svg/login-page/reward-perks.svg?url'
 import rewardSpinIcon from '@/static/svg/login-page/reward-spin.svg?url'

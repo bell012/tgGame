@@ -274,6 +274,7 @@
     "notice": "Please gamble responsibly. Participation by individuals under the age of 18 is prohibited."
   },
   "loginRegister": {
+    "justBrowsing": "Just Browsing",
     "agreementPrefix": "I am at least 18 years old and agree to the",
     "agreementMiddle": "and",
     "userAgreement": "User Agreement",
@@ -921,6 +922,8 @@
   },
   "referral": {
     "multi": {
+      "claimHint": "Commission can be claimed daily",
+      "statisticsHint": "Showing weekly statistics",
       "register": {
         "title": "Register",
         "shareLink": "Share Link",
@@ -1105,6 +1108,7 @@
         "chess": "Chess",
         "hash": "Hash Lottery",
         "memberIdPlaceholder": "Enter Member ID",
+        "memberAccountPlaceholder": "Search for a member account",
         "query": "Search",
         "ranking": "Rank",
         "account": "Account",
