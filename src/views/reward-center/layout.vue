@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-[1336px] mx-auto pt-[14px]">
+  <div class="mx-auto max-w-[1336px] p-3.5">
     <h2 class="mb-4 text-xl font-[700] text-text-1">{{ $t('rewardCenter.title') }}</h2>
     <div class="flex justify-center gap-6">
       <aside class="w-[280px] shrink-0">
