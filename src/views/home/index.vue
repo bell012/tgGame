@@ -5,7 +5,12 @@
 
       <div class="mx-3.5 mb-2.5 rounded-lg bg-bg-2 p-3 text-xs text-text-1">
         <p class="break-all">当前网址：{{ currentUrl }}</p>
-        <p class="mt-1">版本：001</p>
+        <p class="mt-1">版本：002</p>
+        <p class="mt-1">系统：{{ deviceSystem }}</p>
+        <p class="mt-1">设备类型：{{ deviceType }}</p>
+        <p class="mt-1">设备型号：{{ deviceModel }}</p>
+        <p class="mt-1">套壳识别：{{ appShellPlatform }}</p>
+        <p class="mt-1 break-all">User-Agent：{{ userAgent }}</p>
         <p v-if="appShellTopOffset" class="mt-1">
           {{ appShellTopOffset.platform === 'ios' ? 'iOS' : '安卓' }}顶部距离：{{
             appShellTopOffset.value
@@ -452,11 +457,54 @@ const { userInfo, acctInfo } = storeToRefs(userStore)
 const isLogin = computed(() => Boolean(userInfo.value?.traceId))
 const { homeCollectionsData, isHomeCollectionsLoading } = storeToRefs(gameStore)
 const currentUrl = ref(window.location.href)
+const userAgent = navigator.userAgent
+const isIpad =
+  /iPad/i.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+const isIphone = /iPhone|iPod/i.test(userAgent)
+const isAndroid = /Android/i.test(userAgent)
+const deviceSystem = isIphone || isIpad ? 'iOS / iPadOS' : isAndroid ? 'Android' : '其他或无法识别'
+const deviceType = isIpad
+  ? 'iPad'
+  : isIphone
+    ? 'iPhone / iPod'
+    : isAndroid
+      ? 'Android 设备'
+      : '无法识别'
+const deviceModel = ref('无法识别')
+const appShellPlatform = ref('未识别到套壳')
+const readDeviceModel = async () => {
+  const uaData = (
+    navigator as Navigator & {
+      userAgentData?: { getHighEntropyValues?: (hints: string[]) => Promise<{ model?: string }> }
+    }
+  ).userAgentData
+  try {
+    const result = await uaData?.getHighEntropyValues?.(['model'])
+    if (result?.model?.trim()) {
+      deviceModel.value = result.model.trim()
+      return
+    }
+  } catch {
+    // 部分浏览器或 WebView 不提供设备型号。
+  }
+  if (isAndroid) {
+    const model = /Android[^;)]*;\s*([^;)]+)/i
+      .exec(userAgent)?.[1]
+      ?.replace(/\s+Build\/.*/i, '')
+      .trim()
+    if (model && model !== 'K' && !/^wv$/i.test(model)) deviceModel.value = model
+  }
+}
 const appShellTopOffset = ref<{ platform: 'android' | 'ios'; value: string } | null>(null)
 let appShellObserver: MutationObserver | undefined
 const syncAppShellTopOffset = () => {
   const html = document.documentElement
   const value = getComputedStyle(html).getPropertyValue('--app-shell-top-safe-offset').trim()
+  appShellPlatform.value = html.classList.contains('android-app-shell')
+    ? html.classList.contains('ios-app-shell')
+      ? 'iOS 套壳'
+      : '安卓套壳'
+    : '未识别到套壳'
   appShellTopOffset.value =
     html.classList.contains('android-app-shell') && Number.parseFloat(value) > 0
       ? { platform: html.classList.contains('ios-app-shell') ? 'ios' : 'android', value }
@@ -701,6 +749,7 @@ const getQuerySlideshow = async (refresh = false) => {
 
 onMounted(async () => {
   syncAppShellTopOffset()
+  void readDeviceModel()
   appShellObserver = new MutationObserver(syncAppShellTopOffset)
   appShellObserver.observe(document.documentElement, {
     attributes: true,
