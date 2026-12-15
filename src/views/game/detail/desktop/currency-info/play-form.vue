@@ -17,7 +17,7 @@
     <button
       type="button"
       class="mt-4 flex min-h-10 w-full items-center justify-center gap-1 rounded-lg bg-theme-primary px-2 py-1 text-sm font-bold text-text-4 disabled:cursor-not-allowed disabled:bg-theme-2"
-      :disabled="loading || trialPlayBlocked"
+      :disabled="playDisabled"
       @click="emit('play')"
     >
       <img :src="playIcon" alt="" class="size-4 shrink-0 object-contain" />
@@ -33,7 +33,7 @@ import { useUserStore } from '@/stores/user'
 
 defineProps<{
   loading: boolean
-  trialPlayBlocked: boolean
+  playDisabled: boolean
   changeCurrency?: (value: string) => Promise<boolean>
 }>()
 const emit = defineEmits<{ play: [] }>()

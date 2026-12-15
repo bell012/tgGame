@@ -1515,6 +1515,7 @@
     "favoriteTooltip": "Favorite",
     "playNowHint": "Tap \"Play Now\" to enter. Good luck and have fun!",
     "playNow": "Play Now",
+    "trialNotSupported": "This account cannot play this game.",
     "playWithBalanceIn": "Play with balance in",
     "confirmAndPlay": "Confirm and Play",
     "signInPrompt": "Welcome to {gameName}, please sign in to proceed.",

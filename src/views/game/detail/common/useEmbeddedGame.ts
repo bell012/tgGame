@@ -6,7 +6,9 @@ import { useUserStore } from '@/stores/user'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { savePlayedGameRowId } from '@/utils/played-games-cache'
 import { navigateTo } from '@/utils/router'
+import { globalShowToast } from '@/utils/toast'
 import { computed, onBeforeUnmount, ref, watch, type ComputedRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute } from 'vue-router'
 
 type GameSession = {
@@ -23,6 +25,7 @@ export function useEmbeddedGame(
   detail: ComputedRef<GameDetailForPlatformPlay>,
   closeOverlay: () => boolean
 ) {
+  const { t } = useI18n()
   const userStore = useUserStore()
   const route = useRoute()
   const { currentCurrencyCode } = useDisplayCurrency()
@@ -212,7 +215,13 @@ export function useEmbeddedGame(
     fullscreen.value = true
     savePlayedGameRowId(session.value.rowId)
   }
-  const playGame = () => (!session.value?.url || loadError.value ? start(true) : enterFullscreen())
+  const playGame = () => {
+    if (trialPlayBlocked.value) {
+      globalShowToast({ message: t('gameDetail.trialNotSupported'), type: 'fail' })
+      return
+    }
+    return !session.value?.url || loadError.value ? start(true) : enterFullscreen()
+  }
   const changeCurrency = (currency: string) => {
     if (userStore.isTrialAccount || !target.value || leaving.value || operation)
       return Promise.resolve(false)
@@ -292,7 +301,6 @@ export function useEmbeddedGame(
   })
 
   return {
-    trialPlayBlocked,
     session: computed(() =>
       session.value?.url && session.value.key === target.value?.key ? session.value : null
     ),

@@ -53,7 +53,7 @@
           <PlayForm
             v-if="isLogin"
             :loading="loading"
-            :trial-play-blocked="trialPlayBlocked"
+            :play-disabled="playDisabled"
             :change-currency="changeCurrency"
             @play="playGame"
           />
@@ -154,7 +154,6 @@ const closeOverlay = () => {
 const emit = defineEmits<{ fullscreenChange: [value: boolean] }>()
 const {
   session,
-  trialPlayBlocked,
   fullscreen,
   busy,
   frameLoading,
@@ -169,7 +168,10 @@ const {
   requestExit
 } = useEmbeddedGame(detail, closeOverlay)
 const loading = computed(() => busy.value || frameLoading.value || leaving.value)
-const playDisabled = computed(() => loading.value || trialPlayBlocked.value)
+// 详情尚未返回试玩配置时，避免提前提示不支持试玩。
+const playDisabled = computed(
+  () => loading.value || (userStore.isTrialAccount && detail.value?.enableDemo == null)
+)
 const openDeposit = () => {
   if (!isLogin.value || busy.value || leaving.value) return
   depositOpen.value = true

@@ -715,6 +715,7 @@
     "favoriteTooltip": "收藏",
     "playNowHint": "点击“立即开始”进入。祝你好运，玩得开心！",
     "playNow": "立即开始",
+    "trialNotSupported": "该账号不支持参与该游戏",
     "playWithBalanceIn": "使用余额币种游玩",
     "confirmAndPlay": "确认并开始",
     "signInPrompt": "欢迎来到 {gameName}，请先登录后继续。",
