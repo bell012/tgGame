@@ -1213,6 +1213,8 @@
   },
   "referral": {
     "multi": {
+      "claimHint": "佣金可每日领取",
+      "statisticsHint": "显示每周统计数据",
       "register": {
         "title": "注册",
         "shareLink": "分享链接",

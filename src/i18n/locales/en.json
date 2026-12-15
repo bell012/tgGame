@@ -921,6 +921,8 @@
   },
   "referral": {
     "multi": {
+      "claimHint": "Commission can be claimed daily",
+      "statisticsHint": "Showing weekly statistics",
       "register": {
         "title": "Register",
         "shareLink": "Share Link",

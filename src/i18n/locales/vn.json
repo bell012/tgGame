@@ -1215,6 +1215,8 @@
   },
   "referral": {
     "multi": {
+      "claimHint": "Có thể nhận hoa hồng mỗi ngày",
+      "statisticsHint": "Hiển thị thống kê hằng tuần",
       "register": {
         "title": "Đăng ký",
         "shareLink": "Chia sẻ liên kết",

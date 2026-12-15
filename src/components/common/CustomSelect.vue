@@ -2,6 +2,7 @@
   <!-- pc端公共下拉框组件 -->
   <div class="relative" v-click-outside="closeDropdown">
     <div
+      v-if="!props.dropdownOnly"
       class="select-box text-text-1 rounded-lg bg-input-3 border border-input-2 h-[48px] text-sm px-3 flex items-center justify-between"
       :class="props.disabled ? 'cursor-default opacity-70' : 'cursor-pointer'"
       @click="toggleDropdown"
@@ -30,8 +31,9 @@
 
     <Transition name="dropdown">
       <div
-        v-if="isOpen"
-        class="absolute top-[56px] max-h-[450px] px-3 left-0 w-full bg-bg-5 rounded-lg border border-opacity-5 z-50 overflow-auto"
+        v-if="props.dropdownOnly || isOpen"
+        class="absolute max-h-[450px] px-3 left-0 w-full bg-bg-5 rounded-lg border border-opacity-5 z-50 overflow-auto"
+        :class="props.dropdownOnly ? 'top-0' : 'top-[56px]'"
       >
         <div class="pointer-events-none sticky top-0 z-[1] h-3 bg-bg-5"></div>
 
@@ -92,17 +94,20 @@ interface Props {
   placeholder?: string
   disabled?: boolean
   usePlaceholderWhenAll?: boolean
+  dropdownOnly?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   placeholder: '',
   disabled: false,
-  usePlaceholderWhenAll: false
+  usePlaceholderWhenAll: false,
+  dropdownOnly: false
 })
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
   'disabled-click': []
+  close: []
 }>()
 
 const isOpen = ref(false)
@@ -134,6 +139,7 @@ const toggleDropdown = () => {
 
 const closeDropdown = () => {
   isOpen.value = false
+  if (props.dropdownOnly) emit('close')
 }
 
 const selectOption = (option: Option) => {

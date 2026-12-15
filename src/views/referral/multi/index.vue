@@ -10,7 +10,7 @@
     :team-values="teamValues"
     :team-summary="teamSummary"
     @claim="handleClaimClick"
-    @save-qr-code="handleSaveQrCode"
+    @save-qr-code="handleH5SaveQrCode"
     @copy-link="handleCopyLink"
     @copy-code="handleCopyCode"
     @open-date-filter="showDateFilterPopup = true"
@@ -24,6 +24,7 @@
     :qr-code-url="qrCodeUrl"
     :invite-code="inviteCode"
     :date-label="dateLabel"
+    :selected-date-type="selectedDateType"
     :overview="overview"
     :team-values="teamValues"
     :team-summary="teamSummary"
@@ -264,6 +265,10 @@ async function handleConfirmClaim() {
   } finally {
     claiming.value = false
   }
+}
+
+function handleH5SaveQrCode() {
+  globalShowToast({ message: t('referral.invitePoster.saveHint'), type: 'success' })
 }
 
 function handleSaveQrCode() {
