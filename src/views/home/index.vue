@@ -6,8 +6,11 @@
       <div class="mx-3.5 mb-2.5 rounded-lg bg-bg-2 p-3 text-xs text-text-1">
         <p class="break-all">当前网址：{{ currentUrl }}</p>
         <p class="mt-1">版本：001</p>
-        <p class="mt-1">安卓顶部距离：{{ ANDROID_APP_SHELL_TOP_OFFSET }}</p>
-        <p class="mt-1">iOS 顶部距离：{{ IOS_APP_SHELL_TOP_OFFSET }}</p>
+        <p v-if="appShellTopOffset" class="mt-1">
+          {{ appShellTopOffset.platform === 'ios' ? 'iOS' : '安卓' }}顶部距离：{{
+            appShellTopOffset.value
+          }}
+        </p>
       </div>
 
       <HomeCarouselImg
@@ -343,13 +346,20 @@ import { useCasinoTabsStore } from '@/stores/casinoTabs'
 import { useGameStore, type HomeCollectionDisplayItem } from '@/stores/game'
 import { useUserStore } from '@/stores/user'
 import { getStorageLanguageCode } from '@/utils/locale'
-import { ANDROID_APP_SHELL_TOP_OFFSET, IOS_APP_SHELL_TOP_OFFSET } from '@/utils/app-shell'
 import { navigateTo } from '@/utils/router'
 import { maybeAutoOpenTicketActivity } from '@/utils/autoOpenTicketActivity'
 import { homePopVisitState } from '@/utils/homePopVisit'
 import { getPopupContext } from '@/utils/popupContext'
 import { storeToRefs } from 'pinia'
-import { computed, defineAsyncComponent, onActivated, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  onActivated,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch
+} from 'vue'
 import { useTabRevalidation } from '@/composables/useTabRevalidation'
 import { HASH_CASINO_TAB_CODE, useHashGameCatalogStore } from '@/stores/hashGameCatalog'
 import { useI18n } from 'vue-i18n'
@@ -442,6 +452,16 @@ const { userInfo, acctInfo } = storeToRefs(userStore)
 const isLogin = computed(() => Boolean(userInfo.value?.traceId))
 const { homeCollectionsData, isHomeCollectionsLoading } = storeToRefs(gameStore)
 const currentUrl = ref(window.location.href)
+const appShellTopOffset = ref<{ platform: 'android' | 'ios'; value: string } | null>(null)
+let appShellObserver: MutationObserver | undefined
+const syncAppShellTopOffset = () => {
+  const html = document.documentElement
+  const value = getComputedStyle(html).getPropertyValue('--app-shell-top-safe-offset').trim()
+  appShellTopOffset.value =
+    html.classList.contains('android-app-shell') && Number.parseFloat(value) > 0
+      ? { platform: html.classList.contains('ios-app-shell') ? 'ios' : 'android', value }
+      : null
+}
 const { t, locale } = useI18n()
 const isMobile = useIsMobile()
 const { isSidebarCollapsed: sidebarCollapsed } = storeToRefs(useLayoutStore())
@@ -680,14 +700,23 @@ const getQuerySlideshow = async (refresh = false) => {
 }
 
 onMounted(async () => {
+  syncAppShellTopOffset()
+  appShellObserver = new MutationObserver(syncAppShellTopOffset)
+  appShellObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'style']
+  })
   void hashCatalog.load(true)
   await Promise.allSettled([fetchGameData(), getQuerySlideshow(), fetchHomeFavoritesModule()])
 })
 
 onActivated(() => {
   currentUrl.value = window.location.href
+  syncAppShellTopOffset()
   void hashCatalog.load()
 })
+
+onBeforeUnmount(() => appShellObserver?.disconnect())
 
 useTabRevalidation(5 * 60_000, async () => {
   await Promise.allSettled([
