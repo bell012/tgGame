@@ -1105,6 +1105,7 @@
         "chess": "Chess",
         "hash": "Hash Lottery",
         "memberIdPlaceholder": "Enter Member ID",
+        "memberAccountPlaceholder": "Search for a member account",
         "query": "Search",
         "ranking": "Rank",
         "account": "Account",

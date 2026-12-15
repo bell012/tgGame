@@ -1397,6 +1397,7 @@
         "chess": "棋牌",
         "hash": "哈希彩",
         "memberIdPlaceholder": "请输入会员ID",
+        "memberAccountPlaceholder": "搜索会员账号",
         "query": "查询",
         "ranking": "排名",
         "account": "账号",
