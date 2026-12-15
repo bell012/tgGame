@@ -56,6 +56,7 @@
 
           <!-- PC 底部操作按钮位于右侧任务内容区下方。 -->
           <button
+            v-if="props.tasks.length > 0"
             type="button"
             class="box-border flex h-10 w-full shrink-0 items-center justify-center gap-2.5 rounded-lg p-2 font-inter"
             :class="getTaskActionButtonClass('claim', props.claimRestricted)"
@@ -101,7 +102,7 @@ interface Props {
   tabs: TaskTabItem[]
   activeTabKey: TaskTabKey
   overview: TaskOverviewData
-  activity: TaskActivityData | null
+  activity: TaskActivityData | null | undefined
   tasks: TaskViewItem[]
   tasksLoading: boolean
   claimingTaskIds?: string[]
