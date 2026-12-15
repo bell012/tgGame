@@ -111,7 +111,7 @@
 
             <!-- 清空金额按钮 -->
             <button
-              v-show="!isDepositDisabled"
+              v-show="hasDepositAmount"
               type="button"
               class="ml-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-opacity-10"
               @click="clearAmount"
@@ -305,6 +305,7 @@ const {
   isManualAmountAllowed,
   amountPlaceholder,
   isDepositDisabled,
+  hasDepositAmount,
   showUnavailableToast,
   selectMethod,
   clearAmount,

@@ -3,7 +3,7 @@ import { useUserStore } from '@/stores/user'
 import type { UseTicketResponse, UseTicketResult } from '@/api/interface/activity'
 import { normalizeApiResponseMessage, translateApiMessageByCode } from '@/utils/request'
 import { globalShowToast } from '@/utils/toast'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import {
   getActiveTicketParams,
   globalTicketToastState,
@@ -49,9 +49,18 @@ export interface RunUseTicketOptions {
 export const useTicketUseAction = () => {
   const isPending = ref(false)
   const userStore = useUserStore()
+  const isUseRestricted = computed(() => {
+    if (!userStore.isTrialAccount) return false
+    // 这三种玩法保留待机外观，点击时即使无券也不弹出任务提示。
+    const { gameId } = globalTicketToastState
+    if (gameId === 'golden_egg' || gameId === 'mystery_box' || gameId === 'lucky_red_envelope') {
+      return true
+    }
+    return Boolean(getActiveTicketParams().rowId)
+  })
 
   const runUseTicket = async (options: RunUseTicketOptions) => {
-    if (isPending.value) return
+    if (isPending.value || isUseRestricted.value) return
 
     const params = getActiveTicketParams()
 
@@ -105,5 +114,5 @@ export const useTicketUseAction = () => {
     }
   }
 
-  return { runUseTicket, isPending }
+  return { runUseTicket, isPending, isUseRestricted }
 }

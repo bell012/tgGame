@@ -39,7 +39,7 @@ export const useRewardCenterClaim = (options?: { onSuccess?: (amountText: string
   }
 
   const claimAll = async () => {
-    if (rewardCenterStore.isClaimAllDisabled) {
+    if (!rewardCenterStore.hasPendingRewards || rewardCenterStore.claiming) {
       globalShowToast({
         message: t('rewardCenter.noClaimable'),
         type: 'fail'

@@ -54,7 +54,7 @@
         </form>
 
         <div class="min-h-0 flex-1 overflow-auto rounded-[8px] bg-bg-2">
-          <table class="w-full table-fixed text-center text-sm">
+          <table class="w-full table-fixed text-center text-base leading-6">
             <colgroup>
               <col class="w-[14%]" />
               <col class="w-[30%]" />
@@ -67,7 +67,7 @@
                   v-for="column in columns"
                   :key="column"
                   scope="col"
-                  class="h-11 px-2 font-normal"
+                  class="h-[52px] px-2 font-normal"
                 >
                   {{ t(`${prefix}.${column}`) }}
                 </th>
@@ -75,7 +75,7 @@
             </thead>
             <tbody v-if="!loading && !error">
               <tr v-for="row in filteredRows" :key="row.id + row.rank" class="odd:bg-bg-3">
-                <td class="h-[44px] px-2">{{ row.rank }}</td>
+                <td class="h-[52px] px-2">{{ row.rank }}</td>
                 <td class="truncate px-2">{{ row.account }}</td>
                 <td class="truncate px-2">{{ row.id }}</td>
                 <td class="truncate px-2">{{ row.performance }}</td>

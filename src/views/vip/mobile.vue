@@ -138,15 +138,15 @@
                 </p>
               </div>
 
-              <div
+              <button
                 type="button"
                 :disabled="
-                  card.status === 'claimed' ||
+                  isBenefitDisabled(card) ||
                   (card.status === 'claim' && claimingCardKey === card.key)
                 "
                 @click="handleBenefitAction(card)"
                 :class="
-                  card.status === 'claimed'
+                  isBenefitDisabled(card)
                     ? 'bg-theme-2 text-text-4'
                     : card.status === 'claim'
                       ? 'bg-theme-primary text-text-4'
@@ -159,7 +159,7 @@
                   class="pointer-events-none absolute -inset-px z-[1] rounded-[inherit]"
                 ></span>
                 <span class="relative z-[2]">{{ card.buttonText }}</span>
-              </div>
+              </button>
             </article>
           </section>
 
@@ -278,6 +278,7 @@ const {
   getOverallProgressByVipId,
   getVipCardThemeByVipId,
   benefitCards,
+  isBenefitDisabled,
   levelUpClaimSummary,
   benefitComparisonColumns,
   retentionCards,
@@ -422,7 +423,7 @@ const openLevelUpConfirmationPopup = (card: VipBenefitCard) => {
 
 // 按卡片类型执行领取接口，并在成功后刷新数据与弹出成功提示。
 const executeBenefitClaim = async (card: VipBenefitCard, successAmount = card.amount) => {
-  if (claimingCardKey.value === card.key) {
+  if (isBenefitDisabled(card) || claimingCardKey.value === card.key) {
     return
   }
 
@@ -447,7 +448,7 @@ const executeBenefitClaim = async (card: VipBenefitCard, successAmount = card.am
 
 // 根据按钮状态处理领取或跳转升级。
 const handleBenefitAction = async (card: VipBenefitCard) => {
-  if (card.status === 'claimed') {
+  if (isBenefitDisabled(card)) {
     return
   }
 

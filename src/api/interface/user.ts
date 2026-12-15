@@ -102,7 +102,10 @@ export interface SelectMemberResult {
   tradeToken: string
   updateTime: number
   vipId: number
-  visitor: number
+  /**
+   * 会员类型 0或空普通会员， 1：游客账号，2: 试玩账号，3游客账号
+   */
+  visitor?: number | null
   withdrawAmount: number
   withdrawNumber: number
   busiPwd: string // 交易密码

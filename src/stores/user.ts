@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { POPUP_FREQUENCY_STORAGE_PREFIX } from '@/utils/popupFrequency'
 import { clearPopupLoginSession } from '@/utils/popupSession'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import Api from '@/api'
 import { SITE_CONFIG_STORAGE_KEY, useSiteConfigStore } from '@/stores/siteConfig'
 import { useLocaleStore } from '@/stores/locale'
@@ -43,6 +43,9 @@ export type RefreshBalanceOptions = {
 
 export const useUserStore = defineStore('user', () => {
   const userInfo = profileUserInfoState
+  const isTrialAccount = computed(
+    () => Boolean(userInfo.value?.traceId) && Number(userInfo.value?.visitor) === 2
+  )
   const acctInfo = ref<QueryAcctInfoResult | null>(null)
   const isRefreshingBalance = ref(false)
   const balanceRefreshError = ref<BalanceRefreshError | null>(null)
@@ -314,7 +317,9 @@ export const useUserStore = defineStore('user', () => {
       if (response?.result) {
         return setProfileUserInfoState({
           ...(userInfo.value ?? {}),
-          ...response.result
+          ...response.result,
+          // 普通会员可能不返回 visitor，不能沿用缓存中的试玩标记。
+          visitor: response.result.visitor
         })
       }
 
@@ -426,6 +431,7 @@ export const useUserStore = defineStore('user', () => {
 
   return {
     userInfo,
+    isTrialAccount,
     acctInfo,
     isRefreshingBalance,
     balanceRefreshError,

@@ -195,7 +195,9 @@ let claimAmountAnimationFrame: number | null = null
 let claimSuccessTargetAmount = 0
 
 const feedbackRewardAmountText = computed(() => formatClaimAmount(feedbackClaimRewardAmount.value))
-const canClaimFeedbackReward = computed(() => feedbackClaimRewardAmount.value > 0)
+const canClaimFeedbackReward = computed(
+  () => !userStore.isTrialAccount && feedbackClaimRewardAmount.value > 0
+)
 
 const feedbackTypeOptions = computed(() => getFeedbackTypeOptions(t))
 const placeholderText = computed(() => getFeedbackPlaceholderText(selectedType.value, t))

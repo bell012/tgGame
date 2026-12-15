@@ -77,7 +77,9 @@ export const useRewardCenterStore = defineStore('rewardCenter', () => {
   const hasPendingRewards = computed(() => pendingRecords.value.length > 0)
   /** 首页礼物角标：待领取 bonus 条数 */
   const pendingClaimCount = computed(() => pendingRecords.value.length)
-  const isClaimAllDisabled = computed(() => !hasPendingRewards.value || claiming.value)
+  const isClaimDisabled = computed(
+    () => userStore.isTrialAccount || !hasPendingRewards.value || claiming.value
+  )
 
   const syncClaimedTotalAmount = () => {
     claimedTotalAmount.value = sumClaimedBonusAmount(claimedRecords.value)
@@ -239,7 +241,7 @@ export const useRewardCenterStore = defineStore('rewardCenter', () => {
     pendingRecords.value.find(record => getRewardCenterRecordId(record) === itemId)
 
   const claimRewardItem = async (itemId: string) => {
-    if (claiming.value) {
+    if (isClaimDisabled.value) {
       return null
     }
 
@@ -271,7 +273,7 @@ export const useRewardCenterStore = defineStore('rewardCenter', () => {
   }
 
   const claimAllRewards = async () => {
-    if (claiming.value || !hasPendingRewards.value) {
+    if (isClaimDisabled.value) {
       return null
     }
 
@@ -333,7 +335,7 @@ export const useRewardCenterStore = defineStore('rewardCenter', () => {
     claimedFilterValues,
     hasPendingRewards,
     pendingClaimCount,
-    isClaimAllDisabled,
+    isClaimDisabled,
     getPendingListItems,
     getClaimedListItems,
     fetchPendingRewards,

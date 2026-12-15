@@ -57,6 +57,7 @@
       >
         <img
           :src="LUCKY_SPIN_ASSETS.wheel.pointerGo"
+          :class="{ 'opacity-60': disabled && userStore.isTrialAccount }"
           alt=""
           class="h-full w-full select-none object-contain"
           draggable="false"
@@ -94,6 +95,7 @@
 <script setup lang="ts">
 import type { LuckySpinPrize } from '../../shared/types'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useUserStore } from '@/stores/user'
 import { LUCKY_SPIN_ASSETS } from '../../shared/assets'
 import { LUCKY_SPIN_TOKENS, TICKET_PC_TOKENS } from '../../shared/design-tokens'
 import { LuckyWheel } from '@lucky-canvas/vue'
@@ -109,6 +111,7 @@ interface Props {
   disabled?: boolean
 }
 
+const userStore = useUserStore()
 const props = withDefaults(defineProps<Props>(), {
   disabled: false
 })

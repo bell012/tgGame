@@ -8,7 +8,7 @@
     >
       <div
         v-if="visible"
-        class="auth-document-surface bg-bg-1 bg-[image:var(--auth-page-gradient)] z-[10000] w-full"
+        class="auth-document-surface auth-document-surface--dark bg-bg-1 bg-[image:var(--auth-page-gradient)] z-[10000] w-full"
         :class="documentScroll ? 'relative min-h-dvh' : 'fixed inset-0 overflow-hidden'"
       >
         <div
@@ -50,9 +50,8 @@ const syncStatusBarColor = (variable: string) => {
 }
 
 const getAuthStatusBarColor = () => {
-  const base = getComputedStyle(document.documentElement)
-    .getPropertyValue('--color-background-level-1')
-    .trim()
+  // H5 登录/注册稿件固定使用深色主题，即使站点其余页面切到浅色模式。
+  const base = '#242626'
   const hex = /^#([\da-f]{6})$/i.exec(base)
   if (!hex) return base
 
@@ -173,6 +172,55 @@ onBeforeUnmount(() => {
     rgba(35, 238, 136, 0.06) 0%,
     rgba(35, 238, 136, 0) 100%
   );
+}
+
+/* 认证文档表面始终深色，避免浅色站点底色在抽屉显示前透出。 */
+.auth-document-surface--dark {
+  color-scheme: dark;
+  background-color: #242626 !important;
+  color: #ffffff;
+  --color-background-level-1: #242626;
+  --color-background-level-2: #323738;
+  --color-background-level-3: #3b4142;
+  --color-background-level-4: #2d3131;
+  --color-background-level-5: #292d2e;
+  --color-background-level-6: #1d1e1e;
+  --color-background-level-7: #3b4142;
+  --color-background-level-8: #323738;
+  --color-background-level-9: #282c2d;
+  --color-background-level-10: #3b4142;
+  --color-background-level-11: #2d3131;
+  --color-background-level-12: #292d2e;
+  --color-theme-level-1: #2aee88;
+  --color-theme-level-2: rgba(42, 238, 136, 0.4);
+  --color-theme-level-3: rgba(42, 238, 136, 0.15);
+  --color-text-level-1: #ffffff;
+  --color-text-level-2: #b3bec1;
+  --color-text-level-3: #7b7d7d;
+  --color-text-level-4: #000000;
+  --color-icon-level-1: #ffffff;
+  --color-icon-level-2: #b3bec1;
+  --color-icon-level-3: #7b7d7d;
+  --color-icon-level-4: #000000;
+  --color-opacity-5: rgba(255, 255, 255, 0.06);
+  --color-opacity-6: rgba(255, 255, 255, 0.06);
+  --color-opacity-10: rgba(255, 255, 255, 0.1);
+  --color-opacity-15: rgba(255, 255, 255, 0.15);
+  --color-opacity-30: rgba(255, 255, 255, 0.3);
+  --color-opacity-60: rgba(255, 255, 255, 0.6);
+  --color-opacity-80: rgba(255, 255, 255, 0.8);
+  --color-mask-20: rgba(0, 0, 0, 0.2);
+  --color-mask-40: rgba(0, 0, 0, 0.4);
+  --color-mask-60-1: rgba(0, 0, 0, 0.6);
+  --color-mask-80-2: rgba(0, 0, 0, 0.8);
+  --color-mask-96-3: rgba(35, 38, 38, 0.96);
+  --color-mask-100-4: rgba(35, 38, 38, 1);
+  --color-input-level-1: rgba(255, 255, 255, 0.06);
+  --color-input-level-2: rgba(255, 255, 255, 0.1);
+  --color-input-level-3: rgba(0, 0, 0, 0.2);
+  --color-hover-1: #444a4b;
+  --color-popup-1: rgba(41, 45, 46, 0.2);
+  --color-popup-2: rgba(255, 255, 255, 0.2);
 }
 
 /* 常态只由外层绘制一份渐变；滑动中的卡片保留不透明底色，避免文字互相透出。 */

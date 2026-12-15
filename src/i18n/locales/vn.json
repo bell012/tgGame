@@ -274,6 +274,7 @@
     "notice": "Hãy cá cược có trách nhiệm. Cấm người dưới 18 tuổi."
   },
   "loginRegister": {
+    "justBrowsing": "Khám phá trước",
     "agreementPrefix": "Tôi đủ 18 tuổi và đồng ý với",
     "agreementMiddle": "và",
     "userAgreement": "Thỏa thuận người dùng",
@@ -670,6 +671,7 @@
     "stay": "Sắp ra mắt—nhiều bất ngờ đang chờ！"
   },
   "casino": {
+    "demo_available": "Chơi thử",
     "banner_title": "Luôn khác biệt",
     "banner_sign_up": "Đăng ký ngay，nhận đến",
     "banner_subtitle": "Trong casino hoặc cược thể thao",

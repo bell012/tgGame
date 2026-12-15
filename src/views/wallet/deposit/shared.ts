@@ -19,6 +19,7 @@ import { formatTimestamp } from '@/utils/date'
 import { resolveGameImageUrl } from '@/utils/image'
 import { getCurrentCurrency, getLanguageCode } from '@/utils/locale'
 import { globalShowToast } from '@/utils/toast'
+import { storeToRefs } from 'pinia'
 import {
   computed,
   inject,
@@ -171,6 +172,14 @@ const CRYPTO_DEPOSIT_CHANNEL_CODES = ['5', '44', '64', '65', '66']
 const resolveColumnPayChannelCode = (item?: QueryPayColumnItem | null) =>
   String(item?.payChannelCode ?? '').trim() || resolvePayChannelTabKey(item?.columnName)
 
+// 试玩账号可查看渠道、编辑和清空金额，仅禁止提交订单。
+const useDepositSubmitState = (amount: Ref<number | undefined>) => {
+  const { isTrialAccount } = storeToRefs(useUserStore())
+  const hasDepositAmount = computed(() => Number(amount.value) > 0)
+  const isDepositDisabled = computed(() => isTrialAccount.value || !hasDepositAmount.value)
+  return { hasDepositAmount, isDepositDisabled }
+}
+
 export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
   const { t, locale } = useI18n()
   const userStore = useUserStore()
@@ -230,7 +239,7 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
       ? t('deposit.deposit_amount_input_placeholder')
       : t('deposit.deposit_amount_preset_placeholder')
   )
-  const isDepositDisabled = computed(() => !amount.value || Number(amount.value) <= 0)
+  const submitState = useDepositSubmitState(amount)
 
   const emitHidden = (value: boolean) => {
     options.emitHidden?.(value)
@@ -473,7 +482,7 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
   }
 
   const doDeposit = async () => {
-    if (isDepositDisabled.value) return
+    if (submitState.isDepositDisabled.value) return
     if (!selectedMethod.value) return
     if (!selectedSubColumn.value) return
 
@@ -568,7 +577,7 @@ export const useDepositCryptoFlow = (options: DepositFlowOptions) => {
     wageringTipText,
     isManualAmountAllowed,
     amountPlaceholder,
-    isDepositDisabled,
+    ...submitState,
     showUnavailableToast,
     selectMethod,
     clearAmount,
@@ -635,7 +644,7 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
   )
 
   const hasPanelContent = computed(() => categories.value.length > 0 || methods.value.length > 0)
-  const isDepositDisabled = computed(() => !amount.value || Number(amount.value) <= 0)
+  const submitState = useDepositSubmitState(amount)
   const isManualAmountAllowed = computed(() => selectedMethod.value?.manualAmountIn !== 0)
   const selectedPayChannelCode = computed(() => {
     const method = selectedMethod.value
@@ -656,7 +665,6 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
       ? t('deposit.deposit_amount_input_or_select_placeholder')
       : t('deposit.deposit_amount_preset_placeholder')
   )
-  const isAmountInputHighlighted = computed(() => !isDepositDisabled.value)
 
   const emitHidden = (value: boolean) => {
     options.emitHidden?.(value)
@@ -874,7 +882,7 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
   }
 
   const doDeposit = async () => {
-    if (isDepositDisabled.value) return
+    if (submitState.isDepositDisabled.value) return
     const method = selectedMethod.value
     if (!method) return
 
@@ -976,14 +984,14 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
     amount,
     orderInfo,
     orderPopShow,
-    isDepositDisabled,
+    ...submitState,
     isManualAmountAllowed,
     wageringOptions,
     showMethodSection,
     showWageringSection,
     wageringTipText,
     amountPlaceholder,
-    isAmountInputHighlighted,
+    isAmountInputHighlighted: submitState.hasDepositAmount,
     clearAmount,
     selectPresetAmount,
     resolveMethodIcon: resolveDepositMethodIcon,

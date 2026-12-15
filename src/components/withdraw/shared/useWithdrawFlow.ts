@@ -367,7 +367,7 @@ export const useWithdrawFlow = () => {
 
   const isAmountDisabled = computed(() => !amount.value || Number(amount.value) <= 0)
   const isWithdrawDisabled = computed<boolean>(() => {
-    return Boolean(isAmountDisabled.value || !hasSelectedReceiveAddress.value)
+    return userStore.isTrialAccount || isAmountDisabled.value || !hasSelectedReceiveAddress.value
   })
 
   const resolvedCurrency = computed(() => {
@@ -779,6 +779,7 @@ export const useWithdrawFlow = () => {
       amountVerification()
       await ensureWithdrawTurnoverRequirement()
       const submissionConfig = await queryWithdrawSubmissionConfig()
+      if (userStore.isTrialAccount) return
       const nextWithdrawNumber = Number(submissionConfig?.mandatoryPayment ?? 0) === 1 ? 1 : 0
       const submitResponse = await Api.withdraw.submitTransferOrder(
         buildSubmitTransferOrderForm(nextWithdrawNumber)
@@ -826,7 +827,7 @@ export const useWithdrawFlow = () => {
   }
 
   const beginSubmitWithdraw = async () => {
-    if (isCheckingLatestWithdrawOrder.value) {
+    if (userStore.isTrialAccount || isCheckingLatestWithdrawOrder.value) {
       return
     }
 
@@ -851,6 +852,7 @@ export const useWithdrawFlow = () => {
       isCheckingLatestWithdrawOrder.value = false
     }
 
+    if (userStore.isTrialAccount) return
     if (needWithdrawBusiPwd.value) {
       withdrawPaymentPasswordVisible.value = true
       return

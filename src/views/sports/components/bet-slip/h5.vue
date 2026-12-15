@@ -199,6 +199,7 @@
             <button
               type="button"
               class="flex h-[44.667px] min-w-0 flex-1 items-center justify-center gap-[5px] rounded-full bg-theme-primary px-2 text-sm text-text-4"
+              :class="{ 'opacity-50': userStore.isTrialAccount }"
               :disabled="!props.page.canSubmit.value || busy || editingAmounts"
               :aria-busy="busy"
               :aria-label="t('sports.betSubmit')"
@@ -290,6 +291,7 @@ import SuccessIcon from '@/static/svg/sports/h5-bet-success.svg?component'
 import FailedIcon from '@/static/svg/sports/bet-slip/failed.svg'
 import PopShell from '@/components/withdraw/popShell.vue'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
+import { useUserStore } from '@/stores/user'
 import BetIcon from '@/static/svg/sports/betslip-empty.svg'
 import ClearIcon from '@/static/svg/sports/clear-bets.svg'
 import CloseIcon from '@/static/svg/close.svg'
@@ -305,6 +307,7 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps<{ page: SportsPageState }>()
 const emit = defineEmits<{ addEvent: [] }>()
 const { t } = useI18n()
+const userStore = useUserStore()
 const panel = ref<HTMLElement | null>(null)
 const titleId = useId()
 const { betSlipOpen, balanceText, currencySymbol, refreshing } = props.page

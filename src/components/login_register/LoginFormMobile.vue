@@ -93,48 +93,43 @@
                 "
                 @click.stop
               >
-                <div class="w-full relative h-50 box-content">
-                  <div class="w-full z-10 p-3.5">
-                    <div class="flex items-center justify-between">
-                      <div class="flex items-center">
-                        <FoldIconH5
-                          class="h-5 w-5 text-text-1 mr-[7px] cursor-pointer"
-                          @click="handleNavigateToMenu"
-                        />
-                        <SmartImage
-                          v-if="logoUrl"
-                          :src="logoUrl"
-                          alt=""
-                          class="h-[49px] w-auto object-contain"
-                        />
-                        <MainLogoIcon v-else class="h-[49px] w-auto text-text-1" />
-                      </div>
-                      <button
-                        class="w-7 h-7 bg-opacity-10 rounded-md flex items-center justify-center"
-                        @click="handleDismiss"
-                      >
-                        <CloseIcon class="h-2.5 w-2.5 text-text-1" />
-                      </button>
-                    </div>
-                    <div class="relative h-[140px] w-full overflow-hidden">
-                      <div
-                        v-if="showH5BackgroundSkeleton"
-                        class="absolute inset-0 animate-pulse bg-bg-4 rounded-xl"
-                      ></div>
-                      <img
-                        v-if="h5BackgroundImage"
-                        :src="h5BackgroundImage"
-                        alt=""
-                        class="h-full w-full transition-opacity duration-300"
-                        :class="showH5BackgroundSkeleton ? 'opacity-0' : 'opacity-100'"
-                        @load="handleH5BackgroundLoad"
-                        @error="handleH5BackgroundError"
-                      />
-                    </div>
+                <div class="auth-mobile-hero relative h-[min(77.2vw,340px)] w-full overflow-hidden">
+                  <div class="pointer-events-none absolute inset-x-0 top-0 aspect-[1125/868]">
+                    <LottiePlayer
+                      path="/lottie/login/app/data.json"
+                      class="h-full w-full"
+                      :fallback-src="h5BackgroundImage"
+                      @failed="handleH5BackgroundError"
+                    />
+                  </div>
+                  <div
+                    class="auth-mobile-hero-top-mask pointer-events-none absolute inset-x-0 top-0 z-[1] h-[95px]"
+                  />
+                  <div
+                    class="auth-mobile-hero-bottom-mask pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[43px]"
+                  />
+                  <div
+                    class="absolute inset-x-[14px] top-[9px] z-[2] flex items-center justify-between gap-3"
+                  >
+                    <SmartImage
+                      v-if="logoUrl"
+                      :src="logoUrl"
+                      alt=""
+                      class="h-[49px] w-[150px] max-w-[58%] object-contain object-left"
+                    />
+                    <MainLogoIcon v-else class="h-[49px] w-[150px] max-w-[58%] text-text-1" />
+                    <button
+                      type="button"
+                      class="auth-mobile-browse flex h-[29px] shrink-0 items-center gap-1 rounded-full border border-opacity-10 bg-bg-6 px-2 text-xs font-medium text-text-1"
+                      @click="handleGuestContinue"
+                    >
+                      {{ t('loginRegister.justBrowsing') }}
+                      <BrowseArrowIcon class="size-4 shrink-0" />
+                    </button>
                   </div>
                 </div>
 
-                <div class="px-3.5 pb-6">
+                <div class="auth-mobile-form -mt-3 px-[14px] pb-8">
                   <!-- <div
                 class="flex items-center justify-end gap-2 text-[14px] mb-4 font-[800] text-text-2 cursor-pointer"
               >
@@ -166,7 +161,7 @@
                       ></div>
                     </div>
                     <!-- 账号 -->
-                    <div class="text-sm font-[700] text-text-1 mb-2">
+                    <div class="auth-mobile-field-label text-sm font-[700] text-text-1 mb-2">
                       {{ t('common.account') }}
                     </div>
                     <div class="mb-3">
@@ -227,7 +222,10 @@
                     </div>
 
                     <!-- 密码 -->
-                    <div v-if="showSigninPassword" class="text-sm font-[700] text-text-1 mb-2">
+                    <div
+                      v-if="showSigninPassword"
+                      class="auth-mobile-field-label text-sm font-[700] text-text-1 mb-2"
+                    >
                       {{ t('common.password') }}
                     </div>
                     <div v-if="showSigninPassword" class="mb-3">
@@ -256,7 +254,7 @@
 
                     <!-- 记住我 & 忘记密码 -->
                     <template v-if="showSigninSmsCode">
-                      <div class="text-sm font-[700] text-text-1 mb-2">
+                      <div class="auth-mobile-field-label text-sm font-[700] text-text-1 mb-2">
                         {{ t('common.verification') }}
                       </div>
                       <div class="mb-3">
@@ -288,7 +286,7 @@
                     </template>
 
                     <template v-if="showSigninCaptcha">
-                      <div class="text-sm font-[700] text-text-1 mb-2">
+                      <div class="auth-mobile-field-label text-sm font-[700] text-text-1 mb-2">
                         {{ t('common.captcha') }}
                       </div>
                       <div class="mb-3">
@@ -298,12 +296,12 @@
                             :value="formData.signin.captchaCode"
                             type="text"
                             :placeholder="t('common.enter_captcha')"
-                            class="auth-input-placeholder w-full h-[42px] pl-[44px] pr-[108px] bg-input-3 border border-input-2 rounded-lg text-text-1 text-sm font-[700] focus:outline-none focus:border-theme-primary placeholder:text-text-3 placeholder:text-sm placeholder:font-[400]"
+                            class="auth-input-placeholder w-full h-[42px] pl-[44px] pr-[116px] bg-input-3 border border-input-2 rounded-lg text-text-1 text-sm font-[700] focus:outline-none focus:border-theme-primary placeholder:text-text-3 placeholder:text-sm placeholder:font-[400]"
                             @input="handleSigninCaptchaInput"
                           />
                           <button
                             type="button"
-                            class="absolute right-1 top-1/2 -translate-y-1/2 w-[96px] h-[34px] rounded-md overflow-hidden bg-bg-2 border border-input-2 flex items-center justify-center text-xs text-text-2"
+                            class="absolute right-[14px] top-1/2 -translate-y-1/2 w-[90px] h-[30px] rounded-[8px] overflow-hidden bg-bg-2 border border-input-2 flex items-center justify-center text-xs text-text-2"
                             @click="refreshSigninCaptcha"
                           >
                             <img
@@ -372,14 +370,6 @@
                       >
                         {{ t('common.sign_up_now') }}
                       </button>
-                    </div>
-
-                    <!-- 以访客身份 -->
-                    <div
-                      class="text-center text-sm font-[700] text-theme-primary mt-[20px] cursor-pointer"
-                      @click="handleGuestContinue"
-                    >
-                      {{ t('common.continue') }}
                     </div>
                   </template>
 
@@ -514,12 +504,12 @@
                             :value="formData.signup.captchaCode"
                             type="text"
                             :placeholder="t('common.enter_captcha')"
-                            class="auth-input-placeholder w-full h-[42px] pl-[44px] pr-[108px] bg-input-3 border border-input-2 rounded-lg text-text-1 text-sm font-[700] focus:outline-none focus:border-theme-primary placeholder:text-text-3 placeholder:text-sm placeholder:font-[400]"
+                            class="auth-input-placeholder w-full h-[42px] pl-[44px] pr-[116px] bg-input-3 border border-input-2 rounded-lg text-text-1 text-sm font-[700] focus:outline-none focus:border-theme-primary placeholder:text-text-3 placeholder:text-sm placeholder:font-[400]"
                             @input="handleSignupCaptchaInput"
                           />
                           <button
                             type="button"
-                            class="absolute right-1 top-1/2 -translate-y-1/2 w-[96px] h-[34px] rounded-md overflow-hidden bg-bg-2 border border-input-2 flex items-center justify-center text-xs text-text-2"
+                            class="absolute right-[14px] top-1/2 -translate-y-1/2 w-[90px] h-[30px] rounded-[8px] overflow-hidden bg-bg-2 border border-input-2 flex items-center justify-center text-xs text-text-2"
                             @click="refreshSignupCaptcha"
                           >
                             <img
@@ -713,7 +703,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUpdated, ref, watch } from 'vue'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
-import CloseIcon from '@/static/svg/close.svg?component'
 import EyeIcon from '@/static/svg/login/eye.svg?component'
 import EyeOffIcon from '@/static/svg/login/eye-off.svg?component'
 import SafeIcon from '@/static/svg/login/safe.svg?skipsvgo'
@@ -729,7 +718,8 @@ import LoginPolicySheet from './LoginPolicySheet.vue'
 import PhoneAreaCodePopup from './PhoneAreaCodePopup.vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import FoldIconH5 from '@/static/svg/foldH5.svg?component'
+import BrowseArrowIcon from '@/static/svg/login/browse-direction.svg?component'
+import LottiePlayer from '@/components/LottiePlayer.vue'
 import { stripLocalePrefix } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
 import type { LoginSetResult } from '@/api/interface/login_register'
@@ -809,13 +799,6 @@ const h5BackgroundImage = computed(() => {
   return props.backgroundImageUrl
 })
 
-const showH5BackgroundSkeleton = computed(() => {
-  return (
-    (!h5BackgroundImage.value && !!props.backgroundLoading) ||
-    (!!h5BackgroundImage.value && !isH5BackgroundLoaded.value)
-  )
-})
-
 watch(
   () => h5BackgroundImage.value,
   () => {
@@ -847,10 +830,6 @@ watch(
   },
   { immediate: true }
 )
-
-const handleH5BackgroundLoad = () => {
-  isH5BackgroundLoaded.value = true
-}
 
 const handleH5BackgroundError = () => {
   isH5BackgroundLoaded.value = true
@@ -973,19 +952,6 @@ const handleClose = (returnHomeFromMenu = false) => {
 const handleDismiss = () => handleClose(true)
 
 /**
- * 关闭 H5 登录/注册页并跳转到菜单页。
- */
-const handleNavigateToMenu = () => {
-  showDrawer.value = false
-  closeAllAreaCodeSheets()
-  setTimeout(() => {
-    loginFormRef.value?.resetForm()
-    emit('update:visible', false)
-    void navigateTo('/menu')
-  }, 350)
-}
-
-/**
  * 以访客身份继续时关闭当前弹窗。
  */
 const handleGuestContinue = () => {
@@ -1078,7 +1044,96 @@ const handleLoginSuccess = () => {
 }
 
 .auth-mobile-drawer {
+  background-color: #242626 !important;
+  color: #ffffff;
   padding-top: var(--app-shell-auth-top-safe-offset);
   touch-action: pan-y;
+}
+
+.auth-mobile-hero-top-mask {
+  background: linear-gradient(180deg, #242626 0%, rgba(36, 38, 38, 0) 100%);
+}
+
+.auth-mobile-hero-bottom-mask {
+  background: linear-gradient(180deg, rgba(36, 38, 38, 0) 0%, #242626 100%);
+}
+
+.auth-mobile-form {
+  position: relative;
+  z-index: 2;
+}
+
+.auth-mobile-form .auth-mobile-field-label {
+  display: none;
+}
+
+.auth-mobile-form :deep(.auth-method-tabs-mobile) {
+  gap: 0;
+  margin-bottom: 16px;
+}
+
+.auth-mobile-form :deep(.auth-method-tabs-mobile .tab-button-new) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  justify-content: center;
+  padding-bottom: 6px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.auth-mobile-form :deep(.auth-method-indicator-mobile) {
+  width: 80px;
+  height: 3px;
+  border-radius: 999px;
+}
+
+.auth-mobile-form :deep(input.auth-input-placeholder) {
+  box-sizing: border-box;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: #1d1e1e;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.auth-mobile-form :deep(input.auth-input-placeholder::placeholder) {
+  color: #7b7d7d;
+  font-size: 14px;
+  font-weight: 400;
+  opacity: 1;
+}
+
+.auth-mobile-form :deep(input.auth-input-placeholder.pl-\[44px\]) {
+  padding-left: 42px;
+}
+
+.auth-mobile-form :deep(label > div) {
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+}
+
+.auth-mobile-form :deep(.btn-primary) {
+  height: 48px;
+  border-radius: 8px;
+  background-image: linear-gradient(90deg, rgba(36, 238, 137, 0.6), rgba(159, 232, 113, 0.6));
+  box-shadow:
+    0 0 36px rgba(35, 238, 136, 0.3),
+    inset 0 -2px rgba(29, 202, 106, 0.6);
+  font-size: 16px;
+}
+
+.auth-mobile-form :deep(.auth-password-mask:not(:placeholder-shown)) {
+  font-size: 20px;
+}
+
+@media (max-width: 380px) {
+  .auth-mobile-form :deep(.auth-method-tabs-mobile .tab-button-new) {
+    font-size: 15px;
+  }
 }
 </style>

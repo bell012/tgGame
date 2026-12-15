@@ -20,7 +20,7 @@
         :class="mobile ? 'mb-2.5' : 'mb-4'"
         :amount-text="pendingTotalText"
         :variant="mobile ? 'popup' : 'desktop-popup'"
-        :claim-disabled="claimAllDisabled"
+        :claim-disabled="claimDisabled"
         :claim-loading="claiming"
         @claim="$emit('claim-all')"
       />
@@ -36,7 +36,7 @@
             :key="item.id"
             :item="item"
             :claim-label="t('rewardCenter.claim')"
-            :claim-disabled="claiming || !isPendingRewardClaimable(item.raw)"
+            :claim-disabled="claimDisabled || !isPendingRewardClaimable(item.raw)"
             :variant="mobile ? 'popup' : 'desktop-popup'"
             compact
             hide-time
@@ -78,7 +78,7 @@ const props = withDefaults(
     pendingItems: RewardCenterListItem[]
     pendingTotalText: string
     pendingLoading: boolean
-    claimAllDisabled: boolean
+    claimDisabled: boolean
     claiming: boolean
     mobile?: boolean
   }>(),

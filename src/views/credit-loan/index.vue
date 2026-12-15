@@ -284,6 +284,7 @@
       :desc="transferText"
       :loan-balance="loanBalance"
       :transferable-balance="transferableBalance"
+      :transfer-disabled="userStore.isTrialAccount"
       @transfer-all="handleTransferAll"
     />
     <TransferOutSuccess v-model:visible="showTransferSuccess" />
@@ -582,7 +583,9 @@ const promptBindPhoneIfNeeded = async (scene: number) => {
   return true
 }
 
-const canBorrow = computed(() => !isBorrowing.value && availableCredit.value > 0)
+const canBorrow = computed(
+  () => !userStore.isTrialAccount && !isBorrowing.value && availableCredit.value > 0
+)
 
 const handleBorrow = async () => {
   if (!canBorrow.value) return
@@ -594,6 +597,7 @@ const handleBorrow = async () => {
   }
 
   try {
+    if (userStore.isTrialAccount) return
     const loanResult = await Api.creditLoan.loanAmount()
 
     console.log('[credit-loan] /br/loanAmount', loanResult)
@@ -609,7 +613,7 @@ const handleBorrow = async () => {
 }
 
 const handleTransferAll = async () => {
-  if (isTransferring.value || transferableBalance.value <= 0) return
+  if (userStore.isTrialAccount || isTransferring.value || transferableBalance.value <= 0) return
 
   isTransferring.value = true
   if (await promptBindPhoneIfNeeded(VERIFY_PHONE_ON_TRANSFER)) {
@@ -619,6 +623,7 @@ const handleTransferAll = async () => {
   }
 
   try {
+    if (userStore.isTrialAccount) return
     const transferResult = await Api.creditLoan.transferWallet()
 
     console.log('[credit-loan] /br/transferWallet', transferResult)

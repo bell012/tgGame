@@ -15,7 +15,7 @@
       :amount-text="pendingTotalText"
       variant="page"
       summary-kind="pending"
-      :claim-disabled="rewardCenterStore.isClaimAllDisabled"
+      :claim-disabled="rewardCenterStore.isClaimDisabled"
       :claim-loading="rewardCenterStore.claiming"
       @claim="claimAll"
     />
@@ -32,7 +32,7 @@
       :label="t('rewardCenter.popup.pendingTotalLabel')"
       :amount-text="pendingTotalText"
       :claim-label="t('rewardCenter.claim')"
-      :claim-disabled="rewardCenterStore.isClaimAllDisabled"
+      :claim-disabled="rewardCenterStore.isClaimDisabled"
       :claim-loading="rewardCenterStore.claiming"
       :compact="props.isMobile"
       @claim="claimAll"
@@ -67,7 +67,7 @@
         :item="item"
         :claim-label="t('rewardCenter.claim')"
         :claim-disabled="
-          rewardCenterStore.claiming ||
+          rewardCenterStore.isClaimDisabled ||
           props.activeTab === 'claimed' ||
           !isPendingRewardClaimable(item.raw)
         "
