@@ -326,7 +326,7 @@ const baseRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/task-center/index.vue'),
     meta: {
       title: '任务中心',
-      requiresAuth: true,
+      requiresAuth: false,
       slideTransition: true, // 启用滑动动画
       mobile: {
         documentScroll: true,
@@ -649,6 +649,7 @@ const baseRoutes: RouteRecordRaw[] = [
       title: '聊天',
       // PC 端作为右侧聊天抽屉展示，保留进入聊天前的页面作为背景。
       desktopOverlay: true,
+      slideTransition: true, // 启用滑动动画
       mobile: {
         documentScroll: true,
         hideTopNav: true
@@ -1119,7 +1120,7 @@ const baseRoutes: RouteRecordRaw[] = [
     meta: {
       title: '活动详情',
       description: '活动详情',
-      requiresAuth: true,
+      requiresAuth: false,
       slideTransition: true,
       mobile: {
         hideBottomBar: true,
@@ -1134,7 +1135,7 @@ const baseRoutes: RouteRecordRaw[] = [
     meta: {
       title: '活动中心',
       description: '活动中心',
-      requiresAuth: true,
+      requiresAuth: false,
       mobile: {
         documentScroll: true,
         hideTopNav: true

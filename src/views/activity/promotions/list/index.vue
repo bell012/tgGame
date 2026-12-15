@@ -221,7 +221,7 @@ const promotionsStore = usePromotionsStore()
 const rewardCenterStore = useRewardCenterStore()
 const userStore = useUserStore()
 
-const canQueryPromotionList = () => {
+const isLoggedIn = () => {
   const { userInfo } = userStore.syncStoredUserData()
   return Boolean(userInfo?.traceId)
 }
@@ -319,7 +319,7 @@ const loadList = async (page: number, append: boolean, revalidate = false) => {
   const groupRowId = isComprehensive ? '' : resolveActivityGroupRowId(groups.value, code)
   const currentRequestId = ++requestId
   try {
-    if ((!isComprehensive && !listGroupCode && !groupRowId) || !canQueryPromotionList()) {
+    if (!isComprehensive && !listGroupCode && !groupRowId) {
       list.value = []
       return
     }
@@ -684,20 +684,20 @@ onMounted(async () => {
     promotionsStore.setH5ListGroupCode(codeFromRoute || PROMOTION_COMPREHENSIVE_GROUP_CODE)
   }
 
-  if (canQueryPromotionList()) {
-    if (isMobile.value) loadMobileGroupIfChanged()
-    if (isMobile.value && promotionsStore.groupsLoading && !promotionsStore.groupsLoaded) {
-      // 布局已发起首次分组请求时，等它结束后再解析分类别名。
-      await new Promise<void>(resolve => {
-        watch(
-          () => promotionsStore.groupsLoading,
-          () => resolve(),
-          { once: true, flush: 'sync' }
-        )
-      })
-    } else {
-      await promotionsStore.loadGroups()
-    }
+  if (isMobile.value) loadMobileGroupIfChanged()
+  if (isMobile.value && promotionsStore.groupsLoading && !promotionsStore.groupsLoaded) {
+    // 布局已发起首次分组请求时，等它结束后再解析分类别名。
+    await new Promise<void>(resolve => {
+      watch(
+        () => promotionsStore.groupsLoading,
+        () => resolve(),
+        { once: true, flush: 'sync' }
+      )
+    })
+  } else {
+    await promotionsStore.loadGroups()
+  }
+  if (isLoggedIn()) {
     void rewardCenterStore.fetchPendingRewards({ silent: true })
   }
 
@@ -722,11 +722,10 @@ onMounted(async () => {
 })
 
 useTabRevalidation(60_000, async () => {
-  if (!isMobile.value || !isPromotionsListRoute() || !isReady.value || !canQueryPromotionList())
-    return
+  if (!isMobile.value || !isPromotionsListRoute() || !isReady.value) return
   await Promise.all([
     promotionsStore.loadGroups(true),
-    rewardCenterStore.fetchPendingRewards({ silent: true }),
+    ...(isLoggedIn() ? [rewardCenterStore.fetchPendingRewards({ silent: true })] : []),
     loadList(currentPage.value, false, true)
   ])
 })

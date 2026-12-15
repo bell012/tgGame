@@ -10,7 +10,7 @@
     :team-values="teamValues"
     :team-summary="teamSummary"
     @claim="handleClaimClick"
-    @save-qr-code="handleSaveQrCode"
+    @save-qr-code="handleH5SaveQrCode"
     @copy-link="handleCopyLink"
     @copy-code="handleCopyCode"
     @open-date-filter="showDateFilterPopup = true"
@@ -24,6 +24,7 @@
     :qr-code-url="qrCodeUrl"
     :invite-code="inviteCode"
     :date-label="dateLabel"
+    :selected-date-type="selectedDateType"
     :overview="overview"
     :team-values="teamValues"
     :team-summary="teamSummary"
@@ -38,6 +39,12 @@
     v-model:visible="showClaimPopup"
     :amount="claimableAmount"
     @confirm="handleConfirmClaim"
+  />
+  <PcQrCodePopup
+    :visible="showPcQrCodePopup && !isMobile"
+    :qr-code-url="qrCodeUrl"
+    @close="showPcQrCodePopup = false"
+    @save="handleSaveQrCode"
   />
 
   <FilterPopup
@@ -72,6 +79,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import H5Layout from './h5-layout.vue'
 import PcLayout from './pc-layout.vue'
+import PcQrCodePopup from './PcQrCodePopup.vue'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -80,6 +88,7 @@ const userStore = useUserStore()
 const siteConfigStore = useSiteConfigStore()
 const showClaimPopup = ref(false)
 const showDateFilterPopup = ref(false)
+const showPcQrCodePopup = ref(false)
 const claiming = ref(false)
 const claimableAmountValue = ref(0)
 const commissionResults = ref<Partial<Record<MultiAgentDateType, MultiAgentPerformanceResult>>>({})
@@ -157,6 +166,7 @@ const dateFilterGroups = computed<FilterGroup[]>(() => [
 usePageScrollLock(() => isMobile.value && (showClaimPopup.value || showDateFilterPopup.value), {
   preventTouchMove: true
 })
+usePageScrollLock(() => !isMobile.value && showPcQrCodePopup.value)
 
 onMounted(() => {
   userStore.syncStoredUserData()
@@ -257,6 +267,10 @@ async function handleConfirmClaim() {
   }
 }
 
+function handleH5SaveQrCode() {
+  globalShowToast({ message: t('referral.invitePoster.saveHint'), type: 'success' })
+}
+
 function handleSaveQrCode() {
   const url = qrCodeUrl.value
   if (!url) {
@@ -285,7 +299,7 @@ function handleSaveQrCode() {
 
 function handleViewQrCode() {
   if (!qrCodeUrl.value) return
-  showImagePreview({ images: [qrCodeUrl.value], showIndex: false, closeable: true })
+  showPcQrCodePopup.value = true
 }
 
 async function handleCopyLink() {

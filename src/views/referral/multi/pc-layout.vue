@@ -10,7 +10,8 @@
           <div class="absolute left-10 top-6 w-[410px]">
             <div class="flex items-center gap-4">
               <span class="flex items-center gap-2 text-base font-bold">
-                <img :src="commissionIcon" alt="" class="size-5" />
+                <img :src="commissionDarkIcon" alt="" class="hidden size-5 dark:block" />
+                <img :src="commissionLightIcon" alt="" class="size-5 dark:hidden" />
                 {{ t('referral.estimatedCommission') }}：
               </span>
               <strong class="text-[40px] leading-[48px] text-theme-primary">{{
@@ -130,48 +131,42 @@
             <img :src="teamArrowIcon" alt="" class="size-4 -scale-y-100" />
           </button>
         </div>
-        <div class="overflow-hidden rounded-[16px] bg-bg-2">
-          <div class="relative flex h-12 items-center px-5">
-            <button
-              type="button"
-              class="flex items-center gap-3 text-xl font-bold"
-              aria-haspopup="listbox"
-              :aria-expanded="dateMenuOpen"
-              @click="dateMenuOpen = !dateMenuOpen"
-            >
-              {{ props.dateLabel }}
-              <span class="flex size-6 items-center justify-center rounded-[8px] bg-opacity-6">
-                <img :src="dropdownIcon" alt="" class="size-4" />
-              </span>
-            </button>
-            <div
-              v-if="dateMenuOpen"
-              role="listbox"
-              class="absolute left-5 top-11 z-10 min-w-[150px] overflow-hidden rounded-[8px] border border-opacity-10 bg-bg-3 py-1 shadow-lg"
-            >
+        <div class="relative">
+          <div class="overflow-hidden rounded-[16px] bg-bg-2">
+            <div class="relative flex h-12 items-center px-5">
               <button
-                v-for="option in dateOptions"
-                :key="option.value"
                 type="button"
-                role="option"
-                :aria-selected="option.label === props.dateLabel"
-                class="block w-full px-4 py-2 text-left text-sm hover:bg-bg-2"
-                @click="selectDate(option.value)"
+                class="flex items-center gap-3 text-xl font-bold"
+                aria-haspopup="listbox"
+                :aria-expanded="dateMenuOpen"
+                @click.stop="dateMenuOpen = !dateMenuOpen"
               >
-                {{ option.label }}
+                {{ props.dateLabel }}
+                <span class="flex size-6 items-center justify-center rounded-[8px] bg-opacity-6">
+                  <img :src="dropdownIcon" alt="" class="size-4 -rotate-90" />
+                </span>
               </button>
             </div>
-          </div>
-          <div class="grid grid-cols-4 border-t border-opacity-6 py-5 text-center">
-            <div
-              v-for="item in teamStats"
-              :key="item.label"
-              class="flex flex-col gap-[15px] border-r border-opacity-6 last:border-r-0"
-            >
-              <strong class="text-xl">{{ item.value }}</strong>
-              <span class="text-base text-text-2">{{ item.label }}</span>
+            <div class="grid grid-cols-4 border-t border-opacity-6 py-5 text-center">
+              <div
+                v-for="item in teamStats"
+                :key="item.label"
+                class="flex flex-col gap-[15px] border-r border-opacity-6 last:border-r-0"
+              >
+                <strong class="text-xl">{{ item.value }}</strong>
+                <span class="text-base text-text-2">{{ item.label }}</span>
+              </div>
             </div>
           </div>
+          <CustomSelect
+            v-if="dateMenuOpen"
+            class="!absolute left-5 top-11 z-10 w-[180px]"
+            :model-value="String(props.selectedDateType)"
+            :options="dateOptions"
+            dropdown-only
+            @update:model-value="selectDate"
+            @close="dateMenuOpen = false"
+          />
         </div>
         <div class="mt-4 overflow-hidden rounded-[12px] bg-bg-2 text-center text-sm">
           <div class="grid h-11 grid-cols-4 items-center text-base font-bold text-text-2">
@@ -188,12 +183,14 @@
 </template>
 
 <script setup lang="ts">
+import CustomSelect from '@/components/common/CustomSelect.vue'
 import commissionHero from '@/static/img/referral/multi/pc-commission-hero.png'
+import commissionDarkIcon from '@/static/svg/referral/commission_Dark.svg?url'
+import commissionLightIcon from '@/static/svg/referral/commission_light.svg?url'
 import copyIcon from '@/static/svg/referral/multi/pc-copy.svg?url'
 import dropdownIcon from '@/static/svg/referral/multi/pc-dropdown.svg?url'
 import shareArrowIcon from '@/static/svg/referral/multi/pc-share-arrow.svg?url'
 import teamArrowIcon from '@/static/svg/referral/multi/pc-team-arrow.svg?url'
-import commissionIcon from '@/static/svg/referral/yongjin 1.svg?url'
 import { navigateTo } from '@/utils/router'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -206,6 +203,7 @@ interface Props {
   qrCodeUrl: string
   inviteCode: string
   dateLabel: string
+  selectedDateType: number
   overview: { total: string; today: string; yesterday: string }
   teamValues: [string, string, string, string]
   teamSummary: { newUsers: string; teamUsers: string; directUsers: string; rechargeUsers: string }
@@ -222,14 +220,11 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const dateMenuOpen = ref(false)
 const showTeamModal = ref(false)
-const dateOptions = computed(
-  () =>
-    [
-      { value: 1, label: t('referral.multi.today') },
-      { value: 2, label: t('referral.multi.yesterday') },
-      { value: 3, label: t('referral.multi.lastSevenDays') }
-    ] as const
-)
+const dateOptions = computed(() => [
+  { value: '1', label: t('referral.multi.today') },
+  { value: '2', label: t('referral.multi.yesterday') },
+  { value: '3', label: t('referral.multi.lastSevenDays') }
+])
 const overviewItems = computed(() => [
   { label: t('referral.totalReferrals'), value: props.overview.total },
   { label: t('referral.newReferralsToday'), value: props.overview.today },
@@ -248,8 +243,9 @@ const teamSummaryItems = computed(() => [
   { label: t('referral.multi.rechargeUsers'), value: props.teamSummary.rechargeUsers }
 ])
 
-function selectDate(value: 1 | 2 | 3) {
+function selectDate(value: string) {
   dateMenuOpen.value = false
-  emit('select-date', value)
+  if (value === '1' || value === '2' || value === '3')
+    emit('select-date', Number(value) as 1 | 2 | 3)
 }
 </script>
