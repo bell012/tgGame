@@ -1,7 +1,7 @@
 // 历史类名继续沿用，Android 和 iOS 套壳共用现有安全区样式。
 const ANDROID_APP_SHELL_CLASS = 'android-app-shell'
 const IOS_APP_SHELL_CLASS = 'ios-app-shell'
-const ANDROID_APP_SHELL_TOP_OFFSET = '40px'
+const ANDROID_APP_SHELL_TOP_OFFSET = '20px'
 const IOS_APP_SHELL_TOP_OFFSET = '40px'
 const ANDROID_APP_SHELL_AUTH_TOP_OFFSET = '8px'
 const ANDROID_APP_SHELL_BOTTOM_OFFSET = '12px'
