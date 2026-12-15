@@ -941,6 +941,7 @@
         "accountHint": "6–15 digits, or letters and digits.",
         "password": "Password",
         "passwordPlaceholder": "Enter your password",
+        "passwordHint": "6–16 characters with both letters and numbers",
         "togglePassword": "Toggle password visibility",
         "confirmPassword": "Confirm Password",
         "confirmPlaceholder": "Re-enter your new password",

@@ -1235,6 +1235,7 @@
         "accountHint": "6–15 ký tự chữ hoặc số.",
         "password": "Mật khẩu",
         "passwordPlaceholder": "Nhập mật khẩu",
+        "passwordHint": "6–16 ký tự gồm cả chữ cái và số",
         "togglePassword": "Hiện hoặc ẩn mật khẩu",
         "confirmPassword": "Xác nhận mật khẩu",
         "confirmPlaceholder": "Nhập lại mật khẩu",

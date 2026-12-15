@@ -158,7 +158,7 @@
                 <img :src="showPassword ? eyeIcon : eyeOffIcon" alt="" class="size-4" />
               </button>
             </div>
-            <p class="mt-1 text-xs text-text-2">{{ t('common.enter_password') }}</p>
+            <p class="mt-1 text-xs text-text-2">{{ t('referral.multi.register.passwordHint') }}</p>
           </div>
           <div>
             <label for="agent-confirm" class="mb-[7px] block text-sm">{{

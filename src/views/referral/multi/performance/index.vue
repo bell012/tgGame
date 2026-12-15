@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-svh bg-bg-1 font-inter text-text-1">
+  <div v-if="isMobile" class="min-h-svh bg-bg-1 font-inter text-text-1">
     <H5Header
       :title="t('referral.multi.performance')"
       :show-sort="true"
@@ -69,6 +69,17 @@
       @apply="applyFilter"
     />
   </div>
+  <PcLayout
+    v-else
+    :date-options="dateOptions"
+    :selected-date-type="selectedDateType"
+    :tabs="pcTabs"
+    :active-tab="activeTab"
+    :categories="pcCategories"
+    @select-date="selectDate"
+    @select-tab="activeTab = $event"
+    @open-rank="openRank"
+  />
 </template>
 
 <script setup lang="ts">
@@ -88,6 +99,7 @@ import liveIcon from '@/static/svg/referral/multi/performance/live.svg?url'
 import chessIcon from '@/static/svg/referral/multi/performance/chess.svg?url'
 import hashIcon from '@/static/svg/referral/multi/performance/hash.svg?url'
 import FilterIcon from '@/static/svg/referral/multi/performance/filter.svg?component'
+import PcLayout from './pc-layout.vue'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { formatBalance, stripLocalePrefix, withLocalePrefix } from '@/utils/locale'
 import { computed, ref, watch } from 'vue'
@@ -138,6 +150,21 @@ const categories = computed(() => {
     data: dataByCode.get(category.code)
   }))
 })
+const pcTabs = computed(() =>
+  performanceTabs.value.map(tab => ({
+    ...tab,
+    amount: formatMoney(summary.value?.[tab.field])
+  }))
+)
+const pcCategories = computed(() =>
+  categories.value.map(category => ({
+    code: category.code,
+    label: category.label,
+    icon: category.icon,
+    performance: formatMoney(category.data?.[metricFields.value.performance]),
+    commission: formatMoney(category.data?.[metricFields.value.commission])
+  }))
+)
 const dateOptions = computed(() => [
   { value: '0', label: t('referral.multi.performancePage.all') },
   { value: '1', label: t('referral.multi.today') },
@@ -191,6 +218,11 @@ function applyFilter(values: Record<string, string | string[]>) {
   if ([0, 1, 2, 3, 4, 5].includes(dateType)) {
     selectedDateType.value = dateType as MultiAgentDateType
   }
+}
+
+function selectDate(value: string) {
+  filterValues.value = { dateType: value }
+  applyFilter(filterValues.value)
 }
 
 function openRank(code: string) {

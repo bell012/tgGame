@@ -32,6 +32,7 @@
               <div class="relative">
                 <input
                   :id="`pc-agent-${field.key}`"
+                  :ref="field.key === 'account' ? setAccountInput : undefined"
                   :value="props.form[field.key]"
                   :type="
                     field.type === 'password' && !isPasswordVisible(field.key) ? 'password' : 'text'
@@ -66,7 +67,7 @@
                 {{ t('referral.multi.register.accountHint') }}
               </p>
               <p v-if="field.key === 'password'" class="mt-2 text-sm text-text-3">
-                {{ t('common.enter_password') }}
+                {{ t('referral.multi.register.passwordHint') }}
               </p>
             </div>
 
@@ -121,7 +122,8 @@
 import closeIcon from '@/static/svg/referral/multi/pc-close.svg?url'
 import eyeOffIcon from '@/static/svg/login/eye-off.svg?url'
 import eyeIcon from '@/static/svg/login/eye.svg?url'
-import { computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import type { ComponentPublicInstance } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 type FormKey = 'account' | 'password' | 'confirmPassword' | 'fullName' | 'captchaCode'
@@ -137,6 +139,7 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+const accountInput = ref<HTMLInputElement | null>(null)
 const emit = defineEmits<{
   close: []
   'create-account': []
@@ -145,6 +148,14 @@ const emit = defineEmits<{
   'refresh-captcha': []
 }>()
 const { t } = useI18n()
+watch(
+  () => props.visible,
+  async visible => {
+    if (!visible) return
+    await nextTick()
+    accountInput.value?.focus()
+  }
+)
 const fields = computed(
   () =>
     [
@@ -177,6 +188,9 @@ const fields = computed(
 
 function onInput(key: FormKey, event: Event) {
   emit('update-field', key, (event.target as HTMLInputElement).value)
+}
+function setAccountInput(element: Element | ComponentPublicInstance | null) {
+  accountInput.value = element instanceof HTMLInputElement ? element : null
 }
 function isPasswordVisible(key: FormKey) {
   return key === 'password' ? props.showPassword : props.showConfirmPassword
