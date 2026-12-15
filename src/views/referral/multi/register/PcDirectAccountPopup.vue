@@ -39,8 +39,11 @@
                   "
                   :autocomplete="field.type === 'password' ? 'new-password' : 'off'"
                   :placeholder="field.placeholder"
-                  class="h-[50px] w-full rounded-[8px] border bg-opacity-6 px-4 pr-12 text-sm text-text-1 outline-none placeholder:text-text-3 focus:border-theme-primary"
-                  :class="field.key === 'account' ? 'border-transparent' : 'border-opacity-10'"
+                  class="h-[50px] w-full rounded-[8px] border bg-opacity-6 px-4 text-sm text-text-1 outline-none placeholder:text-text-3 focus:border-theme-primary"
+                  :class="[
+                    field.key === 'account' ? 'border-transparent' : 'border-opacity-10',
+                    field.type === 'password' ? 'pr-12' : ''
+                  ]"
                   @input="onInput(field.key, $event)"
                 />
                 <button
@@ -56,12 +59,6 @@
                     class="size-5"
                   />
                 </button>
-                <img
-                  v-else
-                  :src="eyeOffIcon"
-                  alt=""
-                  class="pointer-events-none absolute right-4 top-[15px] size-5"
-                />
               </div>
               <p v-if="field.key === 'account'" class="mt-2 text-sm text-text-3">
                 {{ t('referral.multi.register.accountHint') }}
@@ -119,11 +116,11 @@
 </template>
 
 <script setup lang="ts">
-import closeIcon from '@/static/svg/referral/multi/pc-close.svg?url'
 import eyeOffIcon from '@/static/svg/login/eye-off.svg?url'
 import eyeIcon from '@/static/svg/login/eye.svg?url'
-import { computed, nextTick, ref, watch } from 'vue'
+import closeIcon from '@/static/svg/referral/multi/pc-close.svg?url'
 import type { ComponentPublicInstance } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 type FormKey = 'account' | 'password' | 'confirmPassword' | 'fullName' | 'captchaCode'
@@ -192,7 +189,7 @@ function onInput(key: FormKey, event: Event) {
 function setAccountInput(element: Element | ComponentPublicInstance | null) {
   accountInput.value = element instanceof HTMLInputElement ? element : null
 }
-function isPasswordVisible(key: FormKey) {
+function isPasswordVisible(key: 'password' | 'confirmPassword') {
   return key === 'password' ? props.showPassword : props.showConfirmPassword
 }
 </script>
