@@ -3,7 +3,7 @@
     <div aria-hidden="true" :style="{ height: `${headerHeight}px` }" />
     <div
       ref="headerRef"
-      class="fixed inset-x-0 top-[var(--app-shell-top-safe-offset)] z-10 bg-bg-1"
+      class="fixed inset-x-0 top-[var(--app-shell-top-safe-offset)] z-10 bg-bg-1 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-[var(--app-shell-top-safe-offset)] before:bg-bg-1 before:content-['']"
     >
       <!-- 用户信息区域 -->
       <div class="px-3.5 pt-3.5">

@@ -42,7 +42,11 @@
     );
   }
 
-  /* iOS 套壳顶部安全区域跟随导航栏主题色。 */
+  /* iOS 套壳的根画布和顶部安全区域跟随导航栏主题色。 */
+  html.ios-app-shell {
+    background-color: var(--color-background-level-2) !important;
+  }
+
   html.ios-app-shell::before {
     content: '';
     position: fixed;
