@@ -42,6 +42,19 @@
     );
   }
 
+  /* iOS 套壳顶部安全区域跟随导航栏主题色。 */
+  html.ios-app-shell::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--app-shell-top-safe-offset);
+    background-color: var(--color-background-level-2);
+    pointer-events: none;
+    z-index: 49;
+  }
+
   html.android-app-shell .top-nav {
     height: calc(var(--app-shell-header-height) + var(--app-shell-top-safe-offset)) !important;
     padding-top: var(--app-shell-top-safe-offset) !important;

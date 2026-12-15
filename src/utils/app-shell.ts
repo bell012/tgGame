@@ -1,7 +1,8 @@
 // 历史类名继续沿用，Android 和 iOS 套壳共用现有安全区样式。
 const ANDROID_APP_SHELL_CLASS = 'android-app-shell'
+const IOS_APP_SHELL_CLASS = 'ios-app-shell'
 const ANDROID_APP_SHELL_TOP_OFFSET = '40px'
-const IOS_APP_SHELL_TOP_OFFSET = '50px'
+const IOS_APP_SHELL_TOP_OFFSET = '40px'
 const ANDROID_APP_SHELL_AUTH_TOP_OFFSET = '8px'
 const ANDROID_APP_SHELL_BOTTOM_OFFSET = '12px'
 const APP_SHELL_STORAGE_KEY = 'tg.androidAppShell'
@@ -189,6 +190,7 @@ function applyAppShellSafeArea(topOffset: string) {
 }
 
 function removeAppShellSafeArea() {
+  document.documentElement.classList.remove(IOS_APP_SHELL_CLASS)
   getAppShellSafeAreaTargets().forEach(target => {
     target.classList.remove(ANDROID_APP_SHELL_CLASS)
     target.style.removeProperty('--app-shell-top-safe-offset')
@@ -309,6 +311,7 @@ export function initAppShellSafeArea() {
 
   const platform = resolveAppShellPlatform(state.appWindow, state.userAgent)
   const topOffset = platform === 'ios' ? IOS_APP_SHELL_TOP_OFFSET : ANDROID_APP_SHELL_TOP_OFFSET
+  document.documentElement.classList.toggle(IOS_APP_SHELL_CLASS, platform === 'ios')
   persistAppShellFlag()
   persistAppShellPlatform(platform)
 
