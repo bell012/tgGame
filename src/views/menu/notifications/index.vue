@@ -361,139 +361,141 @@
       </footer>
 
       <!-- 删除确认弹窗遮罩 -->
-      <div
-        v-if="showDeleteConfirm"
-        class="fixed inset-0 z-30 flex items-center justify-center bg-mask-60-1 px-[14px]"
-        @click.self="closeDeleteConfirm"
-      >
-        <!-- 删除确认弹窗 -->
-        <section
-          :class="
-            props.panelMode
-              ? 'w-full max-w-[492px] rounded-3xl bg-bg-5 p-8'
-              : 'relative w-full max-w-[300px] rounded-[14px] bg-bg-1 p-[20px]'
-          "
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-notification-title"
-          aria-describedby="delete-notification-description"
+      <Teleport to="body" :disabled="!props.panelMode">
+        <div
+          v-if="showDeleteConfirm"
+          class="fixed inset-0 z-30 flex items-center justify-center bg-mask-60-1 px-[14px] sm:z-[10010]"
+          @click.self="closeDeleteConfirm"
         >
-          <template v-if="props.panelMode">
-            <!-- PC 弹窗内容区 -->
-            <div class="flex flex-col gap-6">
-              <!-- PC 弹窗文案区 -->
-              <div class="flex flex-col gap-4">
-                <!-- PC 弹窗标题行 -->
-                <div class="flex items-start justify-between gap-6">
+          <!-- 删除确认弹窗 -->
+          <section
+            :class="
+              props.panelMode
+                ? 'w-full max-w-[492px] rounded-3xl bg-bg-5 p-8'
+                : 'relative w-full max-w-[300px] rounded-[14px] bg-bg-1 p-[20px]'
+            "
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-notification-title"
+            aria-describedby="delete-notification-description"
+          >
+            <template v-if="props.panelMode">
+              <!-- PC 弹窗内容区 -->
+              <div class="flex flex-col gap-6">
+                <!-- PC 弹窗文案区 -->
+                <div class="flex flex-col gap-4">
+                  <!-- PC 弹窗标题行 -->
+                  <div class="flex items-start justify-between gap-6">
+                    <h2
+                      id="delete-notification-title"
+                      class="text-[20px] font-[700] leading-6 text-text-1 capitalize"
+                    >
+                      {{ $t('notifications.deleteDialog.title') }}
+                    </h2>
+
+                    <!-- PC 弹窗关闭按钮 -->
+                    <button
+                      type="button"
+                      class="inline-flex h-6 w-6 items-center justify-center rounded bg-opacity-10"
+                      @click="closeDeleteConfirm"
+                      :aria-label="$t('notifications.closeDeleteDialogAria')"
+                    >
+                      <component :is="CloseIcon" class="h-2.5 w-2.5 text-text-1" />
+                    </button>
+                  </div>
+
+                  <p
+                    id="delete-notification-description"
+                    class="text-sm font-[400] leading-5 text-text-2"
+                  >
+                    {{ $t('notifications.deleteDialog.description') }}
+                  </p>
+                </div>
+
+                <!-- PC 弹窗操作区 -->
+                <div class="flex gap-6">
+                  <button
+                    type="button"
+                    class="inline-flex h-12 flex-1 items-center justify-center rounded-lg bg-opacity-10 text-sm font-[700] leading-[17px] text-text-2"
+                    :disabled="isDeletingNotification"
+                    @click="closeDeleteConfirm"
+                  >
+                    {{ $t('common.cancel') }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="inline-flex h-12 flex-1 items-center justify-center rounded-lg bg-theme-primary text-sm font-[700] leading-[17px] text-text-4"
+                    :disabled="isDeletingNotification"
+                    @click="confirmRemoveNotification"
+                  >
+                    {{
+                      isDeletingNotification
+                        ? $t('notifications.deleteDialog.confirmLoading')
+                        : $t('notifications.deleteDialog.confirm')
+                    }}
+                  </button>
+                </div>
+              </div>
+            </template>
+
+            <template v-else>
+              <!-- H5 弹窗关闭按钮 -->
+              <button
+                type="button"
+                class="absolute right-[14px] top-[14px] inline-flex h-[28px] w-[28px] items-center justify-center rounded-[6px] bg-opacity-10"
+                @click="closeDeleteConfirm"
+                :aria-label="$t('notifications.closeDeleteDialogAria')"
+              >
+                <component :is="CloseIcon" class="h-2.5 w-2.5 text-icon-1" />
+              </button>
+
+              <!-- H5 弹窗内容区 -->
+              <div class="flex flex-col gap-[30px]">
+                <!-- H5 弹窗文案区 -->
+                <div class="flex flex-col gap-[14px]">
                   <h2
                     id="delete-notification-title"
-                    class="text-[20px] font-[700] leading-6 text-text-1 capitalize"
+                    class="text-[16px] font-[700] leading-[19px] text-text-1"
                   >
                     {{ $t('notifications.deleteDialog.title') }}
                   </h2>
-
-                  <!-- PC 弹窗关闭按钮 -->
-                  <button
-                    type="button"
-                    class="inline-flex h-6 w-6 items-center justify-center rounded bg-opacity-10"
-                    @click="closeDeleteConfirm"
-                    :aria-label="$t('notifications.closeDeleteDialogAria')"
+                  <p
+                    id="delete-notification-description"
+                    class="text-[14px] font-[400] leading-[17px] text-text-2"
                   >
-                    <component :is="CloseIcon" class="h-2.5 w-2.5 text-text-1" />
-                  </button>
+                    {{ $t('notifications.deleteDialog.description') }}
+                  </p>
                 </div>
 
-                <p
-                  id="delete-notification-description"
-                  class="text-sm font-[400] leading-5 text-text-2"
-                >
-                  {{ $t('notifications.deleteDialog.description') }}
-                </p>
+                <!-- H5 弹窗操作区 -->
+                <div class="flex flex-col gap-[13px]">
+                  <button
+                    type="button"
+                    class="inline-flex h-[40px] items-center justify-center rounded-[8px] bg-theme-primary text-[14px] font-[700] leading-[17px] text-text-4"
+                    :disabled="isDeletingNotification"
+                    @click="confirmRemoveNotification"
+                  >
+                    {{
+                      isDeletingNotification
+                        ? $t('notifications.deleteDialog.confirmLoading')
+                        : $t('notifications.deleteDialog.confirm')
+                    }}
+                  </button>
+                  <button
+                    type="button"
+                    class="inline-flex h-[40px] items-center justify-center rounded-[8px] bg-opacity-10 text-[14px] font-[400] leading-[17px] text-text-2"
+                    :disabled="isDeletingNotification"
+                    @click="closeDeleteConfirm"
+                  >
+                    {{ $t('common.cancel') }}
+                  </button>
+                </div>
               </div>
-
-              <!-- PC 弹窗操作区 -->
-              <div class="flex gap-6">
-                <button
-                  type="button"
-                  class="inline-flex h-12 flex-1 items-center justify-center rounded-lg bg-opacity-10 text-sm font-[700] leading-[17px] text-text-2"
-                  :disabled="isDeletingNotification"
-                  @click="closeDeleteConfirm"
-                >
-                  {{ $t('common.cancel') }}
-                </button>
-
-                <button
-                  type="button"
-                  class="inline-flex h-12 flex-1 items-center justify-center rounded-lg bg-theme-primary text-sm font-[700] leading-[17px] text-text-4"
-                  :disabled="isDeletingNotification"
-                  @click="confirmRemoveNotification"
-                >
-                  {{
-                    isDeletingNotification
-                      ? $t('notifications.deleteDialog.confirmLoading')
-                      : $t('notifications.deleteDialog.confirm')
-                  }}
-                </button>
-              </div>
-            </div>
-          </template>
-
-          <template v-else>
-            <!-- H5 弹窗关闭按钮 -->
-            <button
-              type="button"
-              class="absolute right-[14px] top-[14px] inline-flex h-[28px] w-[28px] items-center justify-center rounded-[6px] bg-opacity-10"
-              @click="closeDeleteConfirm"
-              :aria-label="$t('notifications.closeDeleteDialogAria')"
-            >
-              <component :is="CloseIcon" class="h-2.5 w-2.5 text-icon-1" />
-            </button>
-
-            <!-- H5 弹窗内容区 -->
-            <div class="flex flex-col gap-[30px]">
-              <!-- H5 弹窗文案区 -->
-              <div class="flex flex-col gap-[14px]">
-                <h2
-                  id="delete-notification-title"
-                  class="text-[16px] font-[700] leading-[19px] text-text-1"
-                >
-                  {{ $t('notifications.deleteDialog.title') }}
-                </h2>
-                <p
-                  id="delete-notification-description"
-                  class="text-[14px] font-[400] leading-[17px] text-text-2"
-                >
-                  {{ $t('notifications.deleteDialog.description') }}
-                </p>
-              </div>
-
-              <!-- H5 弹窗操作区 -->
-              <div class="flex flex-col gap-[13px]">
-                <button
-                  type="button"
-                  class="inline-flex h-[40px] items-center justify-center rounded-[8px] bg-theme-primary text-[14px] font-[700] leading-[17px] text-text-4"
-                  :disabled="isDeletingNotification"
-                  @click="confirmRemoveNotification"
-                >
-                  {{
-                    isDeletingNotification
-                      ? $t('notifications.deleteDialog.confirmLoading')
-                      : $t('notifications.deleteDialog.confirm')
-                  }}
-                </button>
-                <button
-                  type="button"
-                  class="inline-flex h-[40px] items-center justify-center rounded-[8px] bg-opacity-10 text-[14px] font-[400] leading-[17px] text-text-2"
-                  :disabled="isDeletingNotification"
-                  @click="closeDeleteConfirm"
-                >
-                  {{ $t('common.cancel') }}
-                </button>
-              </div>
-            </div>
-          </template>
-        </section>
-      </div>
+            </template>
+          </section>
+        </div>
+      </Teleport>
 
       <depositPopShell
         :model-value="shouldShowDesktopTransactionOrderDetail"
