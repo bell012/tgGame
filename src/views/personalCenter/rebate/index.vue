@@ -20,7 +20,8 @@
 
         <button
           type="button"
-          class="rebate-mobile-claim-btn mt-3 h-[44px] w-full rounded-[10px] bg-theme-primary text-[16px] font-[700] text-text-4"
+          class="rebate-mobile-claim-btn mt-3 h-[44px] w-full rounded-[10px] bg-theme-primary text-[16px] font-[700] text-text-4 disabled:cursor-not-allowed disabled:bg-theme-2"
+          :disabled="isClaimDisabled"
           @click="handleClaimRebate"
         >
           {{ claimButtonText }}
@@ -68,7 +69,8 @@
           <template #desktop-action>
             <button
               type="button"
-              class="h-[40px] w-[300px] rounded-[8px] bg-theme-primary px-5 text-sm font-[700] text-text-4"
+              class="h-[40px] w-[300px] rounded-[8px] bg-theme-primary px-5 text-sm font-[700] text-text-4 disabled:cursor-not-allowed disabled:bg-theme-2"
+              :disabled="isClaimDisabled"
               @click="handleClaimRebate"
             >
               {{ claimButtonText }}
@@ -156,6 +158,7 @@ const {
   activeTab,
   categoryOptions,
   claimButtonText,
+  isClaimDisabled,
   claimableAmountText,
   claimSuccessAmountText,
   currentRebateText,

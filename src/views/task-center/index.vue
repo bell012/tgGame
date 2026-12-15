@@ -16,6 +16,7 @@
           :tasks="visibleTaskItems"
           :tasks-loading="taskListLoading"
           :claiming-task-ids="claimingTaskIdList"
+          :claim-restricted="userStore.isTrialAccount"
           :claim-actions-disabled="isClaimProcessing"
           :claim-all-loading="isClaimAllLoading"
           :activity-claiming-value="activityClaimingValue"
@@ -40,6 +41,7 @@
       :tasks="visibleTaskItems"
       :tasks-loading="taskListLoading"
       :claiming-task-ids="claimingTaskIdList"
+      :claim-restricted="userStore.isTrialAccount"
       :claim-actions-disabled="isClaimProcessing"
       :claim-all-loading="isClaimAllLoading"
       :activity-claiming-value="activityClaimingValue"
@@ -57,6 +59,7 @@
       :mode="isMobile ? 'mobile' : 'pc'"
       :task="selectedTaskInfo"
       :claim-loading="selectedTaskInfo ? claimingTaskIds.has(selectedTaskInfo.id) : false"
+      :claim-restricted="userStore.isTrialAccount"
       :claim-actions-disabled="isClaimProcessing"
       @go-task="handleGoToTask"
       @claim="handleTaskClaim"
@@ -151,8 +154,8 @@ const taskOverview = ref<TaskOverviewData>({
   validBets: '0.00'
 })
 
-/** 活动度数据未返回前保持空值，由页面展示骨架屏。 */
-const taskActivity = ref<TaskActivityData | null>(null)
+/** undefined 展示加载骨架，null 表示接口未返回活动度奖励节点。 */
+const taskActivity = ref<TaskActivityData | null | undefined>(undefined)
 
 /** 保存新人固定任务原始数据，供 General 与新人福利栏目共用。 */
 const entrantTasks = ref<EntrantTaskItem[]>([])
@@ -425,6 +428,8 @@ const hasTaskClaimRowId = (task: TaskViewItem | TaskInfoPopupData) => {
 
 /** 执行单个任务的领取请求，并在成功后刷新任务进度与当前活动度。 */
 const claimSingleTask = async (task: TaskViewItem | TaskInfoPopupData) => {
+  if (userStore.isTrialAccount) return
+
   if (isClaimProcessing.value || !hasTaskClaimRowId(task)) {
     if (!hasTaskClaimRowId(task)) {
       showTaskClaimError(t('taskCenter.claimRecordMissing'))
@@ -483,7 +488,7 @@ const claimSingleTask = async (task: TaskViewItem | TaskInfoPopupData) => {
 
 /** 阶梯任务仍有更高未完成档位时先显示奖励提升提醒，其余任务直接领取。 */
 const handleTaskClaim = (task: TaskViewItem | TaskInfoPopupData) => {
-  if (isClaimProcessing.value) {
+  if (userStore.isTrialAccount || isClaimProcessing.value) {
     return
   }
 
@@ -511,7 +516,7 @@ const handleTierClaimReminderConfirm = () => {
 
 /** 一键领取全部奖励，成功后刷新任务状态与当前活动度。 */
 const handleClaimAll = async () => {
-  if (isClaimProcessing.value) {
+  if (userStore.isTrialAccount || isClaimProcessing.value) {
     return
   }
 
@@ -542,7 +547,7 @@ const handleClaimAll = async () => {
 
 /** 领取当前可领取的活动度宝箱，并在成功后重新查询后端领取状态。 */
 const handleActivityChestClaim = async (node: TaskActivityNode) => {
-  if (node.state !== 'claimable' || activityClaimingValue.value) {
+  if (userStore.isTrialAccount || node.state !== 'claimable' || activityClaimingValue.value) {
     return
   }
 
@@ -649,11 +654,18 @@ const clearTaskActivityResetTimer = () => {
 const fetchMemberActiveValue = async () => {
   try {
     memberActiveValue.value = await Api.taskCenter.queryMemberActiveValue({ showErrorToast: false })
-    taskActivity.value = createTaskActivityData(memberActiveValue.value)
-    startTaskActivityResetTimer()
+    const activityData = memberActiveValue.value
+      ? createTaskActivityData(memberActiveValue.value)
+      : null
+    taskActivity.value = activityData?.nodes.length ? activityData : null
+    if (taskActivity.value) {
+      startTaskActivityResetTimer()
+    } else {
+      clearTaskActivityResetTimer()
+    }
   } catch {
     // 请求失败不回退到示例数据，继续显示骨架屏。
-    taskActivity.value = null
+    taskActivity.value = undefined
     memberActiveValue.value = null
     clearTaskActivityResetTimer()
   }

@@ -76,6 +76,7 @@ const props = defineProps<{
   visible: boolean
   loanBalance: number
   transferableBalance: number
+  transferDisabled: boolean
   desc?: string
 }>()
 
@@ -95,7 +96,7 @@ const close = () => {
   emit('update:visible', false)
 }
 
-const canTransfer = computed(() => props.transferableBalance > 0)
+const canTransfer = computed(() => !props.transferDisabled && props.transferableBalance > 0)
 
 const handleTransferAll = () => {
   if (!canTransfer.value) return

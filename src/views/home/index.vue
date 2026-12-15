@@ -5,7 +5,7 @@
 
       <div class="mx-3.5 mb-2.5 rounded-lg bg-bg-2 p-3 text-xs text-text-1">
         <p class="break-all">当前网址：{{ currentUrl }}</p>
-        <p class="mt-1">版本：002</p>
+        <p class="mt-1">版本：003</p>
         <p class="mt-1">系统：{{ deviceSystem }}</p>
         <p class="mt-1">设备类型：{{ deviceType }}</p>
         <p class="mt-1">设备型号：{{ deviceModel }}</p>

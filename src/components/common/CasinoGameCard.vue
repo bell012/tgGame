@@ -16,6 +16,12 @@
         aria-hidden="true"
       />
       <gameRemoteImg class="h-full w-full" :img="gameImage" :alt="game.itemName" />
+      <span
+        v-if="String(game.enableDemo) === '1'"
+        class="pointer-events-none absolute left-0 top-0 inline-flex h-[calc(56px/3)] items-center justify-center whitespace-nowrap rounded-br-xl bg-secondary-2 px-[calc(20px/3)] text-xs font-medium leading-none text-common-100"
+      >
+        {{ $t('casino.demo_available') }}
+      </span>
       <div
         v-if="gameCovernameShow"
         class="absolute inset-x-0 bottom-2 flex w-full min-w-0 flex-col items-center justify-center px-2 text-center font-impact-infoma-ultra"
@@ -120,6 +126,7 @@ const props = withDefaults(
         | 'itemName'
         | 'platformName'
         | 'platformCode'
+        | 'enableDemo'
         | 'serviceStatus'
         | 'icon1'
         | 'icon2'

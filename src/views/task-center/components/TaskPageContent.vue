@@ -2,7 +2,10 @@
   <!-- 任务主体：由入口页提供栏目、概览与活动度数据。 -->
   <section
     class="w-full"
-    :class="props.mode === 'pc' ? 'flex flex-col gap-5' : 'px-3.5 pb-[110px] pt-3.5'"
+    :class="[
+      props.mode === 'pc' ? 'flex flex-col gap-5' : 'px-3.5 pt-3.5',
+      props.mode === 'mobile' && props.tasks.length > 0 ? 'pb-[110px]' : ''
+    ]"
   >
     <!-- H5 横向栏目栏：由图标、间距、内边距和真实文本宽度自然撑开。 -->
     <section v-if="props.mode === 'mobile'" class="-mx-3.5 overflow-x-auto px-3.5">
@@ -82,10 +85,11 @@
     </section>
 
     <!-- H5 统计卡与活动度卡的 10px 间距。 -->
-    <div v-if="props.mode === 'mobile'" class="h-2.5"></div>
+    <div v-if="props.mode === 'mobile' && props.activity !== null" class="h-2.5"></div>
 
     <!-- 活动度奖励节点卡。 -->
     <section
+      v-if="props.activity !== null"
       class="overflow-hidden rounded-[10px] bg-bg-2"
       :class="
         props.mode === 'pc' ? 'h-[252px] rounded-[16px]' : 'flex h-[196px] flex-col items-center'
@@ -184,12 +188,15 @@
                 <button
                   v-if="node.state === 'claimable'"
                   type="button"
-                  class="flex items-center justify-center rounded-full bg-theme-primary font-[400] text-text-4"
-                  :class="
+                  class="flex items-center justify-center rounded-full font-[400]"
+                  :class="[
                     props.mode === 'pc'
                       ? 'h-7 w-[76px] text-base leading-[19px]'
-                      : 'h-[18px] w-[50px] text-[10px] leading-3'
-                  "
+                      : 'h-[18px] w-[50px] text-[10px] leading-3',
+                    props.claimRestricted
+                      ? 'cursor-not-allowed bg-opacity-6 text-text-2'
+                      : 'bg-theme-primary text-text-4'
+                  ]"
                   :disabled="isActivityChestClaimDisabled"
                   @click="$emit('claim-activity-chest', node)"
                 >
@@ -387,9 +394,10 @@
         </div>
       </template>
     </section>
+    <div v-else class="h-2.5"></div>
 
     <!-- H5 活动卡和任务区的 10px 间距。 -->
-    <div v-if="props.mode === 'mobile'" class="h-2.5"></div>
+    <div v-if="props.mode === 'mobile' && props.activity !== null" class="h-2.5"></div>
 
     <!-- 任务卡片列表：PC 两列，H5 单列。 -->
     <section
@@ -519,11 +527,7 @@
               props.mode === 'pc'
                 ? 'h-[43px] w-28 rounded-[12px] text-base leading-[19px]'
                 : 'h-[30px] w-20 rounded-lg text-xs leading-[15px]',
-              task.action === 'claim'
-                ? 'bg-theme-primary text-text-4'
-                : ['completed', 'wait-settle', 'expired'].includes(task.action)
-                  ? 'cursor-not-allowed bg-opacity-6 text-text-3'
-                  : '!border-[0.67px] !border-solid !border-theme-primary bg-transparent text-theme-primary'
+              getTaskActionButtonClass(task.action, props.claimRestricted)
             ]"
             :disabled="isTaskActionDisabled(task)"
             @click="handleTaskAction(task)"
@@ -554,17 +558,18 @@
 
   <!-- H5 固定底部操作区域，内容区预留 110px 防止任务列表被遮挡。 -->
   <footer
-    v-if="props.mode === 'mobile'"
+    v-if="props.mode === 'mobile' && props.tasks.length > 0"
     class="fixed bottom-0 left-1/2 z-50 box-border flex h-[90px] w-full -translate-x-1/2 flex-col items-center gap-[13px] bg-bg-1 px-3.5 pb-[30px] pt-5 font-inter"
   >
     <button
       type="button"
-      class="flex h-10 w-full shrink-0 items-center justify-center rounded-lg bg-theme-primary"
-      :disabled="props.claimAllLoading || props.claimActionsDisabled"
+      class="flex h-10 w-full shrink-0 items-center justify-center rounded-lg"
+      :class="getTaskActionButtonClass('claim', props.claimRestricted)"
+      :disabled="props.claimRestricted || props.claimAllLoading || props.claimActionsDisabled"
       @click="$emit('claim-all')"
     >
       <span
-        class="flex h-[17px] min-w-[61px] items-center justify-center text-center text-[14px] font-[700] leading-[17px] text-text-4"
+        class="flex h-[17px] min-w-[61px] items-center justify-center text-center text-[14px] font-[700] leading-[17px]"
       >
         <span
           v-if="props.claimAllLoading"
@@ -593,6 +598,7 @@ import { getCurrencySymbol } from '@/utils/locale'
 import { globalShowToast } from '@/utils/toast'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { getTaskActionButtonClass } from '../shared'
 import type {
   TaskActionState,
   TaskActivityData,
@@ -608,10 +614,11 @@ interface Props {
   tabs: TaskTabItem[]
   activeTabKey: TaskTabKey
   overview: TaskOverviewData
-  activity: TaskActivityData | null
+  activity: TaskActivityData | null | undefined
   tasks: TaskViewItem[]
   tasksLoading: boolean
   claimingTaskIds?: string[]
+  claimRestricted: boolean
   claimActionsDisabled?: boolean
   claimAllLoading?: boolean
   activityClaimingValue?: string | null
@@ -669,14 +676,16 @@ const isTaskClaimLoading = (task: TaskViewItem) => props.claimingTaskIds.include
 /** 已结束任务始终禁用；领取请求期间禁用所有可领取任务，防止重复提交。 */
 const isTaskActionDisabled = (task: TaskViewItem) =>
   ['completed', 'wait-settle', 'expired'].includes(task.action) ||
-  (task.action === 'claim' && props.claimActionsDisabled)
+  (task.action === 'claim' && (props.claimRestricted || props.claimActionsDisabled))
 
 /** 判断指定活动度宝箱是否正在调用领取接口。 */
 const isActivityChestClaimLoading = (node: TaskActivityNode) =>
   props.activityClaimingValue === String(node.activityValue)
 
 /** 活动度宝箱领取期间禁用全部可领取节点，避免并发重复领取。 */
-const isActivityChestClaimDisabled = computed(() => Boolean(props.activityClaimingValue))
+const isActivityChestClaimDisabled = computed(
+  () => props.claimRestricted || Boolean(props.activityClaimingValue)
+)
 
 /** 按当前任务操作状态分别上抛跳转或领取事件。 */
 const handleTaskAction = (task: TaskViewItem) => {

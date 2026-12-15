@@ -6,7 +6,8 @@
       </div>
       <CurrencySelect
         class="min-w-0 flex-1"
-        :disabled="loading"
+        :disabled="loading || userStore.isTrialAccount"
+        :class="{ 'opacity-60': userStore.isTrialAccount }"
         :change-currency="changeCurrency"
       />
     </div>
@@ -15,9 +16,8 @@
     </div>
     <button
       type="button"
-      class="mt-4 flex min-h-10 w-full items-center justify-center gap-1 rounded-lg bg-theme-primary px-2 py-1 text-sm font-bold text-text-4"
-      :disabled="loading"
-      :class="{ 'opacity-50 cursor-not-allowed': loading }"
+      class="mt-4 flex min-h-10 w-full items-center justify-center gap-1 rounded-lg bg-theme-primary px-2 py-1 text-sm font-bold text-text-4 disabled:cursor-not-allowed disabled:bg-theme-2"
+      :disabled="playDisabled"
       @click="emit('play')"
     >
       <img :src="playIcon" alt="" class="size-4 shrink-0 object-contain" />
@@ -29,8 +29,14 @@
 import playIcon from '@/static/img/game/detail/play.png'
 import CurrencySelect from '../currency-select/index.vue'
 import { useI18n } from 'vue-i18n'
+import { useUserStore } from '@/stores/user'
 
-defineProps<{ loading?: boolean; changeCurrency?: (value: string) => Promise<boolean> }>()
+defineProps<{
+  loading: boolean
+  playDisabled: boolean
+  changeCurrency?: (value: string) => Promise<boolean>
+}>()
 const emit = defineEmits<{ play: [] }>()
 const { t } = useI18n()
+const userStore = useUserStore()
 </script>

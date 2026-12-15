@@ -928,6 +928,9 @@ export const useVipPageData = (t: Translate, options?: UseVipPageDataOptions) =>
     return getOverallProgressByVipId(resolvedViewedVipId.value)
   })
 
+  const isBenefitDisabled = (card: VipBenefitCard) =>
+    card.status === 'claimed' || (card.status === 'claim' && userStore.isTrialAccount)
+
   const benefitCards = computed<VipBenefitCard[]>(() => {
     const benefitInfo = vipInfo.value
     const isTopVipLevelTen = currentVipLevel.value === 10 && highestVipLevel.value === 10
@@ -1022,6 +1025,7 @@ export const useVipPageData = (t: Translate, options?: UseVipPageDataOptions) =>
     getProgressItemsByVipId,
     getOverallProgressByVipId,
     benefitCards,
+    isBenefitDisabled,
     levelUpClaimSummary,
     benefitComparisonColumns,
     hasNextVipLevel,

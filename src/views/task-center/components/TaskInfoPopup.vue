@@ -201,7 +201,7 @@
             <button
               type="button"
               class="mt-[30px] flex h-10 w-full items-center justify-center rounded-lg text-[14px] font-[700] leading-[17px]"
-              :class="getActionButtonClass(taskData.action)"
+              :class="getTaskActionButtonClass(taskData.action, props.claimRestricted)"
               :disabled="isTaskActionDisabled(taskData.action)"
               @click="handleTaskAction(taskData)"
             >
@@ -386,7 +386,7 @@
             <button
               type="button"
               class="box-border flex h-12 w-full shrink-0 items-center justify-center rounded-lg p-2 text-center text-[14px] font-[700] leading-[17px]"
-              :class="getActionButtonClass(taskData.action)"
+              :class="getTaskActionButtonClass(taskData.action, props.claimRestricted)"
               :disabled="isTaskActionDisabled(taskData.action)"
               @click="handleTaskAction(taskData)"
             >
@@ -408,6 +408,7 @@
 import type { TaskConditionProgressItem } from '@/api/interface/task-center'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { getTaskActionButtonClass } from '../shared'
 import type { TaskActionState, TaskInfoPopupData } from '../shared'
 
 interface Props {
@@ -415,6 +416,7 @@ interface Props {
   mode: 'mobile' | 'pc'
   task: TaskInfoPopupData | null
   claimLoading?: boolean
+  claimRestricted: boolean
   claimActionsDisabled?: boolean
 }
 
@@ -494,7 +496,8 @@ const isDisabledAction = (action: TaskActionState) =>
 
 /** 已结束任务始终禁用；领取请求期间禁用所有可领取任务，防止重复提交。 */
 const isTaskActionDisabled = (action: TaskActionState) =>
-  isDisabledAction(action) || (action === 'claim' && props.claimActionsDisabled)
+  isDisabledAction(action) ||
+  (action === 'claim' && (props.claimRestricted || props.claimActionsDisabled))
 
 /** 按当前任务操作状态分别上抛跳转或领取事件。 */
 const handleTaskAction = (task: TaskInfoPopupData) => {
@@ -506,19 +509,6 @@ const handleTaskAction = (task: TaskInfoPopupData) => {
   if (task.action === 'claim') {
     emit('claim', task)
   }
-}
-
-/** 根据任务操作状态生成与任务卡一致的按钮视觉样式。 */
-const getActionButtonClass = (action: TaskActionState) => {
-  if (action === 'claim') {
-    return 'bg-theme-primary text-text-4'
-  }
-
-  if (isDisabledAction(action)) {
-    return 'cursor-not-allowed bg-opacity-6 text-text-3'
-  }
-
-  return '!border-[0.67px] !border-solid !border-theme-primary bg-transparent text-theme-primary'
 }
 
 /** 保留后台条件数值原始精度，缺省时统一展示 0。 */

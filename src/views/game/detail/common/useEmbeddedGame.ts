@@ -6,7 +6,9 @@ import { useUserStore } from '@/stores/user'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { savePlayedGameRowId } from '@/utils/played-games-cache'
 import { navigateTo } from '@/utils/router'
+import { globalShowToast } from '@/utils/toast'
 import { computed, onBeforeUnmount, ref, watch, type ComputedRef } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute } from 'vue-router'
 
 type GameSession = {
@@ -23,9 +25,13 @@ export function useEmbeddedGame(
   detail: ComputedRef<GameDetailForPlatformPlay>,
   closeOverlay: () => boolean
 ) {
+  const { t } = useI18n()
   const userStore = useUserStore()
   const route = useRoute()
   const { currentCurrencyCode } = useDisplayCurrency()
+  const trialPlayBlocked = computed(
+    () => userStore.isTrialAccount && String(detail.value?.enableDemo) !== '1'
+  )
   const account = computed(() =>
     userStore.userInfo?.traceId
       ? `${userStore.userInfo.traceId}:${userStore.userInfo.tradeToken ?? ''}:${userStore.acctInfo?.memberRowId ?? ''}`
@@ -39,6 +45,7 @@ export function useEmbeddedGame(
     const currency = currentCurrencyCode.value
     if (
       !account.value ||
+      trialPlayBlocked.value ||
       !rowId ||
       rowId !== String(route.params.rowId) ||
       !gameCode ||
@@ -146,7 +153,11 @@ export function useEmbeddedGame(
         const acctInfo = await userStore.refreshBalance({ force: true })
         if (!active || next.key !== target.value?.key) return
         // 试玩账号不支持切换钱包，只有查到的钱包币种与页面不一致时才切换。
-        if (acctInfo && normalizeDisplayCurrencyCode(acctInfo.currency) !== next.currency) {
+        if (
+          !userStore.isTrialAccount &&
+          acctInfo &&
+          normalizeDisplayCurrencyCode(acctInfo.currency) !== next.currency
+        ) {
           ensureApiBusinessSuccess(await Api.user.changeWallet({ currency: next.currency }))
           if (!active || next.key !== target.value?.key) return
           void userStore.refreshBalance({ force: true })
@@ -204,13 +215,20 @@ export function useEmbeddedGame(
     fullscreen.value = true
     savePlayedGameRowId(session.value.rowId)
   }
-  const playGame = () => (!session.value?.url || loadError.value ? start(true) : enterFullscreen())
+  const playGame = () => {
+    if (trialPlayBlocked.value) {
+      globalShowToast({ message: t('gameDetail.trialNotSupported'), type: 'fail' })
+      return
+    }
+    return !session.value?.url || loadError.value ? start(true) : enterFullscreen()
+  }
   const changeCurrency = (currency: string) => {
-    if (!target.value || leaving.value || operation) return Promise.resolve(false)
+    if (userStore.isTrialAccount || !target.value || leaving.value || operation)
+      return Promise.resolve(false)
     const originalAccount = account.value
     return run(async () => {
       await stopSession()
-      if (!active || originalAccount !== account.value) return
+      if (!active || originalAccount !== account.value || userStore.isTrialAccount) return
       ensureApiBusinessSuccess(await Api.user.changeWallet({ currency }))
       if (!active || originalAccount !== account.value) return
       await userStore.refreshBalance({ force: true })
@@ -268,6 +286,10 @@ export function useEmbeddedGame(
   watch(
     () => target.value?.key,
     () => {
+      if (trialPlayBlocked.value) {
+        fullscreen.value = false
+        return
+      }
       void start()
     },
     { immediate: true }

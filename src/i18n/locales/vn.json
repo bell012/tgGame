@@ -674,6 +674,7 @@
     "stay": "Sắp ra mắt—nhiều bất ngờ đang chờ！"
   },
   "casino": {
+    "demo_available": "Chơi thử",
     "banner_title": "Luôn khác biệt",
     "banner_sign_up": "Đăng ký ngay，nhận đến",
     "banner_subtitle": "Trong casino hoặc cược thể thao",
@@ -719,6 +720,7 @@
     "favoriteTooltip": "Yêu thích",
     "playNowHint": "Nhấn“Chơi ngay”để bắt đầu. Chúc may mắn và vui vẻ！",
     "playNow": "Chơi ngay",
+    "trialNotSupported": "Tài khoản này không thể chơi trò chơi này.",
     "playWithBalanceIn": "Chơi bằng tiền tệ trong số dư",
     "confirmAndPlay": "Xác nhận và chơi",
     "signInPrompt": "Chào mừng đến {gameName}，vui lòng đăng nhập để tiếp tục.",

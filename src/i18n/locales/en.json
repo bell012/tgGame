@@ -1472,6 +1472,7 @@
     "stay": "Stay tuned—something's coming!"
   },
   "casino": {
+    "demo_available": "Demo",
     "banner_title": "Stay Untamed",
     "banner_sign_up": "Sign Up & Get Up To",
     "banner_subtitle": "in Casino or Sports",
@@ -1517,6 +1518,7 @@
     "favoriteTooltip": "Favorite",
     "playNowHint": "Tap \"Play Now\" to enter. Good luck and have fun!",
     "playNow": "Play Now",
+    "trialNotSupported": "This account cannot play this game.",
     "playWithBalanceIn": "Play with balance in",
     "confirmAndPlay": "Confirm and Play",
     "signInPrompt": "Welcome to {gameName}, please sign in to proceed.",

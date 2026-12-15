@@ -11,6 +11,45 @@ import svgLoader from 'vite-svg-loader'
 const themedSvgColorPattern = /^(?:white|#fff(?:fff)?|#b3bec1)$/i
 const convertibleImagePattern = /\.(png|jpe?g)$/i
 
+const createSvgInstanceIdPlugin = (): Plugin => ({
+  name: 'tg-game:svg-instance-id',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!/\.svg(?:\?(?:component|skipsvgo))?$/.test(id)) return
+
+    // vite-svg-loader 会生成 Vue 节点属性或整段静态 SVG，两种形式都要处理。
+    const ids = new Set<string>()
+    const prefix = '" + svgPrefix + "'
+    const withIds = code.replace(/(\sid: "|\sid=\\")([^"\\]+)/g, (_, attr, value) => {
+      ids.add(value)
+      return attr + prefix + value
+    })
+    if (!ids.size) return
+
+    // 只替换当前 SVG 定义的引用，保留颜色值、外部链接和原有的缺失引用。
+    const scoped = withIds.replace(
+      /(url\(\s*(?:\\"|')?#|\s(?:href|"xlink:href"): "#|\s(?:xlink:)?href=\\"#)([^)"'\\\s]+)/gi,
+      (match, attr, value) => (ids.has(value) ? attr + prefix + value : match)
+    )
+
+    // 根节点属性可能被 Vue 提升为常量，和 render 一起放进 setup，每个实例只生成一次前缀。
+    const start = scoped.search(/^(?:const |export function render)/m)
+    const end = scoped.lastIndexOf('\nexport default ')
+    if (start < 0 || end < start) this.error('无法识别 vite-svg-loader 的组件输出')
+    const body = scoped
+      .slice(start, end)
+      .replace(/^export function render/m, 'return function render')
+    return `${scoped.slice(0, start)}
+      import { useId } from 'vue'
+      export default {
+        setup() {
+          const svgPrefix = 'svg-' + useId() + '-'
+          ${body}
+        }
+      }`
+  }
+})
+
 const createWebpAssetsPlugin = (): Plugin => ({
   name: 'tg-game:webp-assets',
   apply: 'build',
@@ -111,6 +150,7 @@ export default defineConfig(() => {
           ]
         }
       }),
+      createSvgInstanceIdPlugin(),
       createPwaAssetsPlugin(),
       // pngquant / mozjpeg / cwebp 预编译包是 x86_64。arm64 上 spawn 会 errno -86，
       // 所以只在 x64 走原来的压缩；arm64 跳过这三个原生二进制，其余构建不变。

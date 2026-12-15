@@ -672,6 +672,7 @@
     "stay": "敬请期待—重磅惊喜即将登场！"
   },
   "casino": {
+    "demo_available": "可试玩",
     "banner_title": "保持桀骜不驯",
     "banner_sign_up": "立即注册，获得高达",
     "banner_subtitle": "在娱乐城或体育投注中",
@@ -717,6 +718,7 @@
     "favoriteTooltip": "收藏",
     "playNowHint": "点击“立即开始”进入。祝你好运，玩得开心！",
     "playNow": "立即开始",
+    "trialNotSupported": "该账号不支持参与该游戏",
     "playWithBalanceIn": "使用余额币种游玩",
     "confirmAndPlay": "确认并开始",
     "signInPrompt": "欢迎来到 {gameName}，请先登录后继续。",

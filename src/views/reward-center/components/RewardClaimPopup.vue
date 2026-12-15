@@ -12,7 +12,7 @@
         :pending-items="pendingItems"
         :pending-total-text="pendingTotalText"
         :pending-loading="rewardCenterStore.pendingLoading"
-        :claim-all-disabled="rewardCenterStore.isClaimAllDisabled"
+        :claim-disabled="rewardCenterStore.isClaimDisabled"
         :claiming="rewardCenterStore.claiming"
         :mobile="props.inline"
         @claim-all="claimAll"

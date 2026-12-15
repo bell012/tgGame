@@ -42,6 +42,7 @@
             :tasks="props.tasks"
             :tasks-loading="props.tasksLoading"
             :claiming-task-ids="props.claimingTaskIds"
+            :claim-restricted="props.claimRestricted"
             :claim-actions-disabled="props.claimActionsDisabled"
             :claim-all-loading="props.claimAllLoading"
             :activity-claiming-value="props.activityClaimingValue"
@@ -55,13 +56,15 @@
 
           <!-- PC 底部操作按钮位于右侧任务内容区下方。 -->
           <button
+            v-if="props.tasks.length > 0"
             type="button"
-            class="box-border flex h-10 w-full shrink-0 items-center justify-center gap-2.5 rounded-lg bg-theme-primary p-2 font-inter"
-            :disabled="props.claimAllLoading || props.claimActionsDisabled"
+            class="box-border flex h-10 w-full shrink-0 items-center justify-center gap-2.5 rounded-lg p-2 font-inter"
+            :class="getTaskActionButtonClass('claim', props.claimRestricted)"
+            :disabled="props.claimRestricted || props.claimAllLoading || props.claimActionsDisabled"
             @click="$emit('claim-all')"
           >
             <span
-              class="flex h-4 min-w-0 flex-1 items-center justify-center text-center text-[14px] font-[700] leading-[17px] text-text-4"
+              class="flex h-4 min-w-0 flex-1 items-center justify-center text-center text-[14px] font-[700] leading-[17px]"
             >
               <span
                 v-if="props.claimAllLoading"
@@ -84,6 +87,7 @@ import CommonFooter from '@/components/commonFooter.vue'
 import newSideIcons from '@/static/svg/side/newIcon'
 import { useI18n } from 'vue-i18n'
 import TaskPageContent from './components/TaskPageContent.vue'
+import { getTaskActionButtonClass } from './shared'
 import type {
   TaskActivityData,
   TaskActivityNode,
@@ -98,10 +102,11 @@ interface Props {
   tabs: TaskTabItem[]
   activeTabKey: TaskTabKey
   overview: TaskOverviewData
-  activity: TaskActivityData | null
+  activity: TaskActivityData | null | undefined
   tasks: TaskViewItem[]
   tasksLoading: boolean
   claimingTaskIds?: string[]
+  claimRestricted: boolean
   claimActionsDisabled?: boolean
   claimAllLoading?: boolean
   activityClaimingValue?: string | null

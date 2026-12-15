@@ -9,9 +9,9 @@
     />
     <button
       type="button"
-      class="flex min-h-[35px] min-w-0 items-center justify-center gap-1 rounded-lg bg-[image:var(--color-play-gradient)] px-2 py-1 text-[13px] font-semibold leading-4 text-text-4 shadow-[var(--color-play-shadow)] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:grayscale"
+      class="flex min-h-[35px] min-w-0 items-center justify-center gap-1 rounded-lg bg-[image:var(--color-play-gradient)] px-2 py-1 text-[13px] font-semibold leading-4 text-text-4 shadow-[var(--color-play-shadow)] disabled:cursor-not-allowed disabled:opacity-60"
       :class="isLogin ? 'flex-[123]' : 'w-full'"
-      :disabled="isLogin && loading"
+      :disabled="isLogin && playDisabled"
       @click="handlePlayAction"
     >
       <img :src="playIcon" alt="" class="size-4 shrink-0 object-contain" />
@@ -30,6 +30,7 @@ import CurrencySelect from '../currency-select/index.vue'
 const { t } = useI18n()
 defineProps<{
   loading: boolean
+  playDisabled: boolean
   changeCurrency: (value: string) => Promise<boolean>
 }>()
 const emit = defineEmits<{ play: []; deposit: [] }>()

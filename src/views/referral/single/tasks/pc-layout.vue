@@ -8,6 +8,7 @@
       :reset-hint-suffix="props.resetHintSuffix"
       :rewards-to-claim-label="props.rewardsToClaimLabel"
       :rewards-to-claim-amount="props.rewardsToClaimAmount"
+      :claim-disabled="props.claimDisabled"
       :claim-loading="props.claimLoading"
       :coin-image="props.coinImage"
       :claim-text="props.claimText"
@@ -51,6 +52,7 @@ interface Props {
   resetHintSuffix: string
   rewardsToClaimLabel: string
   rewardsToClaimAmount: string
+  claimDisabled: boolean
   claimLoading: boolean
   coinImage: string
   claimText: string
