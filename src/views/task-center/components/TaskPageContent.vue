@@ -394,6 +394,7 @@
         </div>
       </template>
     </section>
+    <div v-else class="h-2.5"></div>
 
     <!-- H5 活动卡和任务区的 10px 间距。 -->
     <div v-if="props.mode === 'mobile' && props.activity !== null" class="h-2.5"></div>
