@@ -5,6 +5,7 @@ export type GameDetailForPlatformPlay = {
   itemCode?: string | number
   platformCode?: string
   pgType?: string
+  enableDemo?: GameDataItem['enableDemo']
   itemName?: string
   platformName?: string
   volatility?: GameDataItem['volatility']

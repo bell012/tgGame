@@ -25,7 +25,8 @@
           </div>
           <button
             type="button"
-            class="h-[35px] w-[94px] shrink-0 rounded-[10px] bg-theme-primary text-sm font-bold text-text-4"
+            class="h-[35px] w-[94px] shrink-0 rounded-[10px] bg-theme-primary text-sm font-bold text-text-4 disabled:cursor-not-allowed disabled:bg-theme-2"
+            :disabled="props.claimDisabled"
             @click="emit('claim')"
           >
             {{ t('referral.multi.claim') }}
@@ -191,6 +192,7 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 interface Props {
   claimableAmount: string
+  claimDisabled: boolean
   commissionAmounts: [string, string, string]
   promotionLink: string
   qrCodeUrl: string

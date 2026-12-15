@@ -10,7 +10,7 @@
       <!-- H5 签到弹窗布局 -->
       <CheckInMobileLayout
         v-if="isMobile"
-        :view-data="viewData"
+        :view-data="displayViewData"
         :loading="isContentLoading"
         :action-loading="isClaiming"
         @close="handleClose"
@@ -22,7 +22,7 @@
       <!-- PC 签到弹窗布局 -->
       <CheckInPcLayout
         v-else
-        :view-data="viewData"
+        :view-data="displayViewData"
         :loading="isContentLoading"
         :action-loading="isClaiming"
         @close="handleClose"
@@ -114,6 +114,9 @@ const userStore = useUserStore()
 const { acctInfo, userInfo } = storeToRefs(userStore)
 const { locale } = useI18n()
 const viewData = ref<CheckInViewData>(createDefaultCheckInViewData())
+const displayViewData = computed(() =>
+  userStore.isTrialAccount ? { ...viewData.value, canClaim: false } : viewData.value
+)
 const checkInDataQueue = ref<ActiveCheckInData[]>([])
 const activeQueueIndex = ref(0)
 const isLoading = ref(false)
@@ -274,7 +277,7 @@ const handleAction = async () => {
   if (
     isContentLoading.value ||
     isClaiming.value ||
-    !viewData.value.canClaim ||
+    !displayViewData.value.canClaim ||
     !viewData.value.activityId
   ) {
     return
@@ -283,7 +286,7 @@ const handleAction = async () => {
   isClaiming.value = true
 
   try {
-    if (!(await validateCurrentCheckInRequirements())) {
+    if (!(await validateCurrentCheckInRequirements()) || userStore.isTrialAccount) {
       return
     }
 

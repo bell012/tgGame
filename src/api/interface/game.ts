@@ -29,6 +29,9 @@ export interface GameDataItem {
   brandCode: string
   conUrl: string
   demoSort?: number
+  /**
+   * 是否可以试玩 1:是 0:否
+   */
   enableDemo: number
   gameDesc?: string
   gameDetailJson?: string

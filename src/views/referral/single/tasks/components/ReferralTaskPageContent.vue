@@ -454,6 +454,7 @@ interface Props {
   resetHintSuffix: string
   rewardsToClaimLabel: string
   rewardsToClaimAmount: string
+  claimDisabled: boolean
   claimLoading: boolean
   coinImage: string
   claimText: string
@@ -476,9 +477,8 @@ interface Props {
 
 const props = defineProps<Props>()
 
-// 领取请求进行中时禁用按钮，防止重复提交。
 const isClaimDisabled = computed(
-  () => Number(props.rewardsToClaimAmount) <= 0 || props.claimLoading
+  () => props.claimDisabled || Number(props.rewardsToClaimAmount) <= 0 || props.claimLoading
 )
 
 const sanitizeTaskRulesHtml = (value: string) => {

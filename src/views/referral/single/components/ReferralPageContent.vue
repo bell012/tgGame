@@ -1106,6 +1106,7 @@ interface Props {
   estimatedCommissionLabel: string
   estimatedCommissionAmount: string
   claimText: string
+  claimDisabled: boolean
   howToShareText: string
   referralMessageText: string
   inviteRewardPrefix: string
@@ -1147,7 +1148,9 @@ defineEmits<{
   'open-rules': []
 }>()
 
-const isClaimDisabled = computed(() => Number(props.estimatedCommissionAmount) <= 0)
+const isClaimDisabled = computed(
+  () => props.claimDisabled || Number(props.estimatedCommissionAmount) <= 0
+)
 
 /**
  * 判断当前跑马灯是否需要自动滚动。

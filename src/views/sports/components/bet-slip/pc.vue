@@ -259,8 +259,11 @@
           </div>
           <button
             type="button"
-            class="mt-[18px] flex min-h-[49px] w-full items-center justify-center rounded-full bg-theme-primary px-4 py-3 text-sm font-bold text-text-4 hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-text-1 disabled:cursor-not-allowed"
-            :class="panelDisplay.submitting ? 'gap-[5px]' : 'gap-2.5'"
+            class="mt-[18px] flex min-h-[49px] w-full items-center justify-center rounded-full bg-theme-primary px-4 py-3 text-sm font-bold text-text-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-text-1 disabled:cursor-not-allowed"
+            :class="[
+              panelDisplay.submitting ? 'gap-[5px]' : 'gap-2.5',
+              userStore.isTrialAccount ? 'opacity-50' : 'hover:opacity-90'
+            ]"
             :disabled="!panelDisplay.canSubmit || panelDisplay.submitting"
             :aria-busy="panelDisplay.submitting"
             @click="emit('submit')"
@@ -439,6 +442,7 @@ import AmountsDialog from './amounts-dialog.vue'
 import { useQuickAmountsScroll } from './useQuickAmountsScroll'
 import { storeToRefs } from 'pinia'
 import { useSportsBetSlipStore } from '@/stores/sportsBetSlip'
+import { useUserStore } from '@/stores/user'
 import { useLayoutStore } from '@/stores/layout'
 import { globalShowToast } from '@/utils/toast'
 import BetResult from './pc-result.vue'
@@ -540,6 +544,7 @@ watch(oddsSettingsOpen, async opened => {
 })
 const { t } = useI18n()
 const betSlipStore = useSportsBetSlipStore()
+const userStore = useUserStore()
 const { quickAmounts, quickAmountsStorageKey } = storeToRefs(betSlipStore)
 // 关闭会立即清理报价；滑出时沿用最后一次展示，重新打开才恢复实时 props。
 const panelDisplay = computed<typeof props & { quickAmounts: number[] }>(previous => {

@@ -19,7 +19,8 @@
             </div>
             <button
               type="button"
-              class="mt-9 h-12 w-full rounded-[8px] bg-theme-primary text-sm font-bold text-text-4"
+              class="mt-9 h-12 w-full rounded-[8px] bg-theme-primary text-sm font-bold text-text-4 disabled:cursor-not-allowed disabled:bg-theme-2"
+              :disabled="props.claimDisabled"
               @click="emit('claim')"
             >
               {{ t('referral.claim') }}
@@ -202,6 +203,7 @@ import PcTeamMoreModal from './team/PcTeamMoreModal.vue'
 
 interface Props {
   claimableAmount: string
+  claimDisabled: boolean
   promotionLink: string
   qrCodeUrl: string
   inviteCode: string

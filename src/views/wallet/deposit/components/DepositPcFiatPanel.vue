@@ -123,7 +123,7 @@
             :class="{ 'cursor-not-allowed': !isManualAmountAllowed }"
           />
           <button
-            v-show="!isDepositDisabled"
+            v-show="hasDepositAmount"
             type="button"
             class="flex size-6 shrink-0 items-center justify-center rounded-md bg-opacity-10"
             @click="clearAmount"
@@ -288,6 +288,7 @@ const {
   orderInfo,
   orderPopShow,
   isDepositDisabled,
+  hasDepositAmount,
   isManualAmountAllowed,
   wageringOptions,
   showMethodSection,

@@ -467,6 +467,7 @@ export const useRebatePage = () => {
   const pendingRebateTurnoverText = computed(() => formatDetailAmount(pendingRebateTurnover.value))
   const promoBonusTurnoverDeductionText = computed(() => formatDetailAmount(0))
   const claimableAmountText = computed(() => formatAmount(claimableAmount.value))
+  const isClaimDisabled = computed(() => userStore.isTrialAccount && claimableAmount.value > 0)
   const claimButtonText = computed(() =>
     claimableAmount.value > 0 ? t('rebatePage.claim') : t('rebatePage.goBet')
   )
@@ -710,6 +711,8 @@ export const useRebatePage = () => {
       return
     }
 
+    if (isClaimDisabled.value) return
+
     try {
       const claimedAmount = claimableAmount.value
       const response = await Api.user.obtainRebate()
@@ -820,6 +823,7 @@ export const useRebatePage = () => {
     activeTab,
     categoryOptions,
     claimButtonText,
+    isClaimDisabled,
     claimableAmountText,
     claimSuccessAmountText,
     closeEligibleTurnoverPopup,

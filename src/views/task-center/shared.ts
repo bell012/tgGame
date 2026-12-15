@@ -218,6 +218,17 @@ export const createTaskActivityData = (activity: MemberActiveValueResult): TaskA
 /** 任务卡片操作按钮状态。 */
 export type TaskActionState = 'go-to-task' | 'claim' | 'completed' | 'wait-settle' | 'expired'
 
+/** 任务卡、说明弹窗和一键领取共用禁用样式，普通会员请求中保留原加载样式。 */
+export const getTaskActionButtonClass = (action: TaskActionState, claimRestricted: boolean) => {
+  if (action === 'go-to-task') {
+    return '!border-[0.67px] !border-solid !border-theme-primary bg-transparent text-theme-primary'
+  }
+
+  return action === 'claim' && !claimRestricted
+    ? 'bg-theme-primary text-text-4'
+    : 'cursor-not-allowed bg-opacity-6 text-text-3'
+}
+
 /** 任务说明弹窗的进度卡展示类型。 */
 export type TaskInfoPopupVariant = 'compact' | 'detailed'
 

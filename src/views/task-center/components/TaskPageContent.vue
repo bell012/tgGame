@@ -184,12 +184,15 @@
                 <button
                   v-if="node.state === 'claimable'"
                   type="button"
-                  class="flex items-center justify-center rounded-full bg-theme-primary font-[400] text-text-4"
-                  :class="
+                  class="flex items-center justify-center rounded-full font-[400]"
+                  :class="[
                     props.mode === 'pc'
                       ? 'h-7 w-[76px] text-base leading-[19px]'
-                      : 'h-[18px] w-[50px] text-[10px] leading-3'
-                  "
+                      : 'h-[18px] w-[50px] text-[10px] leading-3',
+                    props.claimRestricted
+                      ? 'cursor-not-allowed bg-opacity-6 text-text-2'
+                      : 'bg-theme-primary text-text-4'
+                  ]"
                   :disabled="isActivityChestClaimDisabled"
                   @click="$emit('claim-activity-chest', node)"
                 >
@@ -519,11 +522,7 @@
               props.mode === 'pc'
                 ? 'h-[43px] w-28 rounded-[12px] text-base leading-[19px]'
                 : 'h-[30px] w-20 rounded-lg text-xs leading-[15px]',
-              task.action === 'claim'
-                ? 'bg-theme-primary text-text-4'
-                : ['completed', 'wait-settle', 'expired'].includes(task.action)
-                  ? 'cursor-not-allowed bg-opacity-6 text-text-3'
-                  : '!border-[0.67px] !border-solid !border-theme-primary bg-transparent text-theme-primary'
+              getTaskActionButtonClass(task.action, props.claimRestricted)
             ]"
             :disabled="isTaskActionDisabled(task)"
             @click="handleTaskAction(task)"
@@ -559,12 +558,13 @@
   >
     <button
       type="button"
-      class="flex h-10 w-full shrink-0 items-center justify-center rounded-lg bg-theme-primary"
-      :disabled="props.claimAllLoading || props.claimActionsDisabled"
+      class="flex h-10 w-full shrink-0 items-center justify-center rounded-lg"
+      :class="getTaskActionButtonClass('claim', props.claimRestricted)"
+      :disabled="props.claimRestricted || props.claimAllLoading || props.claimActionsDisabled"
       @click="$emit('claim-all')"
     >
       <span
-        class="flex h-[17px] min-w-[61px] items-center justify-center text-center text-[14px] font-[700] leading-[17px] text-text-4"
+        class="flex h-[17px] min-w-[61px] items-center justify-center text-center text-[14px] font-[700] leading-[17px]"
       >
         <span
           v-if="props.claimAllLoading"
@@ -593,6 +593,7 @@ import { getCurrencySymbol } from '@/utils/locale'
 import { globalShowToast } from '@/utils/toast'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { getTaskActionButtonClass } from '../shared'
 import type {
   TaskActionState,
   TaskActivityData,
@@ -612,6 +613,7 @@ interface Props {
   tasks: TaskViewItem[]
   tasksLoading: boolean
   claimingTaskIds?: string[]
+  claimRestricted: boolean
   claimActionsDisabled?: boolean
   claimAllLoading?: boolean
   activityClaimingValue?: string | null
@@ -669,14 +671,16 @@ const isTaskClaimLoading = (task: TaskViewItem) => props.claimingTaskIds.include
 /** 已结束任务始终禁用；领取请求期间禁用所有可领取任务，防止重复提交。 */
 const isTaskActionDisabled = (task: TaskViewItem) =>
   ['completed', 'wait-settle', 'expired'].includes(task.action) ||
-  (task.action === 'claim' && props.claimActionsDisabled)
+  (task.action === 'claim' && (props.claimRestricted || props.claimActionsDisabled))
 
 /** 判断指定活动度宝箱是否正在调用领取接口。 */
 const isActivityChestClaimLoading = (node: TaskActivityNode) =>
   props.activityClaimingValue === String(node.activityValue)
 
 /** 活动度宝箱领取期间禁用全部可领取节点，避免并发重复领取。 */
-const isActivityChestClaimDisabled = computed(() => Boolean(props.activityClaimingValue))
+const isActivityChestClaimDisabled = computed(
+  () => props.claimRestricted || Boolean(props.activityClaimingValue)
+)
 
 /** 按当前任务操作状态分别上抛跳转或领取事件。 */
 const handleTaskAction = (task: TaskViewItem) => {

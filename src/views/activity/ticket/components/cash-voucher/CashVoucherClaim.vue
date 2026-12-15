@@ -7,7 +7,8 @@
       <button
         type="button"
         class="mt-[40px] h-[48px] w-[300px] rounded-[8px] bg-theme-primary text-sm font-[700] text-text-4"
-        :disabled="isPending"
+        :class="{ 'cursor-not-allowed opacity-50': isUseRestricted }"
+        :disabled="isPending || isUseRestricted"
         @click="handleClaim"
       >
         {{ $t('vouchers.claimNow') }}
@@ -20,7 +21,8 @@
       <button
         type="button"
         class="mt-[30px] h-[40px] w-[220px] rounded-[8px] bg-theme-primary text-sm font-[700] text-text-4"
-        :disabled="isPending"
+        :class="{ 'cursor-not-allowed opacity-50': isUseRestricted }"
+        :disabled="isPending || isUseRestricted"
         @click="handleClaim"
       >
         {{ $t('vouchers.claimNow') }}
@@ -52,7 +54,7 @@ const daijiAnimationData = {
 }
 
 const { t } = useI18n()
-const { runUseTicket, isPending } = useTicketUseAction()
+const { runUseTicket, isPending, isUseRestricted } = useTicketUseAction()
 
 const pcContainerRef = ref<HTMLElement | null>(null)
 const h5ContainerRef = ref<HTMLElement | null>(null)

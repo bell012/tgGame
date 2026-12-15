@@ -43,7 +43,7 @@
           type="button"
           class="absolute inset-0 size-full disabled:cursor-not-allowed"
           :aria-label="t(isLogin ? 'gameDetail.playNow' : 'gameDetail.guestCtaH5')"
-          :disabled="isLogin && loading"
+          :disabled="isLogin && playDisabled"
           @click="handlePlay"
         />
         <div
@@ -53,6 +53,7 @@
           <PlayForm
             v-if="isLogin"
             :loading="loading"
+            :trial-play-blocked="trialPlayBlocked"
             :change-currency="changeCurrency"
             @play="playGame"
           />
@@ -84,6 +85,7 @@
     <CurrencyBar
       v-if="isMobile"
       :loading="loading"
+      :play-disabled="playDisabled"
       :change-currency="changeCurrency"
       @play="playGame"
       @deposit="openDeposit"
@@ -152,6 +154,7 @@ const closeOverlay = () => {
 const emit = defineEmits<{ fullscreenChange: [value: boolean] }>()
 const {
   session,
+  trialPlayBlocked,
   fullscreen,
   busy,
   frameLoading,
@@ -166,6 +169,7 @@ const {
   requestExit
 } = useEmbeddedGame(detail, closeOverlay)
 const loading = computed(() => busy.value || frameLoading.value || leaving.value)
+const playDisabled = computed(() => loading.value || trialPlayBlocked.value)
 const openDeposit = () => {
   if (!isLogin.value || busy.value || leaving.value) return
   depositOpen.value = true

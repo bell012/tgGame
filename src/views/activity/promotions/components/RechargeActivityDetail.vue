@@ -278,6 +278,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Api from '@/api'
 import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
+import { useUserStore } from '@/stores/user'
 import achievedStatusIcon from '@/static/svg/promotions/check1.png'
 import PendingStatusIcon from '@/static/svg/promotions/check.svg?component'
 import PendingRewardIcon from '@/static/svg/promotions/yongjin.svg?component'
@@ -300,6 +301,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const userStore = useUserStore()
 const showClaimSuccess = ref(false)
 const claimAmount = ref('0.00')
 const claimCurrency = ref(getCurrentCurrency())
@@ -330,7 +332,9 @@ const pendingAmountText = computed(() =>
   isRandomReward.value ? '***' : formatBalance(pendingAmount.value)
 )
 const depositedAmountText = computed(() => formatBalance(props.summary.depositedAmount))
-const canClaim = computed(() => props.summary.selfClaim && pendingAmount.value > 0)
+const canClaim = computed(
+  () => !userStore.isTrialAccount && props.summary.selfClaim && pendingAmount.value > 0
+)
 
 const handleClaim = async () => {
   if (!canClaim.value || claiming.value || props.rowId == null || props.rowId === '') {

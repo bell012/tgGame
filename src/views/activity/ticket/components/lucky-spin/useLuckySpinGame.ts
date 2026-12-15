@@ -31,13 +31,13 @@ export const useLuckySpinGame = (wheelRef: Ref<LuckySpinWheelExpose | null>) => 
   const isSpinning = ref(false)
   const pendingUseResult = ref<UseTicketResult | null>(null)
 
-  const { runUseTicket } = useTicketUseAction()
+  const { runUseTicket, isUseRestricted } = useTicketUseAction()
 
   const wheelPrizes = computed(() =>
     mapWheelConfigToPrizes(globalTicketToastState.activeTicketRecord?.wheelConfig)
   )
 
-  const canSpin = computed(() => Boolean(getActiveTicketParams().rowId))
+  const canSpin = computed(() => !isUseRestricted.value && Boolean(getActiveTicketParams().rowId))
 
   const resetSpinState = () => {
     isSpinning.value = false
@@ -56,7 +56,7 @@ export const useLuckySpinGame = (wheelRef: Ref<LuckySpinWheelExpose | null>) => 
   }
 
   const handleWheelGo = async () => {
-    if (isSpinning.value) return
+    if (isSpinning.value || isUseRestricted.value) return
 
     const params = getActiveTicketParams()
 

@@ -13,6 +13,7 @@
       :estimated-commission-label="props.estimatedCommissionLabel"
       :estimated-commission-amount="props.estimatedCommissionAmount"
       :claim-text="props.claimText"
+      :claim-disabled="props.claimDisabled"
       :how-to-share-text="props.howToShareText"
       :referral-message-text="props.referralMessageText"
       :invite-reward-prefix="props.inviteRewardPrefix"
@@ -74,6 +75,7 @@ interface Props {
   estimatedCommissionLabel: string
   estimatedCommissionAmount: string
   claimText: string
+  claimDisabled: boolean
   howToShareText: string
   referralMessageText: string
   inviteRewardPrefix: string

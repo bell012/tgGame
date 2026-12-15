@@ -11,13 +11,14 @@
     <button
       type="button"
       class="flex min-w-0 flex-1 items-center gap-[5px] text-[13px]"
-      :class="
+      :class="[
         floating
           ? 'font-medium text-common-100 sm:text-base sm:font-bold'
-          : 'font-semibold text-text-1'
-      "
+          : 'font-semibold text-text-1',
+        { 'cursor-not-allowed opacity-60': userStore.isTrialAccount }
+      ]"
       :aria-label="t('gameDetail.selectedCurrency')"
-      :disabled="disabled"
+      :disabled="currencyDisabled"
       @click="visible = true"
     >
       <SmartImage
@@ -80,7 +81,8 @@
         type="button"
         class="flex size-[18px] shrink-0 items-center justify-center rounded-full bg-opacity-10 text-icon-2"
         :aria-label="t('gameDetail.selectCurrencyTitle')"
-        :disabled="disabled"
+        :class="{ 'cursor-not-allowed opacity-60': userStore.isTrialAccount }"
+        :disabled="currencyDisabled"
         @click="visible = true"
       >
         <DropdownIcon class="size-[10px]" aria-hidden="true" />
@@ -101,7 +103,7 @@
         v-model:visible="visible"
         :fullscreen="floating"
         :change-currency="changeCurrency"
-        :disabled="disabled"
+        :disabled="currencyDisabled"
       />
     </Teleport>
     <DesktopPopup
@@ -113,7 +115,7 @@
       desktop
       floating
       :change-currency="changeCurrency"
-      :disabled="disabled"
+      :disabled="currencyDisabled"
     />
   </div>
 </template>
@@ -138,6 +140,7 @@ const props = defineProps<{
   disabled: boolean
 }>()
 const userStore = useUserStore()
+const currencyDisabled = computed(() => props.disabled || userStore.isTrialAccount)
 const refreshFeedbackActive = ref(false)
 const isRefreshBusy = computed(() => userStore.isRefreshingBalance || refreshFeedbackActive.value)
 let refreshFeedbackTimer: ReturnType<typeof setTimeout> | undefined

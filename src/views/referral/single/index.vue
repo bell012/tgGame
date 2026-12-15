@@ -25,6 +25,7 @@
           :estimated-commission-label="t('referral.estimatedCommission')"
           :estimated-commission-amount="estimatedCommissionAmount"
           :claim-text="t('referral.claim')"
+          :claim-disabled="userStore.isTrialAccount"
           :how-to-share-text="t('referral.h5.howToShare')"
           :referral-message-text="t('referral.h5.referralMessage')"
           :invite-reward-prefix="t('referral.h5.inviteRewardPrefix')"
@@ -76,6 +77,7 @@
         :estimated-commission-label="t('referral.estimatedCommission')"
         :estimated-commission-amount="estimatedCommissionAmount"
         :claim-text="t('referral.claim')"
+        :claim-disabled="userStore.isTrialAccount"
         :how-to-share-text="t('referral.h5.howToShare')"
         :referral-message-text="t('referral.h5.referralMessage')"
         :invite-reward-prefix="t('referral.h5.inviteRewardPrefix')"
@@ -501,7 +503,7 @@ const openCurrentShareChannelTarget = () => {
  * 处理佣金领取按钮点击。
  */
 const handleClaimClick = () => {
-  if (claimingCommission.value) {
+  if (userStore.isTrialAccount || claimingCommission.value) {
     return
   }
 
@@ -524,8 +526,10 @@ const handleConfirmClaimClick = async () => {
     return
   }
 
-  claimingCommission.value = true
   userStore.syncStoredUserData()
+  if (userStore.isTrialAccount) return
+
+  claimingCommission.value = true
   const memberRowId = Number(userStore.acctInfo?.memberRowId)
 
   if (!Number.isSafeInteger(memberRowId) || memberRowId <= 0) {

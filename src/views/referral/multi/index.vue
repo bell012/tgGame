@@ -2,6 +2,7 @@
   <H5Layout
     v-if="isMobile"
     :claimable-amount="claimableAmount"
+    :claim-disabled="userStore.isTrialAccount"
     :commission-amounts="commissionAmounts"
     :promotion-link="promotionLink"
     :qr-code-url="qrCodeUrl"
@@ -20,6 +21,7 @@
   <PcLayout
     v-else
     :claimable-amount="claimableAmount"
+    :claim-disabled="userStore.isTrialAccount"
     :promotion-link="promotionLink"
     :qr-code-url="qrCodeUrl"
     :invite-code="inviteCode"
@@ -227,7 +229,7 @@ async function fetchPeriodData(dateType: MultiAgentDateType) {
 }
 
 function handleClaimClick() {
-  if (claiming.value) return
+  if (userStore.isTrialAccount || claiming.value) return
 
   if (claimableAmountValue.value <= 0) {
     globalShowToast({ message: t('referral.noClaimableCommission'), type: 'fail' })
@@ -238,7 +240,7 @@ function handleClaimClick() {
 }
 
 async function handleConfirmClaim() {
-  if (claiming.value) return
+  if (userStore.isTrialAccount || claiming.value) return
 
   claiming.value = true
   try {

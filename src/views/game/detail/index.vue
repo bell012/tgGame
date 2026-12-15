@@ -274,13 +274,12 @@ const fetchCurrentGameDetail = async () => {
     const listData = (await gameStore.ensureGameData()) as unknown as GameDataItem[]
     const fallbackItem = findGameDetailItemByIdentity(listData, { rowId: targetRowId })
 
-    if (isValidGameDetailResult(result)) {
-      currentGameDetailState.value = normalizeGameDetailRecord(
-        fallbackItem ?? undefined,
-        result
-      ) as CurrentGameDetail
-    } else if (fallbackItem) {
-      currentGameDetailState.value = normalizeGameDetailRecord(fallbackItem) as CurrentGameDetail
+    const detail = isValidGameDetailResult(result) ? result : null
+    if (detail || fallbackItem) {
+      // 试玩权限只认详情接口的明确返回，避免列表缓存中的旧配置放开试玩。
+      currentGameDetailState.value = normalizeGameDetailRecord(fallbackItem, detail, {
+        enableDemo: detail?.enableDemo
+      }) as CurrentGameDetail
     } else {
       currentGameDetailState.value = null
     }

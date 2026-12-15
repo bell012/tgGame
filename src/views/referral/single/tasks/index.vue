@@ -23,6 +23,7 @@
           :reset-hint-suffix="resetHintSegments.suffix"
           :rewards-to-claim-label="t('referral.taskPage.rewardsToClaim')"
           :rewards-to-claim-amount="rewardsToClaimAmount"
+          :claim-disabled="userStore.isTrialAccount"
           :claim-loading="claimingCommission"
           :coin-image="coinImage"
           :claim-text="t('referral.claim')"
@@ -59,6 +60,7 @@
         :reset-hint-suffix="resetHintSegments.suffix"
         :rewards-to-claim-label="t('referral.taskPage.rewardsToClaim')"
         :rewards-to-claim-amount="rewardsToClaimAmount"
+        :claim-disabled="userStore.isTrialAccount"
         :claim-loading="claimingCommission"
         :coin-image="coinImage"
         :claim-text="t('referral.claim')"
@@ -375,6 +377,8 @@ const handleClaimClick = async () => {
   }
 
   userStore.syncStoredUserData()
+  if (userStore.isTrialAccount) return
+
   const memberRowId = Number(userStore.acctInfo?.memberRowId)
 
   if (!Number.isSafeInteger(memberRowId) || memberRowId <= 0) {

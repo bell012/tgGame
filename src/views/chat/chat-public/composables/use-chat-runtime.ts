@@ -1458,6 +1458,7 @@ export function useChatRuntime() {
   })
 
   const confirmRedPacketClaim = () => {
+    if (userStore.isTrialAccount) return
     const message = pendingRedPacket.value
     pendingRedPacketMessageId.value = undefined
     if (message) void claimRedPacket(message)
@@ -1467,7 +1468,8 @@ export function useChatRuntime() {
   const claimRedPacket = async (message: ChatMessage) => {
     const redPacket = message.redPacket
     const conversation = activeConversation.value
-    if (!conversation || !redPacket || redPacket.status !== 0) return false
+    if (userStore.isTrialAccount || !conversation || !redPacket || redPacket.status !== 0)
+      return false
 
     const packetId = String(redPacket.id)
     if (

@@ -39,7 +39,8 @@
           <button
             ref="claimButton"
             type="button"
-            class="red-packet-popup-button absolute left-[26px] top-[264px] h-[41px] w-[208px] rounded-full text-base font-bold text-packet-button-text"
+            class="red-packet-popup-button absolute left-[26px] top-[264px] h-[41px] w-[208px] rounded-full text-base font-bold text-packet-button-text disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="userStore.isTrialAccount"
             @click="emit('claim')"
           >
             {{ t('redPacketPanel.claimNow') }}
@@ -61,6 +62,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useUserStore } from '@/stores/user'
 import '@/views/activity/red-packet/red-packet.css'
 import packetBackground from '@/static/svg/red-packet/popup-bg.svg?url'
 import coin from '@/static/svg/red-packet/coin.svg?url'
@@ -70,6 +72,7 @@ import closeIcon from '@/static/svg/red-packet/popup-close.svg?url'
 const props = withDefaults(defineProps<{ displayMode?: 'h5' | 'pc' }>(), { displayMode: 'h5' })
 const emit = defineEmits<{ close: []; claim: [] }>()
 const { t } = useI18n()
+const userStore = useUserStore()
 const dialog = ref<HTMLElement>()
 const claimButton = ref<HTMLButtonElement>()
 const closeButton = ref<HTMLButtonElement>()
@@ -82,7 +85,10 @@ onMounted(() => {
 
 const cycleFocus = (event: KeyboardEvent) => {
   const current = document.activeElement
-  const toClose = current === claimButton.value || (current === dialog.value && event.shiftKey)
+  const toClose =
+    claimButton.value?.disabled ||
+    current === claimButton.value ||
+    (current === dialog.value && event.shiftKey)
   const next = toClose ? closeButton.value : claimButton.value
   next?.focus()
 }

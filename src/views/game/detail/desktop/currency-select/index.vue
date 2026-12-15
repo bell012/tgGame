@@ -2,7 +2,9 @@
   <!-- 顶部搜索 -->
   <div class="currency-select-trigger relative rounded-lg">
     <div
-      class="text-[13px] h-[40px] flex items-center justify-between p-[8px] cursor-pointer gap-[8px]"
+      class="text-[13px] h-[40px] flex items-center justify-between p-[8px] gap-[8px]"
+      :class="disabled ? 'cursor-not-allowed' : 'cursor-pointer'"
+      :aria-disabled="disabled"
       @click="!disabled && (visible = true)"
     >
       <div class="flex flex-1 gap-[10px] min-w-0">

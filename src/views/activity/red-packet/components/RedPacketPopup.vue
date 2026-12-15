@@ -142,7 +142,8 @@
           type="button"
           class="red-packet-popup-button absolute left-[26px] flex w-[208px] items-center justify-center rounded-[68px] px-[12px] pb-[10px] pt-[12px] text-[16px] font-[700] leading-[19px] text-packet-button-text disabled:cursor-default"
           :style="{ top: `${popupLayout.buttonTop}px` }"
-          :disabled="isClaimed || claiming"
+          :class="{ 'opacity-50': claimRestricted }"
+          :disabled="isClaimed || claiming || claimRestricted"
           @click="handleButtonClick"
         >
           {{ buttonText }}
@@ -196,6 +197,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Api from '@/api'
+import { useUserStore } from '@/stores/user'
 import {
   SHOW_STATE,
   type RedEnvelopeItem,
@@ -340,6 +342,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
+const userStore = useUserStore()
 const now = useNow()
 
 const claiming = ref(false)
@@ -355,6 +358,7 @@ const hasProgress = computed(
   () => showState.value === SHOW_STATE.deposit || showState.value === SHOW_STATE.bet
 )
 const isClaimable = computed(() => showState.value === SHOW_STATE.claim)
+const claimRestricted = computed(() => isClaimable.value && userStore.isTrialAccount)
 const isClaimed = computed(() => showState.value === SHOW_STATE.claimed)
 const isExpired = computed(() => showState.value === SHOW_STATE.expired)
 const isSoldOut = computed(() => showState.value === SHOW_STATE.soldOut)
@@ -448,7 +452,7 @@ const buttonText = computed(() => {
 })
 
 const handleClaim = async () => {
-  if (claiming.value) return
+  if (userStore.isTrialAccount || claiming.value) return
   claiming.value = true
   try {
     const result = await Api.redEnvelope.claimRewards(props.item.redEnvelopeId)

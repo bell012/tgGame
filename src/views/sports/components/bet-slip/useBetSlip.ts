@@ -569,7 +569,9 @@ export const useBetSlip = ({ getMatch, getTeamLogoUrl, resultPresentation }: Bet
           outcomes.value.every(canUseSelection) &&
           submittableCombos.value.length > 0)
   )
-  const canSubmit = computed(() => !submitting.value && canPrepareBet.value)
+  const canSubmit = computed(
+    () => !userStore.isTrialAccount && !submitting.value && canPrepareBet.value
+  )
   const currencySymbol = computed(() => getCurrencySymbol(currentCurrencyCode.value))
   const formatMoney = (value: number) => getFormattedBalance(value, currentCurrencyCode.value, 2)
   const balanceText = computed(() => (balance.value === null ? '--' : formatMoney(balance.value)))
@@ -892,7 +894,7 @@ export const useBetSlip = ({ getMatch, getTeamLogoUrl, resultPresentation }: Bet
     }
   }
   const submitBet = async (): Promise<void> => {
-    if (submitting.value || reusing.value || !requireLogin()) return
+    if (submitting.value || reusing.value || !requireLogin() || userStore.isTrialAccount) return
     if (!canPrepareBet.value) {
       globalShowToast({ type: 'fail', message: t('sports.betSubmitEmpty') })
       return
@@ -960,7 +962,10 @@ export const useBetSlip = ({ getMatch, getTeamLogoUrl, resultPresentation }: Bet
     const results: BetSubmissionState[] = []
     let refreshQuote = false
     const current = () =>
-      !disposed && accountKey.value === account && sportsStore.sportsSessionVersion === version
+      !disposed &&
+      !userStore.isTrialAccount &&
+      accountKey.value === account &&
+      sportsStore.sportsSessionVersion === version
     const canSend = () => current() && selectionVersion === submissionSelectionVersion
     // 多笔单关不采用各笔 av；全部请求结束后再由余额单例统一补查。
     const multipleSingles = isSingle && jobs.length > 1
