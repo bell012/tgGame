@@ -9,7 +9,7 @@ import { getStorageLanguageCode } from '@/utils/locale'
 import { HASH_CASINO_TAB_CODE, useHashGameCatalogStore } from '@/stores/hashGameCatalog'
 import newSideIcons from '@/static/svg/side/newIcon'
 
-const TG_SPORTS_TAB_CODE = 'TGTY'
+export const TG_SPORTS_TAB_CODE = 'TGTY'
 
 export interface CasinoTabButtonItem {
   sysGameTypeCode: string
