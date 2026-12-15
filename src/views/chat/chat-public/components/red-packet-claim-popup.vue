@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <div
-      class="fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-mask-60-1 font-inter"
+      class="fixed inset-0 z-[110] flex flex-col overflow-y-auto bg-mask-60-1 font-inter"
       @click.self="emit('close')"
     >
       <div

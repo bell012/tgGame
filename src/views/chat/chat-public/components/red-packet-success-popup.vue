@@ -1,7 +1,7 @@
 <template>
   <!-- 红包领取成功的全屏提示弹窗。 -->
   <Teleport to="body">
-    <div class="fixed inset-0 z-[100] bg-mask-60-1">
+    <div class="fixed inset-0 z-[110] bg-mask-60-1">
       <div
         role="dialog"
         aria-modal="true"
