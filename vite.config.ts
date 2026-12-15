@@ -1,7 +1,7 @@
 import vue from '@vitejs/plugin-vue'
-import { readFileSync } from 'node:fs'
 import imagemin from 'imagemin'
 import imageminWebp from 'imagemin-webp'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'path'
 import { defineConfig, type Plugin, type ProxyOptions } from 'vite'
 import viteImagemin from 'vite-plugin-imagemin'
@@ -148,7 +148,7 @@ export default defineConfig(() => {
           display: 'standalone',
           orientation: 'portrait',
           scope: '/',
-          start_url: '/',
+          start_url: undefined,
           icons: [
             {
               src: '/pwa-icons/180.png',
