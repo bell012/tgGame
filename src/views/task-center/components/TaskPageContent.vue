@@ -2,7 +2,10 @@
   <!-- 任务主体：由入口页提供栏目、概览与活动度数据。 -->
   <section
     class="w-full"
-    :class="props.mode === 'pc' ? 'flex flex-col gap-5' : 'px-3.5 pb-[110px] pt-3.5'"
+    :class="[
+      props.mode === 'pc' ? 'flex flex-col gap-5' : 'px-3.5 pt-3.5',
+      props.mode === 'mobile' && props.tasks.length > 0 ? 'pb-[110px]' : ''
+    ]"
   >
     <!-- H5 横向栏目栏：由图标、间距、内边距和真实文本宽度自然撑开。 -->
     <section v-if="props.mode === 'mobile'" class="-mx-3.5 overflow-x-auto px-3.5">
@@ -82,10 +85,11 @@
     </section>
 
     <!-- H5 统计卡与活动度卡的 10px 间距。 -->
-    <div v-if="props.mode === 'mobile'" class="h-2.5"></div>
+    <div v-if="props.mode === 'mobile' && props.activity !== null" class="h-2.5"></div>
 
     <!-- 活动度奖励节点卡。 -->
     <section
+      v-if="props.activity !== null"
       class="overflow-hidden rounded-[10px] bg-bg-2"
       :class="
         props.mode === 'pc' ? 'h-[252px] rounded-[16px]' : 'flex h-[196px] flex-col items-center'
@@ -389,7 +393,7 @@
     </section>
 
     <!-- H5 活动卡和任务区的 10px 间距。 -->
-    <div v-if="props.mode === 'mobile'" class="h-2.5"></div>
+    <div v-if="props.mode === 'mobile' && props.activity !== null" class="h-2.5"></div>
 
     <!-- 任务卡片列表：PC 两列，H5 单列。 -->
     <section
@@ -554,7 +558,7 @@
 
   <!-- H5 固定底部操作区域，内容区预留 110px 防止任务列表被遮挡。 -->
   <footer
-    v-if="props.mode === 'mobile'"
+    v-if="props.mode === 'mobile' && props.tasks.length > 0"
     class="fixed bottom-0 left-1/2 z-50 box-border flex h-[90px] w-full -translate-x-1/2 flex-col items-center gap-[13px] bg-bg-1 px-3.5 pb-[30px] pt-5 font-inter"
   >
     <button
@@ -608,7 +612,7 @@ interface Props {
   tabs: TaskTabItem[]
   activeTabKey: TaskTabKey
   overview: TaskOverviewData
-  activity: TaskActivityData | null
+  activity: TaskActivityData | null | undefined
   tasks: TaskViewItem[]
   tasksLoading: boolean
   claimingTaskIds?: string[]

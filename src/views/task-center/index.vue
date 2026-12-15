@@ -151,8 +151,8 @@ const taskOverview = ref<TaskOverviewData>({
   validBets: '0.00'
 })
 
-/** 活动度数据未返回前保持空值，由页面展示骨架屏。 */
-const taskActivity = ref<TaskActivityData | null>(null)
+/** undefined 展示加载骨架，null 表示接口未返回活动度奖励节点。 */
+const taskActivity = ref<TaskActivityData | null | undefined>(undefined)
 
 /** 保存新人固定任务原始数据，供 General 与新人福利栏目共用。 */
 const entrantTasks = ref<EntrantTaskItem[]>([])
@@ -649,11 +649,18 @@ const clearTaskActivityResetTimer = () => {
 const fetchMemberActiveValue = async () => {
   try {
     memberActiveValue.value = await Api.taskCenter.queryMemberActiveValue({ showErrorToast: false })
-    taskActivity.value = createTaskActivityData(memberActiveValue.value)
-    startTaskActivityResetTimer()
+    const activityData = memberActiveValue.value
+      ? createTaskActivityData(memberActiveValue.value)
+      : null
+    taskActivity.value = activityData?.nodes.length ? activityData : null
+    if (taskActivity.value) {
+      startTaskActivityResetTimer()
+    } else {
+      clearTaskActivityResetTimer()
+    }
   } catch {
     // 请求失败不回退到示例数据，继续显示骨架屏。
-    taskActivity.value = null
+    taskActivity.value = undefined
     memberActiveValue.value = null
     clearTaskActivityResetTimer()
   }
