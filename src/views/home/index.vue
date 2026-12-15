@@ -3,6 +3,13 @@
     <div class="home mx-auto max-w-[1248px] bg-bg-1 py-2 sm:py-4">
       <div style="height: 55px" class="mb-2.5 sm:hidden"></div>
 
+      <div class="mx-3.5 mb-2.5 rounded-lg bg-bg-2 p-3 text-xs text-text-1">
+        <p class="break-all">当前网址：{{ currentUrl }}</p>
+        <p class="mt-1">版本：001</p>
+        <p class="mt-1">安卓顶部距离：{{ ANDROID_APP_SHELL_TOP_OFFSET }}</p>
+        <p class="mt-1">iOS 顶部距离：{{ IOS_APP_SHELL_TOP_OFFSET }}</p>
+      </div>
+
       <HomeCarouselImg
         v-if="isSlideshowLoading || querySlideshowList.length"
         :list="querySlideshowList"
@@ -336,6 +343,7 @@ import { useCasinoTabsStore } from '@/stores/casinoTabs'
 import { useGameStore, type HomeCollectionDisplayItem } from '@/stores/game'
 import { useUserStore } from '@/stores/user'
 import { getStorageLanguageCode } from '@/utils/locale'
+import { ANDROID_APP_SHELL_TOP_OFFSET, IOS_APP_SHELL_TOP_OFFSET } from '@/utils/app-shell'
 import { navigateTo } from '@/utils/router'
 import { maybeAutoOpenTicketActivity } from '@/utils/autoOpenTicketActivity'
 import { homePopVisitState } from '@/utils/homePopVisit'
@@ -433,6 +441,7 @@ const AsyncNewEvent = defineAsyncComponent(() => import('./components/newEvent.v
 const { userInfo, acctInfo } = storeToRefs(userStore)
 const isLogin = computed(() => Boolean(userInfo.value?.traceId))
 const { homeCollectionsData, isHomeCollectionsLoading } = storeToRefs(gameStore)
+const currentUrl = ref(window.location.href)
 const { t, locale } = useI18n()
 const isMobile = useIsMobile()
 const { isSidebarCollapsed: sidebarCollapsed } = storeToRefs(useLayoutStore())
@@ -676,6 +685,7 @@ onMounted(async () => {
 })
 
 onActivated(() => {
+  currentUrl.value = window.location.href
   void hashCatalog.load()
 })
 
