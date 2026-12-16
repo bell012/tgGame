@@ -2408,27 +2408,85 @@
     "comprehensive": "Comprehensive",
     "empty": "No data available at the moment.",
     "notFound": "Promotion not found",
+    "login": {
+      "badge": "Login Promotion",
+      "title": "Login Rewards",
+      "desktopTitle": "Log In and Get Rewarded",
+      "subtitle": "Meet the promotion requirements and log in to earn rewards.",
+      "availableReward": "Reward per Eligible Login",
+      "receivedCount": "Rewards Received",
+      "dispatched": "Reward Distributed",
+      "reward": "Login Reward",
+      "triggerValue": "Successful Login",
+      "waiting": "Awaiting Login",
+      "status": {
+        "waitingApply": "Awaiting Application",
+        "waitingAudit": "Pending Review",
+        "waitingReceive": "Pending Claim",
+        "expiredAbandon": "Expired and Voided",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled",
+        "dispatchFailed": "Distribution Failed"
+      }
+    },
+    "registration": {
+      "badge": "Registration Promotion",
+      "title": "New Member Bonus",
+      "desktopTitle": "Sign Up and Get Rewarded",
+      "subtitle": "New members can unlock exclusive rewards after signing up.",
+      "availableReward": "New Member Reward",
+      "participation": "Complete registration to participate",
+      "automaticDispatch": "Automatic Payout",
+      "reward": "Registration Reward",
+      "trigger": "Requirement",
+      "triggerValue": "Complete registration",
+      "waiting": "Awaiting Registration",
+      "claimable": "Pending Claim",
+      "claimFailed": "Unable to claim the reward. Please try again.",
+      "voucher": "Voucher"
+    },
+    "download": {
+      "desktopTitle": "Download the App and Get Rewarded",
+      "downloadNow": "Download Now",
+      "supportedPlatforms": "Available for Android / iOS / PWA",
+      "pendingReward": "Pending Reward",
+      "ineligible": "Requirements Not Met",
+      "unconfirmed": "Awaiting Confirmation",
+      "requirements": "Reward Requirements",
+      "firstLogin": "Install the app and log in for the first time",
+      "firstLoginPending": "First app login pending",
+      "incomplete": "Incomplete",
+      "depositRequirement": "Deposit {amount}",
+      "depositProgress": "Current deposit {current} / {target}",
+      "depositNow": "Deposit Now",
+      "wagerRequirement": "Wager {amount}",
+      "wagerProgress": "Current wagering {current} / {target}",
+      "wagerNow": "Play Now"
+    },
     "detail": {
       "badge": {
         "firstDeposit": "Deposit",
         "singleDeposit": "Deposit",
         "cumulativeDeposit": "Deposit",
         "checkIn": "Check-in",
-        "electronic": "Slots"
+        "electronic": "Slots",
+        "download": "Download Promotion"
       },
       "title": {
         "firstDeposit": "First Deposit",
         "singleDeposit": "Single Deposit",
         "cumulativeDeposit": "Cumulative Deposit",
         "checkIn": "Check in for Rewards",
-        "electronic": "Slots Stage Rewards"
+        "electronic": "Slots Stage Rewards",
+        "download": "App Download Rewards"
       },
       "subtitle": {
         "firstDeposit": "Make a qualifying first deposit during the event to get a reward",
         "singleDeposit": "Make a qualifying single deposit during the event to get a reward",
         "cumulativeDeposit": "Meet the total deposit requirement during the event to get a reward",
         "checkIn": "Check in daily and meet the requirements to claim your reward",
-        "electronic": "Clear stages to win up to 9999"
+        "electronic": "Clear stages to win up to 9999",
+        "download": "Install and log in, then meet the promotion’s deposit and wagering requirements."
       },
       "longTerm": "Long-term event",
       "endsAt": "Event ends: {date}",

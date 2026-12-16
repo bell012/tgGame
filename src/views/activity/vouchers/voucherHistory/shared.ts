@@ -10,11 +10,7 @@ import {
   normalizeLanguageCode,
   resolveLanguageInfo
 } from '@/views/activity/ticket/shared/mappers/mbTicketMapper'
-import voucherIcon1 from '@/static/img/vouchers/icon1.png'
-import voucherIcon2 from '@/static/img/vouchers/icon2.png'
-import voucherIcon3 from '@/static/img/vouchers/icon3.png'
-import voucherIcon4 from '@/static/img/vouchers/icon4.png'
-import voucherIcon6 from '@/static/img/vouchers/icon6.png'
+import { getVoucherIcon } from '../voucherIcons'
 
 type TranslateFn = (key: string) => string
 export type VoucherHistoryRecord = RecordResult['records'][number]
@@ -46,14 +42,6 @@ export interface VoucherHistoryFilterValues {
 }
 
 type FilterInput = Partial<Record<string, FilterValue>>
-
-const VOUCHER_ICON_MAP: Record<number, string> = {
-  1: voucherIcon1,
-  2: voucherIcon2,
-  3: voucherIcon3,
-  4: voucherIcon4,
-  6: voucherIcon6
-}
 
 const VOUCHER_TYPE_NAME_KEY: Record<number, string> = {
   1: 'vouchers.cashVoucher',
@@ -169,7 +157,7 @@ export const mapRecordToItem = (
   return {
     id: resolveItemId(record),
     type,
-    icon: VOUCHER_ICON_MAP[type] ?? voucherIcon1,
+    icon: getVoucherIcon(type),
     name: resolveVoucherName(record, currentLanguageCode, t),
     amount,
     amountText: formatAmountText(amount),

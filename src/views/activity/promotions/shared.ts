@@ -3,7 +3,7 @@ import type {
   ActivityGroupItem,
   ActivityLanguageTextItem,
   ActivityListItem,
-  CheckInActivityCurrencyConfig,
+  PromotionActivityCurrencyConfig,
   QueryActivityPageRecord
 } from '@/api/interface/activity'
 import { getCurrentLocale } from '@/utils/router'
@@ -575,7 +575,7 @@ const normalizePromotionCurrencyCode = (value?: string) =>
 export const resolvePromotionActivityConfig = (
   activity?: ActivityListItem,
   currencyCode?: string
-): CheckInActivityCurrencyConfig | undefined => {
+): PromotionActivityCurrencyConfig | undefined => {
   const configMap = activity?.config
   if (!configMap) {
     return undefined

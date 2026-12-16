@@ -2395,27 +2395,85 @@
     "comprehensive": "Tổng hợp",
     "empty": "Hiện chưa có dữ liệu",
     "notFound": "Không tìm thấy sự kiện",
+    "login": {
+      "badge": "Khuyến mãi đăng nhập",
+      "title": "Thưởng đăng nhập",
+      "desktopTitle": "Đăng nhập nhận thưởng",
+      "subtitle": "Đáp ứng điều kiện khuyến mãi và đăng nhập để nhận thưởng.",
+      "availableReward": "Thưởng mỗi lần đủ điều kiện",
+      "receivedCount": "Số lần đã nhận thưởng",
+      "dispatched": "Đã phát thưởng",
+      "reward": "Thưởng đăng nhập",
+      "triggerValue": "Đăng nhập thành công",
+      "waiting": "Chờ đăng nhập",
+      "status": {
+        "waitingApply": "Chờ đăng ký",
+        "waitingAudit": "Chờ xét duyệt",
+        "waitingReceive": "Chờ nhận thưởng",
+        "expiredAbandon": "Đã hết hạn và bị hủy",
+        "rejected": "Bị từ chối",
+        "cancelled": "Đã bị hủy",
+        "dispatchFailed": "Phát thưởng thất bại"
+      }
+    },
+    "registration": {
+      "badge": "Khuyến mãi đăng ký",
+      "title": "Quà cho thành viên mới",
+      "desktopTitle": "Đăng ký nhận quà",
+      "subtitle": "Thành viên mới có thể nhận thưởng sau khi đăng ký.",
+      "availableReward": "Thưởng cho thành viên mới",
+      "participation": "Hoàn tất đăng ký để tham gia",
+      "automaticDispatch": "Tự động phát thưởng",
+      "reward": "Thưởng đăng ký",
+      "trigger": "Điều kiện",
+      "triggerValue": "Hoàn tất đăng ký thành viên mới",
+      "waiting": "Chờ đăng ký",
+      "claimable": "Chờ nhận thưởng",
+      "claimFailed": "Không thể nhận thưởng. Vui lòng thử lại.",
+      "voucher": "Phiếu thưởng"
+    },
+    "download": {
+      "desktopTitle": "Tải ứng dụng và nhận quà",
+      "downloadNow": "Tải ngay",
+      "supportedPlatforms": "Hỗ trợ Android / iOS / PWA",
+      "pendingReward": "Thưởng chờ phát",
+      "ineligible": "Chưa đủ điều kiện",
+      "unconfirmed": "Chờ xác nhận",
+      "requirements": "Điều kiện nhận thưởng",
+      "firstLogin": "Cài ứng dụng và đăng nhập lần đầu",
+      "firstLoginPending": "Chưa đăng nhập lần đầu",
+      "incomplete": "Chưa hoàn thành",
+      "depositRequirement": "Nạp {amount}",
+      "depositProgress": "Đã nạp {current} / {target}",
+      "depositNow": "Nạp ngay",
+      "wagerRequirement": "Cược hợp lệ {amount}",
+      "wagerProgress": "Đã cược {current} / {target}",
+      "wagerNow": "Chơi ngay"
+    },
     "detail": {
       "badge": {
         "firstDeposit": "Nạp tiền",
         "singleDeposit": "Nạp tiền",
         "cumulativeDeposit": "Nạp tiền",
         "checkIn": "Điểm danh",
-        "electronic": "Nổ hũ"
+        "electronic": "Nổ hũ",
+        "download": "Khuyến mãi tải ứng dụng"
       },
       "title": {
         "firstDeposit": "Nạp lần đầu",
         "singleDeposit": "Nạp một lần",
         "cumulativeDeposit": "Nạp tích lũy",
         "checkIn": "Điểm danh nhận thưởng",
-        "electronic": "Nổ hũ vượt ải"
+        "electronic": "Nổ hũ vượt ải",
+        "download": "Tải ứng dụng nhận quà"
       },
       "subtitle": {
         "firstDeposit": "Nạp lần đầu đủ điều kiện trong thời gian sự kiện để nhận thưởng",
         "singleDeposit": "Mỗi lần nạp đủ điều kiện trong thời gian sự kiện đều nhận thưởng",
         "cumulativeDeposit": "Đạt tổng nạp yêu cầu trong thời gian sự kiện để nhận thưởng",
         "checkIn": "Điểm danh mỗi ngày và hoàn thành điều kiện để nhận thưởng",
-        "electronic": "Vượt ải nhận thưởng lên đến 9999"
+        "electronic": "Vượt ải nhận thưởng lên đến 9999",
+        "download": "Cài đặt, đăng nhập lần đầu và đáp ứng điều kiện nạp tiền, cược hợp lệ của khuyến mãi."
       },
       "longTerm": "Sự kiện dài hạn",
       "endsAt": "Sự kiện kết thúc: {date}",
