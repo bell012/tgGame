@@ -340,18 +340,33 @@ const getNearestVipCardIndex = () => {
 }
 
 const scrollToVipCard = (index: number, behavior: 'auto' | 'smooth' = 'smooth') => {
-  const targetCardElement = vipCardRefs.value[index]
-  if (targetCardElement) {
-    targetCardElement.scrollIntoView({ behavior, block: 'nearest', inline: 'center' })
-    return
-  }
-
   const carouselElement = vipCarouselRef.value
   if (!carouselElement) {
     return
   }
 
-  carouselElement.scrollTo({ left: index * carouselElement.offsetWidth, behavior })
+  const targetCardElement = vipCardRefs.value[index]
+  const carouselRect = carouselElement.getBoundingClientRect()
+  const cardRect = targetCardElement?.getBoundingClientRect()
+  const left = cardRect
+    ? carouselElement.scrollLeft +
+      cardRect.left +
+      cardRect.width / 2 -
+      (carouselRect.left + carouselRect.width / 2)
+    : index * carouselElement.offsetWidth
+
+  // 初始化时立即定位，手动切换仍保留轮播容器原有的平滑滚动。
+  const previousScrollBehavior = carouselElement.style.scrollBehavior
+  if (behavior === 'auto') {
+    carouselElement.style.scrollBehavior = 'auto'
+  }
+  try {
+    carouselElement.scrollTo({ left, behavior })
+  } finally {
+    if (behavior === 'auto') {
+      carouselElement.style.scrollBehavior = previousScrollBehavior
+    }
+  }
 }
 
 const onVipCarouselScroll = () => {
