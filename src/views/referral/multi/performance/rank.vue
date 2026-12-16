@@ -70,11 +70,11 @@
       <section
         role="dialog"
         aria-modal="true"
-        :aria-label="t('referral.multi.performancePage.agent')"
+        :aria-label="selectedTabLabel"
         class="flex h-[704px] max-h-[calc(100vh-32px)] w-[480px] max-w-full flex-col overflow-hidden rounded-[8px] bg-bg-1 font-inter text-text-1"
       >
         <header class="relative flex h-14 shrink-0 items-center justify-center bg-bg-2">
-          <h2 class="text-lg font-bold">{{ t('referral.multi.performancePage.agent') }}</h2>
+          <h2 class="text-lg font-bold">{{ selectedTabLabel }}</h2>
           <button
             type="button"
             class="absolute right-4 flex size-6 items-center justify-center rounded-[4px] bg-opacity-10"
@@ -126,8 +126,16 @@
                   <td class="truncate px-1">{{ formatMoney(item.totalBet) }}</td>
                 </tr>
                 <tr v-if="!loading && filteredPcRanks.length === 0">
-                  <td colspan="4" class="h-24 text-sm text-text-2">
-                    {{ t('referral.common.noData') }}
+                  <td colspan="4">
+                    <ThemedEmptyState
+                      :dark-image="emptyImage"
+                      :light-image="emptyLightImage"
+                      image-alt=""
+                      :message="t('referral.common.noData')"
+                      container-class="py-16 text-center"
+                      image-class="h-[200px] w-[220px] object-contain"
+                      text-class="mt-3 text-sm font-medium text-text-1"
+                    />
                   </td>
                 </tr>
               </tbody>
@@ -183,6 +191,13 @@ const dateType = computed<MultiAgentDateType>(() => {
   return [0, 1, 2, 3, 4, 5].includes(value) ? (value as MultiAgentDateType) : 1
 })
 const perfType = computed<1 | 2>(() => (route.query.perfType === '1' ? 1 : 2))
+const selectedTabLabel = computed(() =>
+  t(
+    perfType.value === 1
+      ? 'referral.multi.performancePage.direct'
+      : 'referral.multi.performancePage.agent'
+  )
+)
 const gameCode = computed(() => String(route.query.sysGameTypeCode ?? ''))
 const performanceHeading = computed(() => {
   if (dateType.value === 1) {
@@ -201,11 +216,7 @@ const performanceHeading = computed(() => {
   }
   return t('referral.multi.performancePage.rankPerformance', {
     date: t(dateKeys[dateType.value]),
-    type: t(
-      perfType.value === 1
-        ? 'referral.multi.performancePage.direct'
-        : 'referral.multi.performancePage.agent'
-    )
+    type: selectedTabLabel.value
   })
 })
 const filteredRanks = computed(() =>
