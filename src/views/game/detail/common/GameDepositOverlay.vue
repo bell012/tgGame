@@ -17,7 +17,10 @@
           class="shrink-0 bg-bg-2"
           :class="isMobile && 'pt-[var(--app-shell-top-safe-offset,0px)]'"
         >
-          <div :class="isMobile && 'pt-[env(safe-area-inset-top,0px)]'">
+          <div
+            class="game-deposit-native-safe-top"
+            :class="isMobile && 'pt-[env(safe-area-inset-top,0px)]'"
+          >
             <div
               class="relative flex h-12 shrink-0 items-center justify-between bg-bg-2 px-3.5 sm:h-14"
             >

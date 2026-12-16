@@ -2,8 +2,8 @@
 const ANDROID_APP_SHELL_CLASS = 'android-app-shell'
 const IOS_APP_SHELL_CLASS = 'ios-app-shell'
 // 系统未向 WebView 提供安全区时的临时兜底值。
-export const ANDROID_APP_SHELL_TOP_OFFSET = '30px'
-export const IOS_APP_SHELL_TOP_OFFSET = '40px'
+export const ANDROID_APP_SHELL_TOP_OFFSET = '20px'
+export const IOS_APP_SHELL_TOP_OFFSET = '30px'
 const ANDROID_APP_SHELL_AUTH_TOP_OFFSET = '8px'
 const ANDROID_APP_SHELL_BOTTOM_OFFSET = '12px'
 const APP_SHELL_STORAGE_KEY = 'tg.androidAppShell'
