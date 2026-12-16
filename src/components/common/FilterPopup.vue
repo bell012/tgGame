@@ -112,7 +112,6 @@ const emit = defineEmits<{
 }>()
 
 const selectedValues = ref<Record<string, string | string[]>>({})
-
 const getGroupKey = (group: FilterGroup, index: number) => group.key ?? String(index)
 
 // 复制当前选择值，避免父组件拿到内部引用后被后续点击直接改动。

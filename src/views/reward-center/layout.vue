@@ -2,17 +2,18 @@
   <div class="mx-auto max-w-[1336px] p-3.5">
     <h2 class="mb-4 text-xl font-[700] text-text-1">{{ $t('rewardCenter.title') }}</h2>
     <div class="flex justify-center gap-6">
-      <aside class="w-[280px] shrink-0">
+      <aside class="w-[calc(100%*280/1308)] shrink-0">
         <div class="rounded-xl bg-bg-2 p-4">
           <nav class="space-y-2">
             <button
               v-for="tab in tabs"
               :key="tab"
               type="button"
+              :title="tabLabel(tab)"
               :class="getRewardCenterDesktopTabClass(activeTab === tab)"
               @click="emit('change-tab', tab)"
             >
-              {{ tabLabel(tab) }}
+              <span class="truncate">{{ tabLabel(tab) }}</span>
             </button>
           </nav>
         </div>

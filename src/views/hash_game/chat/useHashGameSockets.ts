@@ -1,14 +1,10 @@
 import { useWebSocket } from '@/composables/useWebSocket'
-import { onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
+import { useSiteConfigStore } from '@/stores/siteConfig'
+import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
 import type { HashWsDefaultEvent, HashWsErrorEvent, HashWsEvent, HashWsServerEvent } from './types'
 
 /** Hash 游戏匿名连接使用的站点标识；正式环境可由 VITE_SITE_CODE 覆盖。 */
 const DEFAULT_SITE_CODE = 'gifphcb9'
-
-/** 将 HTTP 协议转换为浏览器可用的 WS 协议。 */
-function resolveWebSocketProtocol(protocol: string) {
-  return protocol === 'https:' || protocol === 'wss:' ? 'wss:' : 'ws:'
-}
 
 /** 将接口路径规范化为带前缀斜杠且没有尾部斜杠的路径。 */
 function normalizePath(value: string) {
@@ -16,14 +12,13 @@ function normalizePath(value: string) {
   return path ? `/${path}` : ''
 }
 
-/** 使用当前页面域名和统一 API 路径解析交易 WS 基地址。 */
-function resolveHashGameSocketBaseUrl() {
+/** 使用站点配置中的合约 WS 域名解析交易 WS 基地址。 */
+function resolveHashGameSocketBaseUrl(host: string) {
   const apiPath = normalizePath(import.meta.env.VITE_API_BASE_URL || '/v1') || '/v1'
-  const browserOrigin = typeof window === 'undefined' ? 'http://localhost' : window.location.origin
-  const socketUrl = new URL(browserOrigin)
+  const socketUrl = new URL(`wss://${host}`)
 
-  socketUrl.protocol = resolveWebSocketProtocol(socketUrl.protocol)
-  socketUrl.pathname = `${apiPath}/ws`
+  // /api 仅供本地 Vite 代理使用，直连配置域名时使用服务端的 /v1 路径。
+  socketUrl.pathname = `${apiPath === '/api' ? '/v1' : apiPath}/ws`
   socketUrl.search = ''
   socketUrl.hash = ''
   return socketUrl
@@ -86,13 +81,17 @@ export function useHashGameSockets(
   accessToken: Readonly<Ref<string>>,
   options: UseHashGameSocketsOptions
 ) {
+  const siteConfigStore = useSiteConfigStore()
+  const socketHost = computed(() =>
+    String(siteConfigStore.config?.baseSiteConfig?.['contract.wss'] ?? '').trim()
+  )
   const protocolError = ref('')
   const hasOpenedChatSocket = ref(false)
   const latestDefaultEvent = shallowRef<HashWsDefaultEvent | null>(null)
 
   /** 构建默认业务或 hashchat 通道的鉴权连接地址。 */
   function buildSocketUrl(channel?: 'hashchat') {
-    const socketUrl = resolveHashGameSocketBaseUrl()
+    const socketUrl = resolveHashGameSocketBaseUrl(socketHost.value)
     const token = accessToken.value.trim()
     const site = String(import.meta.env.VITE_SITE_CODE ?? DEFAULT_SITE_CODE).trim()
 
@@ -145,7 +144,11 @@ export function useHashGameSockets(
 
   const defaultSocket = useWebSocket<HashWsServerEvent>({
     autoDisconnect: false,
-    reconnect: { maxAttempts: Infinity, initialDelayMs: 1_000, maxDelayMs: 10_000 },
+    reconnect: {
+      maxAttempts: Infinity,
+      initialDelayMs: 1_000,
+      maxDelayMs: 10_000
+    },
     heartbeat: {
       intervalMs: 20_000,
       timeoutMs: 60_000,
@@ -159,7 +162,11 @@ export function useHashGameSockets(
   })
   const chatSocket = useWebSocket<HashWsServerEvent>({
     autoDisconnect: false,
-    reconnect: { maxAttempts: Infinity, initialDelayMs: 1_000, maxDelayMs: 10_000 },
+    reconnect: {
+      maxAttempts: Infinity,
+      initialDelayMs: 1_000,
+      maxDelayMs: 10_000
+    },
     heartbeat: {
       intervalMs: 20_000,
       timeoutMs: 60_000,
@@ -196,9 +203,14 @@ export function useHashGameSockets(
     })
   }
 
-  /** 在认证信息变化时以最新 token 或 site 身份重新建立两条连接。 */
+  /** 在站点配置或认证信息变化时重新建立两条连接。 */
   function reconnectWithLatestIdentity() {
     protocolError.value = ''
+    if (!socketHost.value) {
+      defaultSocket.disconnect()
+      chatSocket.disconnect()
+      return
+    }
     connectDefaultSocket()
     connectChatSocket()
   }
@@ -211,7 +223,9 @@ export function useHashGameSockets(
   }
 
   onScopeDispose(disconnect)
-  watch(accessToken, reconnectWithLatestIdentity, { immediate: true })
+  watch([accessToken, socketHost], reconnectWithLatestIdentity, {
+    immediate: true
+  })
   watch([gameCode, currency], () => {
     if (subscribeCurrentRoom()) options.onChatSubscribed?.()
   })

@@ -53,7 +53,7 @@
         </div>
       </div>
     </div> -->
-    <div class="flex flex-col">
+    <div class="sidebar-menu-groups flex flex-col">
       <div
         v-for="(menuGroup, groupIndex) in sidebarMenuGroups"
         :key="`group-${groupIndex}`"
@@ -1112,17 +1112,17 @@ const sidebarMenus = computed<SidebarMenuGroup[]>(() => {
           name: t('menu.about'),
           icon: newSideIcons.aboutIcon,
           handler: () => navigateTo('/about')
-        },
-        ...(isMobile.value
-          ? [
-              {
-                id: 'test',
-                name: '测试',
-                icon: newSideIcons.aboutIcon,
-                handler: () => navigateTo('/test')
-              }
-            ]
-          : [])
+        }
+        // ...(isMobile.value
+        //   ? [
+        //       {
+        //         id: 'test',
+        //         name: '测试',
+        //         icon: newSideIcons.aboutIcon,
+        //         handler: () => navigateTo('/test')
+        //       }
+        //     ]
+        //   : [])
       ]
     }
   ]
@@ -1151,6 +1151,19 @@ const menusWithChildren = computed<SidebarMenuGroup[]>(() =>
 .sidebar-menu {
   display: flex;
   flex-direction: column;
+}
+
+@media (max-width: 639px) {
+  /* 菜单自身留出安全区、导航高度和 12px 间距，避免与外层重复计算。 */
+  :global(html.android-app-shell) .sidebar-menu {
+    padding-top: calc(
+      var(--app-shell-top-safe-offset) + var(--app-shell-header-height) + 12px
+    ) !important;
+  }
+
+  :global(html.android-app-shell) .sidebar-menu-groups > :first-child {
+    margin-top: 0;
+  }
 }
 
 .app-download-card {

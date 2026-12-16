@@ -5,10 +5,12 @@
   >
     <h2 class="text-xl font-[700] text-text-1 mb-4">{{ $t('activityPromotions.title') }}</h2>
     <div class="flex justify-center gap-6">
-      <aside class="w-[280px] flex-shrink-0">
+      <aside class="w-[calc(100%*280/1308)] shrink-0">
         <div class="bg-bg-2 rounded-xl p-4">
           <nav class="space-y-2">
             <div
+              class="overflow-hidden"
+              :title="$t('activityPromotions.comprehensive')"
               :class="getPromotionGroupDesktopTabClass(isComprehensiveActive)"
               @click="goGroup(PROMOTION_COMPREHENSIVE_GROUP_CODE)"
             >
@@ -17,11 +19,13 @@
                 :active="isComprehensiveActive"
                 class="h-6 w-6"
               />
-              <span class="text-base">{{ $t('activityPromotions.comprehensive') }}</span>
+              <span class="truncate text-base">{{ $t('activityPromotions.comprehensive') }}</span>
             </div>
             <div
               v-for="group in groups"
               :key="group.rowId"
+              class="overflow-hidden"
+              :title="getLanguageName(group.groupName)"
               :class="
                 getPromotionGroupDesktopTabClass(isPromotionGroupActive(group, activeGroupCode))
               "
@@ -34,7 +38,7 @@
                 class="h-6 w-6"
               />
               <span v-else class="h-6 w-6 shrink-0 rounded bg-bg-3" />
-              <span class="text-base">{{ getLanguageName(group.groupName) }}</span>
+              <span class="truncate text-base">{{ getLanguageName(group.groupName) }}</span>
             </div>
           </nav>
         </div>
