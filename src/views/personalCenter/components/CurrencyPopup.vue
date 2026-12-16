@@ -5,7 +5,9 @@
     </transition>
     <transition name="up-down" @after-leave="emit('closed')" @leave-cancelled="emit('closed')">
       <div v-show="visible" class="fixed left-0 bottom-0 z-[999] w-full">
-        <div class="rounded-t-xl bg-bg-1 px-3 pb-2.5 pt-2.5">
+        <div
+          class="rounded-t-xl bg-bg-1 px-3 pb-[max(32px,env(safe-area-inset-bottom,0px))] pt-2.5"
+        >
           <div class="flex items-center justify-between">
             <div></div>
             <div class="text-base font-bold text-text-1">{{ t('personalCenter.currency') }}</div>
