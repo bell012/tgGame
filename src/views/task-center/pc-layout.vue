@@ -6,13 +6,15 @@
       <h1 class="h-6 text-xl font-[700] leading-6 text-text-1">{{ props.title }}</h1>
 
       <div class="flex items-start gap-6">
-        <!-- Figma 左侧 280px 栏目导航 -->
-        <aside class="flex h-[584px] w-[280px] shrink-0 flex-col gap-2 rounded-[12px] bg-bg-2 p-4">
+        <aside
+          class="flex w-[calc(100%*280/1336)] shrink-0 flex-col gap-2 rounded-[12px] bg-bg-2 p-4"
+        >
           <button
             v-for="tab in props.tabs"
             :key="tab.key"
             type="button"
-            class="flex h-12 w-full items-center gap-4 rounded-[8px] px-4"
+            class="flex h-12 w-full items-center gap-4 rounded-[8px] px-4 overflow-hidden"
+            :title="tab.label"
             :class="tab.key === props.activeTabKey ? 'bg-theme-primary text-text-4' : 'text-text-2'"
             @click="$emit('tab-click', tab.key)"
           >
@@ -23,7 +25,7 @@
               :class="tab.key === props.activeTabKey ? 'brightness-0' : ''"
             />
             <span
-              class="font-[400] text-base leading-[19px]"
+              class="truncate font-[400] text-base leading-[19px]"
               :class="tab.key === props.activeTabKey ? 'font-[700] text-text-4' : 'text-text-2'"
             >
               {{ tab.label }}

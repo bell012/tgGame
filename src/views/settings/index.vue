@@ -44,7 +44,7 @@
     <div class="mx-auto w-full max-w-[1336px] px-[14px] pt-[14px]">
       <h2 class="mb-4 text-xl font-[700] text-text-1">{{ $t('common.globalSetting') }}</h2>
       <div class="flex justify-center gap-6">
-        <aside class="w-[280px] flex-shrink-0">
+        <aside class="w-[calc(100%*280/1308)] shrink-0">
           <div class="rounded-xl bg-bg-2 p-4">
             <nav class="space-y-2.5">
               <button
@@ -52,22 +52,23 @@
                 :key="item.tab"
                 type="button"
                 :class="[
-                  'flex w-full items-center gap-4 rounded-lg px-4 py-2 text-left text-base transition-all',
+                  'flex w-full items-center gap-4 rounded-lg px-4 py-2 text-left text-base transition-all overflow-hidden',
                   props.currentTab === item.tab
                     ? 'bg-theme-primary font-bold text-text-4'
                     : 'text-text-2'
                 ]"
+                :title="item.label"
                 @click="handlePcMenuClick(item.path)"
               >
                 <component
                   :is="item.icon"
                   :class="[
-                    'h-6 w-6',
+                    'h-6 w-6 shrink-0',
                     props.currentTab === item.tab ? 'text-text-4' : 'text-text-2'
                   ]"
                 />
-                <span>{{ item.label }}</span>
-                <component v-if="item.rightIcon" :is="item.rightIcon" class="h-6 w-6" />
+                <span class="truncate">{{ item.label }}</span>
+                <component v-if="item.rightIcon" :is="item.rightIcon" class="h-6 w-6 shrink-0" />
               </button>
             </nav>
           </div>

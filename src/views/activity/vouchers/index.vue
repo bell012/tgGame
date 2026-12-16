@@ -3,23 +3,27 @@
     <h2 class="text-xl font-[700] text-text-1 mb-4">{{ $t('menu.vouchers') }}</h2>
     <div class="flex justify-center gap-6">
       <!-- 左侧菜单 -->
-      <aside class="w-[280px] flex-shrink-0">
+      <aside class="w-[calc(100%*280/1308)] shrink-0">
         <div class="bg-bg-2 rounded-xl p-4">
           <nav class="space-y-2.5">
             <div
               v-for="item in menuItems"
               :key="item.tab"
               :class="[
-                'flex items-center gap-4 px-4 py-2 rounded-lg cursor-pointer transition-all text-base',
+                'flex items-center gap-4 px-4 py-2 rounded-lg cursor-pointer transition-all text-base overflow-hidden',
                 currentTab === item.tab ? 'bg-theme-primary text-text-4 font-bold' : 'text-text-2'
               ]"
+              :title="item.label"
               @click="handleMenuClick(item.path)"
             >
               <component
                 :is="item.icon"
-                :class="['w-6 h-6', currentTab === item.tab ? 'text-text-4' : 'text-text-2']"
+                :class="[
+                  'w-6 h-6 shrink-0',
+                  currentTab === item.tab ? 'text-text-4' : 'text-text-2'
+                ]"
               />
-              {{ item.label }}
+              <span class="truncate">{{ item.label }}</span>
             </div>
           </nav>
         </div>
