@@ -57,10 +57,16 @@ export function getGameBrandList(options?: ApiResponseToastOptions): Promise<any
 
 // 站点配置
 export function dlicgh(data: DlicghRequest): Promise<DlicghResponse> {
+  const isAppShell =
+    typeof document !== 'undefined' &&
+    document.documentElement.classList.contains('android-app-shell')
+  const channelId = String(data.channelId ?? '4')
   return request({
     url: '/sy/dlicgh',
     method: 'post',
-    data,
+    // 套壳展示移动 H5 的站点配置，避免全屏 WebView 被识别为 PWA 渠道。
+    data: isAppShell ? { ...data, channelId } : data,
+    headers: isAppShell ? { channelId } : undefined,
     showSuccessToast: false,
     showErrorToast: true
   })

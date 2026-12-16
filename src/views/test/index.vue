@@ -4,7 +4,7 @@
     <H5Header title="测试" />
     <div class="mx-3.5 mt-3.5 rounded-lg bg-bg-2 p-3 text-xs text-text-1">
       <p class="break-all">套壳入口网址：{{ entryUrl || '未记录，请重新打开套壳' }}</p>
-      <p class="mt-1">版本：010</p>
+      <p class="mt-1">版本：011</p>
       <p class="mt-1">系统：{{ deviceSystem }}</p>
       <p class="mt-1">设备类型：{{ deviceType }}</p>
       <p class="mt-1">设备型号：{{ deviceModel }}</p>
@@ -48,9 +48,13 @@
 
     <div class="mx-3.5 my-3.5 rounded-lg bg-bg-2 p-3 text-xs text-text-1">
       <p class="font-bold">/sy/dlicgh 本次返回的 site 数组</p>
+      <p class="mt-1">请求渠道：{{ siteRequestChannel }}</p>
+      <p v-if="siteResponseCode" class="mt-1">响应代码：{{ siteResponseCode }}</p>
       <p v-if="siteLoading" class="mt-1">正在请求…</p>
       <p v-else-if="siteError" class="mt-1">{{ siteError }}</p>
       <pre v-else class="mt-1 whitespace-pre-wrap break-all">{{ siteJson }}</pre>
+      <p class="mt-2 font-bold">已保存的 site 数组</p>
+      <pre class="mt-1 whitespace-pre-wrap break-all">{{ storedSiteJson }}</pre>
     </div>
   </div>
 </template>
@@ -58,7 +62,9 @@
 <script setup lang="ts">
 import Api from '@/api'
 import H5Header from '@/components/common/H5Header.vue'
+import { useSiteConfigStore } from '@/stores/siteConfig'
 import { getAppShellEntryUrl } from '@/utils/app-shell'
+import { getRequestChannelId } from '@/utils/request'
 import { readShellLayoutDiagnostics } from '@/utils/shell-layout-diagnostics'
 import { computed, onActivated, onBeforeUnmount, onMounted, ref } from 'vue'
 
@@ -81,10 +87,16 @@ const appShellPlatform = ref('未识别到套壳')
 const appShellTopOffset = ref<{ platform: 'android' | 'ios'; value: string } | null>(null)
 let appShellObserver: MutationObserver | undefined
 const layoutDiagnostics = ref(readShellLayoutDiagnostics())
+const siteConfigStore = useSiteConfigStore()
 const siteData = ref<unknown>(null)
 const siteLoading = ref(false)
 const siteError = ref('')
+const siteResponseCode = ref('')
+const siteRequestChannel = document.documentElement.classList.contains('android-app-shell')
+  ? '4（套壳使用 H5 站点配置）'
+  : getRequestChannelId()
 const siteJson = computed(() => JSON.stringify(siteData.value, null, 2))
+const storedSiteJson = computed(() => JSON.stringify(siteConfigStore.config?.site ?? [], null, 2))
 const formatDiagnostic = (value: unknown) => (value ? JSON.stringify(value, null, 2) : '暂无记录')
 
 const loadSiteData = async () => {
@@ -92,6 +104,7 @@ const loadSiteData = async () => {
   siteError.value = ''
   try {
     const response = await Api.home.dlicgh({})
+    siteResponseCode.value = String(response.code ?? '')
     siteData.value = response.result?.site ?? null
     if (!Array.isArray(response.result?.site)) siteError.value = '接口未返回 site 数组'
   } catch {

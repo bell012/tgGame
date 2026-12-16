@@ -41,6 +41,11 @@
     );
   }
 
+  /* 套壳安全区由页面头部处理，根元素不能再额外推移整页内容。 */
+  html.android-app-shell {
+    padding-top: 0 !important;
+  }
+
   /* iOS 回弹时让网页根画布跟随页面背景，并阻止根滚动继续向外传递。 */
   html.ios-app-shell,
   html.ios-app-shell body {
@@ -58,7 +63,8 @@
     height: var(--app-shell-top-safe-offset);
     background-color: var(--color-background-level-2);
     pointer-events: none;
-    z-index: 1;
+    /* body 锁定为 fixed 时也要让弹窗遮罩覆盖顶部。 */
+    z-index: 0;
   }
 
   html.android-app-shell .top-nav {
