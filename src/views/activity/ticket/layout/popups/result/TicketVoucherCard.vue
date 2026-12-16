@@ -13,10 +13,14 @@
       <p class="truncate text-[13px] font-[700] text-[var(--color-ticket-voucher-title)]">
         {{ data.title }}
       </p>
-      <p class="mt-0.5 text-[12px] font-[500]" :style="{ color: textColors.reward }">
+      <p
+        v-if="data.rewardText"
+        class="mt-0.5 text-[12px] font-[500]"
+        :style="{ color: textColors.reward }"
+      >
         {{ data.rewardText }}
       </p>
-      <p class="mt-0.5 text-[10px]" :style="{ color: textColors.meta }">
+      <p v-if="data.expiresAt" class="mt-0.5 text-[10px]" :style="{ color: textColors.meta }">
         {{ t('luckySpinPage.expiresOn') }}: {{ data.expiresAt }}
       </p>
     </div>

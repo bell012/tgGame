@@ -2395,6 +2395,22 @@
     "comprehensive": "Tổng hợp",
     "empty": "Hiện chưa có dữ liệu",
     "notFound": "Không tìm thấy sự kiện",
+    "registration": {
+      "badge": "Khuyến mãi đăng ký",
+      "title": "Quà cho thành viên mới",
+      "desktopTitle": "Đăng ký nhận quà",
+      "subtitle": "Thành viên mới có thể nhận thưởng sau khi đăng ký.",
+      "availableReward": "Thưởng cho thành viên mới",
+      "participation": "Hoàn tất đăng ký để tham gia",
+      "automaticDispatch": "Tự động phát thưởng",
+      "reward": "Thưởng đăng ký",
+      "trigger": "Điều kiện",
+      "triggerValue": "Hoàn tất đăng ký thành viên mới",
+      "waiting": "Chờ đăng ký",
+      "claimable": "Chờ nhận thưởng",
+      "claimFailed": "Không thể nhận thưởng. Vui lòng thử lại.",
+      "voucher": "Phiếu thưởng"
+    },
     "detail": {
       "badge": {
         "firstDeposit": "Nạp tiền",

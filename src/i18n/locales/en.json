@@ -2408,6 +2408,22 @@
     "comprehensive": "Comprehensive",
     "empty": "No data available at the moment.",
     "notFound": "Promotion not found",
+    "registration": {
+      "badge": "Registration Promotion",
+      "title": "New Member Bonus",
+      "desktopTitle": "Sign Up and Get Rewarded",
+      "subtitle": "New members can unlock exclusive rewards after signing up.",
+      "availableReward": "New Member Reward",
+      "participation": "Complete registration to participate",
+      "automaticDispatch": "Automatic Payout",
+      "reward": "Registration Reward",
+      "trigger": "Requirement",
+      "triggerValue": "Complete registration",
+      "waiting": "Awaiting Registration",
+      "claimable": "Pending Claim",
+      "claimFailed": "Unable to claim the reward. Please try again.",
+      "voucher": "Voucher"
+    },
     "detail": {
       "badge": {
         "firstDeposit": "Deposit",

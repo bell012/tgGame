@@ -22,6 +22,9 @@ export type PromotionDetailKind =
 
 export type RechargePromotionDetailKind = Exclude<PromotionDetailKind, 'checkIn' | 'electronic'>
 
+export const isRegistrationPromotion = (activity?: ActivityListItem | null) =>
+  activity?.activitySource !== 'legacy' && Number(activity?.type) === 18
+
 const ORDINARY_ACTIVITY_TYPE = 0
 const CURRENT_CHECK_IN_TYPE = 5
 const LEGACY_CHECK_IN_TYPE = 6

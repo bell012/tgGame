@@ -2389,6 +2389,22 @@
     "comprehensive": "综合",
     "empty": "当前暂无数据",
     "notFound": "未找到该活动",
+    "registration": {
+      "badge": "注册活动",
+      "title": "新人注册好礼",
+      "desktopTitle": "新人注册·领取好礼",
+      "subtitle": "新会员完成注册后即可参与专属奖励",
+      "availableReward": "新会员可获得奖励",
+      "participation": "完成新会员注册即可参与",
+      "automaticDispatch": "自动派发",
+      "reward": "注册奖励",
+      "trigger": "触发条件",
+      "triggerValue": "新会员完成注册",
+      "waiting": "等待注册",
+      "claimable": "待领取",
+      "claimFailed": "领取失败，请稍后重试",
+      "voucher": "活动票券"
+    },
     "detail": {
       "badge": {
         "firstDeposit": "充值活动",

@@ -126,6 +126,15 @@ export interface CheckInActivityCurrencyConfig {
   [key: string]: unknown
 }
 
+export interface PromotionActivityCurrencyConfig extends CheckInActivityCurrencyConfig {
+  dispatchType?: number
+  reward?: {
+    amount?: number
+    ticketId?: number
+    ticketType?: number
+  }
+}
+
 /**
  * 活动列表项（新版活动 API §2）
  */
@@ -195,7 +204,7 @@ export interface ActivityListItem {
   moneyType?: number
   /** "0"-关闭，"1"-开启 */
   applySwitch?: string
-  config?: Record<string, CheckInActivityCurrencyConfig | undefined>
+  config?: Record<string, PromotionActivityCurrencyConfig | undefined>
   sortNo?: number
   isTop?: number
   status?: number
@@ -399,6 +408,24 @@ export interface ReceiveCheckInRewardResult {
  * 领取签到奖励响应
  */
 export interface ReceiveCheckInRewardResponse extends ActivityApiResponse<ReceiveCheckInRewardResult> {}
+
+export interface RegistrationActivityForm {
+  activityId: number
+}
+
+export interface RegistrationActivityDetailResult {
+  amount?: number
+  /** 1 待领取，2 已领取，3 未完成 */
+  status?: 1 | 2 | 3
+}
+
+export interface ReceiveRegistrationRewardResult {
+  success?: boolean
+  amount?: number
+  currency?: string
+  ticketId?: number
+  ticket?: CheckInTicketInfo
+}
 
 /** 票券多语言信息 */
 export interface MbTicketLanguageInfo {

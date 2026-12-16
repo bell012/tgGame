@@ -166,81 +166,60 @@
             {{ $t(`activityPromotions.detail.section.${kind}`) }}
           </p>
         </template>
-        <div
-          class="overflow-hidden"
-          :class="isDesktop ? 'rounded-2xl' : 'rounded-xl border border-opacity-10'"
-        >
-          <table
-            class="recharge-tier-table w-full border-separate border-spacing-0 text-center"
-            :class="{ 'text-sm': isDesktop }"
-          >
-            <thead>
-              <tr
-                class="bg-theme-3 text-theme-primary"
-                :class="isDesktop ? 'font-[700]' : 'text-[11px] font-[400]'"
-              >
-                <th :class="headCellClass">
-                  {{ depositColumnLabel }}
-                </th>
-                <th :class="headCellClass">
-                  {{ rewardColumnLabel }}
-                </th>
-                <th v-if="isRateReward" :class="headCellClass">
-                  {{ $t('activityPromotions.detail.capAmount') }}
-                </th>
-                <th :class="headCellClass">
-                  {{ $t('activityPromotions.detail.status') }}
-                </th>
-              </tr>
-            </thead>
-            <tbody class="bg-bg-4" :class="{ 'text-text-1': !isDesktop }">
-              <tr v-for="(tier, index) in summary.tiers" :key="index">
-                <td
-                  :class="[
-                    bodyCellClass,
-                    isDesktop ? 'font-[700] text-text-1' : 'text-xs font-[700]'
-                  ]"
+        <PromotionRewardTable :is-desktop="isDesktop">
+          <template #head>
+            <tr>
+              <th :class="headCellClass">
+                {{ depositColumnLabel }}
+              </th>
+              <th :class="headCellClass">
+                {{ rewardColumnLabel }}
+              </th>
+              <th v-if="isRateReward" :class="headCellClass">
+                {{ $t('activityPromotions.detail.capAmount') }}
+              </th>
+              <th :class="headCellClass">
+                {{ $t('activityPromotions.detail.status') }}
+              </th>
+            </tr>
+          </template>
+          <tr v-for="(tier, index) in summary.tiers" :key="index">
+            <td
+              :class="[bodyCellClass, isDesktop ? 'font-[700] text-text-1' : 'text-xs font-[700]']"
+            >
+              {{ tier.depositText }}
+            </td>
+            <td :class="[bodyCellClass, { 'font-[700] text-text-1': isDesktop }]">
+              <span :class="{ 'inline-flex items-center gap-0.5': !isDesktop }">
+                <span :class="{ 'text-xs font-[700]': !isDesktop }">{{ tier.rewardText }}</span>
+                <span
+                  v-if="summary.currency && !isRateReward"
+                  :class="isDesktop ? 'text-xs font-[400] text-text-2' : 'text-[10px]'"
                 >
-                  {{ tier.depositText }}
-                </td>
-                <td :class="[bodyCellClass, { 'font-[700] text-text-1': isDesktop }]">
-                  <span :class="{ 'inline-flex items-center gap-0.5': !isDesktop }">
-                    <span :class="{ 'text-xs font-[700]': !isDesktop }">{{ tier.rewardText }}</span>
-                    <span
-                      v-if="summary.currency && !isRateReward"
-                      :class="isDesktop ? 'text-xs font-[400] text-text-2' : 'text-[10px]'"
-                    >
-                      {{ summary.currency }}
-                    </span>
-                  </span>
-                </td>
-                <td
-                  v-if="isRateReward"
-                  :class="[bodyCellClass, { 'font-[700] text-text-1': isDesktop }]"
+                  {{ summary.currency }}
+                </span>
+              </span>
+            </td>
+            <td
+              v-if="isRateReward"
+              :class="[bodyCellClass, { 'font-[700] text-text-1': isDesktop }]"
+            >
+              <span :class="{ 'inline-flex items-center gap-0.5': !isDesktop }">
+                <span :class="{ 'text-xs font-[700]': !isDesktop }">{{ tier.capText }}</span>
+                <span
+                  v-if="summary.currency && tier.capText"
+                  :class="isDesktop ? 'text-xs font-[400] text-text-2' : 'text-[10px]'"
                 >
-                  <span :class="{ 'inline-flex items-center gap-0.5': !isDesktop }">
-                    <span :class="{ 'text-xs font-[700]': !isDesktop }">{{ tier.capText }}</span>
-                    <span
-                      v-if="summary.currency && tier.capText"
-                      :class="isDesktop ? 'text-xs font-[400] text-text-2' : 'text-[10px]'"
-                    >
-                      {{ summary.currency }}
-                    </span>
-                  </span>
-                </td>
-                <td :class="[bodyCellClass, 'text-text-2']">
-                  <img
-                    v-if="tier.achieved"
-                    :src="achievedStatusIcon"
-                    alt=""
-                    class="mx-auto h-4 w-4"
-                  />
-                  <PendingStatusIcon v-else class="inline-block h-4 w-4 text-icon-2" />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+                  {{ summary.currency }}
+                </span>
+              </span>
+            </td>
+            <td :class="[bodyCellClass, 'text-text-2']">
+              <img v-if="tier.achieved" :src="achievedStatusIcon" alt="" class="mx-auto h-4 w-4" />
+              <PendingStatusIcon v-else class="inline-block h-4 w-4 text-icon-2" />
+            </td>
+          </tr>
+        </PromotionRewardTable>
       </template>
       <img
         v-if="introImage && isDesktop"
@@ -285,6 +264,7 @@ import PendingRewardIcon from '@/static/svg/promotions/yongjin.svg?component'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { formatBalance, getCurrentCurrency } from '@/utils/locale'
 import type { PromotionRewardSummary, RechargePromotionDetailKind } from '../detail-presentation'
+import PromotionRewardTable from './PromotionRewardTable.vue'
 import PromotionSectionTitle from './PromotionSectionTitle.vue'
 
 const props = defineProps<{
@@ -362,21 +342,6 @@ const handleClaim = async () => {
 </script>
 
 <style scoped>
-.recharge-tier-table th,
-.recharge-tier-table td {
-  border-right: 1px solid var(--color-opacity-10);
-  border-bottom: 1px solid var(--color-opacity-10);
-}
-
-.recharge-tier-table th:last-child,
-.recharge-tier-table td:last-child {
-  border-right: none;
-}
-
-.recharge-tier-table tr:last-child td {
-  border-bottom: none;
-}
-
 .promotion-rich-text :deep(img) {
   max-width: 100%;
   height: auto;

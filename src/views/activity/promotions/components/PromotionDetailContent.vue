@@ -3,7 +3,7 @@
     class="flex flex-col"
     :class="[
       isDesktop ? 'gap-4 px-4 pb-4' : 'min-h-0 flex-1 gap-5 overflow-y-auto p-3.5',
-      { 'pt-4': isDesktop && !rechargeKind }
+      { 'pt-4': isDesktop && !rechargeKind && !isRegistrationActivity }
     ]"
   >
     <img
@@ -27,7 +27,23 @@
     />
 
     <PromotionDetailBanner
-      v-if="!isOrdinaryActivity && detailKind"
+      v-if="isRegistrationActivity"
+      :artwork="registrationArtwork"
+      :icon="RegistrationIcon"
+      :badge="t('activityPromotions.registration.badge')"
+      :title="
+        t(
+          isDesktop
+            ? 'activityPromotions.registration.desktopTitle'
+            : 'activityPromotions.registration.title'
+        )
+      "
+      :subtitle="t('activityPromotions.registration.subtitle')"
+      :extra="!isDesktop ? bannerExtra : undefined"
+      :is-desktop="isDesktop"
+    />
+    <PromotionDetailBanner
+      v-else-if="!isOrdinaryActivity && detailKind"
       :background="banner"
       :icon="bannerIcon"
       :badge="bannerBadge"
@@ -45,6 +61,12 @@
       />
     </section>
 
+    <RegistrationActivityDetail
+      v-if="isRegistrationActivity && activity"
+      :activity="activity"
+      :is-desktop="isDesktop"
+    />
+
     <RechargeActivityDetail
       v-if="showRechargeTable"
       :kind="rechargeKind || 'firstDeposit'"
@@ -56,7 +78,7 @@
       @claimed="emit('claimed')"
     />
 
-    <template v-if="!isOrdinaryActivity && activity && !rechargeKind">
+    <template v-if="!isOrdinaryActivity && activity && !rechargeKind && !isRegistrationActivity">
       <PromotionSectionTitle :is-desktop="isDesktop" />
 
       <template v-if="isRewardMatrix">
@@ -117,14 +139,17 @@ import { useI18n } from 'vue-i18n'
 import type { Component } from 'vue'
 import type { ActivityListItem } from '@/api/interface/activity'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
+import registrationArtwork from '@/static/img/check-in/gift-box-open.png'
 import CheckInIcon from '@/static/svg/promotions/check-in.svg?component'
 import ElectronicIcon from '@/static/svg/promotions/electronic.svg?component'
 import TopUpIcon from '@/static/svg/promotions/top-up.svg?component'
+import RegistrationIcon from '@/static/svg/withdraw/user.svg?component'
 import { normalizeTimestamp } from '@/utils/date'
 import {
   getCheckInRewardMatrixColumns,
   getCheckInRewardMatrixRows,
   getPromotionRewardSummary,
+  isRegistrationPromotion,
   PROMOTION_DETAIL_BANNERS,
   PROMOTION_DETAIL_MOBILE_BANNERS,
   resolvePromotionDetailKind,
@@ -143,6 +168,7 @@ import {
 import PromotionDetailBanner from './PromotionDetailBanner.vue'
 import PromotionSectionTitle from './PromotionSectionTitle.vue'
 import RechargeActivityDetail from './RechargeActivityDetail.vue'
+import RegistrationActivityDetail from './RegistrationActivityDetail.vue'
 
 const emit = defineEmits<{
   claimed: []
@@ -178,6 +204,7 @@ const channelTerminal = computed(() => (isDesktop.value ? 'pc' : 'h5'))
 
 const detailKind = computed(() => props.rechargeKind ?? resolvePromotionDetailKind(props.activity))
 const isOrdinaryActivity = computed(() => Number(props.activity?.type) === 0)
+const isRegistrationActivity = computed(() => isRegistrationPromotion(props.activity))
 const showRechargeTable = computed(() => Boolean(props.rechargeKind))
 const isCheckInMatrix = computed(() => detailKind.value === 'checkIn')
 const isRewardMatrix = computed(() => isCheckInMatrix.value || detailKind.value === 'electronic')
@@ -260,7 +287,7 @@ const bannerExtra = computed(() => {
     return t('activityPromotions.detail.longTerm')
   }
   const endDate =
-    props.rechargeKind || detailKind.value === 'singleDeposit'
+    props.rechargeKind || detailKind.value === 'singleDeposit' || isRegistrationActivity.value
       ? formatEndDate(props.activity?.endDate)
       : ''
   return endDate ? t('checkIn.promoEndsAt', { date: endDate }) : ''
