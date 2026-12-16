@@ -53,7 +53,7 @@
         </div>
       </div>
     </div> -->
-    <div class="flex flex-col">
+    <div class="sidebar-menu-groups flex flex-col">
       <div
         v-for="(menuGroup, groupIndex) in sidebarMenuGroups"
         :key="`group-${groupIndex}`"
@@ -1151,6 +1151,17 @@ const menusWithChildren = computed<SidebarMenuGroup[]>(() =>
 .sidebar-menu {
   display: flex;
   flex-direction: column;
+}
+
+@media (max-width: 639px) {
+  /* 套壳外层已补过顶部安全区，菜单只需留出导航高度和 12px 间距。 */
+  :global(html.android-app-shell) .sidebar-menu {
+    padding-top: calc(var(--app-shell-header-height) + 12px) !important;
+  }
+
+  :global(html.android-app-shell) .sidebar-menu-groups > :first-child {
+    margin-top: 0;
+  }
 }
 
 .app-download-card {

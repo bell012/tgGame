@@ -27,7 +27,7 @@
 
   html.android-app-shell,
   body.android-app-shell {
-    --app-shell-top-safe-offset: 100px;
+    --app-shell-top-safe-offset: 30px;
     --app-shell-auth-top-safe-offset: 8px;
     --app-shell-bottom-safe-offset: 12px;
     --app-shell-payment-tabs-gap: 8px;
@@ -47,7 +47,7 @@
     background-color: var(--color-background-level-2) !important;
   }
 
-  /* 套壳顶部安全区域使用红色，便于真机测试。 */
+  /* 套壳顶部安全区域跟随导航栏主题色。 */
   html.android-app-shell::before {
     content: '';
     position: fixed;
@@ -55,7 +55,7 @@
     left: 0;
     right: 0;
     height: var(--app-shell-top-safe-offset);
-    background-color: red;
+    background-color: var(--color-background-level-2);
     pointer-events: none;
     z-index: 105;
   }
