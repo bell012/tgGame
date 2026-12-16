@@ -8,6 +8,7 @@ import { resolveGameImageUrl } from '@/utils/image'
 import { getStorageLanguageCode } from '@/utils/locale'
 import { HASH_CASINO_TAB_CODE, useHashGameCatalogStore } from '@/stores/hashGameCatalog'
 import newSideIcons from '@/static/svg/side/newIcon'
+import { useThemeStore } from '@/stores/theme'
 
 export const TG_SPORTS_TAB_CODE = 'TGTY'
 
@@ -80,6 +81,7 @@ const GAME_BRAND_PAGE_FALLBACK: GameBrandPageFallback = {
 export const useCasinoTabsStore = defineStore('casinoTabs', () => {
   const gameStore = useGameStore()
   const hashCatalog = useHashGameCatalogStore()
+  const themeStore = useThemeStore()
   const gameTypeList = ref<GameTypeItem[]>([])
   const lobbyGameMap = ref<Record<string, GameDataItem[]>>({})
   const lobbyBrandMap = ref<Record<string, GameBrandItem[]>>({})
@@ -125,20 +127,20 @@ export const useCasinoTabsStore = defineStore('casinoTabs', () => {
 
       seenSysGameTypeCodes.add(sysGameTypeCode)
 
+      const unselectedImage =
+        themeStore.theme === 'light' ? item.banner?.trim() || item.icon : item.icon
+      const icon =
+        resolveGameImageUrl(unselectedImage) || (isTgSports ? newSideIcons.sportsIcon : '')
+      const iconSelect = resolveGameImageUrl(item.iconSelect) || icon
+      const logo = resolveGameImageUrl(item.logo)
+
       buttons.push({
         sysGameTypeCode,
         sysGameTypeName,
-        ...(isTgSports
-          ? {
-              icon: newSideIcons.sportsIcon,
-              iconSelect: newSideIcons.sportsIcon,
-              path: '/sports'
-            }
-          : {
-              icon: resolveGameImageUrl(item.icon),
-              iconSelect: resolveGameImageUrl(item.iconSelect),
-              ...(item.logo?.trim() ? { logo: resolveGameImageUrl(item.logo) } : {})
-            })
+        icon,
+        iconSelect,
+        ...(logo ? { logo } : {}),
+        ...(isTgSports ? { path: '/sports' } : {})
       })
     })
 
