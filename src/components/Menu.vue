@@ -1154,9 +1154,11 @@ const menusWithChildren = computed<SidebarMenuGroup[]>(() =>
 }
 
 @media (max-width: 639px) {
-  /* 套壳外层已补过顶部安全区，菜单只需留出导航高度和 12px 间距。 */
+  /* 菜单自身留出安全区、导航高度和 12px 间距，避免与外层重复计算。 */
   :global(html.android-app-shell) .sidebar-menu {
-    padding-top: calc(var(--app-shell-header-height) + 12px) !important;
+    padding-top: calc(
+      var(--app-shell-top-safe-offset) + var(--app-shell-header-height) + 12px
+    ) !important;
   }
 
   :global(html.android-app-shell) .sidebar-menu-groups > :first-child {
