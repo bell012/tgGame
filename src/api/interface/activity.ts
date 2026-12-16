@@ -126,6 +126,18 @@ export interface CheckInActivityCurrencyConfig {
   [key: string]: unknown
 }
 
+export interface PromotionActivityCurrencyConfig extends CheckInActivityCurrencyConfig {
+  dispatchType?: number
+  maxRewardTimes?: number
+  reward?: {
+    amount?: number
+    rechargeRequirement?: number
+    betRequirement?: number
+    ticketId?: number
+    ticketType?: number
+  }
+}
+
 /**
  * 活动列表项（新版活动 API §2）
  */
@@ -171,6 +183,8 @@ export interface ActivityListItem {
     /** 1 图片，2 富文本 */
     isImage?: number | string
   }>
+  /** 旧版活动列表封面使用旧接口原始的各端配置。 */
+  legacyListChannels?: ActivityListItem['channelId']
   level?: number[]
   memberIds?: string[]
   vipLevel?: number[]
@@ -195,7 +209,7 @@ export interface ActivityListItem {
   moneyType?: number
   /** "0"-关闭，"1"-开启 */
   applySwitch?: string
-  config?: Record<string, CheckInActivityCurrencyConfig | undefined>
+  config?: Record<string, PromotionActivityCurrencyConfig | undefined>
   sortNo?: number
   isTop?: number
   status?: number
@@ -248,7 +262,9 @@ export interface QueryActivityPageForm {
 
 /** 旧版活动多语言信息，字段名以后台实际返回为准 */
 export interface QueryActivityPageLanguageInfo {
+  channelId?: number | string
   languageCode?: string
+  lang?: string
   activityName?: string
   name?: string
   activityDesc?: string
@@ -399,6 +415,44 @@ export interface ReceiveCheckInRewardResult {
  * 领取签到奖励响应
  */
 export interface ReceiveCheckInRewardResponse extends ActivityApiResponse<ReceiveCheckInRewardResult> {}
+
+export interface RegistrationActivityForm {
+  activityId: number
+}
+
+export enum ActivityRewardReceivedStatus {
+  WAITING_APPLY = 0,
+  WAITING_AUDIT = 1,
+  WAITING_RECEIVE = 2,
+  RECEIVED_MANUAL = 3,
+  RECEIVED_IMMEDIATE = 4,
+  EXPIRED_ABANDON = 5,
+  EXPIRED_AUTO_DISPATCH = 6,
+  REJECTED = 7,
+  CANCELLED = 8,
+  DISPATCH_FAILED = 9
+}
+
+export interface ActivityReceivedRecord {
+  status?: ActivityRewardReceivedStatus
+}
+
+export type ActivityReceivedListResult =
+  ActivityReceivedRecord[] | { records?: ActivityReceivedRecord[] }
+
+export interface RegistrationActivityDetailResult {
+  amount?: number
+  /** 1 待领取，2 已领取，3 未完成 */
+  status?: 1 | 2 | 3
+}
+
+export interface ReceiveRegistrationRewardResult {
+  success?: boolean
+  amount?: number
+  currency?: string
+  ticketId?: number
+  ticket?: CheckInTicketInfo
+}
 
 /** 票券多语言信息 */
 export interface MbTicketLanguageInfo {

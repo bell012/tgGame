@@ -28,11 +28,11 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import DepositPageContent from './components/DepositPageContent.vue'
-import { DEPOSIT_TABS, type DepositTabType } from './shared'
+import { DEFAULT_DEPOSIT_TAB, type DepositTabType } from './shared'
 
 const { t } = useI18n()
 const route = useRoute()
-const tabType = ref<DepositTabType>(DEPOSIT_TABS[0])
+const tabType = ref<DepositTabType>(DEFAULT_DEPOSIT_TAB)
 const depositIntentKey = ref(0)
 
 /** 读取任务中心充值跳转指定的法币或数字币页签。 */

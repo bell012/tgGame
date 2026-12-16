@@ -3,7 +3,7 @@ import type {
   ActivityGroupItem,
   ActivityLanguageTextItem,
   ActivityListItem,
-  CheckInActivityCurrencyConfig,
+  PromotionActivityCurrencyConfig,
   QueryActivityPageRecord
 } from '@/api/interface/activity'
 import { getCurrentLocale } from '@/utils/router'
@@ -207,15 +207,16 @@ const isPromotionChannelItem = (
 ) => Number(item?.channelId) === (terminal === 'pc' ? PROMOTION_CHANNEL_PC : PROMOTION_CHANNEL_H5)
 
 const readPromotionChannelItems = (
-  activity: ActivityListItem | null | undefined,
-  terminal: PromotionChannelTerminal
+  channels: ActivityListItem['channelId'],
+  terminal: PromotionChannelTerminal,
+  languageCode?: string
 ) => {
-  const items = Array.isArray(activity?.channelId) ? activity.channelId : []
+  const items = Array.isArray(channels) ? channels : []
   return items.filter(
     item =>
       item &&
       isPromotionChannelItem(item, terminal) &&
-      isSamePromotionLanguage(item.languageCode || item.lang)
+      isSamePromotionLanguage(item.languageCode || item.lang, languageCode)
   )
 }
 
@@ -224,7 +225,7 @@ export const getActivityChannelContent = (
   activity?: ActivityListItem | null,
   terminal: PromotionChannelTerminal = 'h5'
 ) => {
-  const candidates = readPromotionChannelItems(activity, terminal)
+  const candidates = readPromotionChannelItems(activity?.channelId, terminal)
   const matched = candidates.find(item => String(item?.activityText ?? '').trim()) ?? candidates[0]
   const content = String(matched?.activityText ?? '').trim()
 
@@ -328,7 +329,7 @@ export const getOrdinaryActivityTopImage = (
     return ''
   }
 
-  const matched = readPromotionChannelItems(activity, terminal).find(
+  const matched = readPromotionChannelItems(activity.channelId, terminal).find(
     item => Number(item?.showPreImage) === 1
   )
   if (!matched) {
@@ -355,7 +356,7 @@ const toLanguageNameList = (value: QueryActivityPageRecord['activityName']) =>
 
 /**
  * 老版活动转成活动中心列表项。
- * 标题和简介用 activityName / activityDesc；列表图用 homeLogo，各端展示图在 channelId 里。
+ * 标题和简介用 activityName / activityDesc；列表图保留原始 channelId 供按语言和端选择。
  * 老版没有 jumpType，统一进详情。
  */
 export const normalizeQueryActivityPageRecord = (
@@ -381,6 +382,7 @@ export const normalizeQueryActivityPageRecord = (
   return {
     ...(record as ActivityListItem),
     activitySource: 'legacy',
+    legacyListChannels: Array.isArray(record.channelId) ? record.channelId : [],
     activityName,
     activityDesc,
     ...(groupCode ? { groupCode } : {}),
@@ -472,6 +474,48 @@ const mergeActivityRecords = (primary: ActivityListItem[], extra: ActivityListIt
   return merged
 }
 
+const queryLegacyPromotionActivityPage = (current: number, groupCode: string) =>
+  Api.activity.queryActivityPage({
+    site: PROMOTION_ACTIVITY_PAGE_SITE,
+    ...(groupCode ? { columnCode: groupCode } : {}),
+    page: { records: [], total: 0, size: QUERY_ACTIVITY_PAGE_SIZE, current }
+  })
+
+/** 综合列表中的活动缺少可靠的分组信息时，按活动 ID 核对分组归属。 */
+export const findPromotionActivityGroupRouteKey = async (
+  activity: ActivityListItem,
+  groups: ActivityGroupItem[]
+) => {
+  if (activity.rowId == null) return ''
+
+  const id = String(activity.rowId)
+  const isLegacy = activity.activitySource === 'legacy'
+  const results = await Promise.allSettled(
+    groups.map(async group => {
+      const routeKey = getPromotionGroupRouteKey(group)
+      const groupCode = String(group.groupCode ?? '').trim()
+      if (!routeKey || (isLegacy && !groupCode)) return ''
+
+      let current = 1
+      let pages = 1
+      while (current <= pages) {
+        const { result } = isLegacy
+          ? await queryLegacyPromotionActivityPage(current, groupCode)
+          : await Api.activity.queryActivityList({ current, size: 15, groupCode: routeKey })
+        if (result?.records?.some(item => String(item.rowId) === id)) return routeKey
+        pages = Number(result?.pages ?? 1)
+        current += 1
+      }
+      return ''
+    })
+  )
+
+  for (const result of results) {
+    if (result.status === 'fulfilled' && result.value) return result.value
+  }
+  return ''
+}
+
 /**
  * 活动中心同一页同时请求新版列表和旧版活动分页。
  * 新版按分组 rowId 请求，请求体 groupCode 传 rowId。
@@ -492,19 +536,9 @@ export const fetchPromotionActivityRecords = async (options: {
     size: options.size,
     ...(groupRowId ? { groupCode: groupRowId } : {})
   }
-  const pageForm = {
-    site: PROMOTION_ACTIVITY_PAGE_SITE,
-    ...(groupCode ? { columnCode: groupCode } : {}),
-    page: {
-      records: [],
-      total: 0,
-      size: QUERY_ACTIVITY_PAGE_SIZE,
-      current: options.current
-    }
-  }
   const [listResult, pageResult] = await Promise.allSettled([
     Api.activity.queryActivityList(listForm),
-    Api.activity.queryActivityPage(pageForm)
+    queryLegacyPromotionActivityPage(options.current, groupCode)
   ])
 
   const listResponse = listResult.status === 'fulfilled' ? listResult.value : undefined
@@ -575,7 +609,7 @@ const normalizePromotionCurrencyCode = (value?: string) =>
 export const resolvePromotionActivityConfig = (
   activity?: ActivityListItem,
   currencyCode?: string
-): CheckInActivityCurrencyConfig | undefined => {
+): PromotionActivityCurrencyConfig | undefined => {
   const configMap = activity?.config
   if (!configMap) {
     return undefined
@@ -596,10 +630,22 @@ export const resolvePromotionActivityConfig = (
   return firstConfigEntry?.[1]
 }
 
-/** 列表封面：preImage / homeLogo，再兜底当前币种 config.bgLogo */
-export const resolvePromotionCoverSource = (item?: ActivityListItem | null) => {
+/** 旧版列表封面按端和语言读 channelId，新版列表优先读顶层预览图。 */
+export const resolvePromotionCoverSource = (
+  item: ActivityListItem | null | undefined,
+  terminal: PromotionChannelTerminal,
+  languageCode?: string
+) => {
   if (!item) {
     return ''
+  }
+
+  if (item.activitySource === 'legacy') {
+    return (
+      readPromotionChannelItems(item.legacyListChannels ?? item.channelId, terminal, languageCode)
+        .map(({ preImage }) => (typeof preImage === 'string' ? preImage.trim() : ''))
+        .find(Boolean) ?? ''
+    )
   }
 
   const direct = readPromotionImageValue(item.preImage) || readPromotionImageValue(item.homeLogo)

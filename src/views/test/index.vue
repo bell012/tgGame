@@ -4,7 +4,7 @@
     <H5Header title="测试" />
     <div class="mx-3.5 mt-3.5 rounded-lg bg-bg-2 p-3 text-xs text-text-1">
       <p class="break-all">套壳入口网址：{{ entryUrl || '未记录，请重新打开套壳' }}</p>
-      <p class="mt-1">版本：005</p>
+      <p class="mt-1">版本：011</p>
       <p class="mt-1">系统：{{ deviceSystem }}</p>
       <p class="mt-1">设备类型：{{ deviceType }}</p>
       <p class="mt-1">设备型号：{{ deviceModel }}</p>

@@ -2389,27 +2389,85 @@
     "comprehensive": "综合",
     "empty": "当前暂无数据",
     "notFound": "未找到该活动",
+    "login": {
+      "badge": "登录活动",
+      "title": "登录成功奖励",
+      "desktopTitle": "登录成功·惊喜奖励",
+      "subtitle": "符合活动条件并登录成功即可参与奖励",
+      "availableReward": "每次符合条件可获得奖励",
+      "receivedCount": "已获得奖励次数",
+      "dispatched": "已完成派发",
+      "reward": "登录奖励",
+      "triggerValue": "登录成功",
+      "waiting": "等待登录",
+      "status": {
+        "waitingApply": "待申请",
+        "waitingAudit": "待审核",
+        "waitingReceive": "待领取",
+        "expiredAbandon": "已过期作废",
+        "rejected": "被拒绝",
+        "cancelled": "被取消",
+        "dispatchFailed": "派发失败"
+      }
+    },
+    "registration": {
+      "badge": "注册活动",
+      "title": "新人注册好礼",
+      "desktopTitle": "新人注册·领取好礼",
+      "subtitle": "新会员完成注册后即可参与专属奖励",
+      "availableReward": "新会员可获得奖励",
+      "participation": "完成新会员注册即可参与",
+      "automaticDispatch": "自动派发",
+      "reward": "注册奖励",
+      "trigger": "触发条件",
+      "triggerValue": "新会员完成注册",
+      "waiting": "等待注册",
+      "claimable": "待领取",
+      "claimFailed": "领取失败，请稍后重试",
+      "voucher": "活动票券"
+    },
+    "download": {
+      "desktopTitle": "下载APP·领取好礼",
+      "downloadNow": "立即下载",
+      "supportedPlatforms": "支持 Android / iOS / PWA",
+      "pendingReward": "奖励待派发",
+      "ineligible": "未满足条件",
+      "unconfirmed": "待确认",
+      "requirements": "奖励触发条件",
+      "firstLogin": "安装 APP 并首次登录成功",
+      "firstLoginPending": "尚未完成首登",
+      "incomplete": "未完成",
+      "depositRequirement": "完成充值 {amount}",
+      "depositProgress": "当前充值 {current} / {target}",
+      "depositNow": "立即充值",
+      "wagerRequirement": "有效打码 {amount}",
+      "wagerProgress": "当前打码 {current} / {target}",
+      "wagerNow": "立即打码"
+    },
     "detail": {
       "badge": {
         "firstDeposit": "充值活动",
         "singleDeposit": "充值活动",
         "cumulativeDeposit": "充值活动",
         "checkIn": "签到活动",
-        "electronic": "电子活动"
+        "electronic": "电子活动",
+        "download": "下载活动"
       },
       "title": {
         "firstDeposit": "首充活动",
         "singleDeposit": "单笔充值活动",
         "cumulativeDeposit": "累计充值活动",
         "checkIn": "签到领壕礼",
-        "electronic": "电子闯关嘉奖"
+        "electronic": "电子闯关嘉奖",
+        "download": "下载APP领好礼"
       },
       "subtitle": {
         "firstDeposit": "活动期间首笔充值符合条件的存款即可获得奖励",
         "singleDeposit": "活动期间单笔充值符合条件即可获得奖励",
         "cumulativeDeposit": "活动期间满足总充值要求即可获得奖励",
         "checkIn": "每日签到并达成条件，即可领取奖励",
-        "electronic": "关关有礼即得9999元"
+        "electronic": "关关有礼即得9999元",
+        "download": "安装后首次登录，完成充值及有效打码即可获得奖励"
       },
       "longTerm": "长期活动",
       "endsAt": "活动截止时间：{date}",
@@ -3083,6 +3141,7 @@
   "redPacketPanel": {
     "empty": "暂无红包",
     "emptySender": "官方红包专员",
+    "defaultSender": "红包",
     "emptyTime": "11/07 12:18",
     "emptyMessage": "红包即将开启，常回来看看！",
     "loadFailed": "加载失败，",

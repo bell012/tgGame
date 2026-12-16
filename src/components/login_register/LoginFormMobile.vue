@@ -120,7 +120,7 @@
                     <MainLogoIcon v-else class="h-[49px] w-[150px] max-w-[58%] text-text-1" />
                     <button
                       type="button"
-                      class="auth-mobile-browse flex h-[29px] shrink-0 items-center gap-1 rounded-full border border-opacity-6 bg-mask-20 px-2 text-xs font-medium text-text-1"
+                      class="auth-mobile-browse flex h-[29px] shrink-0 items-center gap-1 rounded-full bg-mask-20 px-2 text-xs font-medium text-white"
                       @click="handleGuestContinue"
                     >
                       {{ t('loginRegister.justBrowsing') }}
@@ -173,7 +173,7 @@
                         />
                         <div
                           v-if="activeLoginMethod === 'phone'"
-                          class="absolute left-4 top-[21px] z-10 -translate-y-1/2"
+                          class="absolute left-4 top-1/2 z-10 -translate-y-1/2"
                         >
                           <button
                             type="button"
@@ -324,16 +324,16 @@
                         @click="handleCheckboxClick('rememberMe')"
                       >
                         <div
-                          class="w-3.5 h-3.5 rounded border transition-all duration-200 flex items-center justify-center"
+                          class="w-3.5 h-3.5 rounded transition-all duration-200 flex items-center justify-center"
                           :class="
                             formData.signin.rememberMe
-                              ? 'bg-theme-primary border-theme-primary'
-                              : 'bg-transparent border-text-3'
+                              ? 'text-theme-primary'
+                              : 'border bg-transparent border-text-3'
                           "
                         >
                           <CheckIcon
                             v-if="formData.signin.rememberMe"
-                            class="h-3.5 w-3.5 text-icon-3"
+                            class="size-full"
                             :class="checkboxAnimating.rememberMe ? 'animate-bounce-forward' : ''"
                           />
                         </div>
@@ -410,7 +410,7 @@
                         />
                         <div
                           v-if="activeSignupMethod === 'phone'"
-                          class="absolute left-4 top-[21px] z-10 -translate-y-1/2"
+                          class="absolute left-4 top-1/2 z-10 -translate-y-1/2"
                         >
                           <button
                             type="button"
@@ -605,16 +605,16 @@
                       @click="handleCheckboxClick('agreementAccepted')"
                     >
                       <div
-                        class="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border transition-all duration-200"
+                        class="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded transition-all duration-200"
                         :class="
                           formData.signup.agreementAccepted
-                            ? 'bg-theme-primary border-theme-primary'
-                            : 'bg-transparent border-text-3'
+                            ? 'text-theme-primary'
+                            : 'border bg-transparent border-text-3'
                         "
                       >
                         <CheckIcon
                           v-if="formData.signup.agreementAccepted"
-                          class="h-3.5 w-3.5 text-icon-3"
+                          class="size-full"
                           :class="
                             checkboxAnimating.agreementAccepted ? 'animate-bounce-forward' : ''
                           "
@@ -661,14 +661,6 @@
                       >
                         {{ t('common.log_in_now') }}
                       </button>
-                    </div>
-
-                    <!-- 以访客身份 -->
-                    <div
-                      class="text-center text-sm font-[700] text-theme-primary mt-[20px] cursor-pointer"
-                      @click="handleGuestContinue"
-                    >
-                      {{ t('common.continue') }}
                     </div>
                   </template>
 
@@ -718,7 +710,7 @@ import LoginPolicySheet from './LoginPolicySheet.vue'
 import PhoneAreaCodePopup from './PhoneAreaCodePopup.vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import BrowseArrowIcon from '@/static/svg/login/browse-direction.svg?component'
+import BrowseArrowIcon from '@/static/svg/login/browse-arrow.svg?component'
 import LottiePlayer from '@/components/LottiePlayer.vue'
 import { stripLocalePrefix } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
@@ -982,6 +974,10 @@ const handleLoginSuccess = () => {
 </script>
 
 <style scoped lang="scss">
+.auth-mobile-browse {
+  border: 1px solid var(--color-opacity-6);
+}
+
 .tab-button-new {
   position: relative;
 
@@ -1043,18 +1039,19 @@ const handleLoginSuccess = () => {
 }
 
 .auth-mobile-drawer {
-  background-color: #242626 !important;
-  color: #ffffff;
+  background-color: var(--color-background-level-1);
+  border-top-color: var(--color-background-level-1);
+  color: var(--color-text-level-1);
   padding-top: var(--app-shell-auth-top-safe-offset);
   touch-action: pan-y;
 }
 
 .auth-mobile-hero-top-mask {
-  background: linear-gradient(180deg, #242626 0%, rgba(36, 38, 38, 0) 100%);
+  background: linear-gradient(180deg, var(--color-background-level-1), transparent);
 }
 
 .auth-mobile-hero-bottom-mask {
-  background: linear-gradient(180deg, rgba(36, 38, 38, 0) 0%, #242626 100%);
+  background: linear-gradient(180deg, transparent, var(--color-background-level-1));
 }
 
 .auth-mobile-form {
@@ -1090,9 +1087,9 @@ const handleLoginSuccess = () => {
 .auth-mobile-form :deep(input.auth-input-placeholder) {
   box-sizing: border-box;
   height: 48px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--color-input-level-2);
   border-radius: 10px;
-  background: #1d1e1e;
+  background: var(--color-background-level-6);
   padding-top: 0;
   padding-bottom: 0;
   font-size: 14px;
@@ -1100,7 +1097,7 @@ const handleLoginSuccess = () => {
 }
 
 .auth-mobile-form :deep(input.auth-input-placeholder::placeholder) {
-  color: #7b7d7d;
+  color: var(--color-text-level-3);
   font-size: 14px;
   font-weight: 400;
   opacity: 1;
@@ -1119,10 +1116,6 @@ const handleLoginSuccess = () => {
 .auth-mobile-form :deep(.btn-primary) {
   height: 48px;
   border-radius: 8px;
-  background-image: linear-gradient(90deg, rgba(36, 238, 137, 0.6), rgba(159, 232, 113, 0.6));
-  box-shadow:
-    0 0 36px rgba(35, 238, 136, 0.3),
-    inset 0 -2px rgba(29, 202, 106, 0.6);
   font-size: 16px;
 }
 

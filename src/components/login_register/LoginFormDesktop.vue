@@ -266,16 +266,16 @@
                 @click="handleCheckboxClick('rememberMe')"
               >
                 <div
-                  class="w-5 h-5 rounded-[6px] border transition-all duration-200 flex items-center justify-center"
+                  class="w-5 h-5 rounded-[6px] transition-all duration-200 flex items-center justify-center"
                   :class="
                     formData.signin.rememberMe
-                      ? 'bg-theme-primary border-theme-primary'
-                      : 'bg-transparent border-text-3'
+                      ? 'text-theme-primary'
+                      : 'border bg-transparent border-text-3'
                   "
                 >
                   <CheckIcon
                     v-if="formData.signin.rememberMe"
-                    class="h-5 w-5 text-icon-3"
+                    class="size-full"
                     :class="checkboxAnimating.rememberMe ? 'animate-bounce-forward' : ''"
                   />
                 </div>
@@ -515,16 +515,16 @@
               @click="handleCheckboxClick('agreementAccepted')"
             >
               <div
-                class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border transition-all duration-200"
+                class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] transition-all duration-200"
                 :class="
                   formData.signup.agreementAccepted
-                    ? 'bg-theme-primary border-theme-primary'
-                    : 'bg-transparent border-text-3'
+                    ? 'text-theme-primary'
+                    : 'border bg-transparent border-text-3'
                 "
               >
                 <CheckIcon
                   v-if="formData.signup.agreementAccepted"
-                  class="h-5 w-5 text-icon-3"
+                  class="size-full"
                   :class="checkboxAnimating.agreementAccepted ? 'animate-bounce-forward' : ''"
                 />
               </div>

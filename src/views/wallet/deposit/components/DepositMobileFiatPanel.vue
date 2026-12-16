@@ -48,43 +48,58 @@
         </div>
       </div>
 
-      <!-- 充值方式 -->
+      <!-- 充值方式：默认最多 3 排，超出与金额区同样展开/收起 -->
       <div v-if="showMethodSection" class="flex flex-col gap-[10px]">
         <p class="text-sm font-medium leading-[17px] text-text-1">{{ t('deposit.methods') }}</p>
-        <div
-          v-if="methods.length > 0"
-          class="grid grid-cols-3 gap-[7px]"
-          :class="{ 'opacity-60': methodsLoading }"
-        >
-          <button
-            v-for="item in methods"
-            :key="item.rowId"
-            type="button"
-            class="relative flex min-w-0 flex-col items-center gap-[3px] rounded-[8px] p-[8px]"
+        <div v-if="methods.length > 0" class="flex flex-col items-center gap-[6px]">
+          <div
+            ref="methodsRef"
+            class="grid w-full grid-cols-3 gap-[7px] pt-[5px] transition-all duration-300"
             :class="[
-              methods.length === 1 ? 'h-[63px] w-[120px]' : 'h-auto',
-              selectedMethod?.rowId === item.rowId
-                ? 'bg-theme-primary font-bold text-text-4'
-                : 'bg-opacity-6 text-text-2'
+              { 'opacity-60': methodsLoading },
+              methodsExpanded ? 'overflow-visible' : 'max-h-[193px] overflow-hidden'
             ]"
-            @click="selectMethod(item)"
           >
-            <DepositBonusBadge
-              v-if="resolveMethodBonusRatio(item) > 0"
-              :ratio="resolveMethodBonusRatio(item)"
-              class="-top-[5px] right-[6px]"
-            />
-            <span class="flex h-6 w-full items-center justify-center">
-              <img
-                v-if="resolveMethodIcon(item)"
-                :src="resolveMethodIcon(item)"
-                alt=""
-                class="max-h-full max-w-full object-contain"
+            <button
+              v-for="item in methods"
+              :key="item.rowId"
+              type="button"
+              class="relative flex min-w-0 flex-col items-center gap-[3px] rounded-[8px] p-[8px]"
+              :class="[
+                methods.length === 1 ? 'h-[63px] w-[120px]' : 'h-auto',
+                selectedMethod?.rowId === item.rowId
+                  ? 'bg-theme-primary font-bold text-text-4'
+                  : 'bg-opacity-6 text-text-2'
+              ]"
+              @click="selectMethod(item)"
+            >
+              <DepositBonusBadge
+                v-if="resolveMethodBonusRatio(item) > 0"
+                :ratio="resolveMethodBonusRatio(item)"
+                class="-top-[5px] right-[6px]"
               />
-            </span>
-            <span class="w-full truncate text-center text-xs leading-[15px]">
-              {{ resolveMethodName(item) }}
-            </span>
+              <span class="flex h-6 w-full items-center justify-center">
+                <img
+                  v-if="resolveMethodIcon(item)"
+                  :src="resolveMethodIcon(item)"
+                  alt=""
+                  class="max-h-full max-w-full object-contain"
+                />
+              </span>
+              <span class="w-full truncate text-center text-xs leading-[15px]">
+                {{ resolveMethodName(item) }}
+              </span>
+            </button>
+          </div>
+          <button
+            v-if="canExpandMethods"
+            type="button"
+            class="flex h-[17px] items-center gap-[5px] text-[11px] leading-[13px] text-text-3"
+            @click="methodsExpanded = !methodsExpanded"
+          >
+            {{ methodsExpanded ? t('gameDetail.collapse') : t('gameDetail.expand') }}
+            <ExpandUpDoubleIcon v-if="methodsExpanded" class="h-2 w-[9px]" />
+            <ExpandDownDoubleIcon v-else class="h-2 w-[9px]" />
           </button>
         </div>
         <p v-else-if="!methodsLoading" class="py-3 text-center text-xs text-text-3">
@@ -119,40 +134,34 @@
         </div>
 
         <div class="flex flex-col gap-[10px]">
-          <!-- 流水选项 -->
+          <!-- 流水选项：一排最多 4 等分，超出横滑且点击居中 -->
           <div
             v-if="showWageringSection"
-            class="overflow-x-auto scrollbar-hide touch-pan-x border-b border-opacity-10"
+            ref="wageringListRef"
+            class="flex overflow-x-auto scrollbar-hide touch-pan-x scroll-smooth border-b border-opacity-10 pb-[8px] pt-[10px]"
           >
-            <div class="flex w-max items-center gap-[14px] pb-[8px] pt-[10px]">
-              <template v-for="(item, index) in wageringOptions" :key="item.rowId">
-                <button
-                  type="button"
-                  class="relative shrink-0 whitespace-nowrap text-xs leading-[15px]"
-                  :class="
-                    selectedDiscountItem?.rowId === item.rowId
-                      ? 'font-bold text-text-1'
-                      : 'text-text-2'
-                  "
-                  @click="selectWagering(item.rowId)"
-                >
-                  {{ item.label }}
-                  <DepositBonusBadge
-                    v-if="item.ratio > 0"
-                    :ratio="item.ratio"
-                    class="-right-4 -top-[9px]"
-                  />
-                  <span
-                    v-if="selectedDiscountItem?.rowId === item.rowId"
-                    class="absolute inset-x-0 -bottom-[9px] h-px bg-theme-primary"
-                  ></span>
-                </button>
-                <span
-                  v-if="index !== wageringOptions.length - 1"
-                  class="h-[13px] w-px shrink-0 bg-opacity-10"
-                ></span>
-              </template>
-            </div>
+            <button
+              v-for="item in wageringOptions"
+              :key="item.rowId"
+              :ref="el => setWageringItemRef(el, item.rowId)"
+              type="button"
+              class="relative basis-1/4 grow-0 shrink-0 px-1 text-center text-xs leading-[15px] whitespace-nowrap"
+              :class="
+                selectedDiscountItem?.rowId === item.rowId ? 'font-bold text-text-1' : 'text-text-2'
+              "
+              @click="onSelectWagering(item.rowId)"
+            >
+              {{ item.label }}
+              <DepositBonusBadge
+                v-if="item.ratio > 0"
+                :ratio="item.ratio"
+                class="right-0 -top-[9px]"
+              />
+              <span
+                v-if="selectedDiscountItem?.rowId === item.rowId"
+                class="absolute inset-x-0 -bottom-[9px] h-px bg-theme-primary"
+              ></span>
+            </button>
           </div>
 
           <p class="text-[11px] leading-[13px] text-secondary-7">
@@ -245,7 +254,7 @@ import ExpandDownDoubleIcon from '@/static/svg/deposit/expand-down-double.svg?co
 import ExpandUpDoubleIcon from '@/static/svg/deposit/expand-up-double.svg?component'
 import { getCurrencySymbol } from '@/utils/locale'
 import CurrencyPopup from '@/views/personalCenter/components/CurrencyPopup.vue'
-import { nextTick, ref, watch } from 'vue'
+import { nextTick, ref, watch, type ComponentPublicInstance } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDepositFiatFlow } from '../shared'
 import DepositMobileFiatSkeleton from './DepositMobileFiatSkeleton.vue'
@@ -327,8 +336,42 @@ watch(selectedCategoryId, async categoryId => {
 usePageScrollLock(() =>
   Boolean(props.documentScroll && (currencyPopupShow.value || orderPopShow.value))
 )
+
+const methodsRef = ref<HTMLDivElement | null>(null)
+const { expanded: methodsExpanded, canExpand: canExpandMethods } = usePresetGrid(
+  methodsRef,
+  methods,
+  3,
+  3
+)
+
 const presetsRef = ref<HTMLDivElement | null>(null)
 const { expanded, canExpand } = usePresetGrid(presetsRef, presetAmounts, 3)
+
+const wageringListRef = ref<HTMLDivElement | null>(null)
+const wageringItemRefs = ref<Record<string, HTMLElement | null>>({})
+
+const resolveHTMLElement = (el: Element | ComponentPublicInstance | null) => {
+  if (el instanceof HTMLElement) return el
+  if (el && '$el' in el && el.$el instanceof HTMLElement) return el.$el
+  return null
+}
+
+const setWageringItemRef = (el: Element | ComponentPublicInstance | null, rowId: number) => {
+  wageringItemRefs.value[String(rowId)] = resolveHTMLElement(el)
+}
+
+const onSelectWagering = async (rowId: number) => {
+  selectWagering(rowId)
+  await nextTick()
+  const target = wageringItemRefs.value[String(rowId)]
+  if (!wageringListRef.value || !target) return
+  target.scrollIntoView({
+    behavior: 'smooth',
+    block: 'nearest',
+    inline: 'center'
+  })
+}
 
 const orderPopup = ref<InstanceType<typeof depositFiatOrderPop>>()
 defineExpose({ back: () => orderPopup.value?.back() ?? false })

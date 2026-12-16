@@ -22,7 +22,12 @@
     v-else-if="isReady"
     :groups="menuGroups"
     :active-group-code="groupCode"
-    :wide-content="rechargeKind === 'singleDeposit'"
+    :wide-content="
+      rechargeKind === 'singleDeposit' ||
+      isRegistrationPromotion(activeActivity) ||
+      isLoginPromotion(activeActivity) ||
+      isDownloadPromotion(activeActivity)
+    "
   >
     <div class="min-h-[520px]">
       <PromotionDetailContent
@@ -49,7 +54,13 @@ import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { usePromotionsStore } from '@/stores/promotions'
 import { navigateTo } from '@/utils/router'
 import PromotionDetailContent from '../components/PromotionDetailContent.vue'
-import { isTypedRechargeActivity, resolveRechargeDetailKind } from '../detail-presentation'
+import {
+  isDownloadPromotion,
+  isLoginPromotion,
+  isRegistrationPromotion,
+  isTypedRechargeActivity,
+  resolveRechargeDetailKind
+} from '../detail-presentation'
 import PromotionsLayout from '../layout.vue'
 import {
   getVisiblePromotionGroups,

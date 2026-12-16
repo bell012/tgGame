@@ -56,6 +56,15 @@ const props = defineProps<{ fullscreen: boolean }>()
   padding-left: env(safe-area-inset-left, 0px);
 }
 
+/* 套壳偏移已包含系统安全区，不再额外叠加 env(safe-area-inset-top)。 */
+:global(html.android-app-shell) .game-detail-h5-header-frame {
+  height: var(--app-shell-header-height);
+}
+
+:global(html.android-app-shell) .game-detail-h5-header-safe-area {
+  padding-top: 0;
+}
+
 .game-detail-h5-header-bar {
   display: flex;
   align-items: center;

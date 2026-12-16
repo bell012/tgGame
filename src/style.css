@@ -27,7 +27,6 @@
 
   html.android-app-shell,
   body.android-app-shell {
-    --app-shell-top-safe-offset: 100px;
     --app-shell-auth-top-safe-offset: 8px;
     --app-shell-bottom-safe-offset: 12px;
     --app-shell-payment-tabs-gap: 8px;
@@ -42,12 +41,19 @@
     );
   }
 
-  /* iOS 套壳的根画布跟随导航栏主题色。 */
-  html.ios-app-shell {
-    background-color: var(--color-background-level-2) !important;
+  /* 套壳安全区由页面头部处理，根元素不能再额外推移整页内容。 */
+  html.android-app-shell {
+    padding-top: 0 !important;
   }
 
-  /* 套壳顶部安全区域使用红色，便于真机测试。 */
+  /* iOS 回弹时让网页根画布跟随页面背景，并阻止根滚动继续向外传递。 */
+  html.ios-app-shell,
+  html.ios-app-shell body {
+    background-color: var(--color-background-level-1) !important;
+    overscroll-behavior-y: none;
+  }
+
+  /* 套壳顶部安全区域跟随导航栏主题色。 */
   html.android-app-shell::before {
     content: '';
     position: fixed;
@@ -55,9 +61,10 @@
     left: 0;
     right: 0;
     height: var(--app-shell-top-safe-offset);
-    background-color: red;
+    background-color: var(--color-background-level-2);
     pointer-events: none;
-    z-index: 105;
+    /* body 锁定为 fixed 时也要让弹窗遮罩覆盖顶部。 */
+    z-index: 0;
   }
 
   html.android-app-shell .top-nav {
@@ -99,8 +106,13 @@
     padding-top: var(--app-shell-top-safe-offset) !important;
   }
 
+  /* 充值面板外层已计入套壳安全区，避免再次叠加系统安全区。 */
+  html.android-app-shell .game-deposit-native-safe-top {
+    padding-top: 0 !important;
+  }
+
   @media (max-width: 639px) {
-    html.android-app-shell .main-layout-content {
+    html.android-app-shell .main-layout-content.app-shell-content-offset {
       padding-top: var(--app-shell-top-safe-offset) !important;
     }
   }
@@ -113,9 +125,8 @@
   }
 
   html.android-app-shell .payment-methods-mobile-content {
-    padding-top: calc(
-      64px + var(--app-shell-top-safe-offset) + var(--app-shell-payment-tabs-gap)
-    ) !important;
+    /* 公共头部占位已包含安全区，这里只需补足标签栏高度和间距。 */
+    padding-top: calc(64px + var(--app-shell-payment-tabs-gap)) !important;
   }
 
   .sheet-safe-mask {
@@ -127,7 +138,7 @@
   }
 
   html.android-app-shell .sheet-safe-mask {
-    top: calc(-1 * env(safe-area-inset-top, 0px) - var(--app-shell-top-safe-offset, 40px));
+    top: 0;
   }
 
   .sheet-safe-mask::before {
@@ -141,7 +152,7 @@
   }
 
   html.android-app-shell .sheet-safe-mask::before {
-    height: calc(env(safe-area-inset-top, 0px) + var(--app-shell-top-safe-offset, 50px));
+    display: none;
   }
 
   /* 根画布同样参与 Safari 顶部区域取色。覆盖主题初始化的内联背景，

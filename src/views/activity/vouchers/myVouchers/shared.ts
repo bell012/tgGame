@@ -15,11 +15,7 @@ import {
   globalTicketToastState,
   openTicketTaskPop
 } from '@/views/activity/ticket/shell/ticketToast'
-import voucherIcon1 from '@/static/img/vouchers/icon1.png'
-import voucherIcon2 from '@/static/img/vouchers/icon2.png'
-import voucherIcon3 from '@/static/img/vouchers/icon3.png'
-import voucherIcon4 from '@/static/img/vouchers/icon4.png'
-import voucherIcon6 from '@/static/img/vouchers/icon6.png'
+import { getVoucherIcon } from '../voucherIcons'
 
 export const MY_VOUCHERS_PAGE_SIZE = 10
 
@@ -34,15 +30,6 @@ export interface VoucherItem {
   validFromText: string
   expiresInText: string
   rawData: VoucherRecord
-}
-
-const VOUCHER_ICON_MAP: Record<number, string> = {
-  1: voucherIcon1,
-  2: voucherIcon2,
-  3: voucherIcon3,
-  4: voucherIcon4,
-  5: voucherIcon6,
-  6: voucherIcon6
 }
 
 const normalizeText = (value: unknown) => String(value ?? '').trim()
@@ -103,11 +90,12 @@ export const useMyVouchersPage = () => {
     return voucherRecords.value.map(record => {
       const languageInfo = resolveLanguageInfo(record.languageInfo, currentLanguageCode.value)
       const endUseTime = getVoucherEndUseTime(record)
+      const type = Number(record.type ?? 0)
 
       return {
         id: String(record.rowId ?? record.ticketId ?? `${record.type ?? 'voucher'}-${endUseTime}`),
-        type: Number(record.type ?? 0),
-        icon: VOUCHER_ICON_MAP[Number(record.type)] ?? voucherIcon1,
+        type,
+        icon: getVoucherIcon(type === 5 ? 6 : type),
         title: normalizeText(languageInfo?.name) || '--',
         description: normalizeText(languageInfo?.description) || '--',
         validFromText: formatTimestamp(endUseTime),

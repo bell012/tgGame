@@ -1,4 +1,6 @@
 import type {
+  ActivityApiResponse,
+  ActivityReceivedListResult,
   MbTicketListForm,
   MbTicketListResponse,
   QueryActivityGroupPageForm,
@@ -16,8 +18,11 @@ import type {
   QueryTicketMarqueeResponse,
   ReceiveCheckInRewardForm,
   ReceiveCheckInRewardResponse,
+  ReceiveRegistrationRewardResult,
   RecordForm,
   RecordResponse,
+  RegistrationActivityDetailResult,
+  RegistrationActivityForm,
   TicketMarqueeForm,
   UseTicketForm,
   UseTicketResponse
@@ -106,6 +111,40 @@ export const receiveCheckInReward = (
     showErrorToast: true
   })
 }
+
+export const queryRegistrationActivityDetail = (
+  data: RegistrationActivityForm
+): Promise<ActivityApiResponse<RegistrationActivityDetailResult>> =>
+  request({
+    url: '/activity/register/mbRegister',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: false
+  })
+
+export const queryLoginActivityReceivedList = (data: {
+  activityId: number
+  memberRowId: number
+}): Promise<ActivityApiResponse<ActivityReceivedListResult | null>> =>
+  request({
+    url: '/activity/reward/api/received/list',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: false
+  })
+
+export const receiveRegistrationActivityReward = (
+  data: RegistrationActivityForm
+): Promise<ActivityApiResponse<ReceiveRegistrationRewardResult>> =>
+  request({
+    url: '/activity/register/receiveReward',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: true
+  })
 
 // 我的票卷列表
 export function mbTicketList(data: MbTicketListForm): Promise<MbTicketListResponse> {

@@ -2,7 +2,7 @@
   <div class="login-hero pointer-events-none" :class="{ 'is-paused': isPaused }" aria-hidden="true">
     <svg
       class="block h-full w-full overflow-visible"
-      viewBox="0 0 1000 650"
+      viewBox="0 -82 1000 732"
       preserveAspectRatio="xMidYMax meet"
     >
       <defs>
@@ -37,8 +37,23 @@
           <stop offset=".84" stop-color="white" />
           <stop offset="1" stop-color="white" stop-opacity="0" />
         </linearGradient>
-        <mask id="login-hero-side-mask">
-          <rect width="1000" height="650" fill="url(#login-hero-sides)" />
+        <filter id="login-hero-top-feather">
+          <feGaussianBlur stdDeviation="0 18" />
+        </filter>
+        <mask
+          id="login-hero-side-mask"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="-64"
+          width="1000"
+          height="714"
+        >
+          <rect
+            width="1000"
+            height="720"
+            fill="url(#login-hero-sides)"
+            filter="url(#login-hero-top-feather)"
+          />
         </mask>
         <linearGradient
           id="login-hero-cave-edges"
@@ -251,7 +266,13 @@
               />
             </g>
           </g>
-          <image class="hero-demon" :href="demonImage" x="114" y="-92" width="772" height="534" />
+          <image
+            :href="themeStore.theme === 'light' ? demonLight : demonDark"
+            x="114"
+            y="-92"
+            width="772"
+            height="534"
+          />
           <ellipse
             class="hero-eye-light hero-move"
             cx="500"
@@ -426,7 +447,8 @@
 
 <script setup lang="ts">
 import caveImage from '@/static/img/login/hero/cave.webp'
-import demonImage from '@/static/img/login/hero/demon.webp'
+import demonDark from '@/static/img/login/hero/demon-dark.webp'
+import demonLight from '@/static/img/login/hero/demon-light.webp'
 import emberSheetImage from '@/static/img/login/hero/ember-sheet.webp'
 import gemBlueImage from '@/static/img/login/hero/gem-blue.webp'
 import gemPinkImage from '@/static/img/login/hero/gem-pink.webp'
@@ -435,6 +457,7 @@ import groundImage from '@/static/img/login/hero/ground.webp'
 import handLogoImage from '@/static/img/login/hero/hand-logo.webp'
 import heroImage from '@/static/img/login/hero/hero.webp'
 import sparksImage from '@/static/img/login/hero/sparks.webp'
+import { useThemeStore } from '@/stores/theme'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import '@/views/login/colors.css'
 
@@ -650,6 +673,7 @@ const embers: Ember[] = [
   }
 ]
 
+const themeStore = useThemeStore()
 const isPaused = ref(false)
 
 const syncPaused = () => {
@@ -669,25 +693,10 @@ onBeforeUnmount(() => {
 <style scoped>
 .login-hero {
   --login-hero-green: #24e88e;
-  animation: hero-appear 0.9s 0.3s both;
-}
-
-@keyframes hero-appear {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
 }
 
 .hero-distance {
   filter: var(--login-hero-distance-filter);
-}
-
-.hero-demon {
-  filter: var(--login-hero-demon-filter);
 }
 
 .hero-sparks {
@@ -918,7 +927,6 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-hero,
   .hero-move,
   .hero-blade-travel,
   .hero-blade-tip {
