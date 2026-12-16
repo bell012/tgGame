@@ -474,6 +474,48 @@ const mergeActivityRecords = (primary: ActivityListItem[], extra: ActivityListIt
   return merged
 }
 
+const queryLegacyPromotionActivityPage = (current: number, groupCode: string) =>
+  Api.activity.queryActivityPage({
+    site: PROMOTION_ACTIVITY_PAGE_SITE,
+    ...(groupCode ? { columnCode: groupCode } : {}),
+    page: { records: [], total: 0, size: QUERY_ACTIVITY_PAGE_SIZE, current }
+  })
+
+/** 综合列表中的活动缺少可靠的分组信息时，按活动 ID 核对分组归属。 */
+export const findPromotionActivityGroupRouteKey = async (
+  activity: ActivityListItem,
+  groups: ActivityGroupItem[]
+) => {
+  if (activity.rowId == null) return ''
+
+  const id = String(activity.rowId)
+  const isLegacy = activity.activitySource === 'legacy'
+  const results = await Promise.allSettled(
+    groups.map(async group => {
+      const routeKey = getPromotionGroupRouteKey(group)
+      const groupCode = String(group.groupCode ?? '').trim()
+      if (!routeKey || (isLegacy && !groupCode)) return ''
+
+      let current = 1
+      let pages = 1
+      while (current <= pages) {
+        const { result } = isLegacy
+          ? await queryLegacyPromotionActivityPage(current, groupCode)
+          : await Api.activity.queryActivityList({ current, size: 15, groupCode: routeKey })
+        if (result?.records?.some(item => String(item.rowId) === id)) return routeKey
+        pages = Number(result?.pages ?? 1)
+        current += 1
+      }
+      return ''
+    })
+  )
+
+  for (const result of results) {
+    if (result.status === 'fulfilled' && result.value) return result.value
+  }
+  return ''
+}
+
 /**
  * 活动中心同一页同时请求新版列表和旧版活动分页。
  * 新版按分组 rowId 请求，请求体 groupCode 传 rowId。
@@ -494,19 +536,9 @@ export const fetchPromotionActivityRecords = async (options: {
     size: options.size,
     ...(groupRowId ? { groupCode: groupRowId } : {})
   }
-  const pageForm = {
-    site: PROMOTION_ACTIVITY_PAGE_SITE,
-    ...(groupCode ? { columnCode: groupCode } : {}),
-    page: {
-      records: [],
-      total: 0,
-      size: QUERY_ACTIVITY_PAGE_SIZE,
-      current: options.current
-    }
-  }
   const [listResult, pageResult] = await Promise.allSettled([
     Api.activity.queryActivityList(listForm),
-    Api.activity.queryActivityPage(pageForm)
+    queryLegacyPromotionActivityPage(options.current, groupCode)
   ])
 
   const listResponse = listResult.status === 'fulfilled' ? listResult.value : undefined

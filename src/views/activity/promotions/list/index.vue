@@ -186,6 +186,11 @@ import PromotionRecordIcon from '@/static/svg/deposit/record.svg?component'
 import { navigateTo } from '@/utils/router'
 import PromotionsLayout from '../layout.vue'
 import PromotionGroupIcon from '../components/PromotionGroupIcon.vue'
+import {
+  isLoginPromotion,
+  isRegistrationPromotion,
+  resolvePromotionDetailKind
+} from '../detail-presentation'
 import PromotionsListSkeleton from './PromotionsListSkeleton.vue'
 import {
   getActivityTitle,
@@ -201,6 +206,7 @@ import {
   PROMOTION_COMPREHENSIVE_GROUP_CODE,
   openActivityExternalJump,
   fetchPromotionActivityRecords,
+  findPromotionActivityGroupRouteKey,
   resolvePromotionCoverSource,
   replacePromotionsListUrl,
   resolveActivityGroupRowId,
@@ -212,7 +218,7 @@ const ACTIVITY_LIST_PAGE_SIZE = 15
 
 const route = useRoute()
 const router = useRouter()
-const { locale } = useI18n()
+const { locale, t } = useI18n()
 const isMobile = useIsMobile()
 
 const handlePromotionRecordClick = () => navigateTo('/reward-center')
@@ -227,6 +233,21 @@ const isLoggedIn = () => {
 }
 
 const groups = computed(() => getVisiblePromotionGroups(promotionsStore.groups))
+const waitForGroups = async () => {
+  if (isMobile.value && promotionsStore.groupsLoading && !promotionsStore.groupsLoaded) {
+    // 布局已发起首次分组请求时，等它结束后再解析分类别名。
+    await new Promise<void>(resolve => {
+      watch(
+        () => promotionsStore.groupsLoading,
+        () => resolve(),
+        { once: true, flush: 'sync' }
+      )
+    })
+  } else {
+    await promotionsStore.loadGroups()
+  }
+}
+
 const routeActiveGroupCode = computed(() => {
   if (isMobile.value && promotionsStore.h5ListGroupCode) {
     return promotionsStore.h5ListGroupCode
@@ -266,6 +287,7 @@ const wasOnPromotionsDetail = ref(false)
 const justRestoredFromDetail = ref(false)
 
 let requestId = 0
+let activityOpenRequestId = 0
 let skipNextRouteReload = false
 let lastMobileListGroupCode = ''
 
@@ -492,11 +514,41 @@ watch(
 )
 onBeforeUnmount(() => window.removeEventListener('scroll', onMobileScroll))
 
+const getActivityGroupBadge = (item: ActivityListItem) => {
+  if (isRegistrationPromotion(item)) return t('activityPromotions.registration.badge')
+  if (isLoginPromotion(item)) return t('activityPromotions.login.badge')
+
+  const kind = resolvePromotionDetailKind(item)
+  if (kind === 'checkIn' || kind === 'download') return t(`activityPromotions.detail.badge.${kind}`)
+  return ''
+}
+
+const resolveComprehensiveActivityGroup = async (item: ActivityListItem) => {
+  const groupName = getActivityGroupBadge(item).trim().toLowerCase()
+  if (!groupName) return resolveListGroupCode(String(item.groupCode ?? ''))
+
+  const namedGroup = groups.value.find(
+    group => getLanguageName(group.groupName).trim().toLowerCase() === groupName
+  )
+  if (namedGroup) {
+    const groupCode = await findPromotionActivityGroupRouteKey(item, [namedGroup])
+    if (groupCode) return groupCode
+  }
+
+  const remainingGroups = groups.value.filter(group => group !== namedGroup)
+  return (
+    (await findPromotionActivityGroupRouteKey(item, remainingGroups)) ||
+    PROMOTION_COMPREHENSIVE_GROUP_CODE
+  )
+}
+
 const openActivity = async (item: ActivityListItem) => {
-  if (!item.rowId) {
+  const activityId = item.rowId
+  if (!activityId) {
     return
   }
 
+  const openRequestId = ++activityOpenRequestId
   promotionsStore.saveActivityItem(item)
 
   if (!shouldOpenDetailPage(item)) {
@@ -504,30 +556,31 @@ const openActivity = async (item: ActivityListItem) => {
     return
   }
 
-  const detailGroupCode = isComprehensiveActive.value
-    ? resolveActivityListGroupCode(groups.value, String(item.groupCode || '')) ||
-      (groups.value[0] ? getPromotionGroupRouteKey(groups.value[0]) : '') ||
-      PROMOTION_COMPREHENSIVE_GROUP_CODE
-    : activeGroupCode.value ||
-      resolveActivityListGroupCode(groups.value, String(item.groupCode || '')) ||
-      PROMOTION_COMPREHENSIVE_GROUP_CODE
-  if (!detailGroupCode) {
-    return
-  }
+  const listGroupCode = activeGroupCode.value
+  let detailGroupCode = listGroupCode
+  if (isPromotionComprehensiveActive(listGroupCode)) {
+    const listLocale = locale.value
+    if (!isReady.value) await waitForGroups()
+    detailGroupCode = await resolveComprehensiveActivityGroup(item)
 
-  const listGroupCode = isComprehensiveActive.value
-    ? PROMOTION_COMPREHENSIVE_GROUP_CODE
-    : detailGroupCode
+    if (
+      openRequestId !== activityOpenRequestId ||
+      !isPromotionsListRoute() ||
+      activeGroupCode.value !== listGroupCode ||
+      locale.value !== listLocale
+    ) {
+      return
+    }
+  }
 
   if (isMobile.value) {
     promotionsStore.setH5ListGroupCode(listGroupCode)
     // 先把列表历史记录同步到当前 tab，避免详情返回时 router 回到初次进入的分组
     await navigateTo(`/promotions/${listGroupCode}`, { replace: true })
-    navigateTo(`/promotions/${detailGroupCode}/${item.rowId}`)
-    return
+    if (openRequestId !== activityOpenRequestId || !isPromotionsListRoute()) return
   }
 
-  navigateTo(`/promotions/${detailGroupCode}/${item.rowId}`)
+  navigateTo(`/promotions/${detailGroupCode}/${activityId}`)
 }
 
 const handleMobileListRouteChange = () => {
@@ -685,18 +738,7 @@ onMounted(async () => {
   }
 
   if (isMobile.value) loadMobileGroupIfChanged()
-  if (isMobile.value && promotionsStore.groupsLoading && !promotionsStore.groupsLoaded) {
-    // 布局已发起首次分组请求时，等它结束后再解析分类别名。
-    await new Promise<void>(resolve => {
-      watch(
-        () => promotionsStore.groupsLoading,
-        () => resolve(),
-        { once: true, flush: 'sync' }
-      )
-    })
-  } else {
-    await promotionsStore.loadGroups()
-  }
+  await waitForGroups()
   if (isLoggedIn()) {
     void rewardCenterStore.fetchPendingRewards({ silent: true })
   }
