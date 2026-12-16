@@ -328,6 +328,7 @@ import { storeToRefs } from 'pinia'
 import { useThemeStore } from '@/stores/theme'
 import { useLocaleStore } from '@/stores/locale'
 import { useSiteConfigStore } from '@/stores/siteConfig'
+import { TG_SPORTS_TAB_CODE } from '@/stores/casinoTabs'
 
 import { navigateTo } from '@/utils/router'
 import { stripLocalePrefix } from '@/utils/locale'
@@ -405,6 +406,9 @@ const desktopHomeTopLogoUrl = computed(() =>
 )
 const isLoggedIn = computed(() => Boolean(localStorage.getItem('userInfo')))
 const { tabButtons: casinoTabButtons, loadCasinoTabButtons } = useCasinoTabButtons({ isLoggedIn })
+const hasTgSports = computed(() =>
+  casinoTabButtons.value.some(tab => tab.sysGameTypeCode === TG_SPORTS_TAB_CODE)
+)
 
 type FooterLink = {
   id: string
@@ -593,6 +597,7 @@ const sportsLinks = computed<FooterLink[]>(() =>
     name: t(item.i18nKey),
     hasExternalIcon: false,
     handler: async () => {
+      if (!hasTgSports.value) return
       const path = getSportsPath(item)
       const failure = await navigateTo(path)
       if (failure && !isNavigationFailure(failure, NavigationFailureType.duplicated)) return

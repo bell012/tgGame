@@ -156,23 +156,6 @@
               @click="handleClick(resolveModuleGame(game), $event)"
             />
           </div>
-          <button
-            type="button"
-            class="relative flex aspect-[330/438] snap-start flex-col items-center justify-center rounded-lg transition-transform duration-200 ease-out sm:hover:-translate-y-2 active:translate-y-0 inactive"
-            @click="handleViewAll(props.module)"
-          >
-            <SmartImage :src="viewAllLightIcon" alt="view all" class="dark:!hidden w-full h-full" />
-            <SmartImage
-              :src="viewAllDarkIcon"
-              alt="view all"
-              class="!hidden dark:!block w-full h-full"
-            />
-            <span
-              class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-bold text-common-100 sm:text-base whitespace-nowrap"
-            >
-              {{ t('casino.view_all') }}
-            </span>
-          </button>
         </div>
       </div>
     </template>
@@ -193,8 +176,6 @@ import type { HomeCollectionDisplayItem } from '@/stores/game'
 import gameRemoteImg from '@/components/common/gameRemoteImg.vue'
 import { getGameListTabSlug } from '../casinoPageConfig'
 import CasinoGameCard from '@/components/common/CasinoGameCard.vue'
-import viewAllDarkIcon from '@/static/img/casino/all_view_dark.png'
-import viewAllLightIcon from '@/static/img/casino/all_view_light.png'
 import { resolveGameImageUrl } from '@/utils/image'
 
 const props = withDefaults(

@@ -2,7 +2,7 @@
   <div class="flex flex-col" :class="props.isMobile ? 'gap-3' : 'gap-5'">
     <CustomSelect
       v-if="props.activeTab === 'claimed' && !props.isMobile"
-      class="w-[336px]"
+      class="w-[336px] max-w-full"
       :model-value="rewardCenterStore.claimedFilterValues.time"
       :options="timeOptions"
       :placeholder="t('rewardCenter.filters.date')"

@@ -2,7 +2,7 @@
   <Teleport to="body">
     <div
       v-if="modelValue && reward"
-      class="fixed inset-0 z-50 hidden items-center justify-center bg-mask-60-1 sm:flex"
+      class="fixed inset-0 z-[10010] hidden items-center justify-center bg-mask-60-1 sm:flex"
       @click.self="closeModal"
     >
       <div

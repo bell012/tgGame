@@ -1,29 +1,31 @@
 <template>
-  <transition name="feedback-claim-popup">
-    <div v-if="show" class="feedback-claim-popup-mask" @click.self="emit('close')">
-      <div class="feedback-claim-popup-card">
-        <img :src="feedbackStarIcon" alt="" class="feedback-claim-popup-star" />
-        <img :src="feedbackEllipseIcon" alt="" class="feedback-claim-popup-ellipse" />
-        <img
-          :src="feedbackBowIcon"
-          :alt="t('personalCenter.feedback.claimPopup.bowAlt')"
-          class="feedback-claim-popup-bow"
-        />
+  <Teleport to="body">
+    <transition name="feedback-claim-popup">
+      <div v-if="show" class="feedback-claim-popup-mask" @click.self="emit('close')">
+        <div class="feedback-claim-popup-card">
+          <img :src="feedbackStarIcon" alt="" class="feedback-claim-popup-star" />
+          <img :src="feedbackEllipseIcon" alt="" class="feedback-claim-popup-ellipse" />
+          <img
+            :src="feedbackBowIcon"
+            :alt="t('personalCenter.feedback.claimPopup.bowAlt')"
+            class="feedback-claim-popup-bow"
+          />
 
-        <p class="feedback-claim-popup-amount">{{ claimSuccessAmount }}</p>
-        <p class="feedback-claim-popup-title">
-          {{ t('personalCenter.feedback.claimPopup.title') }}
-        </p>
-        <p class="feedback-claim-popup-description">
-          {{ t('personalCenter.feedback.claimPopup.description') }}
-        </p>
+          <p class="feedback-claim-popup-amount">{{ claimSuccessAmount }}</p>
+          <p class="feedback-claim-popup-title">
+            {{ t('personalCenter.feedback.claimPopup.title') }}
+          </p>
+          <p class="feedback-claim-popup-description">
+            {{ t('personalCenter.feedback.claimPopup.description') }}
+          </p>
 
-        <button type="button" class="feedback-claim-popup-confirm" @click="emit('close')">
-          {{ t('personalCenter.feedback.claimPopup.confirm') }}
-        </button>
+          <button type="button" class="feedback-claim-popup-confirm" @click="emit('close')">
+            {{ t('personalCenter.feedback.claimPopup.confirm') }}
+          </button>
+        </div>
       </div>
-    </div>
-  </transition>
+    </transition>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -80,7 +82,7 @@ const { t } = useI18n()
   --color-feedback-claim-button-text: #00140b;
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 100020;
   display: flex;
   align-items: center;
   justify-content: center;

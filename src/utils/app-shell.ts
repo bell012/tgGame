@@ -1,19 +1,22 @@
 // 历史类名继续沿用，Android 和 iOS 套壳共用现有安全区样式。
 const ANDROID_APP_SHELL_CLASS = 'android-app-shell'
 const IOS_APP_SHELL_CLASS = 'ios-app-shell'
-export const ANDROID_APP_SHELL_TOP_OFFSET = '20px'
-export const IOS_APP_SHELL_TOP_OFFSET = '20px'
+export const ANDROID_APP_SHELL_TOP_OFFSET = '100px'
+export const IOS_APP_SHELL_TOP_OFFSET = '100px'
 const ANDROID_APP_SHELL_AUTH_TOP_OFFSET = '8px'
 const ANDROID_APP_SHELL_BOTTOM_OFFSET = '12px'
 const APP_SHELL_STORAGE_KEY = 'tg.androidAppShell'
 const APP_SHELL_SESSION_KEY = 'tg.androidAppShell.session'
 const APP_SHELL_PLATFORM_KEY = 'tg.appShell.platform'
 const APP_SHELL_ENTRY_QUERIES_KEY = 'tg.appShell.entryQueries'
+const APP_SHELL_ENTRY_URL_KEY = 'tg.appShell.entryUrl'
 const APP_SHELL_COOKIE_KEY = 'tg_android_app_shell'
 const APP_SHELL_QUERY_KEYS = ['app_shell', 'appShell', 'tg_app_shell']
 const APP_SHELL_QUERY_VALUES = new Set(['1', 'true', 'android', 'ios', 'apk', 'webview'])
 const APP_SHELL_QUERY_DISABLED_VALUES = new Set(['0', 'false', 'off', 'browser'])
 const APP_SHELL_USER_AGENT_PATTERN = /TGGameApp|TG\.GAME App|TG_APP_SHELL|AndroidAppShell/i
+
+let appShellEntryUrl = ''
 
 type AppShellWindow = Window &
   typeof globalThis & {
@@ -104,6 +107,38 @@ export function getAppShellEntryQueries(): string[] {
   }
 }
 
+/** 获取套壳启动时的完整网址，包括路径、查询参数和 hash。 */
+export function getAppShellEntryUrl(): string {
+  if (appShellEntryUrl) return appShellEntryUrl
+
+  try {
+    const sessionUrl = sessionStorage.getItem(APP_SHELL_ENTRY_URL_KEY)
+    if (sessionUrl) return sessionUrl
+  } catch {
+    // 会话存储不可用时继续尝试本地存储。
+  }
+
+  try {
+    return localStorage.getItem(APP_SHELL_ENTRY_URL_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
+function persistAppShellEntryUrl(url: string) {
+  appShellEntryUrl = url
+  try {
+    sessionStorage.setItem(APP_SHELL_ENTRY_URL_KEY, url)
+  } catch {
+    // 存储不可用时仍可在当前页面使用内存中的网址。
+  }
+  try {
+    localStorage.setItem(APP_SHELL_ENTRY_URL_KEY, url)
+  } catch {
+    // 本地存储不可用不影响当前会话。
+  }
+}
+
 function persistAppShellEntryQueries(queries: string[]) {
   try {
     localStorage.setItem(APP_SHELL_ENTRY_QUERIES_KEY, JSON.stringify(queries))
@@ -166,9 +201,11 @@ function persistAppShellFlag() {
 }
 
 function clearAppShellFlag() {
+  appShellEntryUrl = ''
   try {
     sessionStorage.removeItem(APP_SHELL_SESSION_KEY)
     sessionStorage.removeItem(APP_SHELL_PLATFORM_KEY)
+    sessionStorage.removeItem(APP_SHELL_ENTRY_URL_KEY)
   } catch {
     // Storage can be unavailable in some embedded WebViews.
   }
@@ -177,6 +214,7 @@ function clearAppShellFlag() {
     localStorage.removeItem(APP_SHELL_STORAGE_KEY)
     localStorage.removeItem(APP_SHELL_PLATFORM_KEY)
     localStorage.removeItem(APP_SHELL_ENTRY_QUERIES_KEY)
+    localStorage.removeItem(APP_SHELL_ENTRY_URL_KEY)
   } catch {
     // Storage can be unavailable in some embedded WebViews.
   }
@@ -356,7 +394,10 @@ export function initAppShellSafeArea() {
 
   const platform = resolveAppShellPlatform(state.appWindow, state.userAgent)
   const topOffset = platform === 'ios' ? IOS_APP_SHELL_TOP_OFFSET : ANDROID_APP_SHELL_TOP_OFFSET
-  if (state.entryPlatform) persistAppShellEntryQueries(state.entryQueries)
+  if (state.entryPlatform) {
+    persistAppShellEntryQueries(state.entryQueries)
+    persistAppShellEntryUrl(state.appWindow.location.href)
+  }
   document.documentElement.classList.toggle(IOS_APP_SHELL_CLASS, platform === 'ios')
   persistAppShellFlag()
   persistAppShellPlatform(platform)
