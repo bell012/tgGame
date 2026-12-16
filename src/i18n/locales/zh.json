@@ -1219,8 +1219,8 @@
   },
   "referral": {
     "multi": {
-      "claimHint": "佣金可每日领取",
-      "statisticsHint": "显示每周统计数据",
+      "claimHint": "佣金支持每日领取",
+      "statisticsHint": "当前展示周维度统计",
       "register": {
         "title": "注册",
         "shareLink": "分享链接",

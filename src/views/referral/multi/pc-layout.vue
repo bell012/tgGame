@@ -4,7 +4,7 @@
       <section>
         <div class="mb-4 flex items-center gap-2">
           <h2 class="text-base font-bold">{{ t('referral.myCommission') }}</h2>
-          <span class="text-xs text-text-2">({{ t('referral.claimHint') }})</span>
+          <span class="text-xs text-text-2">({{ t('referral.multi.claimHint') }})</span>
         </div>
         <div class="relative h-[180px] overflow-hidden rounded-[16px] bg-bg-2">
           <div class="absolute left-10 top-6 w-[410px]">
@@ -46,7 +46,7 @@
       <section>
         <div class="mb-4 flex items-center gap-2">
           <h2 class="text-base font-bold">{{ t('referral.dataOverview') }}</h2>
-          <span class="text-xs text-text-2">({{ t('referral.statisticsHint') }})</span>
+          <span class="text-xs text-text-2">({{ t('referral.multi.statisticsHint') }})</span>
         </div>
         <div class="grid grid-cols-3 gap-5">
           <div
