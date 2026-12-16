@@ -134,7 +134,7 @@
                       :src="getPromotionCover(item)"
                       :alt="getActivityTitle(item)"
                       class="h-full w-full object-cover"
-                      @error="markPromotionImageFailed(item.rowId)"
+                      @error="markPromotionImageFailed(getPromotionCover(item))"
                     />
                   </div>
                 </button>
@@ -254,7 +254,7 @@ const promotionGroupOrder = computed(() => [
 const listSlideName = ref<'filter-slide-left' | 'filter-slide-right'>('filter-slide-left')
 
 const list = ref<ActivityListItem[]>([])
-const failedPromotionImageIds = ref<Record<string, true>>({})
+const failedPromotionImageUrls = ref<Record<string, true>>({})
 const loading = ref(false)
 const hasFinishedFirstLoad = ref(false)
 const loadingMore = ref(false)
@@ -270,20 +270,20 @@ let skipNextRouteReload = false
 let lastMobileListGroupCode = ''
 
 const getPromotionCover = (item: ActivityListItem) =>
-  toPromotionImageUrl(resolvePromotionCoverSource(item))
+  toPromotionImageUrl(resolvePromotionCoverSource(item, isMobile.value ? 'h5' : 'pc', locale.value))
 
 const hasPromotionCover = (item: ActivityListItem) => {
-  const imageId = String(item.rowId ?? '')
-  return Boolean(getPromotionCover(item)) && !failedPromotionImageIds.value[imageId]
+  const cover = getPromotionCover(item)
+  return Boolean(cover) && !failedPromotionImageUrls.value[cover]
 }
 
-const markPromotionImageFailed = (rowId?: number) => {
-  if (rowId == null) {
+const markPromotionImageFailed = (cover: string) => {
+  if (!cover) {
     return
   }
-  failedPromotionImageIds.value = {
-    ...failedPromotionImageIds.value,
-    [String(rowId)]: true
+  failedPromotionImageUrls.value = {
+    ...failedPromotionImageUrls.value,
+    [cover]: true
   }
 }
 

@@ -183,6 +183,8 @@ export interface ActivityListItem {
     /** 1 图片，2 富文本 */
     isImage?: number | string
   }>
+  /** 旧版活动列表封面使用旧接口原始的各端配置。 */
+  legacyListChannels?: ActivityListItem['channelId']
   level?: number[]
   memberIds?: string[]
   vipLevel?: number[]
@@ -260,7 +262,9 @@ export interface QueryActivityPageForm {
 
 /** 旧版活动多语言信息，字段名以后台实际返回为准 */
 export interface QueryActivityPageLanguageInfo {
+  channelId?: number | string
   languageCode?: string
+  lang?: string
   activityName?: string
   name?: string
   activityDesc?: string

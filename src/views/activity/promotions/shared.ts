@@ -207,15 +207,16 @@ const isPromotionChannelItem = (
 ) => Number(item?.channelId) === (terminal === 'pc' ? PROMOTION_CHANNEL_PC : PROMOTION_CHANNEL_H5)
 
 const readPromotionChannelItems = (
-  activity: ActivityListItem | null | undefined,
-  terminal: PromotionChannelTerminal
+  channels: ActivityListItem['channelId'],
+  terminal: PromotionChannelTerminal,
+  languageCode?: string
 ) => {
-  const items = Array.isArray(activity?.channelId) ? activity.channelId : []
+  const items = Array.isArray(channels) ? channels : []
   return items.filter(
     item =>
       item &&
       isPromotionChannelItem(item, terminal) &&
-      isSamePromotionLanguage(item.languageCode || item.lang)
+      isSamePromotionLanguage(item.languageCode || item.lang, languageCode)
   )
 }
 
@@ -224,7 +225,7 @@ export const getActivityChannelContent = (
   activity?: ActivityListItem | null,
   terminal: PromotionChannelTerminal = 'h5'
 ) => {
-  const candidates = readPromotionChannelItems(activity, terminal)
+  const candidates = readPromotionChannelItems(activity?.channelId, terminal)
   const matched = candidates.find(item => String(item?.activityText ?? '').trim()) ?? candidates[0]
   const content = String(matched?.activityText ?? '').trim()
 
@@ -328,7 +329,7 @@ export const getOrdinaryActivityTopImage = (
     return ''
   }
 
-  const matched = readPromotionChannelItems(activity, terminal).find(
+  const matched = readPromotionChannelItems(activity.channelId, terminal).find(
     item => Number(item?.showPreImage) === 1
   )
   if (!matched) {
@@ -355,7 +356,7 @@ const toLanguageNameList = (value: QueryActivityPageRecord['activityName']) =>
 
 /**
  * 老版活动转成活动中心列表项。
- * 标题和简介用 activityName / activityDesc；列表图用 homeLogo，各端展示图在 channelId 里。
+ * 标题和简介用 activityName / activityDesc；列表图保留原始 channelId 供按语言和端选择。
  * 老版没有 jumpType，统一进详情。
  */
 export const normalizeQueryActivityPageRecord = (
@@ -381,6 +382,7 @@ export const normalizeQueryActivityPageRecord = (
   return {
     ...(record as ActivityListItem),
     activitySource: 'legacy',
+    legacyListChannels: Array.isArray(record.channelId) ? record.channelId : [],
     activityName,
     activityDesc,
     ...(groupCode ? { groupCode } : {}),
@@ -596,10 +598,22 @@ export const resolvePromotionActivityConfig = (
   return firstConfigEntry?.[1]
 }
 
-/** 列表封面：preImage / homeLogo，再兜底当前币种 config.bgLogo */
-export const resolvePromotionCoverSource = (item?: ActivityListItem | null) => {
+/** 旧版列表封面按端和语言读 channelId，新版列表优先读顶层预览图。 */
+export const resolvePromotionCoverSource = (
+  item: ActivityListItem | null | undefined,
+  terminal: PromotionChannelTerminal,
+  languageCode?: string
+) => {
   if (!item) {
     return ''
+  }
+
+  if (item.activitySource === 'legacy') {
+    return (
+      readPromotionChannelItems(item.legacyListChannels ?? item.channelId, terminal, languageCode)
+        .map(({ preImage }) => (typeof preImage === 'string' ? preImage.trim() : ''))
+        .find(Boolean) ?? ''
+    )
   }
 
   const direct = readPromotionImageValue(item.preImage) || readPromotionImageValue(item.homeLogo)
