@@ -3161,6 +3161,7 @@
   "redPacketPanel": {
     "empty": "No red packets yet",
     "emptySender": "Official Agent",
+    "defaultSender": "Red Pocket",
     "emptyTime": "11/07 12:18",
     "emptyMessage": "Bonuses coming soon. Check back!",
     "loadFailed": "Failed to load.",

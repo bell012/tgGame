@@ -45,6 +45,7 @@
         'overflow-y-auto': !isDocumentScrollRoute(mainAreaRoute) && !isMobileCasino(mainAreaRoute),
         'overflow-visible': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
         'min-w-0': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
+        'app-shell-content-offset': appShellContentNeedsOffset,
         'transition-all duration-300 ease-in-out': !isMobile,
         'invisible [&_*]:!invisible': isMainAreaCovered
       }"
@@ -514,6 +515,16 @@ const isMobileCasino = (currentRoute: RouteLocationNormalizedLoaded | null) => {
 
 const isMobileMenu = (currentRoute: RouteLocationNormalizedLoaded | null) =>
   isMobile.value && String(currentRoute?.name || '').replace(/^Locale/, '') === 'menu'
+
+// 仅全局导航栏外置且页面本身未计入安全区时，由主内容区补足顶部偏移。
+const appShellContentNeedsOffset = computed(() => {
+  if (!isMobile.value || !mainAreaRoute.value || isMobileMenu(mainAreaRoute.value)) return false
+  const name = String(mainAreaRoute.value.name || '').replace(/^Locale/, '')
+  if (name === 'personal-center') return true
+  if (name === 'sports') return false
+  const mobile = mainAreaRoute.value.meta.mobile as MobileRouteMeta | undefined
+  return mobile?.hideTopNav !== true
+})
 
 const documentScrollPositions = ref(new Map<string, { windowTop: number; mainTop: number }>())
 let documentNavigationPending = false

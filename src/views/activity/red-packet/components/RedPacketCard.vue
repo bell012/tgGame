@@ -12,7 +12,9 @@
       <div
         class="flex items-center justify-between gap-[8px] pl-[6px] text-[14px] leading-[20px] text-text-3"
       >
-        <span class="truncate">{{ props.item.empName }}</span>
+        <span class="truncate">{{
+          props.item.empName?.trim() || t('redPacketPanel.defaultSender')
+        }}</span>
         <span class="shrink-0">{{ formatDateTime(props.item.createTime) }}</span>
       </div>
 

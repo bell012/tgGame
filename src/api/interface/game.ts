@@ -388,13 +388,14 @@ export interface GameTypeItem {
   /**状态 */
   enable: number
   /**未选中图标 */
-  icon: string
+  icon: string // 深色未选中
   /**选中图标 */
-  iconSelect: string
+  iconSelect: string // 娱乐城选中
   /**白色模式下显示的 logo */
-  logo?: string
+  logo?: string // 侧边栏选中
   /**排序编码 */
   sortNum: number
+  banner: string // 浅色未选中
   [key: string]: unknown
 }
 
