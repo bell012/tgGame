@@ -54,7 +54,7 @@ import { useI18n } from 'vue-i18n'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import BackIcon from '@/static/svg/left-icon.svg?component'
 import DepositPageContent from '@/views/wallet/deposit/components/DepositPageContent.vue'
-import type { DepositTabType } from '@/views/wallet/deposit/shared'
+import { DEFAULT_DEPOSIT_TAB, type DepositTabType } from '@/views/wallet/deposit/shared'
 
 const { t } = useI18n()
 const isMobile = useIsMobile()
@@ -62,7 +62,7 @@ const emit = defineEmits<{ close: [] }>()
 const overlayRoot = ref<HTMLElement | null>(null)
 const content = ref<InstanceType<typeof DepositPageContent>>()
 const hidden = ref(false)
-const activeTab = ref<DepositTabType>('Fiat')
+const activeTab = ref<DepositTabType>(DEFAULT_DEPOSIT_TAB)
 // 先返回当前支付步骤，没有子弹窗时才关闭充值。
 const back = () => content.value?.back() ?? false
 const handleBack = () => {

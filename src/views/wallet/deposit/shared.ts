@@ -40,6 +40,9 @@ export type DepositPageMode = 'mobile' | 'pc'
 
 export const DEPOSIT_TABS: DepositTabType[] = ['Crypto', 'Fiat']
 
+/** 底部导航等入口进入充值页时默认选中法币；页签展示顺序仍为数字币 | 法币。 */
+export const DEFAULT_DEPOSIT_TAB: DepositTabType = 'Fiat'
+
 export const getDepositTabI18nKey = (tab: DepositTabType) =>
   tab === 'Crypto' ? 'deposit.tabs.crypto' : 'deposit.tabs.fiat'
 

@@ -26,13 +26,12 @@
         </header>
 
         <div class="pc-login-body relative flex h-full min-h-0">
-          <!-- Figma 1494:382：左栏 640×820；景物 640×469 + Stay Untamed -->
           <section class="pc-login-art relative min-h-0 min-w-0">
             <div class="pc-login-artwork">
-              <LottiePlayer
-                path="/lottie/login/ipad-landscape/data.json"
-                class="pointer-events-none absolute inset-0 size-full"
-              />
+              <picture>
+                <source media="(prefers-reduced-motion: reduce)" :srcset="landscapePoster" />
+                <img :src="landscapeAnimation" alt="" class="login-landscape-image" />
+              </picture>
             </div>
             <h1 class="pc-login-title text-center font-inter font-bold text-text-1">
               {{ t('common.stay_untamed') }}
@@ -66,6 +65,7 @@
 
     <!-- iPad 竖屏：Figma 820×1180 -->
     <template v-else-if="isIpadPortrait">
+      <AuthStatusBar v-if="!isMobile" />
       <header
         class="pointer-events-none absolute inset-x-0 top-8 z-20 flex items-center justify-between px-8"
       >
@@ -92,7 +92,7 @@
       <section class="ipad-portrait-hero relative w-full shrink-0 overflow-hidden">
         <LottiePlayer
           path="/lottie/login/app/data.json"
-          class="pointer-events-none absolute inset-0 size-full object-cover"
+          class="ipad-portrait-animation pointer-events-none inset-x-0 bottom-0"
         />
         <div class="login-hero-mask-top pointer-events-none absolute inset-x-0 top-0 z-[1]" />
         <div class="login-hero-mask-bottom pointer-events-none absolute inset-x-0 bottom-0 z-[1]" />
@@ -146,16 +146,17 @@
         </button>
       </header>
 
-      <section
-        class="relative flex min-w-0 w-[max(54.24%,640px)] items-center justify-center overflow-hidden"
-      >
+      <section class="relative flex min-w-0 w-[54.24%] items-center justify-center overflow-hidden">
         <div class="login-artwork relative w-full max-w-[640px]">
           <div class="relative aspect-[640/469] w-full overflow-visible">
-            <LottiePlayer
-              path="/lottie/login/ipad-landscape/data.json"
-              class="pointer-events-none absolute inset-0 size-full"
-            />
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" :srcset="landscapePoster" />
+              <img :src="landscapeAnimation" alt="" class="login-landscape-image" />
+            </picture>
           </div>
+          <h1 class="mt-3 text-center font-inter text-[48px] font-bold leading-[58px] text-text-1">
+            {{ t('common.stay_untamed') }}
+          </h1>
         </div>
       </section>
 
@@ -191,8 +192,11 @@ import { useI18n } from 'vue-i18n'
 import Api from '@/api'
 import type { LoginSetResult } from '@/api/interface/login_register'
 import LottiePlayer from '@/components/LottiePlayer.vue'
+import AuthStatusBar from '@/components/login_register/AuthStatusBar.vue'
 import ResetPasswordDesktop from '@/components/login_register/ResetPasswordDesktop.vue'
 import { useIsMobile, useMediaQuery } from '@/composables/useMediaQuery'
+import landscapeAnimation from '@/static/img/login/landscape-animation.webp'
+import landscapePoster from '@/static/img/login/landscape-poster.webp'
 import BrowseArrowIcon from '@/static/svg/login/browse-arrow.svg?component'
 import TgMarkIcon from '@/static/svg/login-page/tg-mark.svg?component'
 import { useAuthModalStore } from '@/stores/authModal'
@@ -210,7 +214,9 @@ const route = useRoute()
 const router = useRouter()
 const isMobile = useIsMobile()
 const isPcLogin = useMediaQuery('(min-width: 1366px)')
-const isIpadLandscape = useMediaQuery('(min-width: 1024px) and (max-width: 1365px)')
+const isIpadLandscape = useMediaQuery(
+  '(min-width: 1024px) and (max-width: 1365px) and (orientation: landscape)'
+)
 const isIpadPortrait = computed(() => !isPcLogin.value && !isIpadLandscape.value)
 const authModalStore = useAuthModalStore()
 const userStore = useUserStore()
@@ -290,19 +296,16 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* Figma 1180×820 舞台：1920 / 2560 按短边等比放大并居中。 */
 .pc-login-stage {
   container-type: size;
   position: relative;
-  width: min(100vw, calc(100vh * 1180 / 820));
-  height: min(100vh, calc(100vw * 820 / 1180));
-  max-width: 100%;
-  max-height: 100%;
+  width: 100%;
+  height: 100%;
 }
 
 .pc-login-header {
-  top: 4.0678cqw;
-  padding-inline: 4.0678cqw;
+  top: min(4.44cqh, 48px);
+  padding-inline: clamp(32px, 2.5cqw, 64px);
 }
 
 /* Figma 1494:555 / 1494:559 — Logo 40+gap12+35；先逛逛 150×45 */
@@ -358,70 +361,42 @@ onMounted(() => {
   height: 16px;
 }
 
-/* PC 舞台内按 1180 基准用 cqw 等比缩放 */
-.pc-login-stage .login-brand {
-  gap: 1.0169cqw;
-}
-
-.pc-login-stage .login-brand-mark {
-  width: 3.3898cqw;
-  height: 3.3898cqw;
-}
-
-.pc-login-stage .login-brand-text {
-  font-size: 2.9661cqw;
-  line-height: 1.2;
-}
-
-.pc-login-stage .login-browse {
-  height: 3.8136cqw;
-  width: fit-content;
-  gap: 0.339cqw;
-  border-radius: 6.7797cqw;
-  padding-inline: 1.3559cqw;
-  font-size: 1.1864cqw;
-}
-
-.pc-login-stage .login-browse-icon {
-  width: 1.3559cqw;
-  height: 1.3559cqw;
-}
-
+/* Figma 1494:627，按 1920×1080 分栏，矮屏按可用高度缩小主视觉。 */
 .pc-login-art {
-  position: relative;
-  width: calc(640 / 1180 * 100%);
-  height: 100%;
+  --art-scale: min(100cqw / 1920, 100cqh / 1080, 1px);
+  width: calc(1114 / 1920 * 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: calc(80 * var(--art-scale));
+  gap: calc(2 * var(--art-scale));
 }
 
 .pc-login-form {
-  width: calc(540 / 1180 * 100%);
+  flex: 1;
+  padding-inline: 32px;
 }
 
-/*
- * Figma 1494:383 景物源素材：640×469，
- * top: calc(50% - 34.5px) + translateY(-50%)
- * 软边由 Lottie「圆润渐隐」层自带，不再叠 CSS 色罩（深浅主题都靠透明边缘融 bg-1）
- */
 .pc-login-artwork {
-  position: absolute;
-  left: 0;
-  top: calc(50% - 4.2073%);
-  width: 100%;
-  aspect-ratio: 640 / 469;
-  transform: translateY(-50%);
-  overflow: visible;
+  position: relative;
+  width: calc(1114 * var(--art-scale));
+  aspect-ratio: 1114 / 816;
 }
 
-/* Figma 1494:430：top calc(50% + 212px)，字号 48 */
-.pc-login-title {
+.login-landscape-image {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(50% + 24.8537%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.pc-login-title {
   margin: 0;
-  font-size: 4.0678cqw;
-  line-height: 1.20833;
-  z-index: 2;
+  font-size: calc(76 * var(--art-scale));
+  line-height: 1.2;
 }
 
 .pc-login-card,
@@ -436,13 +411,20 @@ onMounted(() => {
 }
 
 .pc-login-card {
-  width: calc(426 / 540 * 100%);
-  max-width: 100%;
+  width: min(560px, 100%);
+  padding: 42px;
 }
 
 /* Figma：主视觉 820×600，上下遮罩（顶 182 / 底 130） */
 .ipad-portrait-hero {
   aspect-ratio: 820 / 600;
+}
+
+/* 按动画画布比例铺满宽度，容器裁掉顶部多出的部分。 */
+.ipad-portrait-animation {
+  position: absolute;
+  height: auto;
+  aspect-ratio: 1125 / 868;
 }
 
 .ipad-portrait-form {

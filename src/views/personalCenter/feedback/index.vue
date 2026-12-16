@@ -84,6 +84,7 @@ import H5Header from '@/components/common/H5Header.vue'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
+import { useRequireLoginAction } from '@/composables/useRequireLoginAction'
 import deleteIcon from '@/static/img/payment/upload_delete.png'
 import feedbackRewardIcon from '@/static/svg/feedback/dl.svg?url'
 import feedbackEllipseIcon from '@/static/svg/feedback/ellipse.svg?url'
@@ -139,6 +140,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const userStore = useUserStore()
+const { requireLogin } = useRequireLoginAction()
 const { currentCurrencyCode } = useDisplayCurrency()
 
 /** 与列表汇总、接口 languageCode 使用同一套币种规范化 */
@@ -342,6 +344,10 @@ const closeFeedbackDetailPopup = () => {
 }
 
 const handleTabChange = (tab: FeedbackTab) => {
+  if (tab === 'mine' && !isMobile.value && !requireLogin()) {
+    return
+  }
+
   if (tab !== 'mine') {
     closeFeedbackDetailPopup()
   }
