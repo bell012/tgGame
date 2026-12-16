@@ -3147,6 +3147,7 @@
   "redPacketPanel": {
     "empty": "Chưa có lì xì",
     "emptySender": "Nhân viên chính thức",
+    "defaultSender": "Lì xì",
     "emptyTime": "11/07 12:18",
     "emptyMessage": "Sắp có lì xì. Nhớ quay lại nhé!",
     "loadFailed": "Tải thất bại，",

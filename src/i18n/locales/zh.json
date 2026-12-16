@@ -3141,6 +3141,7 @@
   "redPacketPanel": {
     "empty": "暂无红包",
     "emptySender": "官方红包专员",
+    "defaultSender": "红包",
     "emptyTime": "11/07 12:18",
     "emptyMessage": "红包即将开启，常回来看看！",
     "loadFailed": "加载失败，",
