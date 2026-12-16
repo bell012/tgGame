@@ -1,8 +1,7 @@
 <template>
   <div>
-    <transition name="popup-fade" @after-enter="recordMaskLayout">
+    <transition name="popup-fade">
       <div
-        ref="maskRef"
         v-show="visible"
         :class="props.desktop ? 'fixed inset-0 z-[999]' : 'fixed inset-0 z-[999] bg-mask-60-1'"
         @click.self="close"
@@ -77,7 +76,6 @@
 <script setup lang="ts">
 import '@/components/common/popup-shadow.css'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { captureMaskLayout } from '@/utils/shell-layout-diagnostics'
 import type { Locale } from '@/utils/locale'
 import { useI18n } from 'vue-i18n'
 import CloseIcon from '@/static/svg/close.svg?component'
@@ -102,11 +100,6 @@ const props = withDefaults(
     desktopAnchor: null
   }
 )
-
-const maskRef = ref<HTMLElement | null>(null)
-const recordMaskLayout = () => {
-  if (!props.desktop) captureMaskLayout('languageMask', maskRef.value)
-}
 
 const emit = defineEmits<{
   'update:visible': [value: boolean]

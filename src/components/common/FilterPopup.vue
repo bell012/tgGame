@@ -1,9 +1,8 @@
 ﻿<template>
   <!-- 公共筛选组件 -->
   <Teleport to="body" :disabled="contained">
-    <transition name="popup-fade" @after-enter="recordMaskLayout">
+    <transition name="popup-fade">
       <div
-        ref="maskRef"
         v-show="visible"
         :class="
           contained ? 'absolute inset-0 z-20 bg-mask-60-1' : 'sheet-safe-mask z-[9999] bg-mask-60-1'
@@ -61,7 +60,6 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { captureMaskLayout } from '@/utils/shell-layout-diagnostics'
 
 export interface FilterOption {
   label: string
@@ -114,11 +112,6 @@ const emit = defineEmits<{
 }>()
 
 const selectedValues = ref<Record<string, string | string[]>>({})
-const maskRef = ref<HTMLElement | null>(null)
-const recordMaskLayout = () => {
-  if (!props.contained) captureMaskLayout('filterMask', maskRef.value)
-}
-
 const getGroupKey = (group: FilterGroup, index: number) => group.key ?? String(index)
 
 // 复制当前选择值，避免父组件拿到内部引用后被后续点击直接改动。
