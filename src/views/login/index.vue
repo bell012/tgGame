@@ -1,5 +1,5 @@
 <template>
-  <div :class="shellClass">
+  <div v-if="!isMobileLoginPage" :class="shellClass">
     <template v-if="isPcLogin">
       <div class="pc-login-stage">
         <header
@@ -180,7 +180,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Api from '@/api'
@@ -236,6 +236,9 @@ const redirect = computed(() => {
 })
 
 const isLoggedIn = computed(() => Boolean(userStore.userInfo?.traceId))
+const isMobileLoginPage = computed(
+  () => isMobile.value && router.resolve(redirect.value).meta.authLoginPage === true
+)
 
 const loginSetting = ref<LoginSetResult | null>(null)
 
@@ -268,21 +271,56 @@ watch(
   }
 )
 
+let ownsMobileLogin = false
+const closeMobileLogin = () => {
+  if (!ownsMobileLogin) return
+  ownsMobileLogin = false
+  authModalStore.closeModal()
+}
+
 watch(
   isMobile,
   mobile => {
-    if (!mobile) return
+    if (!mobile) {
+      closeMobileLogin()
+      return
+    }
+
     const tab = queryTab()
+    if (isMobileLoginPage.value) {
+      if (!isLoggedIn.value) {
+        ownsMobileLogin = true
+        authModalStore.openModal(tab)
+      }
+      return
+    }
+
     void router.replace(redirect.value).then(() => authModalStore.openModal(tab))
   },
   { immediate: true }
 )
+
+watch(
+  () => authModalStore.visible,
+  visible => {
+    if (visible || !ownsMobileLogin) return
+    ownsMobileLogin = false
+    if (isLoggedIn.value) {
+      void router.replace(redirect.value)
+    } else {
+      goBack()
+    }
+  }
+)
+
+onBeforeUnmount(closeMobileLogin)
 
 onMounted(() => {
   if (isLoggedIn.value) {
     void router.replace(redirect.value)
     return
   }
+  if (isMobileLoginPage.value) return
   void siteConfigStore.initSiteConfig()
   void fetchLoginSetting()
 })
