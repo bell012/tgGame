@@ -2,6 +2,8 @@ import type { ActivityListItem } from '@/api/interface/activity'
 import checkInBanner from '@/static/img/promotions/check-in.png'
 import firstDepositBanner from '@/static/img/promotions/first-Top-up.png'
 import cumulativeDepositBanner from '@/static/img/promotions/grand-total.png'
+import downloadBanner from '@/static/img/promotions/download-reward-desktop.webp'
+import downloadMobileBanner from '@/static/img/promotions/download-reward-mobile.webp'
 import electronicBanner from '@/static/img/promotions/ordinary.png'
 import singleDepositBanner from '@/static/img/promotions/single-transaction.png'
 import checkInMobileBanner from '@/static/img/promotions/mobile-detail/check-in.png'
@@ -12,18 +14,23 @@ import singleDepositMobileBanner from '@/static/img/promotions/mobile-detail/sin
 import { isSamePromotionLanguage, resolvePromotionActivityConfig } from './shared'
 
 /**
- * 详情顶部固定图只有这 5 种。
+ * 活动详情顶部固定图类型。
  * 充值活动条件用 activityType：0 首充，1 累计充值，2 单笔充值。
  * 奖励方式用 moneyType：0 固定金额，1 随机金额，2 比例金额。
  * 签到、电子仍按名称和 type 区分。
  */
+export type RechargePromotionDetailKind = 'firstDeposit' | 'singleDeposit' | 'cumulativeDeposit'
 export type PromotionDetailKind =
-  'firstDeposit' | 'singleDeposit' | 'cumulativeDeposit' | 'checkIn' | 'electronic'
-
-export type RechargePromotionDetailKind = Exclude<PromotionDetailKind, 'checkIn' | 'electronic'>
+  RechargePromotionDetailKind | 'checkIn' | 'electronic' | 'download'
 
 export const isRegistrationPromotion = (activity?: ActivityListItem | null) =>
   activity?.activitySource !== 'legacy' && Number(activity?.type) === 18
+
+export const isLoginPromotion = (activity?: ActivityListItem | null) =>
+  activity?.activitySource !== 'legacy' && Number(activity?.type) === 16
+
+export const isDownloadPromotion = (activity?: ActivityListItem | null) =>
+  activity?.activitySource !== 'legacy' && Number(activity?.type) === 17
 
 const ORDINARY_ACTIVITY_TYPE = 0
 const CURRENT_CHECK_IN_TYPE = 5
@@ -39,7 +46,8 @@ export const PROMOTION_DETAIL_BANNERS: Record<PromotionDetailKind, string> = {
   singleDeposit: singleDepositBanner,
   cumulativeDeposit: cumulativeDepositBanner,
   checkIn: checkInBanner,
-  electronic: electronicBanner
+  electronic: electronicBanner,
+  download: downloadBanner
 }
 
 /** H5 活动详情 Banner 背景：不含文案，比例 347/150 */
@@ -48,7 +56,8 @@ export const PROMOTION_DETAIL_MOBILE_BANNERS: Record<PromotionDetailKind, string
   singleDeposit: singleDepositMobileBanner,
   cumulativeDeposit: cumulativeDepositMobileBanner,
   checkIn: checkInMobileBanner,
-  electronic: electronicMobileBanner
+  electronic: electronicMobileBanner,
+  download: downloadMobileBanner
 }
 
 const collectActivityNames = (activity: ActivityListItem) => {
@@ -98,6 +107,10 @@ export const resolvePromotionVisualKind = (
 ): PromotionDetailKind | null => {
   if (!activity) {
     return null
+  }
+
+  if (isDownloadPromotion(activity)) {
+    return 'download'
   }
 
   // 老版、新版 type 0 都是普通活动，详情顶图用单笔固定图

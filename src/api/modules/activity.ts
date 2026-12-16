@@ -1,5 +1,6 @@
 import type {
   ActivityApiResponse,
+  ActivityReceivedListResult,
   MbTicketListForm,
   MbTicketListResponse,
   QueryActivityGroupPageForm,
@@ -116,6 +117,18 @@ export const queryRegistrationActivityDetail = (
 ): Promise<ActivityApiResponse<RegistrationActivityDetailResult>> =>
   request({
     url: '/activity/register/mbRegister',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: false
+  })
+
+export const queryLoginActivityReceivedList = (data: {
+  activityId: number
+  memberRowId: number
+}): Promise<ActivityApiResponse<ActivityReceivedListResult | null>> =>
+  request({
+    url: '/activity/reward/api/received/list',
     method: 'post',
     data,
     showSuccessToast: false,

@@ -1,24 +1,18 @@
 <template>
   <section
-    class="promotion-banner relative shrink-0 overflow-hidden"
+    class="promotion-banner relative shrink-0 overflow-hidden bg-cover bg-no-repeat"
     :class="[
-      isDesktop ? 'aspect-[1032/240] rounded-[20px]' : 'aspect-[1039/450] w-full rounded-[10px]',
-      { 'registration-banner': artwork, 'registration-banner--desktop': artwork && isDesktop }
+      isDesktop
+        ? 'aspect-[1032/240] rounded-[20px] bg-right'
+        : 'aspect-[1039/450] w-full rounded-[10px] bg-center',
+      {
+        'account-promotion-banner': accountPromotion,
+        'registration-banner--desktop': accountPromotion === 'registration' && isDesktop,
+        'login-banner--desktop': accountPromotion === 'login' && isDesktop
+      }
     ]"
+    :style="{ backgroundImage: background ? `url('${background}')` : undefined }"
   >
-    <img
-      v-if="background"
-      :src="background"
-      alt=""
-      class="absolute inset-0 h-full w-full object-cover"
-      :class="isDesktop ? 'object-right' : 'object-center'"
-    />
-    <img
-      v-if="artwork"
-      :src="artwork"
-      alt=""
-      class="registration-artwork absolute object-contain"
-    />
     <div
       class="absolute left-0 top-0 z-[1] inline-flex w-fit items-center"
       :class="isDesktop ? 'h-[12.5%] min-h-[28px] max-w-[46%]' : 'h-[26px] min-w-[98px]'"
@@ -54,18 +48,20 @@
     <div
       v-else
       class="absolute left-4 top-[calc(50%+11px)] z-[1] flex -translate-y-1/2 flex-col gap-[15px] text-white"
-      :class="{ 'max-w-[56%]': artwork }"
+      :class="{ 'max-w-[56%]': accountPromotion }"
     >
       <div class="flex flex-col gap-[5px]">
         <h2
           class="font-[600] leading-[1.2]"
-          :class="artwork ? 'text-[clamp(17px,8cqw,28px)]' : 'whitespace-nowrap text-[28px]'"
+          :class="
+            accountPromotion ? 'text-[clamp(17px,8cqw,28px)]' : 'whitespace-nowrap text-[28px]'
+          "
         >
           {{ title }}
         </h2>
         <p
           class="max-w-full whitespace-pre-line text-xs font-[500] leading-[1.2]"
-          :class="artwork ? 'w-[158px]' : 'w-[150px]'"
+          :class="accountPromotion ? 'w-[158px]' : 'w-[150px]'"
         >
           {{ subtitle }}
         </p>
@@ -83,7 +79,7 @@ import StateLogo from '@/static/svg/promotions/state-logo.svg?component'
 
 defineProps<{
   background?: string
-  artwork?: string
+  accountPromotion?: 'registration' | 'login'
   icon: Component
   badge: string
   title: string
@@ -98,41 +94,7 @@ defineProps<{
   container-type: inline-size;
 }
 
-.registration-banner {
-  background:
-    conic-gradient(
-      from 38deg at 62% 48%,
-      #ffffff06,
-      transparent 17%,
-      #ffffff08 17%,
-      transparent 39%,
-      #00000018 39%,
-      transparent 64%,
-      #00000021 64%,
-      transparent 84%,
-      #ffffff06
-    ),
-    linear-gradient(112deg, #332e31, #303335 54%, #453445);
-}
-
-.registration-banner--desktop {
-  background:
-    conic-gradient(
-      from 38deg at 62% 48%,
-      #ffffff06,
-      transparent 17%,
-      #ffffff08 17%,
-      transparent 39%,
-      #00000018 39%,
-      transparent 64%,
-      #00000021 64%,
-      transparent 84%,
-      #ffffff06
-    ),
-    linear-gradient(112deg, #212323, #303535 50%, #133d21);
-}
-
-.registration-banner :deep(svg > path[fill='#6A306B']) {
+.account-promotion-banner :deep(svg > path[fill='#6A306B']) {
   fill: #544854;
 }
 
@@ -140,17 +102,7 @@ defineProps<{
   fill: #164122;
 }
 
-.registration-artwork {
-  right: -5%;
-  bottom: -9%;
-  width: 52%;
-  height: 92%;
-}
-
-.registration-banner--desktop .registration-artwork {
-  right: 4%;
-  bottom: -4%;
-  width: 31%;
-  height: 105%;
+.login-banner--desktop :deep(svg > path[fill='#6A306B']) {
+  fill: #202e9f;
 }
 </style>

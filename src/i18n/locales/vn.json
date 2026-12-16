@@ -2395,6 +2395,27 @@
     "comprehensive": "Tổng hợp",
     "empty": "Hiện chưa có dữ liệu",
     "notFound": "Không tìm thấy sự kiện",
+    "login": {
+      "badge": "Khuyến mãi đăng nhập",
+      "title": "Thưởng đăng nhập",
+      "desktopTitle": "Đăng nhập nhận thưởng",
+      "subtitle": "Đáp ứng điều kiện khuyến mãi và đăng nhập để nhận thưởng.",
+      "availableReward": "Thưởng mỗi lần đủ điều kiện",
+      "receivedCount": "Số lần đã nhận thưởng",
+      "dispatched": "Đã phát thưởng",
+      "reward": "Thưởng đăng nhập",
+      "triggerValue": "Đăng nhập thành công",
+      "waiting": "Chờ đăng nhập",
+      "status": {
+        "waitingApply": "Chờ đăng ký",
+        "waitingAudit": "Chờ xét duyệt",
+        "waitingReceive": "Chờ nhận thưởng",
+        "expiredAbandon": "Đã hết hạn và bị hủy",
+        "rejected": "Bị từ chối",
+        "cancelled": "Đã bị hủy",
+        "dispatchFailed": "Phát thưởng thất bại"
+      }
+    },
     "registration": {
       "badge": "Khuyến mãi đăng ký",
       "title": "Quà cho thành viên mới",
@@ -2417,21 +2438,24 @@
         "singleDeposit": "Nạp tiền",
         "cumulativeDeposit": "Nạp tiền",
         "checkIn": "Điểm danh",
-        "electronic": "Nổ hũ"
+        "electronic": "Nổ hũ",
+        "download": "Khuyến mãi tải ứng dụng"
       },
       "title": {
         "firstDeposit": "Nạp lần đầu",
         "singleDeposit": "Nạp một lần",
         "cumulativeDeposit": "Nạp tích lũy",
         "checkIn": "Điểm danh nhận thưởng",
-        "electronic": "Nổ hũ vượt ải"
+        "electronic": "Nổ hũ vượt ải",
+        "download": "Thưởng tải ứng dụng"
       },
       "subtitle": {
         "firstDeposit": "Nạp lần đầu đủ điều kiện trong thời gian sự kiện để nhận thưởng",
         "singleDeposit": "Mỗi lần nạp đủ điều kiện trong thời gian sự kiện đều nhận thưởng",
         "cumulativeDeposit": "Đạt tổng nạp yêu cầu trong thời gian sự kiện để nhận thưởng",
         "checkIn": "Điểm danh mỗi ngày và hoàn thành điều kiện để nhận thưởng",
-        "electronic": "Vượt ải nhận thưởng lên đến 9999"
+        "electronic": "Vượt ải nhận thưởng lên đến 9999",
+        "download": "Tải ứng dụng và đáp ứng điều kiện khuyến mãi để tham gia."
       },
       "longTerm": "Sự kiện dài hạn",
       "endsAt": "Sự kiện kết thúc: {date}",

@@ -38,58 +38,14 @@
     </div>
   </section>
 
-  <section :class="isDesktop ? 'rounded-2xl bg-bg-2 p-6' : 'flex flex-col gap-3'">
-    <PromotionSectionTitle v-if="!isDesktop" :is-desktop="false" />
-    <h3 class="text-sm text-text-1 sm:mb-4 sm:text-base sm:font-bold">
-      {{ t('activityPromotions.registration.reward') }}
-    </h3>
-    <PromotionRewardTable :is-desktop="isDesktop">
-      <template #head>
-        <tr>
-          <th scope="col" class="registration-heading">
-            {{ t('activityPromotions.registration.trigger') }}
-          </th>
-          <th scope="col" class="registration-heading">
-            {{ t('activityPromotions.detail.rewardAmount') }}
-          </th>
-          <th scope="col" class="registration-heading">
-            {{ t('activityPromotions.detail.status') }}
-          </th>
-        </tr>
-      </template>
-      <tr class="text-xs font-bold sm:text-sm">
-        <td class="registration-cell">{{ t('activityPromotions.registration.triggerValue') }}</td>
-        <td class="registration-cell">
-          <template v-if="amount !== undefined">
-            <span>{{ isDesktop ? desktopAmount : mobileTableAmount }}</span>
-            <span v-if="!isDesktop && currency" class="ml-0.5 text-[10px] font-normal">{{
-              currency
-            }}</span>
-          </template>
-          <p v-if="ticketName" class="mt-1 text-theme-primary">{{ ticketName }}</p>
-          <span v-else-if="amount === undefined">—</span>
-        </td>
-        <td
-          class="registration-cell"
-          :class="isClaimed || isPending ? 'text-theme-primary' : 'text-text-3'"
-        >
-          {{ claimStatusText }}
-        </td>
-      </tr>
-    </PromotionRewardTable>
-    <img v-if="rulesImage" :src="rulesImage" alt="" class="mt-2 w-full rounded-xl sm:mt-4" />
-    <div
-      v-else-if="isRichText"
-      class="registration-rules mt-2 text-sm leading-relaxed text-text-2 sm:mt-4"
-      v-html="rules"
-    />
-    <p
-      v-else-if="rules"
-      class="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-text-2 sm:mt-4"
-    >
-      {{ rules }}
-    </p>
-  </section>
+  <PromotionTriggerReward
+    :activity="activity"
+    :is-desktop="isDesktop"
+    :heading="t('activityPromotions.registration.reward')"
+    :trigger="t('activityPromotions.registration.triggerValue')"
+    :status-text="claimStatusText"
+    :highlight-status="isClaimed || isPending"
+  />
 
   <ClaimSuccessPopup
     v-model:visible="showClaimSuccess"
@@ -116,29 +72,22 @@ import type {
   RegistrationActivityDetailResult
 } from '@/api/interface/activity'
 import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
-import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import RewardIcon from '@/static/svg/promotions/yongjin.svg?component'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
 import { ensureApiBusinessSuccess, isApiBusinessSuccess } from '@/utils/apiBusiness'
 import { formatUsDateTime12h } from '@/utils/date'
-import { formatBalance, getCurrencySymbol, getFormattedBalance } from '@/utils/locale'
+import { formatBalance, getFormattedBalance } from '@/utils/locale'
 import { globalShowToast } from '@/utils/toast'
 import TicketVoucherCard from '@/views/activity/ticket/layout/popups/result/TicketVoucherCard.vue'
 import {
   resolveLanguageInfo,
   TICKET_TYPE_TO_GAME_ID
 } from '@/views/activity/ticket/shared/mappers/mbTicketMapper'
-import type { TicketGameId, TicketVoucherCardData } from '@/views/activity/ticket/shared/types'
+import type { TicketVoucherCardData } from '@/views/activity/ticket/shared/types'
 import { getVoucherIcon } from '@/views/activity/vouchers/voucherIcons'
-import {
-  getActivityChannelContent,
-  getActivityRuleDesc,
-  resolvePromotionActivityConfig,
-  toPromotionImageUrl
-} from '../shared'
-import PromotionRewardTable from './PromotionRewardTable.vue'
-import PromotionSectionTitle from './PromotionSectionTitle.vue'
+import { PROMOTION_VOUCHER_LABELS, usePromotionRewardDisplay } from '../usePromotionRewardDisplay'
+import PromotionTriggerReward from './PromotionTriggerReward.vue'
 
 const props = defineProps<{
   activity: ActivityListItem
@@ -146,7 +95,6 @@ const props = defineProps<{
 }>()
 
 const { t, locale } = useI18n()
-const { currentCurrencyCode } = useDisplayCurrency()
 const authModal = useAuthModalStore()
 const user = useUserStore()
 
@@ -160,41 +108,9 @@ const showClaimSuccess = ref(false)
 let detailRequestId = 0
 let activityVersion = 0
 
-const config = computed(() =>
-  resolvePromotionActivityConfig(props.activity, currentCurrencyCode.value)
+const { config, currency, amountText, desktopAmount } = usePromotionRewardDisplay(
+  () => props.activity
 )
-const currency = computed(() => {
-  const configCurrency = Object.entries(props.activity.config ?? {}).find(
-    ([, value]) => value && value === config.value
-  )?.[0]
-  return config.value?.currency || configCurrency || props.activity.currencyList?.[0] || ''
-})
-const amount = computed(() => {
-  const value = config.value?.reward?.amount
-  const numeric = Number(value)
-  return value != null && Number.isFinite(numeric) ? numeric : undefined
-})
-const amountText = computed(() => (amount.value === undefined ? '—' : formatBalance(amount.value)))
-const mobileTableAmount = computed(() => (amount.value === undefined ? '' : String(amount.value)))
-const desktopAmount = computed(() =>
-  amount.value === undefined
-    ? amountText.value
-    : `${currency.value ? getCurrencySymbol(currency.value).trim() + ' ' : ''}${amountText.value}`
-)
-
-const ticketLabels: Record<TicketGameId, string> = {
-  cash_voucher: 'cashVoucher',
-  lucky_red_envelope: 'redPacketVoucher',
-  golden_egg: 'goldenEggVoucher',
-  lucky_spin: 'luckySpinVoucher',
-  mystery_box: 'mysteryBoxVoucher'
-}
-const ticketName = computed(() => {
-  const reward = config.value?.reward
-  const ticket = TICKET_TYPE_TO_GAME_ID[Number(reward?.ticketType)]
-  if (ticket) return t(`vouchers.${ticketLabels[ticket]}`)
-  return Number(reward?.ticketId) > 0 ? t('activityPromotions.registration.voucher') : ''
-})
 
 const participation = computed(() => t('activityPromotions.registration.participation'))
 const isAutomatic = computed(() => Number(config.value?.dispatchType) === 1)
@@ -242,7 +158,9 @@ const claimedVoucher = computed<TicketVoucherCardData | undefined>(() => {
     type: type ?? '',
     title:
       copy?.name ||
-      (type ? t(`vouchers.${ticketLabels[type]}`) : t('activityPromotions.registration.voucher')),
+      (type
+        ? t(`vouchers.${PROMOTION_VOUCHER_LABELS[type]}`)
+        : t('activityPromotions.registration.voucher')),
     icon: getVoucherIcon(ticketType),
     rewardText:
       copy?.description ||
@@ -322,42 +240,10 @@ const handleAction = async () => {
     }
   }
 }
-
-const channelRules = computed(() => {
-  void locale.value
-  return getActivityChannelContent(props.activity, props.isDesktop ? 'pc' : 'h5')
-})
-const rulesImage = computed(() =>
-  channelRules.value.isImage === 1 ? toPromotionImageUrl(channelRules.value.content) : ''
-)
-const rules = computed(
-  () =>
-    (channelRules.value.isImage === 2 && channelRules.value.content) ||
-    getActivityRuleDesc(props.activity, currentCurrencyCode.value)
-)
-const isRichText = computed(() => /<\/?[a-z][^>]*>/i.test(rules.value))
 </script>
 
 <style scoped>
 .registration-action {
   @apply flex h-10 w-full shrink-0 items-center justify-center rounded-lg px-3 text-center text-sm font-bold text-text-4 sm:h-12 sm:w-[280px] sm:max-w-[55%];
-}
-
-.registration-heading {
-  @apply h-[35px] w-1/3 px-1 font-normal sm:h-11 sm:px-2;
-}
-
-.registration-cell {
-  @apply h-[100px] px-1 py-2 sm:h-20 sm:px-2;
-}
-
-.registration-rules :deep(p + p),
-.registration-rules :deep(li + li) {
-  margin-top: 0.75em;
-}
-
-.registration-rules :deep(img) {
-  max-width: 100%;
-  height: auto;
 }
 </style>

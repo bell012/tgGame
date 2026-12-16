@@ -128,6 +128,7 @@ export interface CheckInActivityCurrencyConfig {
 
 export interface PromotionActivityCurrencyConfig extends CheckInActivityCurrencyConfig {
   dispatchType?: number
+  maxRewardTimes?: number
   reward?: {
     amount?: number
     ticketId?: number
@@ -412,6 +413,26 @@ export interface ReceiveCheckInRewardResponse extends ActivityApiResponse<Receiv
 export interface RegistrationActivityForm {
   activityId: number
 }
+
+export enum ActivityRewardReceivedStatus {
+  WAITING_APPLY = 0,
+  WAITING_AUDIT = 1,
+  WAITING_RECEIVE = 2,
+  RECEIVED_MANUAL = 3,
+  RECEIVED_IMMEDIATE = 4,
+  EXPIRED_ABANDON = 5,
+  EXPIRED_AUTO_DISPATCH = 6,
+  REJECTED = 7,
+  CANCELLED = 8,
+  DISPATCH_FAILED = 9
+}
+
+export interface ActivityReceivedRecord {
+  status?: ActivityRewardReceivedStatus
+}
+
+export type ActivityReceivedListResult =
+  ActivityReceivedRecord[] | { records?: ActivityReceivedRecord[] }
 
 export interface RegistrationActivityDetailResult {
   amount?: number

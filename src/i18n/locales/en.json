@@ -2408,6 +2408,27 @@
     "comprehensive": "Comprehensive",
     "empty": "No data available at the moment.",
     "notFound": "Promotion not found",
+    "login": {
+      "badge": "Login Promotion",
+      "title": "Login Rewards",
+      "desktopTitle": "Log In and Get Rewarded",
+      "subtitle": "Meet the promotion requirements and log in to earn rewards.",
+      "availableReward": "Reward per Eligible Login",
+      "receivedCount": "Rewards Received",
+      "dispatched": "Reward Distributed",
+      "reward": "Login Reward",
+      "triggerValue": "Successful Login",
+      "waiting": "Awaiting Login",
+      "status": {
+        "waitingApply": "Awaiting Application",
+        "waitingAudit": "Pending Review",
+        "waitingReceive": "Pending Claim",
+        "expiredAbandon": "Expired and Voided",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled",
+        "dispatchFailed": "Distribution Failed"
+      }
+    },
     "registration": {
       "badge": "Registration Promotion",
       "title": "New Member Bonus",
@@ -2430,21 +2451,24 @@
         "singleDeposit": "Deposit",
         "cumulativeDeposit": "Deposit",
         "checkIn": "Check-in",
-        "electronic": "Slots"
+        "electronic": "Slots",
+        "download": "Download Promotion"
       },
       "title": {
         "firstDeposit": "First Deposit",
         "singleDeposit": "Single Deposit",
         "cumulativeDeposit": "Cumulative Deposit",
         "checkIn": "Check in for Rewards",
-        "electronic": "Slots Stage Rewards"
+        "electronic": "Slots Stage Rewards",
+        "download": "Download Rewards"
       },
       "subtitle": {
         "firstDeposit": "Make a qualifying first deposit during the event to get a reward",
         "singleDeposit": "Make a qualifying single deposit during the event to get a reward",
         "cumulativeDeposit": "Meet the total deposit requirement during the event to get a reward",
         "checkIn": "Check in daily and meet the requirements to claim your reward",
-        "electronic": "Clear stages to win up to 9999"
+        "electronic": "Clear stages to win up to 9999",
+        "download": "Download the app and meet the promotion requirements to participate."
       },
       "longTerm": "Long-term event",
       "endsAt": "Event ends: {date}",

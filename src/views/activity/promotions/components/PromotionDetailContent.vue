@@ -3,7 +3,7 @@
     class="flex flex-col"
     :class="[
       isDesktop ? 'gap-4 px-4 pb-4' : 'min-h-0 flex-1 gap-5 overflow-y-auto p-3.5',
-      { 'pt-4': isDesktop && !rechargeKind && !isRegistrationActivity }
+      { 'pt-4': isDesktop && !rechargeKind && !accountPromotion && detailKind !== 'download' }
     ]"
   >
     <img
@@ -27,20 +27,15 @@
     />
 
     <PromotionDetailBanner
-      v-if="isRegistrationActivity"
-      :artwork="registrationArtwork"
+      v-if="accountPromotion"
+      :background="accountPromotionBackgrounds[accountPromotion][variant]"
       :icon="RegistrationIcon"
-      :badge="t('activityPromotions.registration.badge')"
-      :title="
-        t(
-          isDesktop
-            ? 'activityPromotions.registration.desktopTitle'
-            : 'activityPromotions.registration.title'
-        )
-      "
-      :subtitle="t('activityPromotions.registration.subtitle')"
+      :badge="t(`activityPromotions.${accountPromotion}.badge`)"
+      :title="t(`activityPromotions.${accountPromotion}.${isDesktop ? 'desktopTitle' : 'title'}`)"
+      :subtitle="t(`activityPromotions.${accountPromotion}.subtitle`)"
       :extra="!isDesktop ? bannerExtra : undefined"
       :is-desktop="isDesktop"
+      :account-promotion="accountPromotion"
     />
     <PromotionDetailBanner
       v-else-if="!isOrdinaryActivity && detailKind"
@@ -62,7 +57,12 @@
     </section>
 
     <RegistrationActivityDetail
-      v-if="isRegistrationActivity && activity"
+      v-if="accountPromotion === 'registration' && activity"
+      :activity="activity"
+      :is-desktop="isDesktop"
+    />
+    <LoginActivityDetail
+      v-else-if="accountPromotion === 'login' && activity"
       :activity="activity"
       :is-desktop="isDesktop"
     />
@@ -78,7 +78,7 @@
       @claimed="emit('claimed')"
     />
 
-    <template v-if="!isOrdinaryActivity && activity && !rechargeKind && !isRegistrationActivity">
+    <template v-if="!isOrdinaryActivity && activity && !rechargeKind && !accountPromotion">
       <PromotionSectionTitle :is-desktop="isDesktop" />
 
       <template v-if="isRewardMatrix">
@@ -139,7 +139,11 @@ import { useI18n } from 'vue-i18n'
 import type { Component } from 'vue'
 import type { ActivityListItem } from '@/api/interface/activity'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
-import registrationArtwork from '@/static/img/check-in/gift-box-open.png'
+import loginDesktopBackground from '@/static/img/promotions/login-reward-desktop.webp'
+import loginMobileBackground from '@/static/img/promotions/login-reward-mobile.webp'
+import registrationDesktopBackground from '@/static/img/promotions/registration-reward-desktop.webp'
+import registrationMobileBackground from '@/static/img/promotions/registration-reward-mobile.webp'
+import DownloadIcon from '@/static/svg/chat/public/download.svg?component'
 import CheckInIcon from '@/static/svg/promotions/check-in.svg?component'
 import ElectronicIcon from '@/static/svg/promotions/electronic.svg?component'
 import TopUpIcon from '@/static/svg/promotions/top-up.svg?component'
@@ -149,6 +153,7 @@ import {
   getCheckInRewardMatrixColumns,
   getCheckInRewardMatrixRows,
   getPromotionRewardSummary,
+  isLoginPromotion,
   isRegistrationPromotion,
   PROMOTION_DETAIL_BANNERS,
   PROMOTION_DETAIL_MOBILE_BANNERS,
@@ -166,6 +171,7 @@ import {
   toPromotionImageUrl
 } from '../shared'
 import PromotionDetailBanner from './PromotionDetailBanner.vue'
+import LoginActivityDetail from './LoginActivityDetail.vue'
 import PromotionSectionTitle from './PromotionSectionTitle.vue'
 import RechargeActivityDetail from './RechargeActivityDetail.vue'
 import RegistrationActivityDetail from './RegistrationActivityDetail.vue'
@@ -204,7 +210,15 @@ const channelTerminal = computed(() => (isDesktop.value ? 'pc' : 'h5'))
 
 const detailKind = computed(() => props.rechargeKind ?? resolvePromotionDetailKind(props.activity))
 const isOrdinaryActivity = computed(() => Number(props.activity?.type) === 0)
-const isRegistrationActivity = computed(() => isRegistrationPromotion(props.activity))
+const accountPromotion = computed(() => {
+  if (isRegistrationPromotion(props.activity)) return 'registration'
+  if (isLoginPromotion(props.activity)) return 'login'
+  return null
+})
+const accountPromotionBackgrounds = {
+  login: { desktop: loginDesktopBackground, mobile: loginMobileBackground },
+  registration: { desktop: registrationDesktopBackground, mobile: registrationMobileBackground }
+}
 const showRechargeTable = computed(() => Boolean(props.rechargeKind))
 const isCheckInMatrix = computed(() => detailKind.value === 'checkIn')
 const isRewardMatrix = computed(() => isCheckInMatrix.value || detailKind.value === 'electronic')
@@ -251,7 +265,8 @@ const bannerIcons: Record<PromotionDetailKind, Component> = {
   singleDeposit: TopUpIcon,
   cumulativeDeposit: TopUpIcon,
   checkIn: CheckInIcon,
-  electronic: ElectronicIcon
+  electronic: ElectronicIcon,
+  download: DownloadIcon
 }
 
 const banner = computed(() => {
@@ -287,7 +302,10 @@ const bannerExtra = computed(() => {
     return t('activityPromotions.detail.longTerm')
   }
   const endDate =
-    props.rechargeKind || detailKind.value === 'singleDeposit' || isRegistrationActivity.value
+    props.rechargeKind ||
+    detailKind.value === 'singleDeposit' ||
+    detailKind.value === 'download' ||
+    accountPromotion.value
       ? formatEndDate(props.activity?.endDate)
       : ''
   return endDate ? t('checkIn.promoEndsAt', { date: endDate }) : ''

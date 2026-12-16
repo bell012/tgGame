@@ -22,7 +22,12 @@
     v-else-if="isReady"
     :groups="menuGroups"
     :active-group-code="groupCode"
-    :wide-content="rechargeKind === 'singleDeposit' || isRegistrationPromotion(activeActivity)"
+    :wide-content="
+      rechargeKind === 'singleDeposit' ||
+      isRegistrationPromotion(activeActivity) ||
+      isLoginPromotion(activeActivity) ||
+      isDownloadPromotion(activeActivity)
+    "
   >
     <div class="min-h-[520px]">
       <PromotionDetailContent
@@ -50,6 +55,8 @@ import { usePromotionsStore } from '@/stores/promotions'
 import { navigateTo } from '@/utils/router'
 import PromotionDetailContent from '../components/PromotionDetailContent.vue'
 import {
+  isDownloadPromotion,
+  isLoginPromotion,
   isRegistrationPromotion,
   isTypedRechargeActivity,
   resolveRechargeDetailKind

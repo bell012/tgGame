@@ -2389,6 +2389,27 @@
     "comprehensive": "综合",
     "empty": "当前暂无数据",
     "notFound": "未找到该活动",
+    "login": {
+      "badge": "登录活动",
+      "title": "登录成功奖励",
+      "desktopTitle": "登录成功·惊喜奖励",
+      "subtitle": "符合活动条件并登录成功即可参与奖励",
+      "availableReward": "每次符合条件可获得奖励",
+      "receivedCount": "已获得奖励次数",
+      "dispatched": "已完成派发",
+      "reward": "登录奖励",
+      "triggerValue": "登录成功",
+      "waiting": "等待登录",
+      "status": {
+        "waitingApply": "待申请",
+        "waitingAudit": "待审核",
+        "waitingReceive": "待领取",
+        "expiredAbandon": "已过期作废",
+        "rejected": "被拒绝",
+        "cancelled": "被取消",
+        "dispatchFailed": "派发失败"
+      }
+    },
     "registration": {
       "badge": "注册活动",
       "title": "新人注册好礼",
@@ -2411,21 +2432,24 @@
         "singleDeposit": "充值活动",
         "cumulativeDeposit": "充值活动",
         "checkIn": "签到活动",
-        "electronic": "电子活动"
+        "electronic": "电子活动",
+        "download": "下载活动"
       },
       "title": {
         "firstDeposit": "首充活动",
         "singleDeposit": "单笔充值活动",
         "cumulativeDeposit": "累计充值活动",
         "checkIn": "签到领壕礼",
-        "electronic": "电子闯关嘉奖"
+        "electronic": "电子闯关嘉奖",
+        "download": "下载奖励"
       },
       "subtitle": {
         "firstDeposit": "活动期间首笔充值符合条件的存款即可获得奖励",
         "singleDeposit": "活动期间单笔充值符合条件即可获得奖励",
         "cumulativeDeposit": "活动期间满足总充值要求即可获得奖励",
         "checkIn": "每日签到并达成条件，即可领取奖励",
-        "electronic": "关关有礼即得9999元"
+        "electronic": "关关有礼即得9999元",
+        "download": "完成下载并符合活动条件即可参与"
       },
       "longTerm": "长期活动",
       "endsAt": "活动截止时间：{date}",
