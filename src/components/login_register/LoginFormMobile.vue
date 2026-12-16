@@ -173,7 +173,7 @@
                         />
                         <div
                           v-if="activeLoginMethod === 'phone'"
-                          class="absolute left-4 top-[21px] z-10 -translate-y-1/2"
+                          class="absolute left-4 top-1/2 z-10 -translate-y-1/2"
                         >
                           <button
                             type="button"
@@ -324,16 +324,16 @@
                         @click="handleCheckboxClick('rememberMe')"
                       >
                         <div
-                          class="w-3.5 h-3.5 rounded border transition-all duration-200 flex items-center justify-center"
+                          class="w-3.5 h-3.5 rounded transition-all duration-200 flex items-center justify-center"
                           :class="
                             formData.signin.rememberMe
-                              ? 'bg-theme-primary border-theme-primary'
-                              : 'bg-transparent border-text-3'
+                              ? 'text-theme-primary'
+                              : 'border bg-transparent border-text-3'
                           "
                         >
                           <CheckIcon
                             v-if="formData.signin.rememberMe"
-                            class="h-3.5 w-3.5 text-icon-3"
+                            class="size-full"
                             :class="checkboxAnimating.rememberMe ? 'animate-bounce-forward' : ''"
                           />
                         </div>
@@ -410,7 +410,7 @@
                         />
                         <div
                           v-if="activeSignupMethod === 'phone'"
-                          class="absolute left-4 top-[21px] z-10 -translate-y-1/2"
+                          class="absolute left-4 top-1/2 z-10 -translate-y-1/2"
                         >
                           <button
                             type="button"
@@ -605,16 +605,16 @@
                       @click="handleCheckboxClick('agreementAccepted')"
                     >
                       <div
-                        class="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border transition-all duration-200"
+                        class="mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded transition-all duration-200"
                         :class="
                           formData.signup.agreementAccepted
-                            ? 'bg-theme-primary border-theme-primary'
-                            : 'bg-transparent border-text-3'
+                            ? 'text-theme-primary'
+                            : 'border bg-transparent border-text-3'
                         "
                       >
                         <CheckIcon
                           v-if="formData.signup.agreementAccepted"
-                          class="h-3.5 w-3.5 text-icon-3"
+                          class="size-full"
                           :class="
                             checkboxAnimating.agreementAccepted ? 'animate-bounce-forward' : ''
                           "
@@ -661,14 +661,6 @@
                       >
                         {{ t('common.log_in_now') }}
                       </button>
-                    </div>
-
-                    <!-- 以访客身份 -->
-                    <div
-                      class="text-center text-sm font-[700] text-theme-primary mt-[20px] cursor-pointer"
-                      @click="handleGuestContinue"
-                    >
-                      {{ t('common.continue') }}
                     </div>
                   </template>
 
