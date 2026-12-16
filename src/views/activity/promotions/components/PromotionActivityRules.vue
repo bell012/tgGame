@@ -41,6 +41,11 @@ const isRichText = computed(() => /<\/?[a-z][^>]*>/i.test(rules.value))
 </script>
 
 <style scoped>
+/* 简介富文本可能带有后台设置的行内文字颜色。 */
+.promotion-rules :deep(:not(a, a *)) {
+  color: inherit !important;
+}
+
 .promotion-rules :deep(p + p),
 .promotion-rules :deep(li + li) {
   margin-top: 0.75em;
