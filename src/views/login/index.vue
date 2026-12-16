@@ -28,10 +28,7 @@
         <div class="pc-login-body relative flex h-full min-h-0">
           <section class="pc-login-art relative min-h-0 min-w-0">
             <div class="pc-login-artwork">
-              <picture>
-                <source media="(prefers-reduced-motion: reduce)" :srcset="landscapePoster" />
-                <img :src="landscapeAnimation" alt="" class="login-landscape-image" />
-              </picture>
+              <LoginHeroScene class="absolute inset-0 size-full" />
             </div>
             <h1 class="pc-login-title text-center font-inter font-bold text-text-1">
               {{ t('common.stay_untamed') }}
@@ -149,10 +146,7 @@
       <section class="relative flex min-w-0 w-[54.24%] items-center justify-center overflow-hidden">
         <div class="login-artwork relative w-full max-w-[640px]">
           <div class="relative aspect-[640/469] w-full overflow-visible">
-            <picture>
-              <source media="(prefers-reduced-motion: reduce)" :srcset="landscapePoster" />
-              <img :src="landscapeAnimation" alt="" class="login-landscape-image" />
-            </picture>
+            <LoginHeroScene class="absolute inset-0 size-full" />
           </div>
           <h1 class="mt-3 text-center font-inter text-[48px] font-bold leading-[58px] text-text-1">
             {{ t('common.stay_untamed') }}
@@ -195,8 +189,6 @@ import LottiePlayer from '@/components/LottiePlayer.vue'
 import AuthStatusBar from '@/components/login_register/AuthStatusBar.vue'
 import ResetPasswordDesktop from '@/components/login_register/ResetPasswordDesktop.vue'
 import { useIsMobile, useMediaQuery } from '@/composables/useMediaQuery'
-import landscapeAnimation from '@/static/img/login/landscape-animation.webp'
-import landscapePoster from '@/static/img/login/landscape-poster.webp'
 import BrowseArrowIcon from '@/static/svg/login/browse-arrow.svg?component'
 import TgMarkIcon from '@/static/svg/login-page/tg-mark.svg?component'
 import { useAuthModalStore } from '@/stores/authModal'
@@ -204,6 +196,7 @@ import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
 import { stripLocalePrefix } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
+import LoginHeroScene from './components/LoginHeroScene.vue'
 import LoginPageForm from './components/LoginPageForm.vue'
 import './colors.css'
 
@@ -382,15 +375,6 @@ onMounted(() => {
   position: relative;
   width: calc(1114 * var(--art-scale));
   aspect-ratio: 1114 / 816;
-}
-
-.login-landscape-image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
 }
 
 .pc-login-title {

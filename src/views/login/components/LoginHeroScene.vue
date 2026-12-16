@@ -2,7 +2,7 @@
   <div class="login-hero pointer-events-none" :class="{ 'is-paused': isPaused }" aria-hidden="true">
     <svg
       class="block h-full w-full overflow-visible"
-      viewBox="0 0 1000 650"
+      viewBox="0 -82 1000 732"
       preserveAspectRatio="xMidYMax meet"
     >
       <defs>
@@ -37,8 +37,23 @@
           <stop offset=".84" stop-color="white" />
           <stop offset="1" stop-color="white" stop-opacity="0" />
         </linearGradient>
-        <mask id="login-hero-side-mask">
-          <rect width="1000" height="650" fill="url(#login-hero-sides)" />
+        <filter id="login-hero-top-feather">
+          <feGaussianBlur stdDeviation="0 18" />
+        </filter>
+        <mask
+          id="login-hero-side-mask"
+          maskUnits="userSpaceOnUse"
+          x="0"
+          y="-64"
+          width="1000"
+          height="714"
+        >
+          <rect
+            width="1000"
+            height="720"
+            fill="url(#login-hero-sides)"
+            filter="url(#login-hero-top-feather)"
+          />
         </mask>
         <linearGradient
           id="login-hero-cave-edges"
@@ -669,17 +684,6 @@ onBeforeUnmount(() => {
 <style scoped>
 .login-hero {
   --login-hero-green: #24e88e;
-  animation: hero-appear 0.9s 0.3s both;
-}
-
-@keyframes hero-appear {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
 }
 
 .hero-distance {
@@ -918,7 +922,6 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-hero,
   .hero-move,
   .hero-blade-travel,
   .hero-blade-tip {
