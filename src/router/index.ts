@@ -307,6 +307,21 @@ const baseRoutes: RouteRecordRaw[] = [
     }
   },
   {
+    path: 'test',
+    name: 'test',
+    component: () => import('@/views/test/index.vue'),
+    meta: {
+      title: '测试',
+      mobileOnly: true, //pc中路由不可见 H5中路由可见
+      slideTransition: true, // 启用滑动动画
+      mobile: {
+        documentScroll: true,
+        hideBottomBar: true,
+        hideTopNav: true
+      }
+    }
+  },
+  {
     path: 'legal',
     name: 'legal',
     component: () => import('@/views/legal/index.vue'),
