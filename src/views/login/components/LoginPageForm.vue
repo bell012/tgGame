@@ -93,7 +93,7 @@
         <template v-if="activeTab === 'signin'">
           <div class="flex flex-col gap-4 min-[1366px]:gap-6">
             <div>
-              <div class="mb-2 text-sm font-[700] text-text-1 min-[1366px]:sr-only">
+              <div class="sr-only">
                 {{ t('common.account') }}
               </div>
               <div ref="signinAreaCodeAnchorRef" class="relative">
@@ -151,7 +151,7 @@
             </div>
 
             <div v-if="showSigninPassword">
-              <div class="mb-2 text-sm font-[700] text-text-1 min-[1366px]:sr-only">
+              <div class="sr-only">
                 {{ t('common.password') }}
               </div>
               <div class="relative">

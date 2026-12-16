@@ -720,7 +720,7 @@
     "favoriteTooltip": "Yêu thích",
     "playNowHint": "Nhấn“Chơi ngay”để bắt đầu. Chúc may mắn và vui vẻ！",
     "playNow": "Chơi ngay",
-    "trialNotSupported": "Tài khoản này không thể chơi trò chơi này.",
+    "trialNotSupported": "Tài khoản chơi thử không thể tham gia trò chơi này.",
     "playWithBalanceIn": "Chơi bằng tiền tệ trong số dư",
     "confirmAndPlay": "Xác nhận và chơi",
     "signInPrompt": "Chào mừng đến {gameName}，vui lòng đăng nhập để tiếp tục.",
@@ -1221,8 +1221,8 @@
   },
   "referral": {
     "multi": {
-      "claimHint": "Có thể nhận hoa hồng mỗi ngày",
-      "statisticsHint": "Hiển thị thống kê hằng tuần",
+      "claimHint": "Có thể nhận hoa hồng mỗi ngày.",
+      "statisticsHint": "Đang hiển thị thống kê theo tuần.",
       "register": {
         "title": "Đăng ký",
         "shareLink": "Chia sẻ liên kết",
