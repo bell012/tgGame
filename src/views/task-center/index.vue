@@ -11,7 +11,7 @@
           mode="mobile"
           :tabs="taskTabs"
           :active-tab-key="activeTaskTabKey"
-          :overview="taskOverview"
+          :overview="displayTaskOverview"
           :activity="taskActivity"
           :tasks="visibleTaskItems"
           :tasks-loading="taskListLoading"
@@ -36,7 +36,7 @@
       :title="t('taskCenter.pageTitle')"
       :tabs="taskTabs"
       :active-tab-key="activeTaskTabKey"
-      :overview="taskOverview"
+      :overview="displayTaskOverview"
       :activity="taskActivity"
       :tasks="visibleTaskItems"
       :tasks-loading="taskListLoading"
@@ -148,11 +148,15 @@ const route = useRoute()
 /** 保存后台任务栏目原始配置，语言变化时可重新计算名称。 */
 const taskConfigs = ref<GameTaskConfigItem[]>([])
 
-/** 任务页当日统计初始值，接口返回后替换为真实金额。 */
+/** 任务页当日统计。 */
 const taskOverview = ref<TaskOverviewData>({
   deposit: '0.00',
   validBets: '0.00'
 })
+/** 账号信息晚于概览更新时，试玩账号也不显示之前的投注金额。 */
+const displayTaskOverview = computed(() =>
+  userStore.isTrialAccount ? { ...taskOverview.value, validBets: '0.00' } : taskOverview.value
+)
 
 /** undefined 展示加载骨架，null 表示接口未返回活动度奖励节点。 */
 const taskActivity = ref<TaskActivityData | null | undefined>(undefined)
@@ -608,7 +612,7 @@ const fetchTaskOverview = async () => {
 
     taskOverview.value = {
       deposit: formatTaskOverviewAmount(overview.depositAmount),
-      validBets: formatTaskOverviewAmount(overview.betAmount)
+      validBets: userStore.isTrialAccount ? '0.00' : formatTaskOverviewAmount(overview.betAmount)
     }
   } catch {
     // 概览请求失败时保留 0.00，避免展示不准确的示例金额。
