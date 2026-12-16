@@ -245,16 +245,16 @@
                 @click="handleCheckboxClick('rememberMe')"
               >
                 <div
-                  class="flex h-5 w-5 items-center justify-center rounded-[6px] border-[1.43px] transition-all duration-200"
+                  class="flex h-5 w-5 items-center justify-center rounded-[6px] transition-all duration-200"
                   :class="
                     formData.signin.rememberMe
-                      ? 'border-theme-primary bg-theme-primary'
-                      : 'border-icon-3 bg-transparent'
+                      ? 'text-theme-primary'
+                      : 'border-[1.43px] border-icon-3 bg-transparent'
                   "
                 >
                   <CheckIcon
                     v-if="formData.signin.rememberMe"
-                    class="h-5 w-5 text-icon-3"
+                    class="size-full"
                     :class="checkboxAnimating.rememberMe ? 'animate-bounce-forward' : ''"
                   />
                 </div>
@@ -457,16 +457,16 @@
               @click="handleCheckboxClick('agreementAccepted')"
             >
               <div
-                class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border-[1.43px] transition-all duration-200"
+                class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] transition-all duration-200"
                 :class="
                   formData.signup.agreementAccepted
-                    ? 'border-theme-primary bg-theme-primary'
-                    : 'border-icon-3 bg-transparent'
+                    ? 'text-theme-primary'
+                    : 'border-[1.43px] border-icon-3 bg-transparent'
                 "
               >
                 <CheckIcon
                   v-if="formData.signup.agreementAccepted"
-                  class="h-5 w-5 text-icon-3"
+                  class="size-full"
                   :class="checkboxAnimating.agreementAccepted ? 'animate-bounce-forward' : ''"
                 />
               </div>

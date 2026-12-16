@@ -266,7 +266,13 @@
               />
             </g>
           </g>
-          <image class="hero-demon" :href="demonImage" x="114" y="-92" width="772" height="534" />
+          <image
+            :href="themeStore.theme === 'light' ? demonLight : demonDark"
+            x="114"
+            y="-92"
+            width="772"
+            height="534"
+          />
           <ellipse
             class="hero-eye-light hero-move"
             cx="500"
@@ -441,7 +447,8 @@
 
 <script setup lang="ts">
 import caveImage from '@/static/img/login/hero/cave.webp'
-import demonImage from '@/static/img/login/hero/demon.webp'
+import demonDark from '@/static/img/login/hero/demon-dark.webp'
+import demonLight from '@/static/img/login/hero/demon-light.webp'
 import emberSheetImage from '@/static/img/login/hero/ember-sheet.webp'
 import gemBlueImage from '@/static/img/login/hero/gem-blue.webp'
 import gemPinkImage from '@/static/img/login/hero/gem-pink.webp'
@@ -450,6 +457,7 @@ import groundImage from '@/static/img/login/hero/ground.webp'
 import handLogoImage from '@/static/img/login/hero/hand-logo.webp'
 import heroImage from '@/static/img/login/hero/hero.webp'
 import sparksImage from '@/static/img/login/hero/sparks.webp'
+import { useThemeStore } from '@/stores/theme'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import '@/views/login/colors.css'
 
@@ -665,6 +673,7 @@ const embers: Ember[] = [
   }
 ]
 
+const themeStore = useThemeStore()
 const isPaused = ref(false)
 
 const syncPaused = () => {
@@ -688,10 +697,6 @@ onBeforeUnmount(() => {
 
 .hero-distance {
   filter: var(--login-hero-distance-filter);
-}
-
-.hero-demon {
-  filter: var(--login-hero-demon-filter);
 }
 
 .hero-sparks {

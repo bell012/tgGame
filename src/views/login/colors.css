@@ -7,7 +7,6 @@
   --color-login-brand-to: #9de871;
 
   --login-hero-distance-filter: brightness(0.81) saturate(0.9);
-  --login-hero-demon-filter: brightness(0.39) saturate(0.8);
   --login-hero-sparks-opacity: 0.37;
 }
 
@@ -17,6 +16,5 @@
   --color-login-card-shadow: 0 14px 36px rgba(24, 38, 64, 0.08);
 
   --login-hero-distance-filter: brightness(0.92) saturate(0.95);
-  --login-hero-demon-filter: brightness(0.5) saturate(0.85);
   --login-hero-sparks-opacity: 0.3;
 }
