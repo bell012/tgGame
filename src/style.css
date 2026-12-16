@@ -95,17 +95,6 @@
     padding-top: var(--app-shell-top-safe-offset) !important;
   }
 
-  /* 套壳中让标题栏自身占位，避免固定栏与正文占位发生偏差。 */
-  html.android-app-shell .h5-header-shell-sticky {
-    position: sticky;
-    top: 0;
-    z-index: 99;
-  }
-
-  html.android-app-shell .h5-header-shell-sticky > .h5-header-bar {
-    position: relative;
-  }
-
   html.android-app-shell .chat-top-bar {
     height: calc(var(--app-shell-header-height) + var(--app-shell-top-safe-offset)) !important;
     padding-top: var(--app-shell-top-safe-offset) !important;

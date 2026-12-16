@@ -1,9 +1,6 @@
 <template>
   <!-- H5 公共头部 -->
-  <div
-    class="h5-header-spacer"
-    :class="[heightClass, { 'shrink-0': props.safeTop, 'h5-header-shell-sticky': props.fixedTop }]"
-  >
+  <div class="h5-header-spacer" :class="[heightClass, { 'shrink-0': props.safeTop }]">
     <div
       class="h5-header-bar"
       :class="[

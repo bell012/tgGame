@@ -1,13 +1,17 @@
 <template>
   <div class="personal-center-mobile-page w-full bg-bg-1">
-    <div aria-hidden="true" :style="{ height: `${headerHeight}px` }" />
+    <div ref="headerSpacerRef" aria-hidden="true" :style="{ height: `${headerHeight}px` }" />
     <div
       ref="headerRef"
       class="fixed inset-x-0 top-[var(--app-shell-top-safe-offset)] z-10 bg-bg-1 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-[var(--app-shell-top-safe-offset)] before:bg-bg-1 before:content-['']"
     >
       <!-- 用户信息区域 -->
       <div class="px-3.5 pt-3.5">
-        <div class="mb-3.5 flex items-center cursor-pointer" @click="goToMyProfile">
+        <div
+          ref="userInfoRef"
+          class="mb-3.5 flex items-center cursor-pointer"
+          @click="goToMyProfile"
+        >
           <div class="relative mr-3.5 h-[55px] w-[55px] overflow-visible">
             <div
               class="absolute overflow-hidden rounded-full inset-[4px] border-4 border-opacity-15"
@@ -39,6 +43,7 @@
       <div class="px-3.5 pb-3.5">
         <!-- VIP 模块 -->
         <div
+          ref="vipCardRef"
           class="relative rounded-[10px] overflow-hidden w-full h-[78px] flex justify-between items-start bg-gradient-to-r from-[#0D934D] to-[#084524]"
           @click="handleVip"
         >
@@ -352,6 +357,7 @@ import {
   type LocaleOption
 } from '@/utils/locale'
 import { resolveProfileAvatarUrl } from '@/utils/profile-customization'
+import { capturePersonalCenterLayout } from '@/utils/shell-layout-diagnostics'
 import { navigateTo } from '@/utils/router'
 import { globalShowToast } from '@/utils/toast.ts'
 import CurrencyPopup from '@/views/personalCenter/components/CurrencyPopup.vue'
@@ -387,11 +393,29 @@ const { myVipInfo, vipList } = storeToRefs(vipStore)
 
 // 固定头部脱离文档流，按实际高度占位以适应昵称换行和字体缩放。
 const headerRef = ref<HTMLElement | null>(null)
+const headerSpacerRef = ref<HTMLElement | null>(null)
+const userInfoRef = ref<HTMLElement | null>(null)
+const vipCardRef = ref<HTMLElement | null>(null)
 const headerHeight = ref(80)
 let headerResizeObserver: ResizeObserver | undefined
+let diagnosticsFrame = 0
+const scheduleLayoutDiagnostics = () => {
+  if (!document.documentElement.classList.contains('android-app-shell')) return
+  cancelAnimationFrame(diagnosticsFrame)
+  diagnosticsFrame = requestAnimationFrame(() => {
+    capturePersonalCenterLayout(
+      headerRef.value,
+      userInfoRef.value,
+      headerSpacerRef.value,
+      vipCardRef.value,
+      headerHeight.value
+    )
+  })
+}
 const measureHeader = () => {
   const height = headerRef.value?.getBoundingClientRect().height ?? 0
   if (height > 0) headerHeight.value = height
+  void nextTick(scheduleLayoutDiagnostics)
 }
 onMounted(() => {
   measureHeader()
@@ -403,6 +427,7 @@ onMounted(() => {
 })
 onActivated(() => void nextTick(measureHeader))
 onBeforeUnmount(() => {
+  cancelAnimationFrame(diagnosticsFrame)
   headerResizeObserver?.disconnect()
   window.removeEventListener('resize', measureHeader)
 })

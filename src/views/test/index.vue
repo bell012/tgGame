@@ -4,7 +4,7 @@
     <H5Header title="测试" />
     <div class="mx-3.5 mt-3.5 rounded-lg bg-bg-2 p-3 text-xs text-text-1">
       <p class="break-all">套壳入口网址：{{ entryUrl || '未记录，请重新打开套壳' }}</p>
-      <p class="mt-1">版本：009</p>
+      <p class="mt-1">版本：010</p>
       <p class="mt-1">系统：{{ deviceSystem }}</p>
       <p class="mt-1">设备类型：{{ deviceType }}</p>
       <p class="mt-1">设备型号：{{ deviceModel }}</p>
@@ -16,13 +16,51 @@
         }}
       </p>
     </div>
+
+    <div class="mx-3.5 mt-3.5 rounded-lg bg-bg-2 p-3 text-xs text-text-1">
+      <p class="font-bold">个人中心布局（单位：CSS px）</p>
+      <template v-if="layoutDiagnostics.personalCenter">
+        <p class="mt-1">
+          用户信息底部到 VIP 卡片顶部：{{ layoutDiagnostics.personalCenter.userInfoToVip }}px
+        </p>
+        <p class="mt-1">
+          固定头部底部到 VIP 卡片顶部：{{ layoutDiagnostics.personalCenter.headerToVip }}px
+        </p>
+        <pre class="mt-1 whitespace-pre-wrap break-all">{{
+          formatDiagnostic(layoutDiagnostics.personalCenter)
+        }}</pre>
+      </template>
+      <p v-else class="mt-1">请先在套壳中打开个人中心，再进入测试页。</p>
+    </div>
+
+    <div class="mx-3.5 mt-3.5 rounded-lg bg-bg-2 p-3 text-xs text-text-1">
+      <p class="font-bold">弹窗遮罩位置和层级（单位：CSS px）</p>
+      <p class="mt-1">请分别打开侧边栏语言弹窗和投注记录筛选弹窗，再返回测试页。</p>
+      <p class="mt-2 font-bold">侧边栏语言弹窗</p>
+      <pre class="mt-1 whitespace-pre-wrap break-all">{{
+        formatDiagnostic(layoutDiagnostics.languageMask)
+      }}</pre>
+      <p class="mt-2 font-bold">投注记录筛选弹窗</p>
+      <pre class="mt-1 whitespace-pre-wrap break-all">{{
+        formatDiagnostic(layoutDiagnostics.filterMask)
+      }}</pre>
+    </div>
+
+    <div class="mx-3.5 my-3.5 rounded-lg bg-bg-2 p-3 text-xs text-text-1">
+      <p class="font-bold">/sy/dlicgh 本次返回的 site 数组</p>
+      <p v-if="siteLoading" class="mt-1">正在请求…</p>
+      <p v-else-if="siteError" class="mt-1">{{ siteError }}</p>
+      <pre v-else class="mt-1 whitespace-pre-wrap break-all">{{ siteJson }}</pre>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import Api from '@/api'
 import H5Header from '@/components/common/H5Header.vue'
 import { getAppShellEntryUrl } from '@/utils/app-shell'
-import { onActivated, onBeforeUnmount, onMounted, ref } from 'vue'
+import { readShellLayoutDiagnostics } from '@/utils/shell-layout-diagnostics'
+import { computed, onActivated, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const entryUrl = ref(getAppShellEntryUrl())
 const userAgent = navigator.userAgent
@@ -42,6 +80,26 @@ const deviceModel = ref('无法识别')
 const appShellPlatform = ref('未识别到套壳')
 const appShellTopOffset = ref<{ platform: 'android' | 'ios'; value: string } | null>(null)
 let appShellObserver: MutationObserver | undefined
+const layoutDiagnostics = ref(readShellLayoutDiagnostics())
+const siteData = ref<unknown>(null)
+const siteLoading = ref(false)
+const siteError = ref('')
+const siteJson = computed(() => JSON.stringify(siteData.value, null, 2))
+const formatDiagnostic = (value: unknown) => (value ? JSON.stringify(value, null, 2) : '暂无记录')
+
+const loadSiteData = async () => {
+  siteLoading.value = true
+  siteError.value = ''
+  try {
+    const response = await Api.home.dlicgh({})
+    siteData.value = response.result?.site ?? null
+    if (!Array.isArray(response.result?.site)) siteError.value = '接口未返回 site 数组'
+  } catch {
+    siteError.value = 'site 数据请求失败'
+  } finally {
+    siteLoading.value = false
+  }
+}
 
 const readDeviceModel = async () => {
   const uaData = (
@@ -85,6 +143,8 @@ onMounted(() => {
   entryUrl.value = getAppShellEntryUrl()
   syncAppShellTopOffset()
   void readDeviceModel()
+  layoutDiagnostics.value = readShellLayoutDiagnostics()
+  void loadSiteData()
   appShellObserver = new MutationObserver(syncAppShellTopOffset)
   appShellObserver.observe(document.documentElement, {
     attributes: true,
@@ -95,6 +155,7 @@ onMounted(() => {
 onActivated(() => {
   entryUrl.value = getAppShellEntryUrl()
   syncAppShellTopOffset()
+  layoutDiagnostics.value = readShellLayoutDiagnostics()
 })
 
 onBeforeUnmount(() => appShellObserver?.disconnect())
