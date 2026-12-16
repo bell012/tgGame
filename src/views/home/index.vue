@@ -3,21 +3,6 @@
     <div class="home mx-auto max-w-[1248px] bg-bg-1 py-2 sm:py-4">
       <div style="height: 55px" class="mb-2.5 sm:hidden"></div>
 
-      <div class="mx-3.5 mb-2.5 rounded-lg bg-bg-2 p-3 text-xs text-text-1">
-        <p class="break-all">当前网址：{{ currentUrl }}</p>
-        <p class="mt-1">版本：003</p>
-        <p class="mt-1">系统：{{ deviceSystem }}</p>
-        <p class="mt-1">设备类型：{{ deviceType }}</p>
-        <p class="mt-1">设备型号：{{ deviceModel }}</p>
-        <p class="mt-1">套壳识别：{{ appShellPlatform }}</p>
-        <p class="mt-1 break-all">User-Agent：{{ userAgent }}</p>
-        <p v-if="appShellTopOffset" class="mt-1">
-          {{ appShellTopOffset.platform === 'ios' ? 'iOS' : '安卓' }}顶部距离：{{
-            appShellTopOffset.value
-          }}
-        </p>
-      </div>
-
       <HomeCarouselImg
         v-if="isSlideshowLoading || querySlideshowList.length"
         :list="querySlideshowList"
@@ -356,15 +341,7 @@ import { maybeAutoOpenTicketActivity } from '@/utils/autoOpenTicketActivity'
 import { homePopVisitState } from '@/utils/homePopVisit'
 import { getPopupContext } from '@/utils/popupContext'
 import { storeToRefs } from 'pinia'
-import {
-  computed,
-  defineAsyncComponent,
-  onActivated,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch
-} from 'vue'
+import { computed, defineAsyncComponent, onActivated, onMounted, ref, watch } from 'vue'
 import { useTabRevalidation } from '@/composables/useTabRevalidation'
 import { HASH_CASINO_TAB_CODE, useHashGameCatalogStore } from '@/stores/hashGameCatalog'
 import { useI18n } from 'vue-i18n'
@@ -456,60 +433,6 @@ const AsyncNewEvent = defineAsyncComponent(() => import('./components/newEvent.v
 const { userInfo, acctInfo } = storeToRefs(userStore)
 const isLogin = computed(() => Boolean(userInfo.value?.traceId))
 const { homeCollectionsData, isHomeCollectionsLoading } = storeToRefs(gameStore)
-const currentUrl = ref(window.location.href)
-const userAgent = navigator.userAgent
-const isIpad =
-  /iPad/i.test(userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-const isIphone = /iPhone|iPod/i.test(userAgent)
-const isAndroid = /Android/i.test(userAgent)
-const deviceSystem = isIphone || isIpad ? 'iOS / iPadOS' : isAndroid ? 'Android' : '其他或无法识别'
-const deviceType = isIpad
-  ? 'iPad'
-  : isIphone
-    ? 'iPhone / iPod'
-    : isAndroid
-      ? 'Android 设备'
-      : '无法识别'
-const deviceModel = ref('无法识别')
-const appShellPlatform = ref('未识别到套壳')
-const readDeviceModel = async () => {
-  const uaData = (
-    navigator as Navigator & {
-      userAgentData?: { getHighEntropyValues?: (hints: string[]) => Promise<{ model?: string }> }
-    }
-  ).userAgentData
-  try {
-    const result = await uaData?.getHighEntropyValues?.(['model'])
-    if (result?.model?.trim()) {
-      deviceModel.value = result.model.trim()
-      return
-    }
-  } catch {
-    // 部分浏览器或 WebView 不提供设备型号。
-  }
-  if (isAndroid) {
-    const model = /Android[^;)]*;\s*([^;)]+)/i
-      .exec(userAgent)?.[1]
-      ?.replace(/\s+Build\/.*/i, '')
-      .trim()
-    if (model && model !== 'K' && !/^wv$/i.test(model)) deviceModel.value = model
-  }
-}
-const appShellTopOffset = ref<{ platform: 'android' | 'ios'; value: string } | null>(null)
-let appShellObserver: MutationObserver | undefined
-const syncAppShellTopOffset = () => {
-  const html = document.documentElement
-  const value = getComputedStyle(html).getPropertyValue('--app-shell-top-safe-offset').trim()
-  appShellPlatform.value = html.classList.contains('android-app-shell')
-    ? html.classList.contains('ios-app-shell')
-      ? 'iOS 套壳'
-      : '安卓套壳'
-    : '未识别到套壳'
-  appShellTopOffset.value =
-    html.classList.contains('android-app-shell') && Number.parseFloat(value) > 0
-      ? { platform: html.classList.contains('ios-app-shell') ? 'ios' : 'android', value }
-      : null
-}
 const { t, locale } = useI18n()
 const isMobile = useIsMobile()
 const { isSidebarCollapsed: sidebarCollapsed } = storeToRefs(useLayoutStore())
@@ -748,24 +671,13 @@ const getQuerySlideshow = async (refresh = false) => {
 }
 
 onMounted(async () => {
-  syncAppShellTopOffset()
-  void readDeviceModel()
-  appShellObserver = new MutationObserver(syncAppShellTopOffset)
-  appShellObserver.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ['class', 'style']
-  })
   void hashCatalog.load(true)
   await Promise.allSettled([fetchGameData(), getQuerySlideshow(), fetchHomeFavoritesModule()])
 })
 
 onActivated(() => {
-  currentUrl.value = window.location.href
-  syncAppShellTopOffset()
   void hashCatalog.load()
 })
-
-onBeforeUnmount(() => appShellObserver?.disconnect())
 
 useTabRevalidation(5 * 60_000, async () => {
   await Promise.allSettled([
