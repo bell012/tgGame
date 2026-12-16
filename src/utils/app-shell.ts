@@ -1,8 +1,9 @@
 // 历史类名继续沿用，Android 和 iOS 套壳共用现有安全区样式。
 const ANDROID_APP_SHELL_CLASS = 'android-app-shell'
 const IOS_APP_SHELL_CLASS = 'ios-app-shell'
-export const ANDROID_APP_SHELL_TOP_OFFSET = '100px'
-export const IOS_APP_SHELL_TOP_OFFSET = '100px'
+// 系统未向 WebView 提供安全区时的临时兜底值。
+export const ANDROID_APP_SHELL_TOP_OFFSET = '30px'
+export const IOS_APP_SHELL_TOP_OFFSET = '40px'
 const ANDROID_APP_SHELL_AUTH_TOP_OFFSET = '8px'
 const ANDROID_APP_SHELL_BOTTOM_OFFSET = '12px'
 const APP_SHELL_STORAGE_KEY = 'tg.androidAppShell'
@@ -17,6 +18,8 @@ const APP_SHELL_QUERY_DISABLED_VALUES = new Set(['0', 'false', 'off', 'browser']
 const APP_SHELL_USER_AGENT_PATTERN = /TGGameApp|TG\.GAME App|TG_APP_SHELL|AndroidAppShell/i
 
 let appShellEntryUrl = ''
+let appShellFallbackTopOffset = ''
+let safeAreaResizeListenerBound = false
 
 type AppShellWindow = Window &
   typeof globalThis & {
@@ -261,7 +264,30 @@ function applyAppShellSafeArea(topOffset: string) {
   })
 }
 
+function resolveAppShellTopOffset(fallback: string) {
+  const probe = document.createElement('div')
+  probe.style.cssText =
+    'position:fixed;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top, 0px)'
+  const parent = document.body || document.documentElement
+  parent.appendChild(probe)
+
+  try {
+    const inset = Number.parseFloat(window.getComputedStyle(probe).paddingTop)
+    return Number.isFinite(inset) && inset > 0 ? `${inset}px` : fallback
+  } catch {
+    return fallback
+  } finally {
+    probe.remove()
+  }
+}
+
+function refreshAppShellSafeArea() {
+  if (!appShellFallbackTopOffset) return
+  applyAppShellSafeArea(resolveAppShellTopOffset(appShellFallbackTopOffset))
+}
+
 function removeAppShellSafeArea() {
+  appShellFallbackTopOffset = ''
   document.documentElement.classList.remove(IOS_APP_SHELL_CLASS)
   getAppShellSafeAreaTargets().forEach(target => {
     target.classList.remove(ANDROID_APP_SHELL_CLASS)
@@ -271,13 +297,18 @@ function removeAppShellSafeArea() {
   })
 }
 
-function scheduleAppShellSafeAreaReapply(topOffset: string) {
-  const apply = () => applyAppShellSafeArea(topOffset)
+function scheduleAppShellSafeAreaReapply() {
+  const apply = refreshAppShellSafeArea
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', apply, { once: true })
   }
 
   window.setTimeout(apply, 0)
+  if (!safeAreaResizeListenerBound) {
+    window.addEventListener('resize', apply)
+    window.addEventListener('orientationchange', apply)
+    safeAreaResizeListenerBound = true
+  }
 }
 
 function resolveAppShellPlatform(appWindow: AppShellWindow, userAgent: string): 'ios' | 'android' {
@@ -394,6 +425,7 @@ export function initAppShellSafeArea() {
 
   const platform = resolveAppShellPlatform(state.appWindow, state.userAgent)
   const topOffset = platform === 'ios' ? IOS_APP_SHELL_TOP_OFFSET : ANDROID_APP_SHELL_TOP_OFFSET
+  appShellFallbackTopOffset = topOffset
   if (state.entryPlatform) {
     persistAppShellEntryQueries(state.entryQueries)
     persistAppShellEntryUrl(state.appWindow.location.href)
@@ -402,13 +434,13 @@ export function initAppShellSafeArea() {
   persistAppShellFlag()
   persistAppShellPlatform(platform)
 
-  applyAppShellSafeArea(topOffset)
-  scheduleAppShellSafeAreaReapply(topOffset)
+  refreshAppShellSafeArea()
+  scheduleAppShellSafeAreaReapply()
 
   window.setTimeout(() => {
     if (hasNativeAppShellSignal(state.appWindow)) {
       persistAppShellFlag()
-      applyAppShellSafeArea(topOffset)
+      refreshAppShellSafeArea()
     }
   }, 0)
 }
