@@ -2432,6 +2432,24 @@
       "claimFailed": "Không thể nhận thưởng. Vui lòng thử lại.",
       "voucher": "Phiếu thưởng"
     },
+    "download": {
+      "desktopTitle": "Tải ứng dụng và nhận quà",
+      "downloadNow": "Tải ngay",
+      "supportedPlatforms": "Hỗ trợ Android / iOS / PWA",
+      "pendingReward": "Thưởng chờ phát",
+      "ineligible": "Chưa đủ điều kiện",
+      "unconfirmed": "Chờ xác nhận",
+      "requirements": "Điều kiện nhận thưởng",
+      "firstLogin": "Cài ứng dụng và đăng nhập lần đầu",
+      "firstLoginPending": "Chưa đăng nhập lần đầu",
+      "incomplete": "Chưa hoàn thành",
+      "depositRequirement": "Nạp {amount}",
+      "depositProgress": "Đã nạp {current} / {target}",
+      "depositNow": "Nạp ngay",
+      "wagerRequirement": "Cược hợp lệ {amount}",
+      "wagerProgress": "Đã cược {current} / {target}",
+      "wagerNow": "Chơi ngay"
+    },
     "detail": {
       "badge": {
         "firstDeposit": "Nạp tiền",
@@ -2447,7 +2465,7 @@
         "cumulativeDeposit": "Nạp tích lũy",
         "checkIn": "Điểm danh nhận thưởng",
         "electronic": "Nổ hũ vượt ải",
-        "download": "Thưởng tải ứng dụng"
+        "download": "Tải ứng dụng nhận quà"
       },
       "subtitle": {
         "firstDeposit": "Nạp lần đầu đủ điều kiện trong thời gian sự kiện để nhận thưởng",
@@ -2455,7 +2473,7 @@
         "cumulativeDeposit": "Đạt tổng nạp yêu cầu trong thời gian sự kiện để nhận thưởng",
         "checkIn": "Điểm danh mỗi ngày và hoàn thành điều kiện để nhận thưởng",
         "electronic": "Vượt ải nhận thưởng lên đến 9999",
-        "download": "Tải ứng dụng và đáp ứng điều kiện khuyến mãi để tham gia."
+        "download": "Cài đặt, đăng nhập lần đầu và đáp ứng điều kiện nạp tiền, cược hợp lệ của khuyến mãi."
       },
       "longTerm": "Sự kiện dài hạn",
       "endsAt": "Sự kiện kết thúc: {date}",

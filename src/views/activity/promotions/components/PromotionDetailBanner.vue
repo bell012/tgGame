@@ -34,34 +34,46 @@
         {{ badge }}
       </span>
     </div>
-    <div v-if="isDesktop" class="absolute left-[13.7%] top-[27%] z-[1] w-[40%]">
+    <div
+      v-if="isDesktop"
+      class="absolute left-[13.7%] z-[1] w-[40%]"
+      :class="$slots.actions ? 'top-1/2 -translate-y-1/2' : 'top-[27%]'"
+    >
       <h2 class="text-[3.1cqw] font-[700] leading-[1.2] text-white">
         {{ title }}
       </h2>
-      <p class="mt-[1.6cqw] whitespace-pre-line text-[1.55cqw] leading-[1.5] text-white/90">
+      <p
+        class="mt-[1.6cqw] whitespace-pre-line leading-[1.5] text-white/90"
+        :class="downloadPromotion ? 'text-[2.1cqw]' : 'text-[1.55cqw]'"
+      >
         {{ subtitle }}
       </p>
       <p v-if="extra" class="mt-1 text-[1.2cqw] text-white/70">
         {{ extra }}
       </p>
+      <div v-if="$slots.actions" class="mt-[1.1cqw]">
+        <slot name="actions" />
+      </div>
     </div>
     <div
       v-else
       class="absolute left-4 top-[calc(50%+11px)] z-[1] flex -translate-y-1/2 flex-col gap-[15px] text-white"
-      :class="{ 'max-w-[56%]': accountPromotion }"
+      :class="{ 'max-w-[60%]': downloadPromotion, 'max-w-[56%]': accountPromotion }"
     >
       <div class="flex flex-col gap-[5px]">
         <h2
           class="font-[600] leading-[1.2]"
           :class="
-            accountPromotion ? 'text-[clamp(17px,8cqw,28px)]' : 'whitespace-nowrap text-[28px]'
+            accountPromotion || downloadPromotion
+              ? 'text-[clamp(17px,8cqw,28px)]'
+              : 'whitespace-nowrap text-[28px]'
           "
         >
           {{ title }}
         </h2>
         <p
           class="max-w-full whitespace-pre-line text-xs font-[500] leading-[1.2]"
-          :class="accountPromotion ? 'w-[158px]' : 'w-[150px]'"
+          :class="downloadPromotion ? 'w-[160px]' : accountPromotion ? 'w-[158px]' : 'w-[150px]'"
         >
           {{ subtitle }}
         </p>
@@ -80,6 +92,7 @@ import StateLogo from '@/static/svg/promotions/state-logo.svg?component'
 defineProps<{
   background?: string
   accountPromotion?: 'registration' | 'login'
+  downloadPromotion?: boolean
   icon: Component
   badge: string
   title: string

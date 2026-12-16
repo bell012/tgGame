@@ -44,9 +44,14 @@
       :badge="bannerBadge"
       :title="bannerTitle"
       :subtitle="bannerSubtitle"
-      :extra="bannerExtra"
+      :extra="detailKind === 'download' && isDesktop ? undefined : bannerExtra"
       :is-desktop="isDesktop"
-    />
+      :download-promotion="detailKind === 'download'"
+    >
+      <template v-if="detailKind === 'download' && isDesktop" #actions>
+        <DownloadPromotionAction :is-desktop="true" />
+      </template>
+    </PromotionDetailBanner>
     <section v-else-if="!isOrdinaryActivity && coverUrl">
       <img
         :src="coverUrl"
@@ -66,6 +71,11 @@
       :activity="activity"
       :is-desktop="isDesktop"
     />
+    <DownloadActivityDetail
+      v-else-if="detailKind === 'download' && activity"
+      :activity="activity"
+      :is-desktop="isDesktop"
+    />
 
     <RechargeActivityDetail
       v-if="showRechargeTable"
@@ -78,7 +88,15 @@
       @claimed="emit('claimed')"
     />
 
-    <template v-if="!isOrdinaryActivity && activity && !rechargeKind && !accountPromotion">
+    <template
+      v-if="
+        !isOrdinaryActivity &&
+        activity &&
+        !rechargeKind &&
+        !accountPromotion &&
+        detailKind !== 'download'
+      "
+    >
       <PromotionSectionTitle :is-desktop="isDesktop" />
 
       <template v-if="isRewardMatrix">
@@ -171,6 +189,8 @@ import {
   toPromotionImageUrl
 } from '../shared'
 import PromotionDetailBanner from './PromotionDetailBanner.vue'
+import DownloadActivityDetail from './DownloadActivityDetail.vue'
+import DownloadPromotionAction from './DownloadPromotionAction.vue'
 import LoginActivityDetail from './LoginActivityDetail.vue'
 import PromotionSectionTitle from './PromotionSectionTitle.vue'
 import RechargeActivityDetail from './RechargeActivityDetail.vue'
@@ -280,9 +300,12 @@ const bannerIcon = computed(() => (detailKind.value ? bannerIcons[detailKind.val
 const bannerBadge = computed(() =>
   detailKind.value ? t(`activityPromotions.detail.badge.${detailKind.value}`) : ''
 )
-const bannerTitle = computed(() =>
-  detailKind.value ? t(`activityPromotions.detail.title.${detailKind.value}`) : ''
-)
+const bannerTitle = computed(() => {
+  if (detailKind.value === 'download' && isDesktop.value) {
+    return t('activityPromotions.download.desktopTitle')
+  }
+  return detailKind.value ? t(`activityPromotions.detail.title.${detailKind.value}`) : ''
+})
 const bannerSubtitle = computed(() =>
   detailKind.value ? t(`activityPromotions.detail.subtitle.${detailKind.value}`) : ''
 )

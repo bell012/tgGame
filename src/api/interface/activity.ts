@@ -131,6 +131,8 @@ export interface PromotionActivityCurrencyConfig extends CheckInActivityCurrency
   maxRewardTimes?: number
   reward?: {
     amount?: number
+    rechargeRequirement?: number
+    betRequirement?: number
     ticketId?: number
     ticketType?: number
   }

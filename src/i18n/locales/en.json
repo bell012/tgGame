@@ -2445,6 +2445,24 @@
       "claimFailed": "Unable to claim the reward. Please try again.",
       "voucher": "Voucher"
     },
+    "download": {
+      "desktopTitle": "Download the App and Get Rewarded",
+      "downloadNow": "Download Now",
+      "supportedPlatforms": "Available for Android / iOS / PWA",
+      "pendingReward": "Pending Reward",
+      "ineligible": "Requirements Not Met",
+      "unconfirmed": "Awaiting Confirmation",
+      "requirements": "Reward Requirements",
+      "firstLogin": "Install the app and log in for the first time",
+      "firstLoginPending": "First app login pending",
+      "incomplete": "Incomplete",
+      "depositRequirement": "Deposit {amount}",
+      "depositProgress": "Current deposit {current} / {target}",
+      "depositNow": "Deposit Now",
+      "wagerRequirement": "Wager {amount}",
+      "wagerProgress": "Current wagering {current} / {target}",
+      "wagerNow": "Play Now"
+    },
     "detail": {
       "badge": {
         "firstDeposit": "Deposit",
@@ -2460,7 +2478,7 @@
         "cumulativeDeposit": "Cumulative Deposit",
         "checkIn": "Check in for Rewards",
         "electronic": "Slots Stage Rewards",
-        "download": "Download Rewards"
+        "download": "App Download Rewards"
       },
       "subtitle": {
         "firstDeposit": "Make a qualifying first deposit during the event to get a reward",
@@ -2468,7 +2486,7 @@
         "cumulativeDeposit": "Meet the total deposit requirement during the event to get a reward",
         "checkIn": "Check in daily and meet the requirements to claim your reward",
         "electronic": "Clear stages to win up to 9999",
-        "download": "Download the app and meet the promotion requirements to participate."
+        "download": "Install and log in, then meet the promotion’s deposit and wagering requirements."
       },
       "longTerm": "Long-term event",
       "endsAt": "Event ends: {date}",
