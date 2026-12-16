@@ -121,6 +121,7 @@ export interface DlicghBaseSiteConfig {
   defaultCurrency?: string
   ossDomain?: string
   timeZoneId?: string
+  'contract.wss'?: string
   [key: string]: unknown
 }
 
