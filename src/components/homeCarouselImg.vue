@@ -14,7 +14,7 @@
     <div v-else-if="visibleSlides.length" class="w-full flex flex-col bg-bg-1">
       <div
         ref="swipeRootRef"
-        class="home-carousel-swipe-root relative w-full min-h-0 overflow-visible"
+        class="relative w-full min-h-0 overflow-visible"
         @mousedown="handleSwipeMouseDown"
         @click.capture="handleSwipeClickCapture"
       >
@@ -46,26 +46,8 @@
             </div>
           </SwipeItem>
         </Swipe>
-        <template v-if="visibleSlides.length > 1">
-          <button
-            type="button"
-            class="home-carousel-nav-btn absolute left-1.5 top-1/2 z-10 hidden size-8 -translate-x-full -translate-y-1/2 items-center justify-center text-icon-1 transition-opacity hover:opacity-70 lg:flex"
-            aria-label="上一张"
-            @click.stop="swipePrev"
-          >
-            <ArrowLeft2Icon class="size-4 shrink-0 fill-current" />
-          </button>
-          <button
-            type="button"
-            class="home-carousel-nav-btn absolute right-1.5 top-1/2 z-10 hidden size-8 translate-x-full -translate-y-1/2 items-center justify-center text-icon-1 transition-opacity hover:opacity-70 lg:flex"
-            aria-label="下一张"
-            @click.stop="swipeNext"
-          >
-            <ArrowRightIcon class="size-4 shrink-0 fill-current" />
-          </button>
-        </template>
       </div>
-      <!-- 左右按钮 + 滑动条 -->
+      <!-- 轮播指示器 -->
       <div
         v-if="visibleSlides.length > 1"
         class="mt-2 flex flex-shrink-0 items-center justify-center px-4"
@@ -100,8 +82,6 @@
 </template>
 <script setup lang="ts">
 import type { QuerySlideshowItem } from '@/api/interface/home.interface'
-import ArrowLeft2Icon from '@/static/svg/arrow_left2.svg?component'
-import ArrowRightIcon from '@/static/svg/arrow_right.svg?component'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
 import { useIsMobile } from '@/composables/useMediaQuery'
@@ -281,11 +261,6 @@ const handleSwipeMouseDown = (event: MouseEvent) => {
     return
   }
 
-  const target = event.target
-  if (target instanceof HTMLElement && target.closest('button')) {
-    return
-  }
-
   mouseStartX = event.clientX
   mouseStartY = event.clientY
   isMouseDragging = false
@@ -389,23 +364,6 @@ onBeforeUnmount(() => {
 <style scoped>
 .home-carousel-slide {
   width: 100%;
-}
-
-.home-carousel-nav-btn :deep(svg) {
-  display: block;
-  width: 1rem;
-  height: 1rem;
-}
-
-.home-carousel-nav-btn :deep(path) {
-  fill: currentColor;
-}
-
-@media (min-width: 1024px) {
-  .home-carousel-swipe-root:has(.home-carousel-slide:hover) .home-carousel-nav-btn {
-    opacity: 0;
-    pointer-events: none;
-  }
 }
 
 :deep(.van-swipe) {
