@@ -2444,7 +2444,6 @@
       "allConditions": "Cần đáp ứng cả điều kiện nạp tiền và cược",
       "anyCondition": "Chỉ cần đáp ứng điều kiện nạp tiền hoặc cược",
       "firstLogin": "Cài ứng dụng và đăng nhập lần đầu",
-      "firstLoginPending": "Chưa đăng nhập lần đầu",
       "incomplete": "Chưa hoàn thành",
       "completed": "Đã hoàn thành",
       "depositRequirement": "Nạp {amount}",

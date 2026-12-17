@@ -2438,7 +2438,6 @@
       "allConditions": "充值和打码条件需全部达成",
       "anyCondition": "充值和打码条件达成任意一项即可",
       "firstLogin": "安装 APP 并首次登录成功",
-      "firstLoginPending": "尚未完成首登",
       "incomplete": "未完成",
       "completed": "已完成",
       "depositRequirement": "完成充值 {amount}",

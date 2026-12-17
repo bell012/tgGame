@@ -37,24 +37,11 @@
             1. {{ t('activityPromotions.download.firstLogin') }}
           </h4>
           <p class="download-condition-description">
-            {{
-              t(
-                isLoggedIn
-                  ? 'activityPromotions.download.unconfirmed'
-                  : 'activityPromotions.download.firstLoginPending'
-              )
-            }}
-            · Android / iOS / PWA
+            {{ t('activityPromotions.download.supportedPlatforms') }}
           </p>
         </div>
         <p class="download-condition-action">
-          {{
-            t(
-              isLoggedIn
-                ? 'activityPromotions.download.unconfirmed'
-                : 'activityPromotions.download.incomplete'
-            )
-          }}
+          {{ t('activityPromotions.download.incomplete') }}
         </p>
       </li>
       <li
