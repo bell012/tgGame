@@ -6,7 +6,7 @@ import { getLanguageCode as getLocaleLanguageCode } from './locale'
 import { globalShowToast } from './toast.ts'
 import i18n from '@/i18n'
 import CryptoJS from 'crypto-js'
-import webConfig from '../../webConfig.json'
+import { SITE_CODE } from '@/utils/webConfig'
 import {
   API_ERROR_CODE_MESSAGES,
   API_ERROR_CODE_MESSAGES_VN,
@@ -169,7 +169,7 @@ export function buildCommonRequestHeaders(url = ''): Record<string, string> {
   const headers: Record<string, string> = {
     TraceId: getDeviceTraceId(),
     uuid: uuidv4(),
-    site: webConfig.site,
+    site: SITE_CODE,
     sitetime: Date.now().toString(),
     bundleId: '1.0.0',
     languageCode: getLanguageCode(),

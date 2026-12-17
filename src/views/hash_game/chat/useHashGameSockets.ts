@@ -1,10 +1,8 @@
 import { useWebSocket } from '@/composables/useWebSocket'
 import { useSiteConfigStore } from '@/stores/siteConfig'
+import { SITE_CODE } from '@/utils/webConfig'
 import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
 import type { HashWsDefaultEvent, HashWsErrorEvent, HashWsEvent, HashWsServerEvent } from './types'
-
-/** Hash 游戏匿名连接使用的站点标识；正式环境可由 VITE_SITE_CODE 覆盖。 */
-const DEFAULT_SITE_CODE = 'gifphcb9'
 
 /** 将接口路径规范化为带前缀斜杠且没有尾部斜杠的路径。 */
 function normalizePath(value: string) {
@@ -93,13 +91,12 @@ export function useHashGameSockets(
   function buildSocketUrl(channel?: 'hashchat') {
     const socketUrl = resolveHashGameSocketBaseUrl(socketHost.value)
     const token = accessToken.value.trim()
-    const site = String(import.meta.env.VITE_SITE_CODE ?? DEFAULT_SITE_CODE).trim()
 
     if (channel) socketUrl.searchParams.set('channel', channel)
     if (token) {
       socketUrl.searchParams.set('token', token)
     } else {
-      socketUrl.searchParams.set('site', site || DEFAULT_SITE_CODE)
+      socketUrl.searchParams.set('site', SITE_CODE)
     }
     return socketUrl.toString()
   }

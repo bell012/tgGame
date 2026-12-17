@@ -1,7 +1,7 @@
 const INVITATION_CODE_STORAGE_KEY = 'referral-invitation-code'
 
 /**
- * 从异常 query 值中提取邀请码，例如 site=gifphcb9/?id=1000019684。
+ * 从异常 query 值中提取邀请码，例如 site=SITE_CODE/?id=1000019684。
  */
 const extractInvitationCodeFromNestedValue = (value: unknown) => {
   const normalizedValue = normalizeInvitationCode(value)
