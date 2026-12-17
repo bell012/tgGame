@@ -70,7 +70,7 @@
             type="button"
             class="box-border flex h-10 w-full shrink-0 items-center justify-center gap-2.5 rounded-lg p-2 font-inter"
             :class="getTaskActionButtonClass('claim', props.claimRestricted)"
-            :disabled="props.claimRestricted || props.claimAllLoading || props.claimActionsDisabled"
+            :disabled="props.claimAllLoading || props.claimActionsDisabled"
             @click="$emit('claim-all')"
           >
             <span
