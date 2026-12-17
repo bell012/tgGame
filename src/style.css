@@ -27,7 +27,6 @@
 
   html.android-app-shell,
   body.android-app-shell {
-    --app-shell-top-safe-offset: 20px;
     --app-shell-auth-top-safe-offset: 8px;
     --app-shell-bottom-safe-offset: 12px;
     --app-shell-payment-tabs-gap: 8px;
@@ -40,6 +39,11 @@
     --mobile-bottom-tab-space: calc(
       var(--mobile-bottom-tab-height) + var(--mobile-bottom-tab-offset)
     );
+  }
+
+  /* 套壳安全区由页面头部处理，根元素不能再额外推移整页内容。 */
+  html.android-app-shell {
+    padding-top: 0 !important;
   }
 
   /* iOS 回弹时让网页根画布跟随页面背景，并阻止根滚动继续向外传递。 */
@@ -59,7 +63,8 @@
     height: var(--app-shell-top-safe-offset);
     background-color: var(--color-background-level-2);
     pointer-events: none;
-    z-index: 1;
+    /* body 锁定为 fixed 时也要让弹窗遮罩覆盖顶部。 */
+    z-index: 0;
   }
 
   html.android-app-shell .top-nav {
@@ -120,9 +125,8 @@
   }
 
   html.android-app-shell .payment-methods-mobile-content {
-    padding-top: calc(
-      64px + var(--app-shell-top-safe-offset) + var(--app-shell-payment-tabs-gap)
-    ) !important;
+    /* 公共头部占位已包含安全区，这里只需补足标签栏高度和间距。 */
+    padding-top: calc(64px + var(--app-shell-payment-tabs-gap)) !important;
   }
 
   .sheet-safe-mask {
@@ -134,7 +138,7 @@
   }
 
   html.android-app-shell .sheet-safe-mask {
-    top: calc(-1 * env(safe-area-inset-top, 0px) - var(--app-shell-top-safe-offset, 40px));
+    top: 0;
   }
 
   .sheet-safe-mask::before {
@@ -148,7 +152,7 @@
   }
 
   html.android-app-shell .sheet-safe-mask::before {
-    height: calc(env(safe-area-inset-top, 0px) + var(--app-shell-top-safe-offset, 50px));
+    display: none;
   }
 
   /* 根画布同样参与 Safari 顶部区域取色。覆盖主题初始化的内联背景，

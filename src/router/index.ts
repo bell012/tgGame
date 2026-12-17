@@ -306,21 +306,21 @@ const baseRoutes: RouteRecordRaw[] = [
       }
     }
   },
-  {
-    path: 'test',
-    name: 'test',
-    component: () => import('@/views/test/index.vue'),
-    meta: {
-      title: '测试',
-      mobileOnly: true, //pc中路由不可见 H5中路由可见
-      slideTransition: true, // 启用滑动动画
-      mobile: {
-        documentScroll: true,
-        hideBottomBar: true,
-        hideTopNav: true
-      }
-    }
-  },
+  // {
+  //   path: 'test',
+  //   name: 'test',
+  //   component: () => import('@/views/test/index.vue'),
+  //   meta: {
+  //     title: '测试',
+  //     mobileOnly: true, //pc中路由不可见 H5中路由可见
+  //     slideTransition: true, // 启用滑动动画
+  //     mobile: {
+  //       documentScroll: true,
+  //       hideBottomBar: true,
+  //       hideTopNav: true
+  //     }
+  //   }
+  // },
   {
     path: 'legal',
     name: 'legal',
@@ -1135,7 +1135,8 @@ const baseRoutes: RouteRecordRaw[] = [
     meta: {
       title: '活动详情',
       description: '活动详情',
-      requiresAuth: false,
+      requiresAuth: true,
+      authLoginPage: true,
       slideTransition: true,
       mobile: {
         hideBottomBar: true,
@@ -1277,11 +1278,19 @@ router.beforeEach((to, _from, next) => {
 
   if (requiresAuth) {
     const userStore = useUserStore()
-    const authModalStore = useAuthModalStore()
     const { userInfo } = userStore.syncStoredUserData()
     const isLoggedIn = Boolean(userInfo?.traceId)
 
     if (!isLoggedIn) {
+      if (to.meta.authLoginPage) {
+        next({
+          path: withLocalePrefix('/login', targetLocale),
+          query: { redirect: to.fullPath }
+        })
+        return
+      }
+
+      const authModalStore = useAuthModalStore()
       if (_from.matched.length > 0) {
         authModalStore.openLoginModal()
         next(false)

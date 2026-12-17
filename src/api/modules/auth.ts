@@ -77,7 +77,7 @@ export async function register(data: RegisterForm): Promise<RegisterResponse> {
   const response = await request<unknown, RegisterResponse>({
     url: '/mc/newMember',
     method: 'post',
-    data: { ...data, deviceType: getAuthDeviceType() },
+    data: { ...data, deviceType: getAuthDeviceType(), downloadSite: window.location.hostname },
     showSuccessToast: false,
     showErrorToast: true
   })

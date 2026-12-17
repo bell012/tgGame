@@ -438,7 +438,11 @@ export const useRebatePage = () => {
       return
     }
 
-    applyOptionalNumberToState(result, ['betAmount'], todayValidBets)
+    if (userStore.isTrialAccount) {
+      todayValidBets.value = 0
+    } else {
+      applyOptionalNumberToState(result, ['betAmount'], todayValidBets)
+    }
     applyOptionalNumberToState(result, ['flowAmount'], eligibleTurnover)
     applyOptionalNumberToState(result, ['flowAmount'], pendingRebateTurnover)
     applyOptionalNumberToState(result, ['rebatePoints'], claimableAmount)
@@ -462,7 +466,9 @@ export const useRebatePage = () => {
   /**
    * 概览卡文案计算。
    */
-  const todayValidBetsText = computed(() => formatAmount(todayValidBets.value))
+  const todayValidBetsText = computed(() =>
+    formatAmount(userStore.isTrialAccount ? 0 : todayValidBets.value)
+  )
   const eligibleTurnoverText = computed(() => formatAmount(eligibleTurnover.value))
   const pendingRebateTurnoverText = computed(() => formatDetailAmount(pendingRebateTurnover.value))
   const promoBonusTurnoverDeductionText = computed(() => formatDetailAmount(0))
