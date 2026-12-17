@@ -1,7 +1,7 @@
 import vue from '@vitejs/plugin-vue'
 import imagemin from 'imagemin'
 import imageminWebp from 'imagemin-webp'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'path'
 import { defineConfig, type Plugin, type ProxyOptions } from 'vite'
 import viteImagemin from 'vite-plugin-imagemin'
@@ -10,16 +10,6 @@ import svgLoader from 'vite-svg-loader'
 
 const themedSvgColorPattern = /^(?:white|#fff(?:fff)?|#b3bec1)$/i
 const convertibleImagePattern = /\.(png|jpe?g)$/i
-
-const createWebConfigPlugin = (): Plugin => ({
-  name: 'tg-game:web-config',
-  apply: 'build',
-  configResolved(config) {
-    const source = resolve(config.root, 'webConfig.json')
-    const destination = resolve(config.publicDir, 'webConfig.json')
-    writeFileSync(destination, readFileSync(source))
-  }
-})
 
 const createSvgInstanceIdPlugin = (): Plugin => ({
   name: 'tg-game:svg-instance-id',
@@ -129,7 +119,6 @@ export default defineConfig(() => {
   }
   return {
     plugins: [
-      createWebConfigPlugin(),
       vue(),
       svgLoader({
         svgoConfig: {
@@ -222,8 +211,8 @@ export default defineConfig(() => {
           maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
           // 不缓存 index.html，确保每次都能获取最新版本
           globPatterns: ['**/*.{js,css,ico,png,webp,svg,json,woff2}'],
-          // 排除 index.html
-          globIgnores: ['**/index.html'],
+          // 排除页面和运行时站点配置，避免预缓存旧配置。
+          globIgnores: ['**/index.html', '**/webConfig.json'],
           // 导航请求使用网络优先策略
           navigateFallback: null,
           runtimeCaching: [
