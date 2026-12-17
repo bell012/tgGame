@@ -484,6 +484,7 @@
     "error": "Error",
     "upload_file_too_large_failed": "File is too large, upload failed!",
     "requestError": "Request error",
+    "trialAccountActivityNotSupported": "This trial account cannot participate in this activity.",
     "success": "Success",
     "confirm": "Confirm",
     "cancel": "Cancel",
