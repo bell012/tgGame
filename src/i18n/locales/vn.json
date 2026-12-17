@@ -474,6 +474,7 @@
     "error": "Lỗi",
     "upload_file_too_large_failed": "Tệp quá lớn，tải lên thất bại！",
     "requestError": "Lỗi yêu cầu",
+    "trialAccountActivityNotSupported": "Tài khoản chơi thử không thể tham gia hoạt động này.",
     "success": "Thành công",
     "confirm": "Xác nhận",
     "cancel": "Hủy",

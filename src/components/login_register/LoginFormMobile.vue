@@ -3,8 +3,8 @@
     ref="loginFormRef"
     :default-tab="defaultTab"
     :login-setting="loginSetting"
-    @register-success="handleRegisterSuccess"
-    @login-success="handleLoginSuccess"
+    @register-success="emit('register-success')"
+    @login-success="emit('login-success')"
     @open-reset-password="emit('open-reset-password')"
   >
     <template
@@ -121,7 +121,7 @@
                     <button
                       type="button"
                       class="auth-mobile-browse flex h-[29px] shrink-0 items-center gap-1 rounded-full bg-mask-20 px-2 text-xs font-medium text-white"
-                      @click="handleGuestContinue"
+                      @click="handleDismiss"
                     >
                       {{ t('loginRegister.justBrowsing') }}
                       <BrowseArrowIcon class="size-4 shrink-0" />
@@ -709,15 +709,11 @@ import LoginRegisterFormCore from './LoginRegisterFormCore.vue'
 import LoginPolicySheet from './LoginPolicySheet.vue'
 import PhoneAreaCodePopup from './PhoneAreaCodePopup.vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
 import BrowseArrowIcon from '@/static/svg/login/browse-arrow.svg?component'
 import LottiePlayer from '@/components/LottiePlayer.vue'
-import { stripLocalePrefix } from '@/utils/locale'
-import { navigateTo } from '@/utils/router'
 import type { LoginSetResult } from '@/api/interface/login_register'
 
 const { t, locale } = useI18n()
-const route = useRoute()
 interface Props {
   visible: boolean
   defaultTab?: 'signin' | 'signup'
@@ -736,7 +732,9 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<{
-  'update:visible': [value: boolean]
+  dismiss: []
+  'login-success': []
+  'register-success': []
   'open-reset-password': []
   'switch-tab': [tab: 'signin' | 'signup']
 }>()
@@ -925,51 +923,14 @@ const handleAuthTabSwitch = (tab: 'signin' | 'signup') => {
   emit('switch-tab', tab)
 }
 
-/**
- * 关闭 H5 登录/注册页并重置表单状态。
- */
-const handleClose = (returnHomeFromMenu = false) => {
-  showDrawer.value = false
+const handleDismiss = () => {
   closeAllAreaCodeSheets()
-  setTimeout(() => {
-    loginFormRef.value?.resetForm()
-    emit('update:visible', false)
-    if (returnHomeFromMenu && stripLocalePrefix(route.path) === '/menu') {
-      void navigateTo('/', { replace: true })
-    }
-  }, 350)
-}
-
-const handleDismiss = () => handleClose(true)
-
-/**
- * 以访客身份继续时关闭当前弹窗。
- */
-const handleGuestContinue = () => {
-  closeAllAreaCodeSheets()
-  handleDismiss()
+  emit('dismiss')
 }
 
 /** 打开注册协议和隐私政策弹窗。 */
 const openPolicySheet = () => {
   showPolicySheet.value = true
-}
-
-/**
- * 注册成功后关闭 H5 注册页。
- */
-const handleRegisterSuccess = () => {
-  closeAllAreaCodeSheets()
-  handleClose()
-}
-
-/**
- * 登录成功后关闭 H5 登录页并刷新页面状态。
- */
-const handleLoginSuccess = () => {
-  closeAllAreaCodeSheets()
-  handleClose()
-  window.location.reload()
 }
 </script>
 

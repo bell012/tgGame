@@ -14,6 +14,7 @@ import {
   withLocalePrefix
 } from '@/utils/locale'
 import { resolveGameImageUrl } from '@/utils/image'
+import { SITE_CODE } from '@/utils/webConfig'
 
 /** 活动分组图标转图片 URL（支持绝对地址或相对路径拼接 CDN 基址） */
 export const toPromotionGroupIconUrl = (value?: string) => {
@@ -284,8 +285,6 @@ export const getLanguageName = (items?: ActivityLanguageTextItem[]) => {
 /** /ac/queryActivityPage 分页大小，与后台示例一致 */
 export const QUERY_ACTIVITY_PAGE_SIZE = 20
 
-const PROMOTION_ACTIVITY_PAGE_SITE = String(import.meta.env.VITE_SITE_CODE || 'gifphcb9')
-
 const PROMOTION_IMAGE_FIELD_KEYS = [
   'preImage',
   'homeLogo',
@@ -502,7 +501,7 @@ const mergeActivityRecords = (primary: ActivityListItem[], extra: ActivityListIt
 
 const queryLegacyPromotionActivityPage = (current: number, groupCode: string) =>
   Api.activity.queryActivityPage({
-    site: PROMOTION_ACTIVITY_PAGE_SITE,
+    site: SITE_CODE,
     ...(groupCode ? { columnCode: groupCode } : {}),
     page: { records: [], total: 0, size: QUERY_ACTIVITY_PAGE_SIZE, current }
   })

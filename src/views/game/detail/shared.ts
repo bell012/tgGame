@@ -1,6 +1,7 @@
 import Api from '@/api'
 import type { QueryGameItemPageParams } from '@/api/interface/game'
 import { getLanguageCode } from '@/utils/request'
+import { SITE_CODE } from '@/utils/webConfig'
 
 export const parseCollectionsCount = (value: unknown): number | null => {
   if (typeof value !== 'number' && typeof value !== 'string') return null
@@ -230,7 +231,7 @@ export const normalizeGameDetailRecord = (
 export const queryGameDetailRecommendedItems = async () => {
   const params: QueryGameItemPageParams = {
     languageCode: getLanguageCode(),
-    site: 'gifphcb9',
+    site: SITE_CODE,
     param: { hot: 1, syncChildGames: 0, syncBrandChildGames: 0, homeRecommend: 0 },
     page: { records: [], total: 0, size: 1000, current: 1 }
   }
