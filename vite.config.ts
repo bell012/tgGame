@@ -1,7 +1,7 @@
 import vue from '@vitejs/plugin-vue'
 import imagemin from 'imagemin'
 import imageminWebp from 'imagemin-webp'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'path'
 import { defineConfig, type Plugin, type ProxyOptions } from 'vite'
 import viteImagemin from 'vite-plugin-imagemin'
@@ -10,6 +10,16 @@ import svgLoader from 'vite-svg-loader'
 
 const themedSvgColorPattern = /^(?:white|#fff(?:fff)?|#b3bec1)$/i
 const convertibleImagePattern = /\.(png|jpe?g)$/i
+
+const createWebConfigPlugin = (): Plugin => ({
+  name: 'tg-game:web-config',
+  apply: 'build',
+  configResolved(config) {
+    const source = resolve(config.root, 'webConfig.json')
+    const destination = resolve(config.publicDir, 'webConfig.json')
+    writeFileSync(destination, readFileSync(source))
+  }
+})
 
 const createSvgInstanceIdPlugin = (): Plugin => ({
   name: 'tg-game:svg-instance-id',
@@ -119,6 +129,7 @@ export default defineConfig(() => {
   }
   return {
     plugins: [
+      createWebConfigPlugin(),
       vue(),
       svgLoader({
         svgoConfig: {
