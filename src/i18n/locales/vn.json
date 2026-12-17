@@ -1947,7 +1947,7 @@
     "load_from_wallet": "Nạp từ ví của bạn",
     "wallet_bonus_alt": "Thưởng ví",
     "wagering_no": "Không yêu cầu vòng cược",
-    "wagering_multiple": "Vòng cược {multiple}x",
+    "wagering_multiple": "Cần cược đủ {multiple}x để rút",
     "withdrawal_no_wagering_tip": "Rút tiền không cần vòng cược",
     "bonus": "Tiền thưởng",
     "bonus_label": "Thưởng {ratio}%",

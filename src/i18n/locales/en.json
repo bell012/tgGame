@@ -1960,7 +1960,7 @@
     "load_from_wallet": "Load from your wallet",
     "wallet_bonus_alt": "Wallet bonus",
     "wagering_no": "No Wagering",
-    "wagering_multiple": "{multiple}x Wagering",
+    "wagering_multiple": "{multiple}x Turnover Required",
     "withdrawal_no_wagering_tip": "No wagering required for withdrawal",
     "bonus": "Bonus",
     "bonus_label": "{ratio}% Bonus",

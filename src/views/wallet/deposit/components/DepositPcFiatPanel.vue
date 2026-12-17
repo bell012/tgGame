@@ -71,7 +71,7 @@
             v-for="item in methods"
             :key="item.rowId"
             type="button"
-            class="relative flex items-center justify-center gap-2 rounded-[8px] px-5 py-3 transition-colors"
+            class="relative flex min-h-11 items-center justify-center gap-2 rounded-[8px] px-5 py-2.5 transition-colors"
             :class="[
               methods.length === 1 ? 'h-12 w-[180px]' : '',
               selectedMethod?.rowId === item.rowId
@@ -85,13 +85,12 @@
               :ratio="resolveMethodBonusRatio(item)"
               class="-top-[5px] right-[6px]"
             />
-            <span v-if="resolveMethodIcon(item)" class="flex h-4 w-14 items-center justify-center">
-              <img
-                :src="resolveMethodIcon(item)"
-                alt=""
-                class="max-h-full max-w-full object-contain"
-              />
-            </span>
+            <img
+              v-if="resolveMethodIcon(item)"
+              :src="resolveMethodIcon(item)"
+              alt=""
+              class="h-6 w-14 object-contain"
+            />
             <span class="whitespace-nowrap text-sm font-bold leading-5">
               {{ resolveMethodName(item) }}
             </span>
