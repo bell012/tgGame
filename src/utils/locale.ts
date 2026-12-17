@@ -26,6 +26,12 @@ export const LOCALE_CONFIG = {
     label: 'Tiếng Việt',
     urlPrefix: 'vn',
     searchKeywords: ['Tiếng Việt', 'Vietnamese', 'vn']
+  },
+  fil: {
+    code: 'fil',
+    label: 'Filipino',
+    urlPrefix: 'fil',
+    searchKeywords: ['Filipino', 'Pilipino', 'Tagalog', 'fil']
   }
 } as const
 

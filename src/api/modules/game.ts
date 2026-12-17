@@ -1,4 +1,4 @@
-import request, { type ApiResponseToastOptions } from '@/utils/request'
+import request, { getLanguageCode, type ApiResponseToastOptions } from '@/utils/request'
 import type {
   GameBetRecordListResponse,
   GameStatisticsResponse,
@@ -210,10 +210,12 @@ export function getloginPlatform(
   data: LoginPlatformParams,
   options?: ApiResponseToastOptions
 ): Promise<LoginPlatformResponse> {
+  const isFilipino = getLanguageCode() === 'fil'
   return request({
     url: '/gc/loginPlatform',
     method: 'post',
-    data,
+    data: isFilipino ? { ...data, languageCode: 'eng' } : data,
+    ...(isFilipino ? { headers: { languageCode: 'eng' } } : {}),
     showSuccessToast: false,
     showErrorToast: true,
     ...options

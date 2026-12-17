@@ -6,9 +6,11 @@ import { getLanguageCode as getLocaleLanguageCode } from './locale'
 import { globalShowToast } from './toast.ts'
 import i18n from '@/i18n'
 import CryptoJS from 'crypto-js'
+import webConfig from '../../webConfig.json'
 import {
   API_ERROR_CODE_MESSAGES,
-  API_ERROR_CODE_MESSAGES_VN
+  API_ERROR_CODE_MESSAGES_VN,
+  API_ERROR_CODE_MESSAGES_FIL
 } from '@/constants/api-error-code-messages'
 import { isMobileViewport, isPwaAppViewport } from '@/composables/useMediaQuery'
 
@@ -167,7 +169,7 @@ export function buildCommonRequestHeaders(url = ''): Record<string, string> {
   const headers: Record<string, string> = {
     TraceId: getDeviceTraceId(),
     uuid: uuidv4(),
-    site: 'gifphcb9',
+    site: webConfig.site,
     sitetime: Date.now().toString(),
     bundleId: '1.0.0',
     languageCode: getLanguageCode(),
@@ -254,6 +256,8 @@ export function translateApiMessageByCode(code: unknown, fallbackMessage = '') {
   if (locale === 'zh') return localizedMessages[1]
   if (locale === 'vn')
     return API_ERROR_CODE_MESSAGES_VN[code as keyof typeof API_ERROR_CODE_MESSAGES]
+  if (locale === 'fil')
+    return API_ERROR_CODE_MESSAGES_FIL[code as keyof typeof API_ERROR_CODE_MESSAGES]
   return localizedMessages[0]
 }
 
