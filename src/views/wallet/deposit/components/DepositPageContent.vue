@@ -72,6 +72,7 @@
 </template>
 
 <script setup lang="ts">
+import { WALLET_TABS_CLASS } from '../../shared'
 import {
   PC_SEGMENTED_TABS_CLASS,
   PC_SEGMENTED_TAB_CLASS,
@@ -123,7 +124,7 @@ const tabHeaderWrapperClass = computed(() =>
 
 const tabHeaderClass = computed(() =>
   props.mode === 'pc'
-    ? ['flex w-full p-1', PC_SEGMENTED_TABS_CLASS]
+    ? ['flex w-full p-1', PC_SEGMENTED_TABS_CLASS, !props.embedded && WALLET_TABS_CLASS]
     : 'flex h-[39px] rounded-[8px] bg-bg-4'
 )
 
@@ -140,7 +141,12 @@ const getTabClass = (tab: DepositTabType) => {
   const isActive = props.modelValue === tab
 
   if (props.mode === 'pc') {
-    return ['text-sm py-3 font-bold', PC_SEGMENTED_TAB_CLASS, getPcSegmentedTabStateClass(isActive)]
+    return [
+      'text-sm py-3 font-bold',
+      PC_SEGMENTED_TAB_CLASS,
+      !props.embedded && 'max-lg:rounded-lg max-lg:leading-[17px]',
+      getPcSegmentedTabStateClass(isActive)
+    ]
   }
 
   return [

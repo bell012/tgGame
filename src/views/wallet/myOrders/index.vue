@@ -533,7 +533,7 @@ watch(
     try {
       orderTypeIconMap.value = {
         ...orderTypeIconMap.value,
-        ...(await loadMyOrderTypeIconMap(missing))
+        ...(await loadMyOrderTypeIconMap(missing, true))
       }
     } catch (error) {
       console.error('loadMyOrderTypeIconMap failed', error)

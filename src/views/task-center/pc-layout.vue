@@ -1,40 +1,48 @@
 <template>
-  <!-- PC 任务页：严格对应 Figma 的 1336px 双栏主体。 -->
-  <main class="min-h-screen bg-bg-1 p-[14px]">
+  <main class="min-h-screen bg-bg-1 p-[14px] max-lg:pt-4">
     <div class="mx-auto flex w-full max-w-[1336px] flex-col gap-4">
       <!-- Figma 页面标题 -->
       <h1 class="h-6 text-xl font-[700] leading-6 text-text-1">{{ props.title }}</h1>
 
-      <div class="flex items-start gap-6">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
         <aside
-          class="flex w-[calc(100%*280/1336)] shrink-0 flex-col gap-2 rounded-[12px] bg-bg-2 p-4"
+          ref="menu"
+          class="scrollbar-none flex min-w-0 shrink-0 gap-2 overflow-x-auto max-lg:select-none lg:w-[calc(100%*280/1336)] lg:flex-col lg:overflow-visible lg:rounded-xl lg:bg-bg-2 lg:p-4"
         >
           <button
             v-for="tab in props.tabs"
             :key="tab.key"
             type="button"
-            class="flex h-12 w-full items-center gap-4 rounded-[8px] px-4 overflow-hidden"
+            data-scroll-center
+            class="flex h-10 shrink-0 items-center gap-1 overflow-hidden rounded-lg px-4 max-lg:font-inter lg:h-12 lg:w-full lg:gap-4"
+            :aria-pressed="tab.key === props.activeTabKey"
             :title="tab.label"
-            :class="tab.key === props.activeTabKey ? 'bg-theme-primary text-text-4' : 'text-text-2'"
+            :class="
+              tab.key === props.activeTabKey
+                ? 'bg-theme-primary text-text-4'
+                : 'text-text-2 max-lg:bg-bg-2'
+            "
             @click="$emit('tab-click', tab.key)"
           >
             <!-- 复用项目现有栏目图标。 -->
             <component
               :is="newSideIcons[tab.iconKey]"
-              class="h-6 w-6 shrink-0"
+              class="size-[18px] shrink-0 lg:size-6"
               :class="tab.key === props.activeTabKey ? 'brightness-0' : ''"
             />
             <span
-              class="truncate font-[400] text-base leading-[19px]"
-              :class="tab.key === props.activeTabKey ? 'font-[700] text-text-4' : 'text-text-2'"
+              class="truncate text-[13px] leading-4 lg:text-base lg:leading-[19px]"
+              :class="
+                tab.key === props.activeTabKey ? 'font-extrabold lg:font-bold' : 'font-normal'
+              "
             >
               {{ tab.label }}
             </span>
           </button>
         </aside>
 
-        <!-- Figma 右侧 1032px 内容区与底部操作按钮共用同一宽度。 -->
-        <div class="flex min-w-0 flex-1 shrink-0 flex-col gap-4">
+        <!-- 任务内容与底部操作按钮共用同一宽度。 -->
+        <div class="flex min-w-0 flex-col gap-4 lg:flex-1">
           <TaskPageContent
             mode="pc"
             :tabs="props.tabs"
@@ -56,7 +64,7 @@
             @claim-activity-chest="$emit('claim-activity-chest', $event)"
           />
 
-          <!-- PC 底部操作按钮位于右侧任务内容区下方。 -->
+          <!-- 一键领取 -->
           <button
             v-if="props.tasks.length > 0"
             type="button"
@@ -84,10 +92,10 @@
 </template>
 
 <script setup lang="ts">
-import CommonFooter from '@/components/commonFooter.vue'
-
-import newSideIcons from '@/static/svg/side/newIcon'
 import { useI18n } from 'vue-i18n'
+import CommonFooter from '@/components/commonFooter.vue'
+import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
+import newSideIcons from '@/static/svg/side/newIcon'
 import TaskPageContent from './components/TaskPageContent.vue'
 import { getTaskActionButtonClass } from './shared'
 import type {
@@ -121,6 +129,7 @@ const props = withDefaults(defineProps<Props>(), {
   activityClaimingValue: null
 })
 const { t } = useI18n()
+const { menu } = useTabletMenuScroll()
 
 defineEmits<{
   'tab-click': [value: TaskTabKey]

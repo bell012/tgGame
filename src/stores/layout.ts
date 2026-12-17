@@ -20,8 +20,11 @@ export const useLayoutStore = defineStore('layout', () => {
   /** 底部 Tab 栏高度 (px) */
   const BOTTOM_TAB_HEIGHT = 80
 
-  /** H5/移动端 (px) */
+  /** sm 起点 (px)：低于此宽度为 H5（max-sm）。 */
   const MOBILE_BREAKPOINT = 640
+
+  /** lg 起点 (px)：sm、md 为平板，lg 及以上为 PC。 */
+  const PC_BREAKPOINT = 1024
 
   /** 侧边栏自动折叠断点 (px) */
   const SIDEBAR_COLLAPSE_BREAKPOINT = 1284
@@ -60,6 +63,7 @@ export const useLayoutStore = defineStore('layout', () => {
     TOPNAV_HEIGHT,
     BOTTOM_TAB_HEIGHT,
     MOBILE_BREAKPOINT,
+    PC_BREAKPOINT,
     SIDEBAR_COLLAPSE_BREAKPOINT,
 
     sidebarWidthExpandedClass,

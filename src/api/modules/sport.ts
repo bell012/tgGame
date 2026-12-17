@@ -29,7 +29,7 @@ import type {
   SubmitBuyBackResponse,
   SportsResponse
 } from '@/api/interface/sport'
-import request from '@/utils/request'
+import request, { getLanguageCode } from '@/utils/request'
 
 /** 体育请求的传输控制选项，不会作为业务参数发送给服务端。 */
 export interface SportsRequestOptions {
@@ -66,7 +66,8 @@ function postSport<TParams, TResponse extends SportsResponse>(
     signal: options?.signal,
     headers: {
       'X-Auth-Token': null,
-      Authorization: null
+      Authorization: null,
+      ...(getLanguageCode() === 'fil' ? { languageCode: 'eng' } : {})
     },
     skipRequestEncryption: requestEncryption === 'skip',
     showSuccessToast: false,

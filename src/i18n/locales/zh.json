@@ -1945,7 +1945,7 @@
     "load_from_wallet": "从您的钱包加载",
     "wallet_bonus_alt": "钱包奖励",
     "wagering_no": "无流水",
-    "wagering_multiple": "{multiple}倍流水",
+    "wagering_multiple": "需完成{multiple}倍流水才能提现",
     "withdrawal_no_wagering_tip": "提款无需流水",
     "bonus": "赠金",
     "bonus_label": "{ratio}%赠金",

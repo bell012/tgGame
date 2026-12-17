@@ -1,37 +1,48 @@
 <template>
-  <div class="w-full bg-bg-2 p-6 rounded-lg font-['Inter']">
+  <div class="w-full bg-bg-2 p-6 rounded-lg max-lg:rounded-xl font-['Inter']">
     <div>
-      <p class="text-sm font-bold leading-normal text-text-1">{{ t('withdraw.methods') }}</p>
-      <div class="mt-2.5 overflow-hidden">
+      <p class="text-sm font-bold leading-normal max-lg:leading-5 text-text-1">
+        {{ t('withdraw.methods') }}
+      </p>
+      <div class="mt-2.5 overflow-hidden max-lg:mt-2 max-lg:-mr-6">
         <div
           ref="methodListRef"
-          class="flex flex-nowrap gap-4 overflow-x-auto scrollbar-hide touch-pan-x scroll-smooth"
+          class="flex flex-nowrap gap-2 max-lg:pr-6 lg:gap-4 overflow-x-auto scrollbar-hide touch-pan-x scroll-smooth"
           @wheel.prevent="handleMethodListWheel"
         >
           <div
-            class="shrink-0 basis-[calc((100%-3rem)/4)] flex items-center justify-center p-4 rounded-xl lg:hover:bg-theme-3 lg:hover:border-theme-primary"
+            class="shrink-0 lg:basis-[calc((100%-3rem)/4)] flex items-center justify-center max-lg:h-[41px] max-lg:gap-2 max-lg:rounded-lg max-lg:px-5 lg:p-4 lg:rounded-xl lg:hover:bg-theme-3 lg:hover:border-theme-primary"
             :class="{
-              'border border-theme-primary bg-theme-3': selectMethodsOption?.label === item.label,
-              'border border-transparent bg-bg-4': selectMethodsOption?.label !== item.label
+              'max-lg:bg-theme-primary max-lg:text-text-4 lg:border lg:border-theme-primary lg:bg-theme-3':
+                selectMethodsOption?.label === item.label,
+              'max-lg:bg-opacity-6 max-lg:text-text-2 lg:border lg:border-transparent lg:bg-bg-4':
+                selectMethodsOption?.label !== item.label
             }"
             v-for="(item, index) in methodsOptions"
             :key="index"
             :ref="el => setMethodItemRef(el, index)"
             @click.stop="selectMethod(item, index)"
           >
-            <img class="mr-4 h-6" :src="item.customIcon" />
-            <p class="text-base font-bold leading-normal text-text-1">{{ item.label }}</p>
+            <img
+              class="h-4 w-14 object-contain lg:mr-4 lg:h-6 lg:w-auto lg:object-fill"
+              :src="item.customIcon"
+            />
+            <p
+              class="text-sm font-bold leading-[17px] lg:text-base lg:leading-normal lg:text-text-1"
+            >
+              {{ item.label }}
+            </p>
           </div>
         </div>
       </div>
     </div>
-    <div class="mt-6">
-      <div class="text-sm font-bold leading-normal">
+    <div class="mt-4 lg:mt-6">
+      <div class="text-sm font-bold leading-normal max-lg:leading-5">
         {{ t('withdraw.e_wallet_address') }}
       </div>
       <div
         ref="accountCardsRef"
-        class="mt-2 flex flex-nowrap gap-2 overflow-x-auto overflow-y-hidden scrollbar-hide touch-pan-x scroll-smooth"
+        class="mt-2 flex flex-nowrap gap-2 max-lg:-mr-6 max-lg:pr-6 overflow-x-auto overflow-y-hidden scrollbar-hide touch-pan-x scroll-smooth"
         @wheel.prevent="handleAccountCardsWheel"
       >
         <template v-if="accountCardOptions">
@@ -43,6 +54,7 @@
             :is-active="accountCardOption?.rowId === item.rowId"
             :enableDelete="false"
             :showDelete="false"
+            :compact="isTablet"
             @set-default="handleModifyDefaultAccountCard"
             @select="handleReceiveAddressCardClick"
           />
@@ -50,7 +62,7 @@
         <button
           v-if="canAddAccount"
           type="button"
-          class="flex h-[154px] w-[280px] shrink-0 flex-col items-center justify-center rounded-xl border border-dashed border-theme-primary text-base font-bold text-theme-primary"
+          :class="WITHDRAW_ADD_CARD_CLASS"
           @click="emit('openAddAcountCard')"
         >
           <AddPlusIcon class="mb-3 h-4 w-4 text-current" />
@@ -58,10 +70,12 @@
         </button>
       </div>
     </div>
-    <div class="mt-6">
+    <div class="mt-4 lg:mt-6">
       <div>
         <div class="flex items-center justify-between">
-          <div class="text-sm font-bold leading-normal">{{ t('withdraw.amount') }}</div>
+          <div class="text-sm font-bold leading-normal max-lg:leading-5">
+            {{ t('withdraw.amount') }}
+          </div>
           <div class="flex items-center text-sm text-text-2">
             {{ t('withdraw.balance') }}：
             <span class="text-theme-primary">{{ formattedBalance }}</span>
@@ -75,7 +89,7 @@
           </div>
         </div>
         <div
-          class="mt-2 p-3 flex items-center w-full rounded-lg bg-input-3 border border-opacity-10 focus-within:border-theme-primary focus-within:ring-0"
+          class="mt-2 max-lg:h-12 p-3 flex items-center w-full rounded-lg bg-input-3 border border-opacity-10 focus-within:border-theme-primary focus-within:ring-0"
         >
           <span class="mr-3 text-xl font-bold leading-none text-theme-primary">{{
             currencySymbol
@@ -84,7 +98,7 @@
             type="number"
             v-model="amountModel"
             :placeholder="t('withdraw.amount_placeholder')"
-            class="flex-1 bg-transparent outline-none focus:outline-none focus:ring-0 placeholder:text-xs sm:placeholder:text-sm"
+            class="max-lg:min-w-0 flex-1 bg-transparent outline-none focus:outline-none focus:ring-0 placeholder:text-xs sm:placeholder:text-sm"
           />
           <button
             v-show="amountModel"
@@ -100,30 +114,33 @@
       <div v-if="quickAmounts && quickAmounts.length > 0" class="w-full relative">
         <div
           ref="presetsRef"
-          class="grid grid-cols-6 gap-2 rounded-tl-lg rounded-tr-lg bg-bg-4 p-2 transition-all duration-300"
+          class="grid grid-cols-5 lg:grid-cols-6 gap-2 rounded-tl-lg rounded-tr-lg bg-bg-4 max-lg:bg-bg-11 max-lg:rounded-t-2xl p-2 transition-all duration-300"
           :class="{
             'max-h-64 overflow-y-auto': expanded,
             'max-h-[104px] overflow-hidden': !expanded,
             'rounded-tl-lg rounded-tr-lg': showExpandButton,
-            'rounded-lg': !showExpandButton
+            'rounded-lg max-lg:rounded-b-2xl': !showExpandButton
           }"
         >
           <button
             v-for="(item, index) in quickAmounts"
             :key="`${item.amount ?? index}`"
             type="button"
-            class="rounded-lg py-2.5 text-sm font-semibold lg:hover:bg-theme-primary"
+            class="rounded-lg py-2.5 text-sm font-semibold max-lg:h-10 max-lg:break-all max-lg:py-0 max-lg:text-base max-lg:font-bold max-lg:leading-[19px] lg:hover:bg-theme-primary"
             :class="[
               Number(item.amount ?? 0) === Number(amount ?? 0)
                 ? 'bg-theme-primary text-text-4'
-                : 'bg-bg-2 text-text-1'
+                : 'bg-bg-2 text-text-1 max-lg:bg-bg-10'
             ]"
             @click="applyQuickAmount(item)"
           >
             {{ formatQuickAmount(item.amount) }}
           </button>
         </div>
-        <div v-if="showExpandButton" class="w-full rounded-bl-lg rounded-br-lg bg-bg-4 py-2">
+        <div
+          v-if="showExpandButton"
+          class="w-full rounded-bl-lg rounded-br-lg bg-bg-4 py-2 max-lg:rounded-b-2xl max-lg:bg-bg-11"
+        >
           <button
             type="button"
             class="mx-auto flex items-center gap-1 text-xs text-text-3 transition lg:hover:text-text-1"
@@ -137,7 +154,7 @@
       </div>
     </div>
     <button
-      class="mt-6 w-full h-12 flex items-center justify-center lg:hover:btn-primary rounded-lg font-semibold text-text-4"
+      class="mt-4 lg:mt-6 max-lg:text-sm max-lg:font-bold w-full h-12 flex items-center justify-center lg:hover:btn-primary rounded-lg font-semibold text-text-4"
       :class="[!isWithdrawDisabled ? 'btn-primary' : 'bg-theme-2 cursor-not-allowed']"
       :disabled="isWithdrawDisabled"
       @click="doWithdrawDeposit"
@@ -156,6 +173,7 @@ import AccountCard from '@/components/paymentMethods/accountCard.vue'
 import { computed, type ComponentPublicInstance, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { FastAmountItem } from '@/api/interface/withdraw'
+import { useWalletTablet, WITHDRAW_ADD_CARD_CLASS } from '@/views/wallet/shared'
 import { usePresetGrid } from '@/views/wallet/deposit/components/shared/usePresetGrid'
 import type {
   AccountCardOption,
@@ -197,7 +215,10 @@ const methodItemRefs = ref<Array<HTMLElement | null>>([])
 const accountCardsRef = ref<HTMLDivElement | null>(null)
 const presetsRef = ref<HTMLDivElement | null>(null)
 const { expanded } = usePresetGrid(presetsRef)
-const showExpandButton = computed(() => props.quickAmounts && props.quickAmounts.length > 12)
+const isTablet = useWalletTablet()
+const showExpandButton = computed(
+  () => (props.quickAmounts?.length ?? 0) > (isTablet.value ? 10 : 12)
+)
 const amountModel = computed({
   get: () => props.amount,
   set: value => emit('update:amount', value)

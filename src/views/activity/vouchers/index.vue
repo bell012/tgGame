@@ -1,36 +1,37 @@
 <template>
-  <div class="mx-auto w-full max-w-[1336px] px-[14px] pt-[14px]">
-    <h2 class="text-xl font-[700] text-text-1 mb-4">{{ $t('menu.vouchers') }}</h2>
-    <div class="flex justify-center gap-6">
-      <!-- 左侧菜单 -->
-      <aside class="w-[calc(100%*280/1308)] shrink-0">
-        <div class="bg-bg-2 rounded-xl p-4">
-          <nav class="space-y-2.5">
-            <div
-              v-for="item in menuItems"
-              :key="item.tab"
-              :class="[
-                'flex items-center gap-4 px-4 py-2 rounded-lg cursor-pointer transition-all text-base overflow-hidden',
-                currentTab === item.tab ? 'bg-theme-primary text-text-4 font-bold' : 'text-text-2'
-              ]"
-              :title="item.label"
-              @click="handleMenuClick(item.path)"
-            >
-              <component
-                :is="item.icon"
-                :class="[
-                  'w-6 h-6 shrink-0',
-                  currentTab === item.tab ? 'text-text-4' : 'text-text-2'
-                ]"
-              />
-              <span class="truncate">{{ item.label }}</span>
-            </div>
-          </nav>
-        </div>
+  <div class="mx-auto w-full max-w-[1336px] px-[14px] pt-4 lg:pt-[14px]">
+    <h2 class="mb-4 text-xl font-bold text-text-1 max-lg:leading-6">{{ $t('menu.vouchers') }}</h2>
+    <div class="flex flex-col gap-4 lg:flex-row lg:justify-center lg:gap-6">
+      <aside class="min-w-0 shrink-0 lg:w-[calc(100%*280/1308)]">
+        <nav
+          ref="menu"
+          class="scrollbar-none flex gap-2 overflow-x-auto max-lg:select-none lg:block lg:space-y-2.5 lg:overflow-visible lg:rounded-xl lg:bg-bg-2 lg:p-4"
+        >
+          <div
+            v-for="item in menuItems"
+            :key="item.tab"
+            data-scroll-center
+            class="flex shrink-0 cursor-pointer items-center gap-1 overflow-hidden rounded-lg px-4 text-[13px] leading-4 transition-all max-lg:h-10 max-lg:font-inter lg:gap-4 lg:py-2 lg:text-base"
+            :class="
+              currentTab === item.tab
+                ? 'bg-theme-primary font-extrabold text-text-4 lg:font-bold'
+                : 'text-text-2 max-lg:bg-bg-2 max-lg:font-normal'
+            "
+            :aria-current="currentTab === item.tab ? 'page' : undefined"
+            :title="item.label"
+            @click="handleMenuClick(item.path)"
+          >
+            <component
+              :is="item.icon"
+              class="size-[18px] shrink-0 lg:size-6"
+              :class="currentTab === item.tab ? 'text-text-4' : 'text-text-2'"
+            />
+            <span class="truncate">{{ item.label }}</span>
+          </div>
+        </nav>
       </aside>
-      <!-- 右侧内容区 -->
 
-      <main class="flex-1 min-w-0">
+      <main class="min-w-0 lg:flex-1">
         <slot />
       </main>
     </div>
@@ -44,6 +45,7 @@ import { computed, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { navigateTo } from '@/utils/router'
 import CommonFooter from '@/components/commonFooter.vue'
+import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 type VouchersTab = 'myVouchers' | 'voucherHistory'
 
 defineProps<{
@@ -51,6 +53,7 @@ defineProps<{
 }>()
 
 const { t } = useI18n()
+const { menu } = useTabletMenuScroll()
 
 // 动态导入图标
 const getIcon = (iconNumber: number) => {

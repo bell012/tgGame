@@ -8,9 +8,11 @@
           aria-hidden="true"
         />
 
-        <p class="min-w-0 text-sm font-[700] text-text-1">
+        <p
+          class="min-w-0 text-sm font-[700] text-text-1 max-lg:flex max-lg:flex-wrap max-lg:items-center max-lg:gap-x-4 max-lg:[overflow-wrap:anywhere]"
+        >
           <span>{{ props.label }}</span>
-          <span class="ml-1 text-xl font-[700]">{{ props.amountText }}</span>
+          <span class="text-xl font-[700] max-lg:leading-6 lg:ml-1">{{ props.amountText }}</span>
         </p>
       </div>
 

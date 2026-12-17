@@ -124,7 +124,7 @@
     </div>
 
     <WalletLayout v-else-if="isReady" current-tab="bet-history">
-      <div class="bg-bg-2 rounded-xl overflow-hidden">
+      <div class="bg-bg-2 rounded-xl lg:overflow-hidden">
         <PcLayout />
       </div>
     </WalletLayout>

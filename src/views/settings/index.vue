@@ -41,40 +41,49 @@
 
   <!-- pc布局 -->
   <div v-else>
-    <div class="mx-auto w-full max-w-[1336px] px-[14px] pt-[14px]">
-      <h2 class="mb-4 text-xl font-[700] text-text-1">{{ $t('common.globalSetting') }}</h2>
-      <div class="flex justify-center gap-6">
-        <aside class="w-[calc(100%*280/1308)] shrink-0">
-          <div class="rounded-xl bg-bg-2 p-4">
-            <nav class="space-y-2.5">
-              <button
-                v-for="item in PcMenuItems"
-                :key="item.tab"
-                type="button"
+    <div class="mx-auto w-full max-w-[1336px] px-4 pt-4 lg:px-[14px] lg:pt-[14px]">
+      <h2 class="mb-4 text-xl font-bold text-text-1 max-lg:leading-6">
+        {{ $t('common.globalSetting') }}
+      </h2>
+      <div class="flex flex-col gap-4 lg:flex-row lg:justify-center lg:gap-6">
+        <aside class="min-w-0 shrink-0 lg:w-[calc(100%*280/1308)]">
+          <nav
+            ref="menu"
+            class="scrollbar-none flex gap-2 overflow-x-auto max-lg:select-none lg:block lg:space-y-2.5 lg:overflow-visible lg:rounded-xl lg:bg-bg-2 lg:p-4"
+          >
+            <button
+              v-for="item in PcMenuItems"
+              :key="item.tab"
+              type="button"
+              data-scroll-center
+              :aria-current="props.currentTab === item.tab ? 'page' : undefined"
+              class="flex shrink-0 items-center gap-1 overflow-hidden rounded-lg px-4 text-left transition-all max-lg:h-10 max-lg:font-inter max-lg:text-[13px] max-lg:leading-4 lg:w-full lg:gap-4 lg:py-2 lg:text-base"
+              :class="
+                props.currentTab === item.tab
+                  ? 'bg-theme-primary font-extrabold text-text-4 lg:font-bold'
+                  : 'text-text-2 max-lg:bg-bg-2 max-lg:font-normal'
+              "
+              :title="item.label"
+              @click="handlePcMenuClick(item.path)"
+            >
+              <component
+                :is="item.icon"
                 :class="[
-                  'flex w-full items-center gap-4 rounded-lg px-4 py-2 text-left text-base transition-all overflow-hidden',
-                  props.currentTab === item.tab
-                    ? 'bg-theme-primary font-bold text-text-4'
-                    : 'text-text-2'
+                  'size-[18px] shrink-0 lg:size-6',
+                  props.currentTab === item.tab ? 'text-text-4' : 'text-text-2'
                 ]"
-                :title="item.label"
-                @click="handlePcMenuClick(item.path)"
-              >
-                <component
-                  :is="item.icon"
-                  :class="[
-                    'h-6 w-6 shrink-0',
-                    props.currentTab === item.tab ? 'text-text-4' : 'text-text-2'
-                  ]"
-                />
-                <span class="truncate">{{ item.label }}</span>
-                <component v-if="item.rightIcon" :is="item.rightIcon" class="h-6 w-6 shrink-0" />
-              </button>
-            </nav>
-          </div>
+              />
+              <span class="truncate">{{ item.label }}</span>
+              <component
+                v-if="item.rightIcon"
+                :is="item.rightIcon"
+                class="size-[18px] shrink-0 lg:size-6"
+              />
+            </button>
+          </nav>
         </aside>
 
-        <main class="min-w-0 flex-1">
+        <main class="min-w-0 lg:flex-1">
           <slot />
         </main>
       </div>
@@ -89,6 +98,7 @@ import { computed, type Component } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 import { useUserStore } from '@/stores/user'
 import { navigateTo } from '@/utils/router'
 import H5Header from '@/components/common/H5Header.vue'
@@ -124,6 +134,7 @@ const props = withDefaults(
 
 const { t } = useI18n()
 const isMobile = useIsMobile()
+const { menu } = useTabletMenuScroll()
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 
