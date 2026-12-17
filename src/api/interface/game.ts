@@ -466,7 +466,7 @@ export interface LoginPlatformParams {
   currency?: string
   /** 体育平台登录使用的目标币种。 */
   targetCurrency?: string
-  /** 站内语言代码，与公共请求头 languageCode 一致（zh / eng / vn）。 */
+  /** 游戏平台语言代码；菲律宾语进入第三方游戏时使用 eng。 */
   languageCode?: string
 }
 
