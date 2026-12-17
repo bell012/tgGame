@@ -44,7 +44,11 @@ export const registerSubAccount = (data: RegisterForm): Promise<RegisterResponse
   request({
     url: '/mc/newMember',
     method: 'post',
-    data: { ...data, deviceType: isAppShell() || isMobileViewport() ? 'H5' : 'PC' },
+    data: {
+      ...data,
+      deviceType: isAppShell() || isMobileViewport() ? 'H5' : 'PC',
+      downloadSite: window.location.hostname
+    },
     showSuccessToast: false,
     showErrorToast: false
   })
