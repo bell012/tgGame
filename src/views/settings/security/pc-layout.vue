@@ -1,17 +1,17 @@
 <template>
-  <div class="security-settings px-6 pb-6 pt-0">
+  <div class="security-settings p-4 lg:px-6 lg:pb-6 lg:pt-0">
     <h1
-      class="text-sm font-bold text-text-1 mb-3 flex items-center gap-0.5 h-14 border-b border-opacity-6 required"
+      class="required mb-4 flex h-5 items-center gap-0.5 text-sm font-bold text-text-1 lg:mb-3 lg:h-14 lg:border-b lg:border-opacity-6"
     >
       {{ t('securitySettings.pageTitle') }}
     </h1>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
       <div
         v-for="card in cards"
         :key="card.cardKey"
-        class="rounded-xl bg-bg-3 p-5 sm:p-6 flex flex-col min-h-[200px] border border-transparent transition-colors"
+        class="flex min-h-[216px] flex-col rounded-lg bg-bg-3 p-5 transition-colors lg:min-h-[200px] lg:rounded-xl lg:border lg:border-transparent lg:p-6"
       >
-        <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="mb-3 flex items-start justify-between gap-3 lg:mb-4">
           <component :is="card.icon" class="w-6 h-6 shrink-0 text-icon-2" />
           <div
             v-if="card.active"
@@ -28,10 +28,12 @@
             <WarningIcon class="w-6 h-6" />
           </div>
         </div>
-        <h2 class="text-base font-bold text-text-1 mb-2">
+        <h2 class="mb-3 text-base font-bold text-text-1 max-lg:leading-5 lg:mb-2">
           {{ t(`securitySettings.cards.${card.cardKey}.title`) }}
         </h2>
-        <p class="text-xs sm:text-sm text-text-2 leading-relaxed mb-5 flex-1">
+        <p
+          class="mb-3 flex-1 text-sm leading-relaxed text-text-2 max-lg:flex max-lg:items-center max-lg:leading-5 lg:mb-5"
+        >
           {{ t(`securitySettings.cards.${card.cardKey}.desc`) }}
         </p>
         <button
