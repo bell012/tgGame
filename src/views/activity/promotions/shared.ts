@@ -131,6 +131,31 @@ export const getPromotionGroupDesktopTabClass = (isActive: boolean) => {
 export const getPromotionGroupRouteKey = (group: ActivityGroupItem) =>
   group.rowId != null ? String(group.rowId) : ''
 
+/** 活动的 groupCode 可为单个编码或 JSON 编码的数组，路由使用匹配分组的 rowId。 */
+export const resolvePromotionActivityGroupRouteKey = (
+  activity: ActivityListItem,
+  groups: ActivityGroupItem[]
+) => {
+  const rawGroupCode = String(activity.groupCode ?? '').trim()
+  if (!rawGroupCode) return ''
+
+  let groupCodes: unknown[] = [rawGroupCode]
+  if (rawGroupCode.startsWith('[')) {
+    try {
+      const parsed: unknown = JSON.parse(rawGroupCode)
+      if (Array.isArray(parsed)) groupCodes = parsed
+    } catch {
+      return ''
+    }
+  }
+
+  const group = groups.find(group => {
+    const code = String(group.groupCode ?? '').trim()
+    return code && groupCodes.some(value => typeof value === 'string' && value.trim() === code)
+  })
+  return group ? getPromotionGroupRouteKey(group) : ''
+}
+
 export const findPromotionGroupByRouteKey = (groups: ActivityGroupItem[], routeKey: string) => {
   const key = String(routeKey ?? '').trim()
   if (!key) {
