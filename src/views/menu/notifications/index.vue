@@ -586,6 +586,7 @@ import {
 import { formatDisplayTime } from '@/utils/date'
 import { resolveGameImageUrl } from '@/utils/image'
 import { getLanguageCode } from '@/utils/locale'
+import { SITE_CODE } from '@/utils/webConfig'
 import {
   getDeletedNotificationIds,
   getReadNotificationIds,
@@ -920,7 +921,7 @@ const mapTradeMessageToNotification = (item: TradeMessageStreamItem): Notificati
     pushChannel: '',
     recipientObj: 0,
     rowId,
-    site: '',
+    site: SITE_CODE,
     sort: 0,
     category: 'transactions',
     read: tradeMessageSyncStore.readMessageKeys.includes(transactionKey),

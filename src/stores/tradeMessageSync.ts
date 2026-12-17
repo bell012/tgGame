@@ -8,6 +8,7 @@ import type {
 import { isOrderTerminalStatus, type OrderBizType } from '@/constants/orderStatus'
 import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
+import { SITE_CODE } from '@/utils/webConfig'
 
 import type { OrderStatusMap, TradeMessageStreamItem } from '@/utils/payOrderSync'
 import {
@@ -354,7 +355,7 @@ export const useTradeMessageSyncStore = defineStore('tradeMessageSync', () => {
       return ''
     }
 
-    return `${String(import.meta.env.VITE_SITE_CODE ?? '')}_${rowId}`
+    return `${SITE_CODE}_${rowId}`
   })
   const mqttConfig = computed(() => siteConfigStore.getPushMessageMqttConfig())
   const hasActiveSession = computed(
@@ -417,7 +418,7 @@ export const useTradeMessageSyncStore = defineStore('tradeMessageSync', () => {
     deletedMessageKeys.value = [...storedState.deletedMessageKeys]
   }
 
-  // 仅订阅当前用户主题：`${VITE_SITE_CODE}_${rowId}`。
+  // 仅订阅当前用户主题：`${SITE_CODE}_${rowId}`。
   const resolveMqttTopics = () => {
     return activeMqttUserTopic ? [activeMqttUserTopic] : []
   }
