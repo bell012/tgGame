@@ -9,7 +9,7 @@
         @keydown.esc="close"
       >
         <section
-          class="bottom-sheet-panel flex max-h-[80vh] w-full flex-col overflow-hidden rounded-t-[12px] bg-bg-1 text-text-1"
+          class="bottom-sheet-panel flex max-h-[80vh] min-h-[55vh] w-full flex-col overflow-hidden rounded-t-[12px] bg-bg-1 text-text-1"
           role="dialog"
           aria-modal="true"
           :aria-label="t('app_install.title')"
