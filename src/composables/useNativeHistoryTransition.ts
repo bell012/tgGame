@@ -65,8 +65,6 @@ export function useNativeHistoryTransition(
     ) {
       const touch = event.touches[0]
       const target = event.target instanceof Element ? event.target : null
-      // 登录和注册浮层位于一级页面之上，不拦截浮层内的触摸。
-      if (target?.closest('.auth-document-surface')) return
       mainTabTouch = {
         identifier: touch.identifier,
         x: touch.clientX,

@@ -243,8 +243,6 @@
     </div>
   </div>
 
-  <!-- 注册弹窗 -->
-  <LoginModal v-model="showLoginModal" default-tab="register" />
   <CommonFooter class="hidden sm:block" />
 </template>
 
@@ -269,7 +267,6 @@ import { useGameStore } from '@/stores/game'
 import { useLayoutStore } from '@/stores/layout'
 import { useUserStore } from '@/stores/user'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import LoginModal from '@/components/login_register/LoginModal.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import { navigateTo } from '@/utils/router'
 import { getStorageLanguageCode } from '@/utils/locale'
@@ -312,7 +309,6 @@ const stickyTabRef = ref<HTMLElement | null>(null)
 const tabContentRef = ref<HTMLElement | null>(null)
 const stickyTop = ref(layoutStore.TOPNAV_HEIGHT)
 const tabContentMinHeight = ref(0)
-const showLoginModal = ref(false)
 const showHistoryPanel = ref(false)
 const searchText = ref('')
 const activeSearchKeyword = ref('')

@@ -400,8 +400,7 @@ const handleNavigateToMenu = () => {
   closeResetAreaCodeDropdown()
   setTimeout(() => {
     resetPasswordFormRef.value?.resetForm()
-    emit('update:visible', false)
-    void navigateTo('/menu')
+    void navigateTo('/menu', { replace: true })
   }, 350)
 }
 
