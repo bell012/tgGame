@@ -709,5 +709,4 @@ watch(
   // 统一由账号/首页访问变化创建新弹窗，避免缓存激活钩子再次启用已关闭的旧实例。
   { immediate: true, flush: 'pre' }
 )
-console.log('测试环境001')
 </script>

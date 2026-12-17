@@ -211,8 +211,8 @@ export default defineConfig(() => {
           maximumFileSizeToCacheInBytes: 10 * 1024 * 1024,
           // 不缓存 index.html，确保每次都能获取最新版本
           globPatterns: ['**/*.{js,css,ico,png,webp,svg,json,woff2}'],
-          // 排除 index.html
-          globIgnores: ['**/index.html'],
+          // 排除页面和运行时站点配置，避免预缓存旧配置。
+          globIgnores: ['**/index.html', '**/webConfig.json'],
           // 导航请求使用网络优先策略
           navigateFallback: null,
           runtimeCaching: [
