@@ -656,7 +656,7 @@ export const resolvePromotionActivityConfig = (
   return firstConfigEntry?.[1]
 }
 
-/** 旧版列表封面按端和语言读 channelId，新版列表优先读顶层预览图。 */
+/** 旧版列表封面按端和语言读 channelId，新版列表按端优先读顶层预览图。 */
 export const resolvePromotionCoverSource = (
   item: ActivityListItem | null | undefined,
   terminal: PromotionChannelTerminal,
@@ -674,7 +674,9 @@ export const resolvePromotionCoverSource = (
     )
   }
 
-  const direct = readPromotionImageValue(item.preImage) || readPromotionImageValue(item.homeLogo)
+  const pcCover = terminal === 'pc' ? readPromotionImageValue(item.pcImage) : ''
+  const direct =
+    pcCover || readPromotionImageValue(item.preImage) || readPromotionImageValue(item.homeLogo)
   if (direct) {
     return direct
   }
