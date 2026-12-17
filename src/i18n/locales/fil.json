@@ -1947,7 +1947,7 @@
     "load_from_wallet": "I-load mula sa wallet",
     "wallet_bonus_alt": "Wallet Bonus",
     "wagering_no": "Walang wagering",
-    "wagering_multiple": "{multiple}x wagering",
+    "wagering_multiple": "Kailangan ng {multiple}x Turnover",
     "withdrawal_no_wagering_tip": "Walang wagering para sa withdrawal",
     "bonus": "Bonus",
     "bonus_label": "{ratio}% bonus",
