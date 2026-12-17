@@ -420,6 +420,26 @@ export interface RegistrationActivityForm {
   activityId: number
 }
 
+export interface DownloadActivityProgressForm {
+  activityId: number | string
+}
+
+export interface DownloadActivityProgressResult {
+  activityId: number | string
+  rewardAmount: number | string | null
+  rewardTriggerType: number | string | null
+  conditionRelation: number | string | null
+  rechargeRequired: boolean | 'true' | 'false'
+  rechargeAmount: number | string | null
+  rechargeRequirement: number | string | null
+  rechargeMet: boolean | 'true' | 'false'
+  betRequired: boolean | 'true' | 'false'
+  betAmount: number | string | null
+  betRequirement: number | string | null
+  betMet: boolean | 'true' | 'false'
+  conditionMet: boolean | 'true' | 'false'
+}
+
 export enum ActivityRewardReceivedStatus {
   WAITING_APPLY = 0,
   WAITING_AUDIT = 1,

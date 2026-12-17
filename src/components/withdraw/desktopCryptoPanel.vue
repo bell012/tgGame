@@ -1,12 +1,17 @@
 <template>
   <div class="w-full bg-bg-2 p-6 rounded-lg font-['Inter']">
-    <div class="w-full flex">
-      <div v-if="methodsOptions" class="flex gap-4 flex-1">
+    <div class="w-full flex max-lg:gap-2">
+      <div
+        v-if="methodsOptions"
+        ref="coinList"
+        class="scrollbar-none flex gap-4 flex-1 max-lg:min-w-0 max-lg:overflow-x-auto max-lg:select-none"
+      >
         <button
           v-for="(coin, index) in methodsOptions"
           :key="index"
+          :aria-pressed="selectMethodsOption?.label === coin.label"
           type="button"
-          class="appearance-none py-2 px-6 rounded-full bg-bg-3 lg:hover:bg-theme-3 text-sm text-text-2 flex items-center border"
+          class="appearance-none py-2 px-6 rounded-full bg-bg-3 lg:hover:bg-theme-3 text-sm text-text-2 flex items-center border max-lg:shrink-0 max-lg:whitespace-nowrap"
           :style="{
             border: `1px solid ${selectMethodsOption?.label === coin.label ? 'var(--color-theme-level-1)' : 'transparent'}`
           }"
@@ -21,7 +26,7 @@
       </div>
       <button
         type="button"
-        class="appearance-none p-1.5 sm:p-2 rounded-full bg-bg-3 lg:hover:bg-[var(--color-theme-level-3)] text-xs flex items-center border"
+        class="appearance-none p-1.5 sm:p-2 rounded-full bg-bg-3 lg:hover:bg-[var(--color-theme-level-3)] text-xs flex items-center border max-lg:shrink-0 max-lg:whitespace-nowrap"
         :style="{
           border: `1px solid transparent`
         }"
@@ -47,7 +52,7 @@
         </div>
         <div
           ref="addressCardsRef"
-          class="mt-2 flex flex-nowrap gap-2 overflow-x-auto overflow-y-hidden scrollbar-hide touch-pan-x scroll-smooth"
+          class="mt-2 flex flex-nowrap gap-2 max-lg:-mr-6 max-lg:pr-6 overflow-x-auto overflow-y-hidden scrollbar-hide touch-pan-x scroll-smooth"
           @wheel.prevent="handleAddressCardsWheel"
         >
           <template v-if="accountCardOptions">
@@ -59,6 +64,7 @@
               :is-active="accountCardOption?.rowId === item.rowId"
               :enableDelete="false"
               :showDelete="false"
+              :compact="isTablet"
               @set-default="handleModifyDefaultAccountCard"
               @select="handleReceiveAddressCardClick"
             />
@@ -66,7 +72,7 @@
           <button
             v-if="canAddAccount"
             type="button"
-            class="flex h-[154px] w-[280px] shrink-0 flex-col items-center justify-center rounded-xl border border-dashed border-theme-primary text-base font-bold text-theme-primary"
+            :class="WITHDRAW_ADD_CARD_CLASS"
             @click="emit('openAddAcountCard')"
           >
             <AddPlusIcon class="mb-3 h-4 w-4 text-current" />
@@ -147,6 +153,8 @@
 </template>
 <script setup lang="ts">
 import { globalShowToast } from '@/utils/toast'
+import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
+import { useWalletTablet, WITHDRAW_ADD_CARD_CLASS } from '@/views/wallet/shared'
 import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DOGEIcon from '@/static/img/crypto/DOGE.png'
@@ -197,6 +205,8 @@ const emit = defineEmits<{
   modifyDefaultAccountCard: [value: AccountCardOption]
 }>()
 
+const isTablet = useWalletTablet()
+const { menu: coinList } = useTabletMenuScroll()
 const addressCardsRef = ref<HTMLDivElement | null>(null)
 const amountModel = computed({
   get: () => props.amount,

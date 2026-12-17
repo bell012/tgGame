@@ -207,6 +207,7 @@ import {
   openActivityExternalJump,
   fetchPromotionActivityRecords,
   findPromotionActivityGroupRouteKey,
+  resolvePromotionActivityGroupRouteKey,
   resolvePromotionCoverSource,
   replacePromotionsListUrl,
   resolveActivityGroupRowId,
@@ -525,17 +526,24 @@ const getActivityGroupBadge = (item: ActivityListItem) => {
 
 const resolveComprehensiveActivityGroup = async (item: ActivityListItem) => {
   const groupName = getActivityGroupBadge(item).trim().toLowerCase()
+  const namedGroup = groupName
+    ? groups.value.find(
+        group => getLanguageName(group.groupName).trim().toLowerCase() === groupName
+      )
+    : undefined
+  const remainingGroups = groups.value.filter(group => group !== namedGroup)
+  const groupRouteKey = resolvePromotionActivityGroupRouteKey(
+    item,
+    namedGroup ? [namedGroup, ...remainingGroups] : remainingGroups
+  )
+  if (groupRouteKey) return groupRouteKey
   if (!groupName) return resolveListGroupCode(String(item.groupCode ?? ''))
 
-  const namedGroup = groups.value.find(
-    group => getLanguageName(group.groupName).trim().toLowerCase() === groupName
-  )
   if (namedGroup) {
     const groupCode = await findPromotionActivityGroupRouteKey(item, [namedGroup])
     if (groupCode) return groupCode
   }
 
-  const remainingGroups = groups.value.filter(group => group !== namedGroup)
   return (
     (await findPromotionActivityGroupRouteKey(item, remainingGroups)) ||
     PROMOTION_COMPREHENSIVE_GROUP_CODE

@@ -1,10 +1,10 @@
 <template>
   <div class="flex-1 min-h-0">
-    <div class="w-full shrink-0 flex" :class="PC_SEGMENTED_TABS_CLASS">
+    <div class="w-full shrink-0 flex" :class="[PC_SEGMENTED_TABS_CLASS, WALLET_TABS_CLASS]">
       <button
         v-for="tab in withdrawTabs"
         :key="tab.value"
-        class="relative flex-1 text-sm py-3 font-bold transition-all duration-200 tab-button-new rounded-lg"
+        class="relative flex-1 text-sm py-3 font-bold transition-all duration-200 tab-button-new rounded-lg max-lg:rounded-lg max-lg:leading-[17px]"
         :class="[
           PC_SEGMENTED_TAB_CLASS,
           getPcSegmentedTabStateClass(selectWithdrawTab?.value === tab.value)
@@ -126,6 +126,7 @@
 </template>
 
 <script setup lang="ts">
+import { WALLET_TABS_CLASS } from '../shared'
 import {
   PC_SEGMENTED_TABS_CLASS,
   PC_SEGMENTED_TAB_CLASS,

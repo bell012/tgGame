@@ -1,5 +1,15 @@
 <template>
-  <div v-if="!isMobileLoginPage" :class="shellClass">
+  <MobileAuthDocument
+    v-if="isMobile"
+    :panel="panel"
+    :login-setting="loginSetting"
+    @back="goBack"
+    @browse="browse"
+    @switch-panel="switchPanel"
+    @login-success="handleLoginSuccess"
+    @register-success="router.replace(redirect)"
+  />
+  <div v-else :class="[shellClass, { 'ipad-login-page': !isPcLogin }]">
     <template v-if="isPcLogin">
       <div class="pc-login-stage">
         <header
@@ -16,7 +26,7 @@
           <button
             type="button"
             class="login-browse pointer-events-auto border border-opacity-6 bg-mask-20 text-text-1"
-            @click="goBack"
+            @click="browse"
           >
             <span>{{ t('loginRegister.justBrowsing') }}</span>
             <span class="login-browse-icon shrink-0 text-text-1" aria-hidden="true">
@@ -62,7 +72,7 @@
 
     <!-- iPad 竖屏：Figma 820×1180 -->
     <template v-else-if="isIpadPortrait">
-      <AuthStatusBar v-if="!isMobile" />
+      <AuthStatusBar />
       <header
         class="pointer-events-none absolute inset-x-0 top-8 z-20 flex items-center justify-between px-8"
       >
@@ -77,7 +87,7 @@
         <button
           type="button"
           class="login-browse pointer-events-auto border border-opacity-6 bg-mask-20 text-text-1"
-          @click="goBack"
+          @click="browse"
         >
           <span>{{ t('loginRegister.justBrowsing') }}</span>
           <span class="login-browse-icon shrink-0 text-text-1" aria-hidden="true">
@@ -134,7 +144,7 @@
         <button
           type="button"
           class="login-browse pointer-events-auto border border-opacity-6 bg-mask-20 text-text-1"
-          @click="goBack"
+          @click="browse"
         >
           <span>{{ t('loginRegister.justBrowsing') }}</span>
           <span class="login-browse-icon shrink-0 text-text-1" aria-hidden="true">
@@ -180,7 +190,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import Api from '@/api'
@@ -191,7 +201,7 @@ import ResetPasswordDesktop from '@/components/login_register/ResetPasswordDeskt
 import { useIsMobile, useMediaQuery } from '@/composables/useMediaQuery'
 import BrowseArrowIcon from '@/static/svg/login/browse-arrow.svg?component'
 import TgMarkIcon from '@/static/svg/login-page/tg-mark.svg?component'
-import { useAuthModalStore } from '@/stores/authModal'
+import MobileAuthDocument from '@/components/login_register/MobileAuthDocument.vue'
 import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
 import { stripLocalePrefix } from '@/utils/locale'
@@ -211,7 +221,6 @@ const isIpadLandscape = useMediaQuery(
   '(min-width: 1024px) and (max-width: 1365px) and (orientation: landscape)'
 )
 const isIpadPortrait = computed(() => !isPcLogin.value && !isIpadLandscape.value)
-const authModalStore = useAuthModalStore()
 const userStore = useUserStore()
 const siteConfigStore = useSiteConfigStore()
 
@@ -236,10 +245,6 @@ const redirect = computed(() => {
 })
 
 const isLoggedIn = computed(() => Boolean(userStore.userInfo?.traceId))
-const isMobileLoginPage = computed(
-  () => isMobile.value && router.resolve(redirect.value).meta.authLoginPage === true
-)
-
 const loginSetting = ref<LoginSetResult | null>(null)
 
 const fetchLoginSetting = async () => {
@@ -260,8 +265,74 @@ const switchPanel = (next: Panel) => {
 
 const goHome = () => navigateTo('/')
 
+const handleLoginSuccess = () => {
+  window.location.replace(router.resolve(redirect.value).href)
+}
+
+let closing = false
 const goBack = () => {
+  if (closing) return
+  navigateBack()
+}
+
+const navigateBack = () => {
+  // 站内打开的登录页只占一条历史记录，直接访问时回到首页。
+  const back = router.options.history.state.back
+  if (
+    !isPcLogin.value &&
+    typeof back === 'string' &&
+    stripLocalePrefix(router.resolve(back).path) !== '/login'
+  ) {
+    router.back()
+    return
+  }
   void navigateTo('/', { replace: true })
+}
+
+// router.back() 不返回 Promise，等路由完成并挂载来源页后再让浏览器绘制新画面。
+const returnToOrigin = () =>
+  new Promise<void>(resolve => {
+    const finish = () => {
+      removeAfter()
+      removeError()
+      void nextTick().then(resolve)
+    }
+    const removeAfter = router.afterEach(finish)
+    const removeError = router.onError(finish)
+    navigateBack()
+  })
+
+// 只对“先逛逛”播放退场，系统侧滑由浏览器完成。
+const browse = async () => {
+  if (closing) return
+  if (isPcLogin.value || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    goBack()
+    return
+  }
+
+  closing = true
+  const root = document.documentElement
+  let slide: Animation | undefined
+  try {
+    if (document.startViewTransition) {
+      // 路由卸载时 Lottie 会被销毁，用旧页面快照保留完整的抽屉画面。
+      root.classList.add('login-drawer-closing')
+      await document.startViewTransition(returnToOrigin).finished
+    } else {
+      const page = document.querySelector<HTMLElement>('.auth-document-surface, .ipad-login-page')
+      slide = page?.animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], {
+        duration: 300,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        fill: 'forwards'
+      })
+      await slide?.finished
+      if (page?.isConnected) await returnToOrigin()
+    }
+  } finally {
+    slide?.cancel()
+    root.classList.remove('login-drawer-closing')
+    closing = false
+  }
 }
 
 watch(
@@ -271,56 +342,12 @@ watch(
   }
 )
 
-let ownsMobileLogin = false
-const closeMobileLogin = () => {
-  if (!ownsMobileLogin) return
-  ownsMobileLogin = false
-  authModalStore.closeModal()
-}
-
-watch(
-  isMobile,
-  mobile => {
-    if (!mobile) {
-      closeMobileLogin()
-      return
-    }
-
-    const tab = queryTab()
-    if (isMobileLoginPage.value) {
-      if (!isLoggedIn.value) {
-        ownsMobileLogin = true
-        authModalStore.openModal(tab)
-      }
-      return
-    }
-
-    void router.replace(redirect.value).then(() => authModalStore.openModal(tab))
-  },
-  { immediate: true }
-)
-
-watch(
-  () => authModalStore.visible,
-  visible => {
-    if (visible || !ownsMobileLogin) return
-    ownsMobileLogin = false
-    if (isLoggedIn.value) {
-      void router.replace(redirect.value)
-    } else {
-      goBack()
-    }
-  }
-)
-
-onBeforeUnmount(closeMobileLogin)
-
 onMounted(() => {
   if (isLoggedIn.value) {
     void router.replace(redirect.value)
     return
   }
-  if (isMobileLoginPage.value) return
+  window.scrollTo({ top: 0, behavior: 'instant' })
   void siteConfigStore.initSiteConfig()
   void fetchLoginSetting()
 })
@@ -473,5 +500,24 @@ onMounted(() => {
     color-mix(in srgb, var(--color-background-level-1) 94%, transparent) 70.63%,
     var(--color-background-level-1) 100%
   );
+}
+</style>
+
+<style>
+html.login-drawer-closing::view-transition-old(root),
+html.login-drawer-closing::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.login-drawer-closing::view-transition-old(root) {
+  z-index: 1;
+  animation: login-drawer-exit 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes login-drawer-exit {
+  to {
+    transform: translateX(100%);
+  }
 }
 </style>

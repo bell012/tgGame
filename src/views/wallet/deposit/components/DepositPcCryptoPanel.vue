@@ -1,5 +1,5 @@
 <template>
-  <DepositPcCryptoSkeleton v-if="isInitialLoading" />
+  <DepositPcCryptoSkeleton v-if="isInitialLoading" :tablet="isTablet" />
 
   <!-- 数字币充值面板外层容器 -->
   <div v-else-if="payMethods.length > 0" class="w-full rounded-xl bg-bg-2 p-6 font-['Inter']">
@@ -37,14 +37,20 @@
         </p>
 
         <!-- 充值渠道按钮列表 -->
-        <div class="grid grid-cols-6 gap-4">
+        <div
+          class="grid"
+          :class="
+            isTablet ? 'grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2' : 'grid-cols-6 gap-4'
+          "
+        >
           <!-- 单个充值渠道按钮 -->
           <button
             v-for="channel in channelOptions"
             :key="channel.rowId"
             type="button"
-            class="relative flex h-9 items-center justify-center rounded-lg px-3 text-center text-sm leading-5 transition-colors"
+            class="relative flex items-center justify-center rounded-lg px-3 text-center text-sm leading-5 transition-colors"
             :class="[
+              isTablet ? 'min-h-9 [overflow-wrap:anywhere]' : 'h-9',
               selectedSubColumn?.rowId === channel.rowId
                 ? 'bg-theme-primary font-bold text-text-4'
                 : 'bg-bg-9 text-text-1 lg:hover:bg-theme-3'
@@ -172,8 +178,9 @@
           <!-- 预设金额按钮网格 -->
           <div
             ref="presetsRef"
-            class="grid grid-cols-6 gap-2 p-2 bg-bg-11 transition-all duration-300"
+            class="grid gap-2 p-2 bg-bg-11 transition-all duration-300"
             :class="[
+              isTablet ? 'grid-cols-5' : 'grid-cols-6',
               canExpand ? 'rounded-tl-lg rounded-tr-lg' : 'rounded-lg',
               expanded ? 'max-h-64 overflow-y-auto' : 'max-h-[104px] overflow-hidden'
             ]"
@@ -188,7 +195,7 @@
               @click="selectPresetAmount(preset)"
             >
               <!-- 预设金额文本 -->
-              <span>{{ preset }}</span>
+              <span :class="{ 'break-all': isTablet }">{{ preset }}</span>
             </button>
           </div>
 
@@ -270,7 +277,7 @@ import { useDepositCryptoFlow } from '../shared'
 import DepositPcCryptoSkeleton from './DepositPcCryptoSkeleton.vue'
 import depositCryptoOrderPop from './order/crypto/depositCryptoOrderPop.vue'
 import DepositBonusBadge from './shared/DepositBonusBadge.vue'
-import { usePresetGrid } from './shared/usePresetGrid'
+import { useDesktopPresetGrid } from './shared/usePresetGrid'
 
 const { t } = useI18n()
 
@@ -327,7 +334,11 @@ const {
 const isUsdtSelected = computed(() => ['5', '44'].includes(selectedPayChannelCode.value))
 
 const presetsRef = ref<HTMLDivElement | null>(null)
-const { expanded, canExpand } = usePresetGrid(presetsRef, presetAmounts, 6)
+const { expanded, canExpand, isTablet } = useDesktopPresetGrid(
+  presetsRef,
+  presetAmounts,
+  () => props.embedded
+)
 
 const coinListRef = ref<HTMLDivElement | null>(null)
 

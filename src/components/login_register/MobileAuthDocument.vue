@@ -1,126 +1,181 @@
 <template>
-  <Teleport to="body">
-    <Transition
-      name="auth-document"
-      @before-enter="prepareEnter"
-      @before-leave="freezeLeavingPage"
-      @after-leave="finishLeave"
-    >
-      <div
-        v-if="visible"
-        class="auth-document-surface bg-bg-1 bg-[image:var(--auth-page-gradient)] z-[10000] w-full"
-        :style="resetPassword ? undefined : { '--auth-page-gradient': 'none' }"
-        :class="documentScroll ? 'relative min-h-dvh' : 'fixed inset-0 overflow-hidden'"
-      >
-        <AuthStatusBar v-if="documentScroll" />
-        <slot :document-scroll="documentScroll" />
-      </div>
-    </Transition>
-  </Teleport>
+  <main
+    class="auth-document-surface relative min-h-dvh w-full bg-bg-1 bg-[image:var(--auth-page-gradient)]"
+    :style="panel === 'resetPassword' ? undefined : { '--auth-page-gradient': 'none' }"
+    @touchstart.capture="startSwipe"
+    @touchmove.capture="moveSwipe"
+    @touchend.capture="endSwipe"
+    @touchcancel.capture="cancelSwipe"
+  >
+    <AuthStatusBar />
+    <LoginFormMobile
+      v-for="tab in tabs"
+      :key="tab"
+      :visible="panel === tab"
+      :default-tab="tab === 'login' ? 'signin' : 'signup'"
+      document-scroll
+      :login-setting="loginSetting"
+      :logo-url="authLogoUrl"
+      :background-image-url="authBannerImageUrl"
+      :background-loading="isAuthBannerLoading"
+      :overlay-z-index="panel === tab ? 10001 : 10000"
+      @dismiss="emit('browse')"
+      @login-success="emit('login-success')"
+      @register-success="emit('register-success')"
+      @open-reset-password="emit('switch-panel', 'resetPassword')"
+      @switch-tab="next => emit('switch-panel', next === 'signup' ? 'register' : 'login')"
+    />
+    <ResetPasswordMobile
+      :visible="panel === 'resetPassword'"
+      document-scroll
+      :logo-url="authLogoUrl"
+      :background-image-url="authBannerImageUrl"
+      :background-loading="isAuthBannerLoading"
+      @update:visible="emit('back')"
+      @reset-success="emit('switch-panel', 'login')"
+    />
+  </main>
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { useIsMobile } from '@/composables/useMediaQuery'
+import { computed, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
 import { usePageScrollLockState } from '@/composables/usePageScrollLock'
 import AuthStatusBar from './AuthStatusBar.vue'
+import LoginFormMobile from './LoginFormMobile.vue'
+import ResetPasswordMobile from './ResetPasswordMobile.vue'
+import Api from '@/api'
+import { resolveGameImageUrl } from '@/utils/image'
+import { getLanguageCode } from '@/utils/locale'
+import { useLocaleStore } from '@/stores/locale'
+import { useSiteConfigStore } from '@/stores/siteConfig'
+import { useThemeStore } from '@/stores/theme'
+import type { QuerySlideshowItem } from '@/api/interface/home.interface'
+import type { LoginSetResult } from '@/api/interface/login_register'
 
-const props = defineProps<{ visible: boolean; panel: string; resetPassword: boolean }>()
-const route = useRoute()
-const isMobile = useIsMobile()
+const tabs = ['login', 'register'] as const
+type Panel = (typeof tabs)[number] | 'resetPassword'
+const props = defineProps<{ panel: Panel; loginSetting: LoginSetResult | null }>()
+const emit = defineEmits<{
+  back: []
+  browse: []
+  'switch-panel': [panel: Panel]
+  'login-success': []
+  'register-success': []
+}>()
+
 const pageLock = usePageScrollLockState()
-const documentScroll = ref(false)
-let backgroundTop = 0
-let backgroundPath = ''
-let revision = 0
-let leavingTop: number | undefined
+const siteConfigStore = useSiteConfigStore()
+const { currentLanguage } = storeToRefs(useLocaleStore())
+const { theme } = storeToRefs(useThemeStore())
+const authLogoUrl = computed(() => siteConfigStore.getHomeTopLogoUrl(4, currentLanguage.value))
+const authBannerRecords = ref<QuerySlideshowItem[]>([])
+const isAuthBannerLoading = ref(false)
 
-const openDocument = async () => {
-  // 其他弹层仍持有锁时保留原来的固定层，解锁后再接管文档。
-  if (!props.visible || documentScroll.value || pageLock.isLocked.value) return
-  const currentRevision = ++revision
-  backgroundTop = window.scrollY
-  backgroundPath = route.fullPath
-  document.body.style.setProperty('--auth-background-top', `${-backgroundTop}px`)
-  document.body.classList.add('mobile-auth-document-active')
-  documentScroll.value = true
-  await nextTick()
-  if (currentRevision === revision && props.visible)
-    window.scrollTo({ top: 0, behavior: 'instant' })
+// 登录/注册图片地址。
+const resolveAuthBannerUrl = (value: unknown) => {
+  return resolveGameImageUrl(value)
 }
 
-const releaseDocument = async () => {
-  if (!documentScroll.value) return
-  const currentRevision = ++revision
-  document.body.classList.remove('mobile-auth-document-active')
-  document.body.style.removeProperty('--auth-background-top')
-  documentScroll.value = false
-  // 关闭后紧接菜单等路由跳转时，守卫必须读取底页位置，而不是认证表单位置。
-  if (isMobile.value && route.fullPath === backgroundPath && !pageLock.isLocked.value) {
-    window.scrollTo({ top: backgroundTop, behavior: 'instant' })
+// 根据当前主题决定登录/注册实际使用的图片。
+const resolveAuthBannerUrlByTheme = (item?: QuerySlideshowItem | null) => {
+  const darkThemeImageUrl = resolveAuthBannerUrl(item?.url)
+  const lightThemeImageUrl = resolveAuthBannerUrl(item?.skinUrl)
+
+  if (theme.value === 'dark') {
+    return darkThemeImageUrl
   }
-  await nextTick()
-  if (
-    currentRevision === revision &&
-    isMobile.value &&
-    route.fullPath === backgroundPath &&
-    !pageLock.isLocked.value
-  ) {
-    window.scrollTo({ top: backgroundTop, behavior: 'instant' })
+
+  return lightThemeImageUrl || darkThemeImageUrl
+}
+
+// 根据 deploymentPath=5 的轮播图记录和当前主题生成弹窗背景图。
+const authBannerImageUrl = computed(() => {
+  return (
+    authBannerRecords.value
+      .filter(item => Number(item?.deploymentPath) === 5)
+      .map(item => resolveAuthBannerUrlByTheme(item))
+      .find(Boolean) || ''
+  )
+})
+
+const fetchAuthBannerImage = async () => {
+  isAuthBannerLoading.value = true
+
+  try {
+    const response = await Api.home.getQuerySlideshow({
+      languageCode: getLanguageCode(),
+      channelId: '4',
+      page: {
+        current: 1,
+        size: 10
+      }
+    })
+
+    authBannerRecords.value = Array.isArray(response?.result?.records)
+      ? response.result.records
+      : []
+  } catch (error) {
+    authBannerRecords.value = []
+    console.error(error)
+  } finally {
+    isAuthBannerLoading.value = false
   }
 }
 
-const freezeLeavingPage = (element: Element) => {
-  if (leavingTop === undefined || !(element instanceof HTMLElement)) return
-  Object.assign(element.style, { position: 'fixed', top: `${-leavingTop}px`, width: '100%' })
-}
-
-const prepareEnter = (element: Element) => {
-  leavingTop = undefined
-  if (!(element instanceof HTMLElement)) return
-  for (const property of ['position', 'top', 'width']) element.style.removeProperty(property)
-}
-
-const finishLeave = () => {
-  if (!props.visible) void releaseDocument()
-}
-
-watch(
-  () => props.visible,
-  visible => {
-    if (!visible && documentScroll.value) {
-      leavingTop = pageLock.isLocked.value ? pageLock.scrollTop.value : window.scrollY
-      void releaseDocument()
-    }
-  },
-  { flush: 'sync' }
-)
-
-watch(
-  [() => props.visible, pageLock.isLocked],
-  () => {
-    if (props.visible) void openDocument()
-  },
-  { immediate: true, flush: 'post' }
-)
-
+watch(currentLanguage, fetchAuthBannerImage, { immediate: true })
 watch(
   () => props.panel,
-  async () => {
-    if (!props.visible || !documentScroll.value || pageLock.isLocked.value) return
-    const currentRevision = ++revision
-    await nextTick()
-    if (currentRevision === revision && props.visible) {
-      window.scrollTo({ top: 0, behavior: 'instant' })
-    }
-  },
+  () => window.scrollTo({ top: 0, behavior: 'instant' }),
   { flush: 'post' }
 )
 
-onBeforeUnmount(() => {
-  void releaseDocument()
-})
+// Safari 接管原生侧滑时会取消触摸。页面只在完整收到手势时补一次返回。
+let swipe: Touch | null = null
+const cancelSwipe = () => {
+  swipe = null
+}
+watch([() => props.panel, pageLock.isLocked], cancelSwipe, { flush: 'sync' })
+
+const startSwipe = (event: TouchEvent) => {
+  swipe = null
+  if (props.panel === 'resetPassword' || pageLock.isLocked.value || event.touches.length !== 1)
+    return
+  const touch = event.touches[0]
+  if (touch.clientX > 30) return
+  const target = event.target instanceof Element ? event.target : null
+  if (
+    target?.closest('button, a, input, textarea, select, label, [role="button"], [contenteditable]')
+  )
+    return
+  swipe = touch
+}
+
+const moveSwipe = (event: TouchEvent) => {
+  if (!swipe) return
+  const touch = event.touches[0]
+  if (event.touches.length !== 1 || touch.identifier !== swipe.identifier) {
+    swipe = null
+    return
+  }
+  const dx = touch.clientX - swipe.clientX
+  const dy = Math.abs(touch.clientY - swipe.clientY)
+  if (Math.max(Math.abs(dx), dy) < 6) return
+  if (dx <= dy) swipe = null
+  else if (event.cancelable) event.preventDefault()
+}
+
+const endSwipe = (event: TouchEvent) => {
+  const start = swipe
+  swipe = null
+  if (!start || event.touches.length) return
+  const touch = Array.from(event.changedTouches).find(t => t.identifier === start.identifier)
+  if (!touch) return
+  const dx = touch.clientX - start.clientX
+  if (dx < 50 || dx <= Math.abs(touch.clientY - start.clientY) * 1.2) return
+  if (event.cancelable) event.preventDefault()
+  emit('back')
+}
 </script>
 
 <style scoped>
@@ -144,40 +199,12 @@ html.light .auth-document-surface {
   background: var(--auth-page-gradient), var(--color-background-level-1, #242626);
 }
 
-/* 底页保留实例和布局尺寸，只退出文档流并隐藏，关闭认证页后恢复。 */
-:global(body.mobile-auth-document-active #app) {
-  position: fixed;
-  top: var(--auth-background-top);
-  width: 100%;
-}
-
-:global(body.mobile-auth-document-active #app),
-:global(body.mobile-auth-document-active #app *),
-:global(body.mobile-auth-document-active > [data-route-drawer]),
-:global(body.mobile-auth-document-active > [data-route-drawer] *),
-:global(body.mobile-auth-document-active > .bottom-tab-bar) {
-  visibility: hidden !important;
-}
-
-:global(body.mobile-auth-document-active > [data-route-drawer]) {
-  position: fixed !important;
-  inset: 0;
-}
-
-:global(html:has(body.mobile-auth-document-active)) {
+:global(html:has(.auth-document-surface)) {
   overflow-x: clip;
 }
 
-:global(html:not(.ios-mask-status-active):has(body.mobile-auth-document-active)),
-:global(html:not(.ios-mask-status-active) body.mobile-auth-document-active) {
+:global(html:not(.ios-mask-status-active):has(.auth-document-surface)),
+:global(html:not(.ios-mask-status-active) body:has(.auth-document-surface)) {
   background-color: var(--color-background-level-1) !important;
-}
-
-.auth-document-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.auth-document-leave-to {
-  opacity: 0;
 }
 </style>
