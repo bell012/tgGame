@@ -78,12 +78,15 @@
 
   <article v-else class="overflow-hidden rounded-2xl bg-bg-2">
     <div
-      class="flex items-center justify-between gap-3 border-b border-opacity-5"
-      :class="props.compact ? 'px-3.5 py-3' : 'px-7 py-4'"
+      class="flex items-center justify-between gap-3 border-b border-opacity-5 max-lg:border-opacity-6"
+      :class="props.compact ? 'px-3.5 py-3' : 'py-4 max-lg:mx-7 max-lg:pb-[15px] lg:px-7'"
     >
-      <div class="min-w-0">
-        <p class="text-xl font-[700] text-text-1">{{ props.item.amountText }}</p>
-        <p class="text-base text-text-2" :class="props.compact ? 'mt-1' : 'mt-4'">
+      <div class="min-w-0 max-lg:[overflow-wrap:anywhere]">
+        <p class="text-xl font-[700] text-text-1 max-lg:leading-6">{{ props.item.amountText }}</p>
+        <p
+          class="text-base text-text-2 max-lg:leading-[19px]"
+          :class="props.compact ? 'mt-1' : 'mt-4'"
+        >
           {{ props.item.activityName }}
         </p>
       </div>
@@ -102,7 +105,7 @@
 
     <div
       v-if="!props.hideTime"
-      class="py-[15px] text-base text-text-2"
+      class="py-[15px] text-base text-text-2 max-lg:leading-[19px]"
       :class="props.compact ? 'px-3.5' : 'px-7'"
     >
       {{ props.item.timeText }}

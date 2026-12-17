@@ -1,14 +1,20 @@
 <template>
-  <DepositPcFiatSkeleton v-if="isInitialLoading" />
+  <DepositPcFiatSkeleton v-if="isInitialLoading" :tablet="isTablet" />
 
   <!-- 法币充值面板容器 -->
   <div v-else class="flex w-full flex-col gap-4 rounded-[12px] bg-bg-2 p-6 font-['Inter']">
     <!-- 充值类型 + 当前货币 -->
     <div class="flex items-center justify-between gap-4">
-      <div v-if="hasPanelContent" class="flex min-w-0 flex-wrap gap-2">
+      <div
+        v-if="hasPanelContent"
+        ref="categoriesRef"
+        class="flex min-w-0 gap-2"
+        :class="isTablet ? 'scrollbar-none overflow-x-auto [&>button]:shrink-0' : 'flex-wrap'"
+      >
         <button
           v-for="category in categoryOptions"
           :key="category.id"
+          data-scroll-center
           type="button"
           class="flex h-9 items-center justify-center rounded-[8px] px-6 text-sm font-bold leading-5 transition-colors"
           :class="[
@@ -64,16 +70,21 @@
         <p class="text-sm font-bold leading-5 text-text-1">{{ t('deposit.methods') }}</p>
         <div
           v-if="methods.length > 0"
-          class="flex flex-wrap gap-2"
-          :class="{ 'opacity-60': methodsLoading }"
+          ref="methodsRef"
+          class="flex gap-2"
+          :class="[
+            { 'opacity-60': methodsLoading },
+            isTablet ? 'scrollbar-none -mt-1.5 -mr-6 overflow-x-auto pt-1.5 pr-6' : 'flex-wrap'
+          ]"
         >
           <button
             v-for="item in methods"
             :key="item.rowId"
+            data-scroll-center
             type="button"
             class="relative flex min-h-11 items-center justify-center gap-2 rounded-[8px] px-5 py-2.5 transition-colors"
             :class="[
-              methods.length === 1 ? 'h-12 w-[180px]' : '',
+              isTablet ? 'h-[41px] shrink-0' : methods.length === 1 ? 'h-12 w-[180px]' : '',
               selectedMethod?.rowId === item.rowId
                 ? 'bg-theme-primary text-text-4'
                 : 'bg-opacity-6 text-text-2 lg:hover:text-text-1'
@@ -105,7 +116,8 @@
       <div class="flex flex-col gap-2">
         <p class="text-sm font-bold leading-5 text-text-1">{{ t('deposit.deposit_amount') }}</p>
         <div
-          class="flex h-12 w-full items-center gap-2 rounded-[8px] bg-opacity-6 px-3 deposit-amount-field"
+          class="flex h-12 w-full items-center gap-2 rounded-[8px] border px-3 focus-within:border-theme-primary"
+          :class="isTablet ? 'border-opacity-10 bg-input-3' : 'border-transparent bg-opacity-6'"
         >
           <span
             class="inline-flex size-6 shrink-0 items-center text-xl leading-6 text-theme-primary"
@@ -134,7 +146,11 @@
 
       <!-- 流水选项与提示 -->
       <div class="flex flex-col gap-2">
-        <div v-if="showWageringSection" class="border-b border-opacity-10 pb-3">
+        <div
+          v-if="showWageringSection"
+          class="border-b border-opacity-10 pb-3"
+          :class="{ '-mt-2.5': isTablet }"
+        >
           <div class="flex items-center gap-6 overflow-x-auto scrollbar-hide pt-[10px]">
             <template v-for="(item, index) in wageringOptions" :key="item.rowId">
               <button
@@ -171,12 +187,16 @@
       </div>
 
       <!-- 快捷金额 + 立即充值 -->
-      <div class="flex flex-col gap-8">
+      <div class="flex flex-col" :class="isTablet ? 'gap-4' : 'gap-8'">
         <div class="flex flex-col items-center gap-2 rounded-[16px] bg-bg-11 p-2">
           <div
             ref="presetsRef"
-            class="grid w-full grid-cols-6 gap-2 pt-1 transition-all duration-300"
-            :class="expanded ? 'max-h-64 overflow-y-auto' : 'max-h-[92px] overflow-hidden'"
+            class="grid w-full gap-2 transition-all duration-300"
+            :class="[
+              isTablet ? 'grid-cols-5' : 'grid-cols-6 pt-1',
+              expanded ? 'max-h-64 overflow-y-auto' : 'overflow-hidden',
+              !expanded && (isTablet ? 'max-h-[88px]' : 'max-h-[92px]')
+            ]"
           >
             <button
               v-for="preset in presetAmounts"
@@ -190,7 +210,7 @@
               "
               @click="selectPresetAmount(preset)"
             >
-              <span>{{ preset }}</span>
+              <span :class="{ 'break-all': isTablet }">{{ preset }}</span>
             </button>
           </div>
           <button
@@ -249,13 +269,14 @@ import CloseIcon from '@/static/svg/close.svg?component'
 import ExpandDownDoubleIcon from '@/static/svg/deposit/expand-down-double.svg?component'
 import ExpandUpDoubleIcon from '@/static/svg/deposit/expand-up-double.svg?component'
 import { getCurrencySymbol } from '@/utils/locale'
-import { computed, ref } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
+import { useHorizontalScroll } from '@/composables/useHorizontalScroll'
 import { useI18n } from 'vue-i18n'
 import { useDepositFiatFlow } from '../shared'
 import DepositPcFiatSkeleton from './DepositPcFiatSkeleton.vue'
 import depositFiatOrderPop from './order/fiat/depositFiatOrderPop.vue'
 import DepositBonusBadge from './shared/DepositBonusBadge.vue'
-import { usePresetGrid } from './shared/usePresetGrid'
+import { useDesktopPresetGrid } from './shared/usePresetGrid'
 
 const { t } = useI18n()
 
@@ -328,7 +349,20 @@ const handleCurrencySelect = (code: string) => {
 }
 
 const presetsRef = ref<HTMLDivElement | null>(null)
-const { expanded, canExpand } = usePresetGrid(presetsRef, presetAmounts, 6)
+const { expanded, canExpand, isTablet } = useDesktopPresetGrid(
+  presetsRef,
+  presetAmounts,
+  () => props.embedded
+)
+
+const categoriesRef = ref<HTMLElement | null>(null)
+const methodsRef = ref<HTMLElement | null>(null)
+const { viewport: categoriesViewport } = useHorizontalScroll({ centerOnClick: true })
+const { viewport: methodsViewport } = useHorizontalScroll({ centerOnClick: true })
+watchEffect(() => {
+  categoriesViewport.value = isTablet.value ? categoriesRef.value : null
+  methodsViewport.value = isTablet.value ? methodsRef.value : null
+})
 
 const orderPopup = ref<InstanceType<typeof depositFiatOrderPop>>()
 defineExpose({ back: () => orderPopup.value?.back() ?? false })
@@ -337,14 +371,6 @@ defineExpose({ back: () => orderPopup.value?.back() ?? false })
 .deposit-submit {
   font-size: 14px;
   font-weight: 700;
-}
-
-.deposit-amount-field {
-  border: 1px solid transparent;
-}
-
-.deposit-amount-field:focus-within {
-  border-color: var(--color-theme-level-1);
 }
 
 input::-webkit-outer-spin-button,

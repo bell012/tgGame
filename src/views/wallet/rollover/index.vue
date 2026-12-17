@@ -3,7 +3,7 @@
     <!-- PC 端布局 -->
     <div class="hidden sm:block">
       <WalletLayout current-tab="rollover">
-        <div class="bg-bg-2 rounded-xl overflow-hidden">
+        <div class="bg-bg-2 rounded-xl lg:overflow-hidden">
           <PcLayout />
         </div>
       </WalletLayout>

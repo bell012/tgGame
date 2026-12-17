@@ -1,6 +1,8 @@
 import type {
   ActivityApiResponse,
   ActivityReceivedListResult,
+  DownloadActivityProgressForm,
+  DownloadActivityProgressResult,
   MbTicketListForm,
   MbTicketListResponse,
   QueryActivityGroupPageForm,
@@ -117,6 +119,17 @@ export const queryRegistrationActivityDetail = (
 ): Promise<ActivityApiResponse<RegistrationActivityDetailResult>> =>
   request({
     url: '/activity/register/mbRegister',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: false
+  })
+
+export const queryDownloadActivityProgress = (
+  data: DownloadActivityProgressForm
+): Promise<ActivityApiResponse<DownloadActivityProgressResult>> =>
+  request({
+    url: '/activity/download/progress',
     method: 'post',
     data,
     showSuccessToast: false,

@@ -1,28 +1,26 @@
 <template>
   <div class="w-full min-w-0 p-6 pb-0">
-    <div class="mb-4">
-      <div class="flex items-center gap-2 flex-wrap">
-        <CustomSelect
-          class="w-[230px]"
-          v-model="filterValues.time"
-          :options="timeOptions"
-          :placeholder="$t('betHistory.filterGroups.date')"
-          use-placeholder-when-all
-        />
+    <div :class="WALLET_FILTER_CLASS">
+      <CustomSelect
+        class="min-w-0 lg:w-[230px]"
+        v-model="filterValues.time"
+        :options="timeOptions"
+        :placeholder="$t('betHistory.filterGroups.date')"
+        use-placeholder-when-all
+      />
 
-        <CustomSelect
-          class="w-[230px]"
-          v-model="filterValues.type"
-          :options="typeOptions"
-          :placeholder="$t('betHistory.filterGroups.transaction')"
-          use-placeholder-when-all
-        />
-      </div>
+      <CustomSelect
+        class="min-w-0 lg:w-[230px]"
+        v-model="filterValues.type"
+        :options="typeOptions"
+        :placeholder="$t('betHistory.filterGroups.transaction')"
+        use-placeholder-when-all
+      />
     </div>
 
     <div class="table-wrapper">
-      <div class="table-header-bar bg-bg-3 rounded-lg py-3 px-[24px]">
-        <div class="grid grid-cols-4 gap-3">
+      <div class="table-header-bar rounded-lg bg-bg-3 lg:px-6 lg:py-3">
+        <div class="max-lg:min-h-12 lg:gap-3" :class="WALLET_TABLE_GRID_CLASS">
           <div class="text-text-1 text-sm font-bold text-left">
             {{ $t('transaction.type') }}
           </div>
@@ -38,7 +36,7 @@
         </div>
       </div>
 
-      <div class="table-body min-h-[520px]">
+      <div class="table-body lg:min-h-[520px]">
         <!-- 空状态 -->
         <ThemedEmptyState
           v-if="!loading && dataList.length === 0"
@@ -55,7 +53,8 @@
           <div
             v-for="item in dataList"
             :key="item.id"
-            class="table-row-item grid grid-cols-4 gap-3 py-3 cursor-pointer border-b border-opacity-5 px-[24px]"
+            class="table-row-item cursor-pointer border-b border-opacity-5 max-lg:min-h-14 max-lg:py-1 lg:gap-3 lg:px-6 lg:py-3"
+            :class="WALLET_TABLE_GRID_CLASS"
             @click="handleRowClick(item)"
           >
             <div class="flex items-center justify-start gap-3">
@@ -91,7 +90,10 @@
       </div>
     </div>
 
-    <div v-if="totalPages > 1 && dataList.length > 0" class="mt-5 flex justify-center pb-6">
+    <div
+      v-if="totalPages > 1 && dataList.length > 0"
+      class="flex justify-center py-4 lg:mt-5 lg:pb-6 lg:pt-0"
+    >
       <DesktopPagination
         :current-page="currentPage"
         :total-pages="totalPages"
@@ -109,6 +111,7 @@ import Api from '@/api'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
+import { WALLET_FILTER_CLASS, WALLET_TABLE_GRID_CLASS } from '../shared'
 import CustomSelect from '@/components/common/CustomSelect.vue'
 import DesktopPagination from '@/components/common/DesktopPagination.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'

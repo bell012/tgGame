@@ -14,7 +14,12 @@
 
       <div>
         <div class="h-4 w-28 rounded bg-bg-4"></div>
-        <div class="mt-2 grid grid-cols-6 gap-4">
+        <div
+          class="mt-2 grid"
+          :class="
+            tablet ? 'grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2' : 'grid-cols-6 gap-4'
+          "
+        >
           <div v-for="index in 6" :key="`channel-${index}`" class="h-9 rounded-lg bg-bg-4"></div>
         </div>
       </div>
@@ -40,8 +45,12 @@
         </div>
 
         <div class="rounded-2xl bg-bg-4 p-2">
-          <div class="grid grid-cols-6 gap-2">
-            <div v-for="index in 12" :key="`preset-${index}`" class="h-10 rounded-lg bg-bg-4"></div>
+          <div class="grid gap-2" :class="tablet ? 'grid-cols-5' : 'grid-cols-6'">
+            <div
+              v-for="index in tablet ? 10 : 12"
+              :key="`preset-${index}`"
+              class="h-10 rounded-lg bg-bg-4"
+            ></div>
           </div>
           <div class="mt-2 flex justify-center">
             <div class="h-4 w-20 rounded bg-bg-2"></div>
@@ -58,3 +67,7 @@
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+defineProps<{ tablet?: boolean }>()
+</script>

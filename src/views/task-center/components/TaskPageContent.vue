@@ -3,7 +3,7 @@
   <section
     class="w-full"
     :class="[
-      props.mode === 'pc' ? 'flex flex-col gap-5' : 'px-3.5 pt-3.5',
+      props.mode === 'pc' ? 'flex flex-col gap-4 lg:gap-5' : 'px-3.5 pt-3.5',
       props.mode === 'mobile' && props.tasks.length > 0 ? 'pb-[110px]' : ''
     ]"
   >
@@ -46,7 +46,7 @@
     <!-- 今日充值和有效投注统计卡。 -->
     <section
       class="flex rounded-[10px] bg-bg-2"
-      :class="props.mode === 'pc' ? 'h-[95px] py-5' : 'h-[84px] py-5'"
+      :class="props.mode === 'pc' ? 'h-[95px] py-5 max-lg:rounded-2xl' : 'h-[84px] py-5'"
     >
       <div
         class="flex flex-1 flex-col items-center justify-center border-r-[0.333px] border-opacity-10"
@@ -92,7 +92,7 @@
       v-if="props.activity !== null"
       class="overflow-hidden rounded-[10px] bg-bg-2"
       :class="
-        props.mode === 'pc' ? 'h-[252px] rounded-[16px]' : 'flex h-[196px] flex-col items-center'
+        props.mode === 'pc' ? 'rounded-[16px] lg:h-[252px]' : 'flex h-[196px] flex-col items-center'
       "
     >
       <template v-if="props.activity">
@@ -255,12 +255,12 @@
           </span>
         </div>
 
-        <!-- 重置倒计时和 PC 领取说明。 -->
+        <!-- 平板端将领取说明放到倒计时上方，长文案可自然换行。 -->
         <footer
           class="flex items-center"
           :class="
             props.mode === 'pc'
-              ? 'h-[52px] justify-between gap-2 border-t  border-opacity-6 px-7'
+              ? 'flex-col-reverse lg:h-[52px] lg:flex-row lg:justify-between lg:gap-2 lg:border-t lg:border-opacity-6 lg:px-7'
               : 'box-border h-[35px] w-[calc(100%-28px)] shrink-0 gap-[5px] border-t-[0.333px] border-opacity-6 py-[10px]'
           "
         >
@@ -303,8 +303,10 @@
           </template>
 
           <template v-else>
-            <p class="flex min-w-0 items-center gap-1.5 whitespace-nowrap">
-              <span class="text-sm font-[400] leading-5 text-text-2">
+            <p
+              class="flex min-w-0 items-center gap-1.5 max-lg:min-h-[52px] max-lg:w-full max-lg:border-t max-lg:border-opacity-6 max-lg:px-7 lg:whitespace-nowrap"
+            >
+              <span class="text-sm font-[400] leading-5 text-text-2 max-lg:shrink-0">
                 {{ t('taskCenter.reset') }}
               </span>
               <span class="text-base font-[400] leading-[19px] text-text-1">
@@ -318,7 +320,9 @@
                 }}
               </span>
             </p>
-            <p class="line-clamp-1 text-right text-sm font-[400] leading-5 text-text-3">
+            <p
+              class="text-sm font-[400] leading-5 text-text-3 max-lg:w-full max-lg:px-7 max-lg:py-4 lg:line-clamp-1 lg:text-right"
+            >
               {{ t('taskCenter.activityHint') }}
             </p>
           </template>
@@ -381,6 +385,9 @@
             ></span>
           </div>
 
+          <div v-if="props.mode === 'pc'" class="flex h-[52px] items-center px-7 lg:hidden">
+            <span class="h-3 w-64 rounded-full bg-opacity-10"></span>
+          </div>
           <div
             :class="
               props.mode === 'pc'
@@ -389,20 +396,23 @@
             "
           >
             <span class="h-3 w-28 rounded-full bg-opacity-10"></span>
-            <span v-if="props.mode === 'pc'" class="h-3 w-64 rounded-full bg-opacity-10"></span>
+            <span
+              v-if="props.mode === 'pc'"
+              class="hidden h-3 w-64 rounded-full bg-opacity-10 lg:block"
+            ></span>
           </div>
         </div>
       </template>
     </section>
-    <div v-else class="h-2.5"></div>
+    <div v-else class="h-2.5" :class="{ 'max-lg:hidden': props.mode === 'pc' }"></div>
 
     <!-- H5 活动卡和任务区的 10px 间距。 -->
     <div v-if="props.mode === 'mobile' && props.activity !== null" class="h-2.5"></div>
 
-    <!-- 任务卡片列表：PC 两列，H5 单列。 -->
+    <!-- 任务卡片与骨架屏在平板和 H5 上均为单列。 -->
     <section
       class="grid"
-      :class="props.mode === 'pc' ? 'grid-cols-2 gap-4' : 'grid-cols-1 gap-3.5'"
+      :class="props.mode === 'pc' ? 'grid-cols-1 gap-4 lg:grid-cols-2' : 'grid-cols-1 gap-3.5'"
     >
       <!-- 任务数据请求期间只显示骨架，不使用 Figma 示例任务。 -->
       <template v-if="props.tasksLoading">
@@ -503,7 +513,7 @@
               <span
                 class="relative overflow-hidden rounded-full bg-theme-3"
                 :class="
-                  props.mode === 'pc' ? 'h-2 w-full max-w-[212px]' : 'h-[5px] w-[150px] shrink-0'
+                  props.mode === 'pc' ? 'h-2 w-full lg:max-w-[212px]' : 'h-[5px] w-[150px] shrink-0'
                 "
               >
                 <i
@@ -512,7 +522,11 @@
                 ></i>
               </span>
               <span
-                :class="props.mode === 'pc' ? 'text-sm leading-5' : 'text-[10px] leading-3'"
+                :class="
+                  props.mode === 'pc'
+                    ? 'text-sm leading-5 max-lg:min-w-9 max-lg:shrink-0'
+                    : 'text-[10px] leading-3'
+                "
                 class="font-[400] text-text-2"
                 >{{ `${task.progress}%` }}</span
               >

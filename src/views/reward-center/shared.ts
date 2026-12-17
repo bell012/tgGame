@@ -352,13 +352,13 @@ export const sumClaimedBonusAmount = (records: RewardCenterRecord[]) =>
 
 export const getRewardCenterDesktopTabClass = (isActive: boolean) => {
   const base =
-    'flex h-12 w-full items-center justify-start rounded-lg px-4 text-left cursor-pointer transition-colors'
+    'flex h-10 shrink-0 items-center justify-start rounded-lg px-4 text-left cursor-pointer transition-colors max-lg:font-inter max-lg:text-[13px] max-lg:leading-4 lg:h-12 lg:w-full'
 
   if (isActive) {
-    return `${base} bg-theme-primary font-bold text-text-4`
+    return `${base} bg-theme-primary font-extrabold text-text-4 lg:font-bold`
   }
 
-  return `${base} font-normal text-text-2`
+  return `${base} font-normal text-text-2 max-lg:bg-bg-2`
 }
 
 export const getRewardCenterMobileTabClass = (isActive: boolean) => {

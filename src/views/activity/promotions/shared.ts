@@ -116,20 +116,46 @@ export const getPromotionGroupMobileTabTextClass = (isActive: boolean) => {
   return isActive ? 'text-xs font-[700] text-text-4' : 'text-xs font-[500] text-text-2'
 }
 
-/** PC 左侧分组 Tab（Figma：高 48、圆角 8、选中实心绿底黑字） */
+/** PC 分组：窄屏顶部横排，大屏左侧纵排。 */
 export const getPromotionGroupDesktopTabClass = (isActive: boolean) => {
-  const base = 'flex h-12 items-center gap-4 rounded-lg px-4 cursor-pointer transition-colors'
+  const base =
+    'flex h-10 shrink-0 cursor-pointer items-center gap-1 overflow-hidden rounded-lg px-4 text-[13px] leading-4 transition-colors max-lg:font-inter lg:h-12 lg:gap-4 lg:text-base'
 
   if (isActive) {
-    return `${base} bg-theme-primary font-bold text-text-4`
+    return `${base} bg-theme-primary font-extrabold text-text-4 lg:font-bold`
   }
 
-  return `${base} font-normal text-text-2`
+  return `${base} font-normal text-text-2 max-lg:bg-bg-2`
 }
 
 /** 路由 / 列表请求用的分组标识：/activity/api/list 的 groupCode 传 rowId */
 export const getPromotionGroupRouteKey = (group: ActivityGroupItem) =>
   group.rowId != null ? String(group.rowId) : ''
+
+/** 活动的 groupCode 可为单个编码或 JSON 编码的数组，路由使用匹配分组的 rowId。 */
+export const resolvePromotionActivityGroupRouteKey = (
+  activity: ActivityListItem,
+  groups: ActivityGroupItem[]
+) => {
+  const rawGroupCode = String(activity.groupCode ?? '').trim()
+  if (!rawGroupCode) return ''
+
+  let groupCodes: unknown[] = [rawGroupCode]
+  if (rawGroupCode.startsWith('[')) {
+    try {
+      const parsed: unknown = JSON.parse(rawGroupCode)
+      if (Array.isArray(parsed)) groupCodes = parsed
+    } catch {
+      return ''
+    }
+  }
+
+  const group = groups.find(group => {
+    const code = String(group.groupCode ?? '').trim()
+    return code && groupCodes.some(value => typeof value === 'string' && value.trim() === code)
+  })
+  return group ? getPromotionGroupRouteKey(group) : ''
+}
 
 export const findPromotionGroupByRouteKey = (groups: ActivityGroupItem[], routeKey: string) => {
   const key = String(routeKey ?? '').trim()

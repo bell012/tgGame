@@ -4,12 +4,12 @@
     <!-- PC 顶部切换栏 -->
     <div
       class="grid h-[48px] grid-cols-2 p-1 text-center text-[14px] font-[700]"
-      :class="PC_SEGMENTED_TABS_CLASS"
+      :class="[PC_SEGMENTED_TABS_CLASS, WALLET_TABS_CLASS]"
     >
       <!-- PC 充值订单切换按钮 -->
       <button
         type="button"
-        class="flex items-center justify-center rounded-[8px] transition-colors"
+        class="flex items-center justify-center rounded-[8px] transition-colors max-lg:rounded-lg"
         :class="[PC_SEGMENTED_TAB_CLASS, getPcSegmentedTabStateClass(activeTopTab === 'deposits')]"
         @click="handleTopTabChange('deposits')"
       >
@@ -19,7 +19,7 @@
       <!-- PC 提现订单切换按钮 -->
       <button
         type="button"
-        class="flex items-center justify-center rounded-[8px] transition-colors"
+        class="flex items-center justify-center rounded-[8px] transition-colors max-lg:rounded-lg"
         :class="[
           PC_SEGMENTED_TAB_CLASS,
           getPcSegmentedTabStateClass(activeTopTab === 'withdrawals')
@@ -31,13 +31,13 @@
     </div>
 
     <!-- PC 表格容器 -->
-    <section class="rounded-[12px] bg-bg-2 p-5">
+    <section class="rounded-xl bg-bg-2 px-6 pb-4 pt-6 lg:p-5">
       <!-- PC 筛选区域 -->
-      <div class="mb-4 flex flex-wrap items-center gap-2">
+      <div :class="WALLET_FILTER_CLASS">
         <!-- PC 日期筛选框 -->
         <CustomSelect
           v-model="desktopFilterValues.time"
-          class="w-[230px]"
+          class="min-w-0 lg:w-[230px]"
           :options="timeOptions"
           :placeholder="t('wallet.myOrdersPage.filterGroups.date')"
         />
@@ -45,7 +45,7 @@
         <!-- PC 类型筛选框 -->
         <CustomSelect
           v-model="desktopFilterValues.type"
-          class="w-[230px]"
+          class="min-w-0 lg:w-[230px]"
           :options="typeOptions"
           :placeholder="t('wallet.myOrdersPage.filterGroups.type')"
         />
@@ -53,7 +53,7 @@
         <!-- PC 状态筛选框 -->
         <CustomSelect
           v-model="desktopFilterValues.status"
-          class="w-[230px]"
+          class="min-w-0 lg:w-[230px]"
           :options="statusOptions"
           :placeholder="t('wallet.myOrdersPage.filterGroups.status')"
         />
@@ -70,7 +70,7 @@
       <!-- PC 分页组件 -->
       <DesktopPagination
         v-if="desktopViewState === 'table'"
-        class="mt-5"
+        class="mt-4 lg:mt-5"
         :current-page="desktopPagination.page"
         :total-pages="desktopTotalPages"
         @change="handleDesktopPageChange"
@@ -128,6 +128,7 @@ import type {
   QueryMemberPayOrderPageRecord,
   QueryMemberPayOrderPageResult
 } from '@/api/interface/wallet'
+import { WALLET_FILTER_CLASS, WALLET_TABS_CLASS } from '../shared'
 import CustomSelect from '@/components/common/CustomSelect.vue'
 import DesktopPagination from '@/components/common/DesktopPagination.vue'
 import depositPopShell from '@/views/wallet/deposit/components/shared/depositPopShell.vue'
