@@ -55,13 +55,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import type { ActivityGroupItem } from '@/api/interface/activity'
 import CommonFooter from '@/components/commonFooter.vue'
-import { useHorizontalScroll } from '@/composables/useHorizontalScroll'
-import { useMediaQuery } from '@/composables/useMediaQuery'
-import { useLayoutStore } from '@/stores/layout'
+import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 import comprehensiveIcon from '@/static/img/explore/comprehensive.svg?url'
 import PromotionGroupIcon from './components/PromotionGroupIcon.vue'
 import { navigateTo } from '@/utils/router'
@@ -83,28 +81,10 @@ const props = defineProps<{
 
 const route = useRoute()
 const isComprehensiveActive = computed(() => isPromotionComprehensiveActive(props.activeGroupCode))
-const menu = ref<HTMLElement | null>(null)
-const layoutStore = useLayoutStore()
-const isHorizontal = useMediaQuery(`not all and (min-width: ${layoutStore.PC_BREAKPOINT}px)`)
-const { viewport, centerItem } = useHorizontalScroll()
+const { menu, centerCurrentPage } = useTabletMenuScroll()
 
-const centerActiveGroup = () => {
-  const active = viewport.value?.querySelector<HTMLElement>('[aria-current="page"]')
-  if (active) void centerItem(active)
-}
-
-// 仅在横向布局启用拖动，侧栏展开或窗口缩放时重新定位当前分类。
-watch([menu, isHorizontal], ([element, horizontal], _, onCleanup) => {
-  viewport.value = horizontal ? element : null
-  if (!viewport.value) return
-  centerActiveGroup()
-  if (typeof ResizeObserver === 'undefined') return
-  const observer = new ResizeObserver(centerActiveGroup)
-  observer.observe(viewport.value)
-  onCleanup(() => observer.disconnect())
-})
-
-watch([() => props.activeGroupCode, () => props.groups], centerActiveGroup, { flush: 'post' })
+// 按路由实际选中的分类定位，兼容直接访问和分组异步加载。
+watch([() => props.activeGroupCode, () => props.groups], centerCurrentPage, { flush: 'post' })
 
 const isPromotionsDetailRoute = () => {
   const routeName = String(route.name || '').replace(/^Locale/, '')
@@ -121,7 +101,7 @@ const goGroup = (groupCode?: string) => {
   }
 
   if (!isPromotionsDetailRoute() && groupCode === props.activeGroupCode) {
-    centerActiveGroup()
+    centerCurrentPage()
     return
   }
 

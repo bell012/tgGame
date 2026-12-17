@@ -4,11 +4,13 @@
     <div class="flex flex-col gap-4 lg:flex-row lg:justify-center lg:gap-6">
       <aside class="min-w-0 shrink-0 lg:w-[calc(100%*280/1308)]">
         <nav
-          class="scrollbar-none flex gap-2 overflow-x-auto lg:block lg:space-y-2.5 lg:overflow-visible lg:rounded-xl lg:bg-bg-2 lg:p-4"
+          ref="menu"
+          class="scrollbar-none flex gap-2 overflow-x-auto max-lg:select-none lg:block lg:space-y-2.5 lg:overflow-visible lg:rounded-xl lg:bg-bg-2 lg:p-4"
         >
           <div
             v-for="item in menuItems"
             :key="item.tab"
+            data-scroll-center
             class="flex shrink-0 cursor-pointer items-center gap-1 overflow-hidden rounded-lg px-4 text-[13px] leading-4 transition-all max-lg:h-10 max-lg:font-inter lg:gap-4 lg:py-2 lg:text-base"
             :class="
               currentTab === item.tab
@@ -43,6 +45,7 @@ import { computed, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { navigateTo } from '@/utils/router'
 import CommonFooter from '@/components/commonFooter.vue'
+import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 type VouchersTab = 'myVouchers' | 'voucherHistory'
 
 defineProps<{
@@ -50,6 +53,7 @@ defineProps<{
 }>()
 
 const { t } = useI18n()
+const { menu } = useTabletMenuScroll()
 
 // 动态导入图标
 const getIcon = (iconNumber: number) => {
