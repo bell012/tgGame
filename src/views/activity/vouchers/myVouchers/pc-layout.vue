@@ -17,8 +17,8 @@
       text-class="text-text-1 text-sm font-[700]"
     />
 
-    <div v-else class="max-h-[720px] overflow-y-auto">
-      <div class="grid grid-cols-2 gap-4">
+    <template v-else>
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div v-for="item in dataList" :key="item.id" class="overflow-hidden rounded-2xl bg-bg-2">
           <div class="flex items-center gap-[20px] p-[20px]">
             <img :src="item.icon" :alt="item.title" class="h-[85px] w-[75px] object-contain" />
@@ -63,7 +63,7 @@
       <p v-if="loading" class="py-6 text-center text-sm text-text-2">
         {{ $t('common.loading') }}
       </p>
-    </div>
+    </template>
   </div>
 </template>
 

@@ -1,16 +1,18 @@
 <template>
   <div class="w-full min-w-0">
     <!-- 筛选区 -->
-    <div class="mb-5 flex items-center gap-3 flex-wrap">
+    <div
+      class="mb-5 grid grid-cols-2 items-center gap-3 lg:flex lg:flex-wrap max-lg:[&_.select-box]:pr-10 max-lg:[&_.select-box>div:first-child]:min-w-0 max-lg:[&_.select-box_span]:truncate"
+    >
       <CustomSelect
-        class="w-[230px]"
+        class="lg:w-[230px]"
         v-model="filterValues.time"
         :options="timeOptions"
         :placeholder="$t('betHistory.filterGroups.date')"
         use-placeholder-when-all
       />
       <CustomSelect
-        class="w-[230px]"
+        class="lg:w-[230px]"
         v-model="filterValues.type"
         :options="typeOptions"
         :placeholder="$t('vouchers.type')"
@@ -48,7 +50,7 @@
       />
 
       <template v-else>
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div
             v-for="item in dataList"
             :key="item.id"
