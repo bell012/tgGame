@@ -355,6 +355,7 @@ export interface QueryPaySubColumnItem {
   enable: number
   highset: number
   logoImg?: string
+  pcLogoImg?: string
   lowset: number
   manualAmountIn: number
   online: number

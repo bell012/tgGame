@@ -3,7 +3,8 @@ import { getLanguageCode } from './locale'
 const DATE_TIME_FORMAT_LOCALE_MAP: Record<string, string> = {
   zh: 'zh-CN',
   eng: 'en-US',
-  vn: 'vi-VN'
+  vn: 'vi-VN',
+  fil: 'fil-PH'
 }
 
 const DISPLAY_TIME_LABEL_MAP: Record<
@@ -32,6 +33,12 @@ const DISPLAY_TIME_LABEL_MAP: Record<
     today: 'Hôm nay',
     tomorrow: 'Ngày mai',
     yesterday: 'Hôm qua'
+  },
+  fil: {
+    justNow: 'Ngayon lang',
+    today: 'Ngayon',
+    tomorrow: 'Bukas',
+    yesterday: 'Kahapon'
   }
 }
 

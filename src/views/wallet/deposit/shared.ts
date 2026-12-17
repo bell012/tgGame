@@ -1,4 +1,5 @@
 import Api from '@/api'
+import { getPaySubColumnLogo } from '../paySubColumnLogo'
 import usdtIcon from '@/static/img/crypto/USDT.png'
 import type {
   QueryPayCategoryItem,
@@ -599,9 +600,6 @@ export interface DepositCategoryOption {
   label: string
 }
 
-export const resolveDepositMethodIcon = (item: QueryPaySubColumnItem) =>
-  toDepositPayImageUrl(item.logoImg || '')
-
 // 只有一个流水档时流水 Tab 被隐藏，加赠比例改挂到充值方式上；多个流水档时由流水 Tab 展示。
 export const resolveDepositMethodBonusRatio = (item: QueryPaySubColumnItem) => {
   const configs = item.quickAmountConfigs ?? []
@@ -609,6 +607,9 @@ export const resolveDepositMethodBonusRatio = (item: QueryPaySubColumnItem) => {
 }
 
 export const useDepositFiatFlow = (options: DepositFlowOptions) => {
+  const resolveMethodIcon = (item: QueryPaySubColumnItem) =>
+    toDepositPayImageUrl(getPaySubColumnLogo(item, resolveFlowBoolean(options.isMobile)))
+
   const { t, locale } = useI18n()
   const userStore = useUserStore()
   const { currentCurrencyCode } = useDisplayCurrency()
@@ -825,7 +826,7 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
       created_at: formatTimestamp(detail.createTime),
       amount: Number(detail.busiAmount ?? amount.value ?? 0),
       method: selectedMethod.value ? resolveMethodName(selectedMethod.value) : '',
-      method_icon: selectedMethod.value ? resolveDepositMethodIcon(selectedMethod.value) : '',
+      method_icon: selectedMethod.value ? resolveMethodIcon(selectedMethod.value) : '',
       currency: detail.currency || getCurrentCurrency(),
       bonus: String(detail.otherAmount ?? 0),
       type: 'Fiat',
@@ -913,7 +914,7 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
         created_at: formatTimestamp(submitResult?.createTime),
         amount: amount.value ?? 0,
         method: resolveMethodName(method),
-        method_icon: resolveDepositMethodIcon(method),
+        method_icon: resolveMethodIcon(method),
         currency: getCurrentCurrency(),
         bonus: '0',
         type: 'Fiat',
@@ -997,7 +998,7 @@ export const useDepositFiatFlow = (options: DepositFlowOptions) => {
     isAmountInputHighlighted: submitState.hasDepositAmount,
     clearAmount,
     selectPresetAmount,
-    resolveMethodIcon: resolveDepositMethodIcon,
+    resolveMethodIcon,
     resolveMethodBonusRatio: resolveDepositMethodBonusRatio,
     resolveMethodName,
     selectWagering,

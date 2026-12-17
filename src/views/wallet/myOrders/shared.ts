@@ -1,4 +1,5 @@
 import Api from '@/api'
+import { getPaySubColumnLogo } from '../paySubColumnLogo'
 import type {
   QueryMemberPayOrderPageForm,
   QueryMemberPayOrderPageRecord,
@@ -255,9 +256,6 @@ const collectNumericIds = (values: Array<number | null | undefined>) => [
   ...new Set(values.map(value => Number(value)).filter(id => Number.isFinite(id) && id >= 0))
 ]
 
-const readSubColumnIcon = (item: QueryPaySubColumnItem) =>
-  toOrderTypeImageUrl(item.logoImg || item.platformLogo)
-
 let payColumnIconMapCache: OrderTypeIconMap | null = null
 let payColumnIconMapPromise: Promise<OrderTypeIconMap> | null = null
 
@@ -294,7 +292,8 @@ const loadPayColumnIconMap = async (): Promise<OrderTypeIconMap> => {
  * 子栏目 logo 按 rowId（订单 subColumnCode）索引，栏目默认订单图按 columnCode 索引。
  */
 export const loadMyOrderTypeIconMap = async (
-  records: QueryMemberPayOrderPageRecord[]
+  records: QueryMemberPayOrderPageRecord[],
+  isMobile: boolean
 ): Promise<OrderTypeIconMap> => {
   const columnCodes = collectNumericIds(records.map(item => item.columnCode))
   const categoryIds = collectNumericIds(records.map(item => item.categoryId))
@@ -321,7 +320,7 @@ export const loadMyOrderTypeIconMap = async (
   const iconMap: OrderTypeIconMap = { ...columnIconMap }
   const absorb = (items: QueryPaySubColumnItem[], categoryId?: number) => {
     for (const item of items) {
-      const icon = readSubColumnIcon(item)
+      const icon = toOrderTypeImageUrl(getPaySubColumnLogo(item, isMobile) || item.platformLogo)
       if (!icon || item.rowId == null) continue
       iconMap[`sub:${item.rowId}`] = { icon, label: '' }
       if (categoryId != null) iconMap[`${categoryId}:${item.rowId}`] = { icon, label: '' }
