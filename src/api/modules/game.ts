@@ -162,6 +162,7 @@ export function getLatestList(
     url: '/special/getLatestList',
     method: 'post',
     data,
+    ...(getLanguageCode() === 'fil' ? { headers: { languageCode: 'eng' } } : {}),
     showSuccessToast: false,
     showErrorToast: true,
     ...options
