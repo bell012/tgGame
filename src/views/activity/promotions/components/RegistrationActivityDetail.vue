@@ -57,7 +57,7 @@
     :show-close-button="isDesktop"
   >
     <template v-if="claimedVoucher" #voucher>
-      <TicketVoucherCard :data="claimedVoucher" />
+      <TicketVoucherCard :data="claimedVoucher" :large="isDesktop" />
     </template>
   </ClaimSuccessPopup>
 </template>

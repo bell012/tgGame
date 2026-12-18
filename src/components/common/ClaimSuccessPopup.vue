@@ -42,7 +42,10 @@
             </div>
 
             <!-- 内容区域 -->
-            <div class="flex flex-1 flex-col items-center gap-5 sm:flex-none sm:gap-[48px]">
+            <div
+              class="flex flex-1 flex-col items-center gap-5 sm:flex-none"
+              :class="$slots.voucher ? 'sm:gap-[28px]' : 'sm:gap-[48px]'"
+            >
               <!-- 金额区域 -->
               <div
                 v-if="amount != null"
