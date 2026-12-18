@@ -122,11 +122,21 @@ export const useSiteConfigStore = defineStore('siteConfig', () => {
     }
 
     // channelId 3/4 可能分开返回，合并 site 数组避免 PC/H5 logo 互相覆盖。
-    return {
+    const merged = {
       ...config.value,
       ...nextConfig,
       site: mergeSiteList(config.value.site, nextConfig.site)
     }
+
+    // 接口未返回基础配置时，不能沿用缓存里已下线的语言。
+    if (!nextConfig.baseSiteConfig && merged.baseSiteConfig) {
+      merged.baseSiteConfig = {
+        ...merged.baseSiteConfig,
+        supportLanguageCode: undefined,
+        defaultLanguageCode: undefined
+      }
+    }
+    return merged
   }
 
   const getConfigValue = <T = unknown>(key: string): T | undefined => {

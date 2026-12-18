@@ -57,9 +57,8 @@ router.isReady().then(async () => {
   localeStore.initLanguage()
 
   const siteConfigStore = useSiteConfigStore()
-  const siteConfig = await siteConfigStore.initSiteConfig()
-  // 页面刷新时，当前语言和货币以 /sy/dlicgh 返回的默认配置为准。
-  await localeStore.applySiteDefaults(siteConfig)
+  await siteConfigStore.initSiteConfig()
+  await localeStore.applySiteDefaults()
 
   const gameStore = useGameStore()
 
