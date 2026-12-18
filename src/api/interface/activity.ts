@@ -198,7 +198,10 @@ export interface ActivityListItem {
   homePopUpUrl?: string
   homeLogo?: string
   homeLogoType?: number
+  /** H5 活动预览图 */
   preImage?: string
+  /** PC 活动预览图 */
+  pcImage?: string
   /** 普通活动顶部图：0 不显示，1 显示 */
   showPreImage?: number | string
   /** 普通活动正文：1 图片，2 富文本 */

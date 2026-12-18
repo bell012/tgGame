@@ -18,12 +18,19 @@
           isMobile ? 'contents' : 'flex flex-col sm:my-3.5 sm:gap-3 lg:flex-row lg:items-center'
         "
       >
-        <div v-if="isMobile" ref="stickySentinelRef" class="order-2 h-0" aria-hidden="true" />
+        <div
+          v-if="isMobile"
+          ref="stickySentinelRef"
+          class="order-2 h-0"
+          :style="tabsPinned ? { marginBottom: `${stickyTabHeight}px` } : undefined"
+          aria-hidden="true"
+        />
         <div
           ref="stickyTabRef"
           class="order-2 min-w-0 w-full lg:order-1 lg:flex-1"
           :class="{
             relative: !isMobile,
+            'casino-sticky-tabs--pinned': isMobile && tabsPinned,
             'casino-sticky-tabs before:absolute before:inset-y-0 before:-inset-x-3.5 before:-z-10 before:bg-bg-1 sm:before:-inset-x-4':
               isMobile
           }"
@@ -308,6 +315,8 @@ const stickySentinelRef = ref<HTMLElement | null>(null)
 const stickyTabRef = ref<HTMLElement | null>(null)
 const tabContentRef = ref<HTMLElement | null>(null)
 const stickyTop = ref(layoutStore.TOPNAV_HEIGHT)
+const stickyTabHeight = ref(0)
+const tabsPinned = ref(false)
 const tabContentMinHeight = ref(0)
 const showHistoryPanel = ref(false)
 const searchText = ref('')
@@ -412,31 +421,52 @@ const hasSyncedActiveTab = ref(false)
 const tabScrollLeft = ref(0)
 let searchDebounceTimer: number | undefined
 let downInSearchPanel = false
-let stickyListenersActive = false
+const stickyListenersActive = ref(false)
+
+// 吸顶前保留原生 sticky。越过导航栏后改用 fixed，避免 Safari 橡皮筋回弹时
+// 分类栏被列表底边带走。零高度锚点用下边距占位，切换定位不改变列表高度。
+watch(
+  [stickyListenersActive, stickySentinelRef, stickyTop],
+  ([active, sentinel, top], _, onCleanup) => {
+    tabsPinned.value = Boolean(active && sentinel && sentinel.getBoundingClientRect().top < top)
+    if (!active || !sentinel) return
+    const observer = new IntersectionObserver(
+      entries => {
+        const entry = entries[entries.length - 1]
+        tabsPinned.value = !entry.isIntersecting && entry.boundingClientRect.top < top
+      },
+      { rootMargin: `-${top}px 0px 0px 0px` }
+    )
+    observer.observe(sentinel)
+    onCleanup(() => observer.disconnect())
+  },
+  { flush: 'post' }
+)
 
 // 依据实际顶部导航高度设置吸顶位置，兼容 App 安全区。
 const updateStickyTop = () => {
   if (!isMobile.value) return
   const topNav = document.querySelector<HTMLElement>('.top-nav')
   stickyTop.value = Math.max(0, topNav?.getBoundingClientRect().bottom ?? layoutStore.TOPNAV_HEIGHT)
+  stickyTabHeight.value = stickyTabRef.value?.offsetHeight ?? 0
   // 为短列表和空态留足标签下方的一屏，分类切换时不会因文档变短而失去吸顶。
   const viewportHeight = findScrollableParent(pageRootRef.value)?.clientHeight ?? window.innerHeight
   tabContentMinHeight.value = Math.max(
     0,
-    Math.ceil(viewportHeight - stickyTop.value - (stickyTabRef.value?.offsetHeight ?? 0))
+    Math.ceil(viewportHeight - stickyTop.value - stickyTabHeight.value)
   )
 }
 
 const startStickyTracking = () => {
-  if (stickyListenersActive) return
-  stickyListenersActive = true
+  if (stickyListenersActive.value) return
+  stickyListenersActive.value = true
   window.addEventListener('resize', updateStickyTop, { passive: true })
   void nextTick(updateStickyTop)
 }
 
 const stopStickyTracking = () => {
-  if (!stickyListenersActive) return
-  stickyListenersActive = false
+  if (!stickyListenersActive.value) return
+  stickyListenersActive.value = false
   window.removeEventListener('resize', updateStickyTop)
 }
 
@@ -827,6 +857,7 @@ onMounted(() => {
     })
 
     resizeObserver.observe(tabScrollRef.value)
+    if (stickyTabRef.value) resizeObserver.observe(stickyTabRef.value)
     const topNav = document.querySelector<HTMLElement>('.top-nav')
     if (topNav) resizeObserver.observe(topNav)
   }
@@ -933,6 +964,12 @@ watch(
   position: sticky;
   top: var(--casino-sticky-top, 0px);
   z-index: 40;
+}
+
+.casino-sticky-tabs--pinned {
+  position: fixed;
+  inset-inline: 0.875rem;
+  width: auto;
 }
 
 .casino-tab-button:not(.casino-tab-button--active) .casino-tab-label {

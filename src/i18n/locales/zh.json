@@ -472,6 +472,7 @@
     "error": "错误",
     "upload_file_too_large_failed": "文件过大，上传失败！",
     "requestError": "请求错误",
+    "trialAccountActivityNotSupported": "当前为试玩账号，不支持参与该活动",
     "success": "成功",
     "confirm": "确认",
     "cancel": "取消",

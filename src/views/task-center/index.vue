@@ -371,8 +371,21 @@ const handleOpenTaskInfo = (task: TaskViewItem) => {
   showTaskInfoPopup.value = true
 }
 
+/** 试玩账号点击可操作的任务入口时展示统一提示。 */
+const showTrialAccountTaskToast = () => {
+  globalShowToast({
+    message: t('common.trialAccountActivityNotSupported'),
+    type: 'fail'
+  })
+}
+
 /** 根据当前设备形态执行任务中心“去完成”的专用跳转。 */
 const handleGoToTask = (task: TaskViewItem | TaskInfoPopupData) => {
+  if (userStore.isTrialAccount) {
+    showTrialAccountTaskToast()
+    return
+  }
+
   // 任务说明弹窗与注册弹窗共用遮罩层时，必须先关闭前者避免覆盖目标页面。
   showTaskInfoPopup.value = false
   void executeTaskCenterGoToTask(task, { isMobile: isMobile.value })
@@ -492,7 +505,12 @@ const claimSingleTask = async (task: TaskViewItem | TaskInfoPopupData) => {
 
 /** 阶梯任务仍有更高未完成档位时先显示奖励提升提醒，其余任务直接领取。 */
 const handleTaskClaim = (task: TaskViewItem | TaskInfoPopupData) => {
-  if (userStore.isTrialAccount || isClaimProcessing.value) {
+  if (userStore.isTrialAccount) {
+    showTrialAccountTaskToast()
+    return
+  }
+
+  if (isClaimProcessing.value) {
     return
   }
 
@@ -520,7 +538,12 @@ const handleTierClaimReminderConfirm = () => {
 
 /** 一键领取全部奖励，成功后刷新任务状态与当前活动度。 */
 const handleClaimAll = async () => {
-  if (userStore.isTrialAccount || isClaimProcessing.value) {
+  if (userStore.isTrialAccount) {
+    showTrialAccountTaskToast()
+    return
+  }
+
+  if (isClaimProcessing.value) {
     return
   }
 
@@ -551,7 +574,12 @@ const handleClaimAll = async () => {
 
 /** 领取当前可领取的活动度宝箱，并在成功后重新查询后端领取状态。 */
 const handleActivityChestClaim = async (node: TaskActivityNode) => {
-  if (userStore.isTrialAccount || node.state !== 'claimable' || activityClaimingValue.value) {
+  if (userStore.isTrialAccount) {
+    showTrialAccountTaskToast()
+    return
+  }
+
+  if (node.state !== 'claimable' || activityClaimingValue.value) {
     return
   }
 

@@ -1,4 +1,4 @@
-import request, { type ApiResponseToastOptions } from '@/utils/request'
+import request, { getLanguageCode, type ApiResponseToastOptions } from '@/utils/request'
 import type {
   DlicghRequest,
   DlicghResponse,
@@ -28,6 +28,7 @@ export function getRecentBigWins(
     url: '/special/getRecentBigWins',
     method: 'post',
     data,
+    ...(getLanguageCode() === 'fil' ? { headers: { languageCode: 'eng' } } : {}),
     showSuccessToast: false,
     showErrorToast: true,
     ...options

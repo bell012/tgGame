@@ -5,6 +5,7 @@ import i18n from '@/i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
+import { showTrialAccountActivityToast } from '@/utils/trialAccountActivity'
 import { resolveInvitationCodeFromQuery, saveInvitationCode } from '@/utils/invitationAttribution'
 import {
   DEFAULT_LOCALE,
@@ -740,6 +741,7 @@ const baseRoutes: RouteRecordRaw[] = [
       title: 'VIP俱乐部',
       description: 'VIP俱乐部',
       requiresAuth: true,
+      trialAccountNotice: true,
       slideTransition: true,
       mobile: {
         documentScroll: true,
@@ -1307,6 +1309,10 @@ router.beforeEach((to, _from, next) => {
       }, 0)
       return
     }
+  }
+
+  if (to.matched.some(record => record.meta?.trialAccountNotice === true)) {
+    showTrialAccountActivityToast()
   }
 
   next()

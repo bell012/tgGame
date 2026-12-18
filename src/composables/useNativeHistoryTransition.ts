@@ -4,7 +4,7 @@ import { subscribeEarlyPopState } from './earlyPopState'
 import { recordBlockedMainTabHistory } from './useMainTabNavigation'
 
 // 一级页面只检查屏幕左边缘的触摸，交互控件保留原有的点击和输入行为。
-const MAIN_TAB_EDGE_WIDTH = 60
+const MAIN_TAB_EDGE_WIDTH = 14
 const INTERACTIVE_SELECTOR =
   'button, a, input, textarea, select, label, [role="button"], [role="checkbox"], [role="switch"], [contenteditable]'
 

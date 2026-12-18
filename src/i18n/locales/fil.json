@@ -474,6 +474,7 @@
     "error": "Error",
     "upload_file_too_large_failed": "Masyadong malaki ang file. Di na-upload!",
     "requestError": "Request error",
+    "trialAccountActivityNotSupported": "Hindi maaaring sumali sa aktibidad na ito ang trial account.",
     "success": "Tagumpay",
     "confirm": "Kumpirmahin",
     "cancel": "Kanselahin",

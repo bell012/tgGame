@@ -80,11 +80,18 @@
               >
                 <div class="aspect-[1039/450] w-full overflow-hidden">
                   <img
-                    v-if="getPromotionCover(item)"
+                    v-if="hasPromotionCover(item)"
                     :src="getPromotionCover(item)"
                     :alt="getActivityTitle(item)"
                     class="h-full w-full object-cover"
+                    @error="markPromotionImageFailed(getPromotionCover(item))"
                   />
+                  <div
+                    v-else
+                    class="flex h-full items-center justify-center bg-bg-2 px-4 text-center text-sm font-bold text-text-1"
+                  >
+                    {{ getActivityTitle(item) || $t('activityPromotions.detailTitle') }}
+                  </div>
                 </div>
               </button>
               <p v-if="loadingMore" class="py-3 text-center text-xs text-text-2">
@@ -136,6 +143,12 @@
                       class="h-full w-full object-cover"
                       @error="markPromotionImageFailed(getPromotionCover(item))"
                     />
+                    <div
+                      v-else
+                      class="flex h-full items-center justify-center bg-bg-2 px-6 text-center text-base font-bold text-text-1"
+                    >
+                      {{ getActivityTitle(item) || $t('activityPromotions.detailTitle') }}
+                    </div>
                   </div>
                 </button>
               </div>
