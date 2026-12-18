@@ -496,8 +496,7 @@ const isDisabledAction = (action: TaskActionState) =>
 
 /** 已结束任务始终禁用；领取请求期间禁用所有可领取任务，防止重复提交。 */
 const isTaskActionDisabled = (action: TaskActionState) =>
-  isDisabledAction(action) ||
-  (action === 'claim' && (props.claimRestricted || props.claimActionsDisabled))
+  isDisabledAction(action) || (action === 'claim' && props.claimActionsDisabled)
 
 /** 按当前任务操作状态分别上抛跳转或领取事件。 */
 const handleTaskAction = (task: TaskInfoPopupData) => {

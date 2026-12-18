@@ -579,7 +579,7 @@
       type="button"
       class="flex h-10 w-full shrink-0 items-center justify-center rounded-lg"
       :class="getTaskActionButtonClass('claim', props.claimRestricted)"
-      :disabled="props.claimRestricted || props.claimAllLoading || props.claimActionsDisabled"
+      :disabled="props.claimAllLoading || props.claimActionsDisabled"
       @click="$emit('claim-all')"
     >
       <span
@@ -690,16 +690,14 @@ const isTaskClaimLoading = (task: TaskViewItem) => props.claimingTaskIds.include
 /** 已结束任务始终禁用；领取请求期间禁用所有可领取任务，防止重复提交。 */
 const isTaskActionDisabled = (task: TaskViewItem) =>
   ['completed', 'wait-settle', 'expired'].includes(task.action) ||
-  (task.action === 'claim' && (props.claimRestricted || props.claimActionsDisabled))
+  (task.action === 'claim' && props.claimActionsDisabled)
 
 /** 判断指定活动度宝箱是否正在调用领取接口。 */
 const isActivityChestClaimLoading = (node: TaskActivityNode) =>
   props.activityClaimingValue === String(node.activityValue)
 
 /** 活动度宝箱领取期间禁用全部可领取节点，避免并发重复领取。 */
-const isActivityChestClaimDisabled = computed(
-  () => props.claimRestricted || Boolean(props.activityClaimingValue)
-)
+const isActivityChestClaimDisabled = computed(() => Boolean(props.activityClaimingValue))
 
 /** 按当前任务操作状态分别上抛跳转或领取事件。 */
 const handleTaskAction = (task: TaskViewItem) => {
@@ -715,6 +713,11 @@ const handleTaskAction = (task: TaskViewItem) => {
 
 /** 展示当前宝箱对应的奖金金额与提款流水要求。 */
 const handleOpenActivityChestTip = (node: TaskActivityNode) => {
+  if (props.claimRestricted) {
+    globalShowToast({ message: t('common.trialAccountActivityNotSupported'), type: 'fail' })
+    return
+  }
+
   globalShowToast({
     message: t('taskCenter.activityChestTip', {
       bonus: node.bonusAmount ?? '0',
