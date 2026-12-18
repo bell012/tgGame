@@ -4,14 +4,24 @@
       <section>
         <div class="mb-4 flex items-center gap-2">
           <h2 class="text-base font-bold">{{ t('referral.myCommission') }}</h2>
-          <span class="text-xs text-text-2">({{ t('referral.multi.claimHint') }})</span>
+          <span class="text-xs text-text-2"
+            >({{ t('referral.multi.claimHint') }})</span
+          >
         </div>
         <div class="relative h-[180px] overflow-hidden rounded-[16px] bg-bg-2">
           <div class="absolute left-10 top-6 w-[410px]">
             <div class="flex items-center gap-4">
               <span class="flex items-center gap-2 text-base font-bold">
-                <img :src="commissionDarkIcon" alt="" class="hidden size-5 dark:block" />
-                <img :src="commissionLightIcon" alt="" class="size-5 dark:hidden" />
+                <img
+                  :src="commissionDarkIcon"
+                  alt=""
+                  class="hidden size-5 dark:block"
+                />
+                <img
+                  :src="commissionLightIcon"
+                  alt=""
+                  class="size-5 dark:hidden"
+                />
                 {{ t('referral.estimatedCommission') }}：
               </span>
               <strong class="text-[40px] leading-[48px] text-theme-primary">{{
@@ -46,7 +56,9 @@
       <section>
         <div class="mb-4 flex items-center gap-2">
           <h2 class="text-base font-bold">{{ t('referral.dataOverview') }}</h2>
-          <span class="text-xs text-text-2">({{ t('referral.multi.statisticsHint') }})</span>
+          <span class="text-xs text-text-2"
+            >({{ t('referral.multi.statisticsHint') }})</span
+          >
         </div>
         <div class="grid grid-cols-3 gap-5">
           <div
@@ -54,14 +66,18 @@
             :key="item.label"
             class="flex h-[104px] flex-col items-center justify-center gap-2 rounded-[16px] bg-bg-2"
           >
-            <strong class="text-2xl leading-[29px] text-theme-primary">{{ item.value }}</strong>
+            <strong class="text-2xl leading-[29px] text-theme-primary">{{
+              item.value
+            }}</strong>
             <span class="text-base">{{ item.label }}</span>
           </div>
         </div>
       </section>
 
       <section>
-        <h2 class="mb-4 text-base font-bold">{{ t('referral.multi.promotionLink') }}</h2>
+        <h2 class="mb-4 text-base font-bold">
+          {{ t('referral.multi.promotionLink') }}
+        </h2>
         <div class="flex h-[248px] gap-6 rounded-[30px] bg-bg-2 p-6">
           <div
             class="flex size-[200px] shrink-0 items-center justify-center rounded-[16px] bg-opacity-6"
@@ -75,7 +91,9 @@
           </div>
           <div class="flex min-w-0 flex-1 flex-col gap-6">
             <div>
-              <h3 class="mb-3 text-sm font-bold">{{ t('referral.myReferralLink') }}</h3>
+              <h3 class="mb-3 text-sm font-bold">
+                {{ t('referral.myReferralLink') }}
+              </h3>
               <div
                 class="flex h-12 min-w-0 items-center gap-3 rounded-[8px] border border-opacity-10 bg-bg-3 pl-4 pr-2"
               >
@@ -84,7 +102,7 @@
                 }}</span>
                 <button
                   type="button"
-                  class="h-8 w-20 shrink-0 rounded-[8px] bg-theme-primary/40 text-xs font-bold text-theme-primary"
+                  class="h-8 w-20 shrink-0 rounded-[8px] bg-theme-3 text-xs font-bold text-theme-primary"
                   @click="emit('copy-link')"
                 >
                   {{ t('referral.copy') }}
@@ -93,7 +111,9 @@
             </div>
             <div class="grid min-w-0 grid-cols-2 gap-10">
               <div class="min-w-0">
-                <p class="mb-3 truncate text-base">{{ t('referral.shareHint') }}</p>
+                <p class="mb-3 truncate text-base">
+                  {{ t('referral.shareHint') }}
+                </p>
                 <button
                   type="button"
                   class="h-12 w-full rounded-[8px] bg-theme-primary text-sm font-bold text-text-4"
@@ -125,11 +145,11 @@
           <h2 class="text-base font-bold">{{ t('referral.multi.myTeam') }}</h2>
           <button
             type="button"
-            class="flex items-center gap-3 text-base font-bold text-text-3"
+            class="flex items-center gap-1 text-base font-bold text-text-3"
             @click="showTeamModal = true"
           >
             {{ t('referral.multi.viewMore') }}
-            <img :src="teamArrowIcon" alt="" class="size-4 -scale-y-100" />
+            <img :src="teamArrowIcon" alt="" class="size-4 -scale-y-100 pr-1" />
           </button>
         </div>
         <div class="relative">
@@ -143,12 +163,16 @@
                 @click.stop="dateMenuOpen = !dateMenuOpen"
               >
                 {{ props.dateLabel }}
-                <span class="flex size-6 items-center justify-center rounded-[8px] bg-opacity-6">
+                <span
+                  class="flex size-6 items-center justify-center rounded-[8px] bg-opacity-6"
+                >
                   <img :src="dropdownIcon" alt="" class="size-4 -rotate-90" />
                 </span>
               </button>
             </div>
-            <div class="grid grid-cols-4 border-t border-opacity-6 py-5 text-center">
+            <div
+              class="grid grid-cols-4 border-t border-opacity-6 py-5 text-center"
+            >
               <div
                 v-for="item in teamStats"
                 :key="item.label"
@@ -169,12 +193,20 @@
             @close="dateMenuOpen = false"
           />
         </div>
-        <div class="mt-4 overflow-hidden rounded-[12px] bg-bg-2 text-center text-sm">
-          <div class="grid h-11 grid-cols-4 items-center text-base font-bold text-text-2">
-            <span v-for="item in teamSummaryItems" :key="item.label">{{ item.label }}</span>
+        <div
+          class="mt-4 overflow-hidden rounded-[12px] bg-bg-2 text-center text-sm"
+        >
+          <div
+            class="grid h-11 grid-cols-4 items-center text-base font-bold text-text-2"
+          >
+            <span v-for="item in teamSummaryItems" :key="item.label">{{
+              item.label
+            }}</span>
           </div>
           <div class="grid h-[86px] grid-cols-4 items-center bg-opacity-6">
-            <span v-for="item in teamSummaryItems" :key="item.label">{{ item.value }}</span>
+            <span v-for="item in teamSummaryItems" :key="item.label">{{
+              item.value
+            }}</span>
           </div>
         </div>
       </section>
@@ -208,7 +240,12 @@ interface Props {
   selectedDateType: number
   overview: { total: string; today: string; yesterday: string }
   teamValues: [string, string, string, string]
-  teamSummary: { newUsers: string; teamUsers: string; directUsers: string; rechargeUsers: string }
+  teamSummary: {
+    newUsers: string
+    teamUsers: string
+    directUsers: string
+    rechargeUsers: string
+  }
 }
 
 const props = defineProps<Props>()
@@ -230,7 +267,10 @@ const dateOptions = computed(() => [
 const overviewItems = computed(() => [
   { label: t('referral.totalReferrals'), value: props.overview.total },
   { label: t('referral.newReferralsToday'), value: props.overview.today },
-  { label: t('referral.newReferralsYesterday'), value: props.overview.yesterday }
+  {
+    label: t('referral.newReferralsYesterday'),
+    value: props.overview.yesterday
+  }
 ])
 const teamStats = computed(() => [
   { label: t('referral.multi.depositAmount'), value: props.teamValues[0] },
@@ -241,8 +281,14 @@ const teamStats = computed(() => [
 const teamSummaryItems = computed(() => [
   { label: t('referral.multi.newUsers'), value: props.teamSummary.newUsers },
   { label: t('referral.multi.teamUsers'), value: props.teamSummary.teamUsers },
-  { label: t('referral.multi.directUsers'), value: props.teamSummary.directUsers },
-  { label: t('referral.multi.rechargeUsers'), value: props.teamSummary.rechargeUsers }
+  {
+    label: t('referral.multi.directUsers'),
+    value: props.teamSummary.directUsers
+  },
+  {
+    label: t('referral.multi.rechargeUsers'),
+    value: props.teamSummary.rechargeUsers
+  }
 ])
 
 function selectDate(value: string) {
