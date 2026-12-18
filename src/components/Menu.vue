@@ -224,7 +224,7 @@
                 { 'launch-card-has-children': hasChildren(menu) },
                 {
                   'launch-card-dropdown-active':
-                    hasChildren(menu) && expandedMenus.includes(menu.id) && isMenuGroupActive(menu)
+                    hasChildren(menu) && expandedMenus.includes(menu.id)
                 },
                 { normalLink: menu.section === 'normal' },
                 {
@@ -1193,13 +1193,7 @@ const menusWithChildren = computed<SidebarMenuGroup[]>(() =>
   color: var(--color-theme-level-1);
 }
 
-.launch-card-active.launch-card-dropdown-active {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.launch-card-has-children,
-.launch-card-has-children:is(:hover, .launch-card-active) {
+.launch-card-level-1.launch-card-dropdown-active {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }

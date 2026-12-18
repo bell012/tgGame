@@ -135,7 +135,9 @@
               class="agent-input agent-account"
               :placeholder="t('referral.multi.register.accountPlaceholder')"
             />
-            <p class="mt-1 text-xs text-text-2">{{ t('referral.multi.register.accountHint') }}</p>
+            <p class="mt-1 text-xs text-text-2">
+              {{ t('referral.multi.register.accountHint') }}
+            </p>
           </div>
           <div>
             <label for="agent-password" class="mb-[7px] block text-sm">{{
@@ -158,7 +160,9 @@
                 <img :src="showPassword ? eyeIcon : eyeOffIcon" alt="" class="size-4" />
               </button>
             </div>
-            <p class="mt-1 text-xs text-text-2">{{ t('referral.multi.register.passwordHint') }}</p>
+            <p class="mt-1 text-xs text-text-2">
+              {{ t('referral.multi.register.passwordHint') }}
+            </p>
           </div>
           <div>
             <label for="agent-confirm" class="mb-[7px] block text-sm">{{
@@ -320,8 +324,8 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import AccountCreatedPopup from './AccountCreatedPopup.vue'
-import PcDirectAccountPopup from './PcDirectAccountPopup.vue'
 import PcLayout from './pc-layout.vue'
+import PcDirectAccountPopup from './PcDirectAccountPopup.vue'
 import PcShareSuccessPopup from './PcShareSuccessPopup.vue'
 
 const { t, locale } = useI18n()
@@ -456,7 +460,9 @@ async function loadShareChannels() {
 }
 async function loadBaseInfo() {
   try {
-    const response = await Api.agentMulti.queryBaseInfo({ channelId: currentAgentChannelId.value })
+    const response = await Api.agentMulti.queryBaseInfo({
+      channelId: currentAgentChannelId.value
+    })
     if (response.code === 'C2') parentAccount.value = response.result?.parentAccount ?? ''
   } catch (error) {
     console.error('[multi register] base info failed:', error)
@@ -500,7 +506,10 @@ async function copyCode() {
   })
 }
 function saveQrCode() {
-  globalShowToast({ message: t('referral.invitePoster.saveHint'), type: 'success' })
+  globalShowToast({
+    message: t('referral.invitePoster.saveHint'),
+    type: 'success'
+  })
 }
 function closeAccountCreatedPopup() {
   showAccountCreatedPopup.value = false
@@ -564,7 +573,10 @@ async function createAccount() {
   }
 }
 function showError(key: string) {
-  globalShowToast({ message: t(`referral.multi.register.${key}`), type: 'fail' })
+  globalShowToast({
+    message: t(`referral.multi.register.${key}`),
+    type: 'fail'
+  })
 }
 </script>
 

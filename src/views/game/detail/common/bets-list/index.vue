@@ -8,7 +8,7 @@
       <div class="flex w-full lg:w-auto lg:justify-end items-center sm:justify-start justify-start">
         <div
           class="bet-tabs flex w-full lg:w-auto items-center"
-          :class="isMobile ? 'rounded-lg bg-bg-8' : PC_SEGMENTED_TABS_CLASS"
+          :class="isMobile ? 'rounded-lg bg-bg-8' : 'rounded-lg bg-bg-8'"
         >
           <button
             v-for="(tab, index) in tabs"
@@ -18,9 +18,7 @@
               'flex-1 lg:flex-none',
               { active: activeTab === index },
               isMobile ? (activeTab === index ? 'bg-bg-7 text-text-1' : 'text-text-2') : '',
-              !isMobile
-                ? [PC_SEGMENTED_TAB_CLASS, getPcSegmentedTabStateClass(activeTab === index)]
-                : ''
+              !isMobile ? ['rounded-lg', getPcSegmentedTabStateClass(activeTab === index)] : ''
             ]"
             @click="switchTab(index)"
           >
@@ -41,6 +39,7 @@
         >
           <table
             class="w-full table-fixed border-collapse border-spacing-0 font-['Inter'] text-xs font-medium leading-[18px] text-text-2 sm:text-sm sm:font-bold sm:leading-normal"
+            :class="{ 'h-full': !isLoading && !rows.length }"
             role="table"
             style="overflow-anchor: none"
           >
@@ -143,7 +142,7 @@
             </tbody>
             <tbody v-else>
               <tr class="bg-bg-2">
-                <td colspan="4" class="px-2 py-5">
+                <td colspan="4" class="align-middle">
                   <ThemedEmptyState
                     :dark-image="defaultImgDark"
                     :light-image="defaultImgLight"
@@ -151,7 +150,7 @@
                     :message="t('gameDetail.stayTunedComingSoon')"
                     container-class="mt-0"
                     image-class="h-[120px] w-auto mb-1.5"
-                    text-class="text-[12px] font-[500] leading-[18px] text-text-2"
+                    text-class="text-center text-[12px] font-[500] leading-[18px] text-text-2"
                   />
                 </td>
               </tr>
@@ -170,26 +169,22 @@
 </template>
 
 <script setup lang="ts">
-import {
-  PC_SEGMENTED_TABS_CLASS,
-  PC_SEGMENTED_TAB_CLASS,
-  getPcSegmentedTabStateClass
-} from '@/components/common/pcSegmentedTabs'
+import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 
 import Api from '@/api'
 import type { GameBetRecordItem } from '@/api/interface/game'
 import LatestBetTable from '@/components/common/latestBetTable.vue'
+import SmartImage from '@/components/common/SmartImage.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
-import defaultImgDark from '@/static/img/explore/default.png'
-import defaultImgLight from '@/static/img/explore/default_white.png'
-import { getCurrencyImageByCode } from '@/utils/locale'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import defaultImgDark from '@/static/img/explore/default.png'
+import defaultImgLight from '@/static/img/explore/default_white.png'
 import { useUserStore } from '@/stores/user'
+import { getCurrencyImageByCode } from '@/utils/locale'
+import { storeToRefs } from 'pinia'
 import { computed, inject, nextTick, onBeforeUnmount, ref, watch, type ComputedRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import SmartImage from '@/components/common/SmartImage.vue'
-import { storeToRefs } from 'pinia'
 
 const activeTab = ref(0)
 const slideName = ref<'filter-slide-left' | 'filter-slide-right'>('filter-slide-left')
