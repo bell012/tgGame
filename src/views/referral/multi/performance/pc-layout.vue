@@ -77,8 +77,8 @@
 </template>
 
 <script setup lang="ts">
-import PcAgentFrame from '../PcAgentFrame.vue'
 import { useI18n } from 'vue-i18n'
+import PcAgentFrame from '../PcAgentFrame.vue'
 
 type PerformanceTab = 'total' | 'direct' | 'agent'
 

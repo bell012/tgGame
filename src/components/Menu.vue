@@ -224,7 +224,7 @@
                 { 'launch-card-has-children': hasChildren(menu) },
                 {
                   'launch-card-dropdown-active':
-                    hasChildren(menu) && expandedMenus.includes(menu.id) && isMenuGroupActive(menu)
+                    hasChildren(menu) && expandedMenus.includes(menu.id)
                 },
                 { normalLink: menu.section === 'normal' },
                 {
@@ -485,7 +485,7 @@
       <LanguagePopup
         v-model:visible="showLanguagePopup"
         :selected-language="localeStore.currentLanguage"
-        :options="languageOptions"
+        :options="localeStore.languageOptions"
         @select="handleLanguageSelect"
       />
     </Teleport>
@@ -515,13 +515,7 @@ import { useLocaleStore } from '@/stores/locale'
 import { usePromotionsStore } from '@/stores/promotions'
 import { useRedPacketPanelStore } from '@/stores/redPacketPanel'
 import { useThemeStore } from '@/stores/theme'
-import {
-  getLocaleLabel,
-  getLocaleOptions,
-  stripLocalePrefix,
-  type Locale,
-  type LocaleOption
-} from '@/utils/locale'
+import { getLocaleLabel, stripLocalePrefix, type Locale } from '@/utils/locale'
 import { openLuckySpin } from '@/utils/openLuckySpin'
 import { openTicketActivity } from '@/utils/openTicketActivity'
 import { navigateTo } from '@/utils/router'
@@ -684,7 +678,6 @@ let submenuHideTimer: ReturnType<typeof setTimeout> | null = null
 const currentLanguageName = computed(() => {
   return getLocaleLabel(localeStore.currentLanguage)
 })
-const languageOptions = computed<LocaleOption[]>(() => getLocaleOptions())
 
 const handleLanguageSelect = (code: Locale) => {
   localeStore.setLanguage(code)
@@ -1193,13 +1186,7 @@ const menusWithChildren = computed<SidebarMenuGroup[]>(() =>
   color: var(--color-theme-level-1);
 }
 
-.launch-card-active.launch-card-dropdown-active {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.launch-card-has-children,
-.launch-card-has-children:is(:hover, .launch-card-active) {
+.launch-card-level-1.launch-card-dropdown-active {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
 }

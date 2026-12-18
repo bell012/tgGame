@@ -11,7 +11,9 @@
       class="flex h-[704px] max-h-[calc(100vh-32px)] w-[480px] max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[8px] bg-bg-1 text-text-1"
     >
       <header class="relative flex h-14 shrink-0 items-center justify-center bg-bg-2">
-        <h2 class="text-lg font-bold">{{ t('referral.multi.register.directRegistration') }}</h2>
+        <h2 class="text-lg font-bold">
+          {{ t('referral.multi.register.directRegistration') }}
+        </h2>
         <button
           type="button"
           class="absolute right-4 flex size-6 items-center justify-center rounded-[4px] bg-opacity-10"
@@ -107,7 +109,9 @@
         </form>
 
         <section class="mt-6 space-y-2 text-sm leading-5 text-text-2">
-          <h3 class="text-text-1">{{ t('referral.multi.register.sharingRules') }}</h3>
+          <h3 class="text-text-1">
+            {{ t('referral.multi.register.sharingRules') }}
+          </h3>
           <p v-for="(rule, index) in props.rules" :key="index">{{ index + 1 }}、{{ rule }}</p>
         </section>
       </div>
@@ -189,6 +193,7 @@ function onInput(key: FormKey, event: Event) {
 function setAccountInput(element: Element | ComponentPublicInstance | null) {
   accountInput.value = element instanceof HTMLInputElement ? element : null
 }
+
 function isPasswordVisible(key: 'password' | 'confirmPassword') {
   return key === 'password' ? props.showPassword : props.showConfirmPassword
 }

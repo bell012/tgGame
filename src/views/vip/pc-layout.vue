@@ -1,16 +1,18 @@
 <template>
-  <div class="mx-auto w-full max-w-[1336px] px-[14px] pb-[40px]">
-    <div class="mt-[16px]">
-      <h1 class="text-xl font-[700] text-text-1">{{ $t('userMenu.vipClub') }}</h1>
+  <div class="w-full px-[14px] pb-[40px]">
+    <div class="mx-auto mt-4 max-w-[1388px]">
+      <h1 class="mx-auto max-w-[1308px] text-xl font-[700] text-text-1">
+        {{ $t('userMenu.vipClub') }}
+      </h1>
 
-      <div class="mt-4 flex flex-col gap-4">
-        <div class="relative h-[256px]">
+      <div class="mt-4">
+        <div class="grid h-[256px] grid-cols-[28px_minmax(0,1fr)_28px] items-center gap-3">
           <button
             type="button"
             :disabled="!canGoPrev"
             @click="goToPrevVip"
             :class="canGoPrev ? 'cursor-pointer' : 'cursor-not-allowed'"
-            class="absolute left-[-40px] top-1/2 flex h-[40px] w-[28px] -translate-y-1/2 items-center justify-center rounded-lg bg-opacity-5 transition-opacity"
+            class="flex h-10 items-center justify-center rounded-lg bg-opacity-5 transition-opacity"
           >
             <Arrow_left :class="canGoPrev ? 'h-6 w-6 text-text-1' : 'h-6 w-6 text-text-3'" />
           </button>
@@ -19,11 +21,11 @@
             <Transition :name="vipCardTransitionName">
               <section
                 :key="viewedVipLevel"
-                class="vip-card-panel overflow-hidden rounded-[30px] px-[64px] pb-[39px] pt-[56px]"
+                class="vip-card-panel flex items-center justify-between overflow-hidden rounded-[30px]"
                 :style="{ background: viewedVipCardTheme.background }"
               >
-                <div class="relative z-[1] flex h-full flex-col">
-                  <div class="flex items-center gap-[25px]">
+                <div class="flex min-w-0 max-w-[847px] flex-1 flex-col pt-5">
+                  <div class="vip-card-heading flex items-center gap-[25px]">
                     <div class="flex shrink-0 items-center">
                       <span
                         aria-hidden="true"
@@ -48,25 +50,22 @@
                       ></span>
                     </div>
 
-                    <div class="min-w-0 flex-1 space-y-[12px]">
-                      <div v-for="item in progressItems" :key="item.key" class="flex items-center">
-                        <span
-                          class="text-[20px] leading-none"
-                          :style="{ color: viewedVipCardTheme.progressTextColor }"
-                          >{{ item.label }}：</span
-                        >
-                        <span
-                          class="text-[20px] font-[700] leading-none"
-                          :style="{ color: viewedVipCardTheme.progressTextColor }"
-                          >{{ item.displayText ?? `${item.current}/${item.target}` }}</span
-                        >
+                    <div
+                      class="min-w-0 flex-1 space-y-3 text-[clamp(14px,2.2cqw,20px)] leading-none"
+                      :style="{ color: viewedVipCardTheme.progressTextColor }"
+                    >
+                      <div v-for="item in progressItems" :key="item.key" class="flex flex-wrap">
+                        <span>{{ item.label }}：</span>
+                        <span class="font-[700]">
+                          {{ item.displayText ?? `${item.current}/${item.target}` }}
+                        </span>
                       </div>
                     </div>
                   </div>
 
-                  <div class="mt-[48px]">
+                  <div class="mt-[min(5cqw,48px)]">
                     <div
-                      class="h-[18px] w-[847px] overflow-hidden rounded-full"
+                      class="h-[18px] overflow-hidden rounded-full"
                       :style="{ background: viewedVipCardTheme.progressTrackColor }"
                     >
                       <div
@@ -91,7 +90,7 @@
                   :src="viewedVipCardTheme.rightDecorationIcon"
                   alt=""
                   aria-hidden="true"
-                  class="pointer-events-none absolute right-[32px] top-1/2 z-[2] h-[256px] w-[282px] -translate-y-1/2"
+                  class="pointer-events-none h-full w-1/4 max-w-[282px] shrink-0 object-contain"
                 />
                 <component
                   :is="viewedVipCardTheme.cornerBadgeIcon"
@@ -106,13 +105,15 @@
             :disabled="!canGoNext"
             @click="goToNextVip"
             :class="canGoNext ? 'cursor-pointer' : 'cursor-not-allowed'"
-            class="absolute right-[-40px] top-1/2 flex h-[40px] w-[28px] -translate-y-1/2 items-center justify-center rounded-lg bg-opacity-5 transition-opacity"
+            class="flex h-10 items-center justify-center rounded-lg bg-opacity-5 transition-opacity"
           >
             <Arrow_right :class="canGoNext ? 'h-6 w-6 text-text-1' : 'h-6 w-6 text-text-3'" />
           </button>
         </div>
       </div>
+    </div>
 
+    <div class="mx-auto max-w-[1308px]">
       <div class="my-4 flex items-center">
         <span class="text-sm font-[700] text-text-1">
           {{ $t('vipPage.exclusiveBenefitsTitle', { vipId: currentVipLevel }) }}
@@ -434,6 +435,7 @@ onMounted(() => {
 <style scoped>
 .vip-card-stage {
   position: relative;
+  container-type: inline-size;
   height: 100%;
   overflow: hidden;
 }
@@ -441,6 +443,16 @@ onMounted(() => {
 .vip-card-panel {
   position: absolute;
   inset: 0;
+  gap: min(2cqw, 24px);
+  padding-inline: min(5cqw, 64px) min(2.5cqw, 32px);
+}
+
+@container (max-width: 720px) {
+  .vip-card-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
 }
 
 .vip-card-slide-next-enter-active,

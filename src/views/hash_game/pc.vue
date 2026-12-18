@@ -1,9 +1,9 @@
 <template>
-  <div class="mx-auto w-full max-w-[1296px] px-[14px] pt-[16px]">
-    <div class="mb-[16px] rounded-[12px] bg-bg-2 px-[20px] py-[14px]">
+  <div class="mx-auto w-full max-w-[1296px] px-4 pt-4 lg:px-3.5">
+    <div class="mb-4 lg:rounded-xl lg:bg-bg-2 lg:px-5 lg:py-3.5">
       <nav
         ref="gameTabsRef"
-        class="scrollbar-none flex select-none gap-[10px] overflow-x-auto overscroll-x-contain"
+        class="scrollbar-none flex select-none gap-2 overflow-x-auto overscroll-x-contain lg:gap-2.5"
         :class="isDraggingGameTabs ? 'cursor-grabbing' : 'cursor-grab'"
         :aria-label="t('hashGame.games')"
       >
@@ -12,11 +12,11 @@
           :key="game.gameCode"
           data-scroll-center
           type="button"
-          class="shrink-0 rounded-[6px] px-[12px] py-[10px] text-[14px]"
+          class="shrink-0 rounded-lg px-4 max-lg:h-10 max-lg:font-inter max-lg:text-[13px] max-lg:leading-4 lg:rounded-md lg:px-3 lg:py-2.5 lg:text-[14px]"
           :class="
             selectedHashGameCode === game.gameCode
-              ? 'bg-theme-primary font-bold text-text-4'
-              : 'bg-bg-3 text-text-1'
+              ? 'bg-theme-primary font-extrabold text-text-4 lg:font-bold'
+              : 'bg-bg-2 text-text-2 max-lg:font-normal lg:bg-bg-3 lg:text-text-1'
           "
           :aria-pressed="selectedHashGameCode === game.gameCode"
           @click="selectHashGame(game.gameCode)"
@@ -26,48 +26,71 @@
       </nav>
     </div>
 
-    <div class="grid grid-cols-[minmax(0,2.3fr)_minmax(280px,1fr)] gap-[16px]">
-      <main class="relative min-w-0 rounded-[12px] bg-bg-2 p-[24px]">
-        <header class="mb-[36px] flex items-center justify-between">
-          <div class="flex items-center gap-[10px]">
-            <h1 class="text-[16px] font-bold text-text-1">{{ hashGameName }}</h1>
+    <div
+      class="grid grid-cols-1 gap-5 max-lg:[container:hash-layout/inline-size] lg:grid-cols-[minmax(0,2.3fr)_minmax(280px,1fr)] lg:gap-4"
+    >
+      <main
+        class="relative min-w-0 rounded-xl bg-bg-2 p-6 max-lg:[container:hash-game/inline-size] [@container_hash-layout_(width<30.5rem)]:p-4"
+      >
+        <header
+          class="mb-9 flex items-center justify-between max-lg:gap-2.5 max-lg:whitespace-nowrap [@container_hash-layout_(width<30.5rem)]:gap-1"
+        >
+          <div
+            class="flex items-center gap-2.5 max-lg:min-w-0 [@container_hash-layout_(width<30.5rem)]:gap-1"
+          >
+            <h1
+              class="text-[16px] font-bold text-text-1 max-lg:truncate max-lg:leading-[19px] [@container_hash-layout_(width<30.5rem)]:text-[14px]"
+            >
+              {{ hashGameName }}
+            </h1>
             <span
               v-if="defaultOdds !== '—'"
-              class="rounded-[4px] bg-bg-3 px-[10px] py-[3px] text-[12px] text-text-2"
+              class="rounded-[4px] bg-bg-3 px-[10px] py-[3px] text-[12px] text-text-2 max-lg:shrink-0 max-lg:leading-[14px] [@container_hash-layout_(width<30.5rem)]:px-1 [@container_hash-layout_(width<30.5rem)]:text-[11px]"
               >{{ defaultOdds }} x</span
             >
           </div>
-          <div class="flex gap-[10px]">
+          <div class="flex gap-2.5 max-lg:shrink-0 [@container_hash-layout_(width<30.5rem)]:gap-1">
             <button
               type="button"
-              class="flex items-center gap-[10px] rounded-[6px] bg-bg-3 px-[10px] py-[6px] text-[14px] text-text-2"
+              class="flex items-center gap-2.5 rounded-md bg-bg-3 px-2.5 py-1.5 text-[14px] text-text-2 max-lg:leading-5 [@container_hash-layout_(width<30.5rem)]:gap-0.5 [@container_hash-layout_(width<30.5rem)]:px-1 [@container_hash-layout_(width<30.5rem)]:text-[12px]"
               @click="openRecentBets"
             >
-              <RecentIcon class="size-[20px] text-icon-2" />{{ t('hashGame.recentBets') }}
+              <RecentIcon
+                class="size-5 text-icon-2 max-lg:shrink-0 [@container_hash-layout_(width<30.5rem)]:size-3.5"
+              />{{ t('hashGame.recentBets') }}
             </button>
             <button
               type="button"
-              class="flex items-center gap-[10px] rounded-[6px] bg-bg-3 px-[10px] py-[6px] text-[14px] text-text-2"
+              class="flex items-center gap-2.5 rounded-md bg-bg-3 px-2.5 py-1.5 text-[14px] text-text-2 max-lg:leading-5 [@container_hash-layout_(width<30.5rem)]:gap-0.5 [@container_hash-layout_(width<30.5rem)]:px-1 [@container_hash-layout_(width<30.5rem)]:text-[12px]"
               @click="rulesPopupOpen = true"
             >
-              <RulesIcon class="size-[20px] text-icon-2" />{{ t('hashGame.gameRules') }}
+              <RulesIcon
+                class="size-5 text-icon-2 max-lg:shrink-0 [@container_hash-layout_(width<30.5rem)]:size-3.5"
+              />{{ t('hashGame.gameRules') }}
             </button>
           </div>
         </header>
 
-        <section class="grid grid-cols-[1fr_40px_1fr] items-center px-[12px] text-center">
+        <section
+          class="grid grid-cols-[1fr_40px_1fr] items-center px-[12px] text-center [@container_hash-layout_(width<30.5rem)]:px-0"
+        >
           <div>
-            <p class="text-[14px] font-[700] text-text-1">{{ t('hashGame.lastBlock') }}</p>
+            <p
+              class="text-[14px] font-[700] text-text-1 [@container_hash-layout_(width<30.5rem)]:text-[13px]"
+            >
+              {{ t('hashGame.lastBlock') }}
+            </p>
             <div class="mt-[6px] flex items-center justify-center gap-[2px]">
-              <strong class="text-[24px] font-[700] text-text-1 underline underline-offset-1">{{
-                round.lastBlock
-              }}</strong>
+              <strong
+                class="text-[24px] font-[700] text-text-1 underline underline-offset-1 [@container_hash-layout_(width<30.5rem)]:text-[18px]"
+                >{{ round.lastBlock }}</strong
+              >
               <a
                 v-if="round.explorerUrl"
                 :href="round.explorerUrl"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="rounded-[4px] bg-theme-primary px-[4px] py-[2px] text-[12px] text-text-4"
+                class="rounded-[4px] bg-theme-primary px-[4px] py-[2px] text-[12px] text-text-4 [@container_hash-layout_(width<30.5rem)]:whitespace-nowrap [@container_hash-layout_(width<30.5rem)]:text-[10px]"
                 >{{ t('hashGame.verify') }}</a
               >
             </div>
@@ -79,28 +102,38 @@
             :drawing="round.drawing"
           />
           <div class="text-secondary-10">
-            <p class="text-[14px] font-[700] text-secondary-10">
+            <p
+              class="text-[14px] font-[700] text-secondary-10 [@container_hash-layout_(width<30.5rem)]:text-[13px]"
+            >
               {{ t('hashGame.currentBlock') }}
             </p>
             <strong
-              class="mt-[6px] block text-[24px] text-secondary-10 font-[700] underline underline-offset-1"
+              class="mt-[6px] block text-[24px] text-secondary-10 font-[700] underline underline-offset-1 [@container_hash-layout_(width<30.5rem)]:text-[18px]"
               >{{ round.currentBlock }}</strong
             >
           </div>
         </section>
 
-        <div class="mb-[20px] flex items-center pl-[18%]">
-          <ResultArrowIcon2 class="h-[15px] w-[120px] text-theme-primary" />
-          <span class="text-[12px] font-[700] text-text-2"
+        <div
+          class="mb-[20px] flex items-center pl-[18%] [@container_hash-layout_(width<30.5rem)]:justify-center [@container_hash-layout_(width<30.5rem)]:pl-0"
+        >
+          <ResultArrowIcon2
+            class="h-[15px] w-[120px] text-theme-primary [@container_hash-layout_(width<30.5rem)]:w-12"
+          />
+          <span
+            class="text-[12px] font-[700] text-text-2 [@container_hash-layout_(width<30.5rem)]:text-[13px]"
             >{{ hashParts.before }}<b class="text-theme-primary">{{ hashParts.digit }}</b
             >{{ hashParts.after }}</span
           >
-          <span v-if="roundOutcome" class="mx-[4px] text-[14px] font-[700] text-theme-primary">
+          <span
+            v-if="roundOutcome"
+            class="mx-[4px] text-[14px] font-[700] text-theme-primary [@container_hash-layout_(width<30.5rem)]:text-[13px]"
+          >
             ({{ roundOutcome }})
           </span>
           <button
             type="button"
-            class="flex items-center whitespace-nowrap text-[14px] font-[700] text-theme-primary"
+            class="flex items-center whitespace-nowrap text-[14px] font-[700] text-theme-primary [@container_hash-layout_(width<30.5rem)]:text-[13px]"
             @click="openRecords"
           >
             {{ t('hashGame.history') }}
@@ -108,16 +141,17 @@
           </button>
         </div>
 
-        <section class="mt-[0px]">
+        <section>
+          <!-- 以游戏区可用宽度为准，窄屏时玩法按钮独占首行。 -->
           <div
-            class="relative mb-[20px] flex min-w-[150px] h-[30px] items-center justify-between gap-[12px]"
+            class="relative mb-5 grid grid-cols-[minmax(0,max-content)_minmax(4rem,1fr)_auto] items-center justify-between gap-1.5 lg:flex lg:h-[30px] lg:min-w-[150px] lg:gap-3 [@container_hash-game_(min-width:41rem)]:flex [@container_hash-game_(width<41rem)]:mb-2.5 [@container_hash-game_(width<41rem)]:gap-2"
           >
-            <div v-if="roadmapModes.length > 1" class="flex gap-[6px]">
+            <div v-if="roadmapModes.length > 1" class="col-span-full flex gap-1.5">
               <button
                 v-for="mode in roadmapModes"
                 :key="mode"
                 type="button"
-                class="min-w-[150px] h-[30px] rounded-[6px] px-[12px] text-[14px]"
+                class="h-[30px] min-w-[150px] rounded-md px-3 text-[14px] max-lg:flex-1 [@container_hash-game_(width<41rem)]:text-[11px]"
                 :class="
                   roadmapMode === mode
                     ? 'bg-theme-primary font-[700] text-text-4'
@@ -128,23 +162,37 @@
                 {{ mode === 'size' ? t('hashGame.bigSmall') : t('hashGame.oddEven') }}
               </button>
             </div>
-            <div class="flex items-center gap-[21px] whitespace-nowrap">
+            <div
+              class="flex items-center gap-x-[21px] gap-y-1 whitespace-nowrap max-lg:shrink-0 max-lg:flex-wrap [@container_hash-game_(width<41rem)]:gap-x-[7px]"
+            >
               <span
                 v-for="entry in roadmap.counts"
                 :key="entry.key"
-                class="flex items-center gap-[4px] text-[14px] font-[700] text-text-2"
+                class="flex items-center gap-[4px] text-[14px] font-[700] text-text-2 [@container_hash-game_(width<41rem)]:gap-[3px] [@container_hash-game_(width<41rem)]:text-xs [@container_hash-game_(width<41rem)]:font-medium"
               >
                 <i
-                  class="grid size-[20px] place-items-center rounded-full text-[14px] not-italic text-white"
+                  class="grid h-5 place-items-center rounded-full text-[14px] not-italic text-white max-lg:min-w-5"
+                  :class="[
+                    'max-lg:font-normal max-lg:leading-5 lg:w-5',
+                    '[@container_hash-game_(width<41rem)]:h-[18px] [@container_hash-game_(width<41rem)]:min-w-[18px]',
+                    '[@container_hash-game_(width<41rem)]:text-[11px] [@container_hash-game_(width<41rem)]:leading-[18px]'
+                  ]"
                   :style="{ background: entry.color }"
                   >{{ entry.label }}</i
                 >{{ entry.count }}
               </span>
             </div>
-            <div class="flex items-center">
-              <span class="text-[14px] text-secondary-8">{{ roadmap.streak }}</span>
+            <div
+              class="flex items-center max-lg:min-w-0 max-lg:justify-center max-lg:[overflow-wrap:anywhere]"
+            >
+              <span
+                class="text-[14px] text-secondary-8 [@container_hash-game_(width<41rem)]:text-[11px]"
+                >{{ roadmap.streak }}</span
+              >
             </div>
-            <div class="flex items-center gap-[10px]">
+            <div
+              class="flex items-center gap-2.5 max-lg:shrink-0 [@container_hash-game_(width<41rem)]:gap-2"
+            >
               <button
                 v-for="sound in soundButtons"
                 :key="sound.type"
@@ -187,7 +235,7 @@
                 v-if="quickBetPopupOpen"
                 id="hash-game-quick-bet-popup"
                 ref="quickBetPopupRef"
-                class="absolute right-0 top-full z-10 mt-[8px] w-[440px]"
+                class="absolute right-0 top-full z-10 mt-2 w-[440px] max-lg:max-w-full"
                 @keydown.esc.stop.prevent="closeQuickBetPopup"
               >
                 <QuickBetPopupContent
@@ -234,78 +282,170 @@
         </section>
 
         <section class="mt-[20px]">
-          <div class="mb-[10px] flex items-center gap-[6px]">
-            <h2 class="text-[16px] font-bold text-text-1">{{ t('hashGame.betting') }}</h2>
+          <div
+            class="mb-[10px] flex items-center gap-[6px] [@container_hash-game_(width<41rem)]:mb-1.5"
+          >
+            <h2
+              class="text-[16px] font-bold text-text-1 max-lg:leading-[19px] [@container_hash-game_(width<41rem)]:shrink-0 [@container_hash-game_(width<41rem)]:text-[15px]"
+            >
+              {{ t('hashGame.betting') }}
+            </h2>
             <span
-              class="rounded-[4px] bg-gradient-to-r from-[#0090FF] to-[#6200FF] px-[4px] py-[2px] text-[12px] font-bold text-white"
+              class="rounded-[4px] bg-gradient-to-r from-[#0090FF] to-[#6200FF] px-[4px] py-[2px] text-[12px] font-bold text-white max-lg:leading-[15px] [@container_hash-game_(width<41rem)]:text-[10px]"
               >{{ t('hashGame.fairness') }}</span
             >
           </div>
-          <div ref="betGridRef" class="grid gap-[10px]" :style="betGridStyle">
+          <div
+            ref="betGridRef"
+            class="grid gap-[10px] [@container_hash-game_(width<41rem)]:gap-x-[5px]"
+            :style="betGridStyle"
+          >
             <div
               v-for="option in betOptions"
               :key="option.key"
               :data-bet-option="option.key"
               type="button"
-              class="relative rounded-[8px] border border-input-1 bg-bg-3 px-[12px] pt-[16px] pb-[12px] text-left cursor-pointer"
+              class="group/bet relative cursor-pointer rounded-lg border border-input-1 bg-bg-3 pb-3 pt-4 text-left max-lg:[container:hash-option/inline-size] lg:px-3"
               :class="{ 'border-theme-primary': hasBetAmount(option.key) }"
               :aria-pressed="hasBetAmount(option.key)"
               :disabled="!canAddBetChip"
               @click="selectBet(option.key)"
             >
-              <span
-                v-if="hasBetAmount(option.key)"
-                class="pointer-events-none absolute right-[30px] z-[2] flex w-max translate-x-1/2 items-center justify-center rounded-[36px] bg-theme-primary px-[8px] py-[0px] text-[10px] font-[700] text-text-4 transition-[top] duration-200"
-                :style="{ top: `calc(48% - 6px - ${getChipStackOffset(option.key)}px)` }"
+              <div
+                class="lg:contents"
+                :class="[
+                  'max-lg:group-aria-pressed/bet:grid max-lg:group-aria-pressed/bet:items-start',
+                  'max-lg:group-aria-pressed/bet:justify-items-center max-lg:group-aria-pressed/bet:-mt-1',
+                  'max-lg:group-aria-pressed/bet:-mb-[3px] max-lg:group-aria-pressed/bet:grid-cols-[1fr_auto_1fr]',
+                  'max-lg:group-aria-pressed/bet:gap-x-1 max-lg:group-aria-pressed/bet:px-1',
+                  '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:-mt-3.5',
+                  '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:mb-1',
+                  '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:grid-cols-[minmax(0,1fr)_28px]',
+                  '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:gap-x-0',
+                  '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:pl-0',
+                  '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:pr-0.5'
+                ]"
               >
-                {{ betTotals[option.key] }}
-              </span>
-              <span
-                class="pointer-events-none absolute right-[12px] top-[50%] z-[1] size-[36px] text-[12px]"
-                data-chip-stack
-                aria-hidden="true"
-              >
-                <span
-                  v-for="(chip, layer) in landedChips[option.key] || []"
-                  :key="chip.id"
-                  class="absolute inset-0"
-                  :style="{
-                    transform: `translateY(${-layer * chipStackStep}px)`,
-                    zIndex: layer + 1
-                  }"
+                <div
+                  class="contents"
+                  :class="[
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:col-span-full',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:flex',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:w-full',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:flex-wrap',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:items-center',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:gap-0.5'
+                  ]"
                 >
-                  <BetChip :amount="chip.amount" :color="chip.color" />
+                  <span
+                    class="absolute top-[3px] left-[7px] text-[12px] max-lg:leading-[15px]"
+                    :class="[
+                      'max-lg:group-aria-pressed/bet:static max-lg:group-aria-pressed/bet:col-start-1',
+                      'max-lg:group-aria-pressed/bet:row-start-1 max-lg:group-aria-pressed/bet:-mt-[9px]',
+                      'max-lg:group-aria-pressed/bet:ml-[3px] max-lg:group-aria-pressed/bet:justify-self-start',
+                      '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:mt-0',
+                      '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:ml-0.5',
+                      '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:[overflow-wrap:anywhere]',
+                      hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'
+                    ]"
+                    >{{ option.odds }}</span
+                  >
+                  <span
+                    v-if="hasBetAmount(option.key)"
+                    class="pointer-events-none z-[2] flex w-max items-center justify-center rounded-[36px] bg-theme-primary px-2"
+                    :class="[
+                      'text-[10px] font-bold text-text-4 max-lg:relative max-lg:[--bet-total-top:13px] max-lg:col-start-3',
+                      'max-lg:row-start-1 max-lg:block max-lg:max-w-[48cqw] max-lg:break-words max-lg:min-w-[35px]',
+                      'max-lg:py-0.5 max-lg:text-center max-lg:font-inter max-lg:leading-3 lg:absolute lg:right-[30px]',
+                      'lg:translate-x-1/2 lg:transition-[top] lg:duration-200',
+                      '[@container_hash-option_(width<9.5rem)]:static [@container_hash-option_(width<9.5rem)]:ml-auto',
+                      '[@container_hash-option_(width<9.5rem)]:max-w-full',
+                      '[@container_hash-option_(width<6rem)]:px-1'
+                    ]"
+                    :style="{
+                      top: `calc(var(--bet-total-top, 48% - 6px) - ${getChipStackOffset(option.key)}px)`
+                    }"
+                  >
+                    {{ betTotals[option.key] }}
+                  </span>
+                </div>
+                <span
+                  class="pointer-events-none absolute right-3 top-1/2 z-[1] h-[23px] w-6 text-[8px] lg:size-9 lg:text-[12px]"
+                  :class="[
+                    'max-lg:group-aria-pressed/bet:relative max-lg:group-aria-pressed/bet:inset-auto',
+                    'max-lg:group-aria-pressed/bet:col-start-3 max-lg:group-aria-pressed/bet:row-start-2',
+                    'max-lg:group-aria-pressed/bet:mt-[9px]',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:col-start-2',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:mt-5',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:mr-[3px]',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:justify-self-end'
+                  ]"
+                  data-chip-stack
+                  aria-hidden="true"
+                >
+                  <span
+                    v-for="(chip, layer) in landedChips[option.key] || []"
+                    :key="chip.id"
+                    class="absolute inset-0"
+                    :style="{
+                      transform: `translateY(${-layer * chipStackStep}px)`,
+                      zIndex: layer + 1
+                    }"
+                  >
+                    <BetChip :amount="chip.amount" :color="chip.color" />
+                  </span>
                 </span>
-              </span>
+                <strong
+                  class="mb-3 block text-center text-[24px] font-bold max-lg:leading-[29px] max-lg:[overflow-wrap:anywhere]"
+                  :class="[
+                    'max-lg:group-aria-pressed/bet:col-start-2 max-lg:group-aria-pressed/bet:row-span-2',
+                    'max-lg:group-aria-pressed/bet:row-start-1 max-lg:group-aria-pressed/bet:mt-1',
+                    'max-lg:group-aria-pressed/bet:mb-0',
+                    '[@container_hash-option_(width<9.5rem)]:mb-2 [@container_hash-option_(width<9.5rem)]:py-1.5',
+                    '[@container_hash-option_(width<9.5rem)]:text-[15px]',
+                    '[@container_hash-option_(width<9.5rem)]:leading-[26px]',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:col-start-1',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:row-span-1',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:row-start-2',
+                    '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:mt-0'
+                  ]"
+                  :style="{ color: option.color }"
+                  >{{ option.label }}</strong
+                >
+              </div>
               <span
-                class="absolute top-[3px] left-[7px] text-[12px]"
-                :class="hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'"
-                >{{ option.odds }}</span
+                class="flex items-center justify-center gap-2.5 text-[12px] max-lg:flex-wrap max-lg:gap-y-1 max-lg:leading-[15px] max-lg:[overflow-wrap:anywhere] max-lg:[&>span]:max-w-full [@container_hash-option_(width<9.5rem)]:gap-[3px] [@container_hash-option_(width<9.5rem)]:text-[10px]"
               >
-              <strong
-                class="mb-[12px] block text-center text-[24px] font-[700]"
-                :style="{ color: option.color }"
-                >{{ option.label }}</strong
-              >
-              <span class="flex items-center justify-center gap-[10px] text-[12px]">
                 <span
                   class="flex items-center gap-[6px] rounded-[4px] bg-opacity-6 px-[6px] py-[4px]"
-                  :class="hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'"
+                  :class="[
+                    '[@container_hash-option_(width<9.5rem)]:gap-0.5 [@container_hash-option_(width<9.5rem)]:py-0.5',
+                    '[@container_hash-option_(6rem<=width<9.5rem)]:px-0.5',
+                    '[@container_hash-option_(width<6rem)]:bg-transparent [@container_hash-option_(width<6rem)]:px-0',
+                    hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'
+                  ]"
                   ><PeopleIcon
-                    class="size-[14px]"
+                    class="size-[14px] [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
                     :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
                   />{{ option.people }}</span
                 >
                 <span
                   class="flex items-center gap-[6px] rounded-[4px] bg-opacity-6 px-[6px] py-[4px]"
-                  :class="hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'"
+                  :class="[
+                    '[@container_hash-option_(width<9.5rem)]:gap-0.5 [@container_hash-option_(width<9.5rem)]:py-0.5',
+                    '[@container_hash-option_(6rem<=width<9.5rem)]:px-0.5',
+                    '[@container_hash-option_(width<6rem)]:bg-transparent [@container_hash-option_(width<6rem)]:px-0',
+                    hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'
+                  ]"
                   ><AmountIcon
-                    class="size-[14px]"
+                    class="size-[14px] [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
                     :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
                   />{{ option.amount }}</span
                 >
               </span>
-              <span class="mt-[10px] block h-[4px] overflow-hidden rounded bg-opacity-6">
+              <span
+                class="mt-[10px] block h-[4px] overflow-hidden rounded bg-opacity-6 max-lg:mx-[15px] [@container_hash-option_(width<9.5rem)]:mx-1.5 [@container_hash-option_(width<9.5rem)]:mt-[7px] [@container_hash-option_(width<9.5rem)]:h-[3px]"
+              >
                 <i
                   class="block h-full rounded-[inherit]"
                   :style="{ width: option.progress + '%', background: option.color }"
@@ -318,7 +458,7 @@
         <!-- 编辑筹码 -->
         <section
           ref="chipTrackRef"
-          class="scrollbar-none mt-[20px] flex touch-pan-x select-none items-center gap-[12px] overflow-x-auto overflow-y-hidden py-[4px] pb-[20px]"
+          class="scrollbar-none mt-2.5 flex touch-pan-x select-none items-center gap-[12px] overflow-x-auto overflow-y-hidden pb-5 lg:mt-5 lg:pt-1"
           :class="isDraggingChips ? 'cursor-grabbing' : 'cursor-grab'"
         >
           <button
@@ -329,7 +469,7 @@
           >
             <img :src="chipEditorImage" alt="" class="size-full object-contain" />
             <span
-              class="absolute inset-0 grid place-items-center text-[12px] font-bold text-[#eee]"
+              class="absolute inset-0 grid place-items-center text-[9px] font-bold text-[#eee] lg:text-[12px]"
             >
               {{ t('hashGame.edit') }}
             </span>
@@ -389,9 +529,9 @@
 
       <!-- 聊天 -->
       <aside
-        class="flex min-w-0 min-h-0 flex-col overflow-hidden rounded-[12px] bg-bg-2 px-[10px] pb-[10px]"
+        class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl bg-bg-2 px-2.5 pb-2.5 max-lg:min-h-[369px]"
       >
-        <div class="min-h-0 flex-1 overflow-y-auto text-[14px] text-text-2">
+        <div class="min-h-0 flex-1 overflow-y-auto text-[14px] text-text-2 max-lg:min-h-40">
           <HashGameChat
             v-if="chatVisible"
             :key="selectedHashGameCode"
@@ -465,6 +605,7 @@
 <script setup lang="ts">
 import CommonFooter from '@/components/commonFooter.vue'
 import { useHorizontalScroll } from '@/composables/useHorizontalScroll'
+import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 import backgroundMusicOffIcon from '@/static/svg/hash_game/beijing_guan.svg?url'
 import backgroundMusicOnIcon from '@/static/svg/hash_game/beijing_kai.svg?url'
 import CancelIcon from '@/static/svg/hash_game/cancel.svg?component'
@@ -574,20 +715,11 @@ const openRecentBets = () => {
   void loadRecentBets()
 }
 const {
-  viewport: gameTabsRef,
+  menu: gameTabsRef,
   dragging: isDraggingGameTabs,
-  centerItem: centerGameTab
-} = useHorizontalScroll({
-  centerOnClick: true
-})
-watch(
-  [gameTabsRef, selectedHashGameCode],
-  ([viewport]) => {
-    const activeTab = viewport?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (activeTab) void centerGameTab(activeTab)
-  },
-  { flush: 'post' }
-)
+  centerCurrentPage: centerGameTab
+} = useTabletMenuScroll({ horizontalOnDesktop: true })
+watch(selectedHashGameCode, centerGameTab, { flush: 'post' })
 const { viewport: chipTrackRef, dragging: isDraggingChips } = useHorizontalScroll({
   centerOnClick: true
 })

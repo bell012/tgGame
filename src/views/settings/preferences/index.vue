@@ -239,7 +239,7 @@
         :desktop="!isMobile"
         :desktop-anchor="languagePopupAnchor"
         :selected-language="localeStore.currentLanguage"
-        :options="languageOptions"
+        :options="localeStore.languageOptions"
         @select="handleLanguageSelect"
       />
     </Teleport>
@@ -253,7 +253,7 @@ import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useLocaleStore } from '@/stores/locale'
 import { useThemeStore } from '@/stores/theme'
-import { getLocaleLabel, getLocaleOptions, type Locale, type LocaleOption } from '@/utils/locale'
+import { getLocaleLabel, type Locale } from '@/utils/locale'
 import H5Header from '@/components/common/H5Header.vue'
 import ArrowRightIcon from '@/static/svg/arrow_right.svg?component'
 import MoonIcon from '@/static/svg/personalCenter/icon32.svg?component'
@@ -282,7 +282,6 @@ const currencyPopupAnchor = ref<PopupAnchorRect | null>(null)
 const languagePopupAnchor = ref<PopupAnchorRect | null>(null)
 const desktopCurrencyAnchorRef = ref<HTMLElement | null>(null)
 const desktopLanguageAnchorRef = ref<HTMLElement | null>(null)
-const languageOptions = computed<LocaleOption[]>(() => getLocaleOptions())
 const currentLanguageLabel = computed(() => getLocaleLabel(localeStore.currentLanguage))
 
 const openCurrencyPopup = () => {

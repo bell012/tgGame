@@ -1,12 +1,12 @@
 <template>
   <div class="flex-1 min-h-0">
-    <div class="w-full shrink-0 flex" :class="[PC_SEGMENTED_TABS_CLASS, WALLET_TABS_CLASS]">
+    <div class="w-full shrink-0 flex" :class="['bg-bg-8 rounded-[8px] ', WALLET_TABS_CLASS]">
       <button
         v-for="tab in withdrawTabs"
         :key="tab.value"
         class="relative flex-1 text-sm py-3 font-bold transition-all duration-200 tab-button-new rounded-lg max-lg:rounded-lg max-lg:leading-[17px]"
         :class="[
-          PC_SEGMENTED_TAB_CLASS,
+          'rounded-[8px]',
           getPcSegmentedTabStateClass(selectWithdrawTab?.value === tab.value)
         ]"
         :disabled="isWithdrawPanelLoading"
@@ -126,28 +126,24 @@
 </template>
 
 <script setup lang="ts">
+import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 import { WALLET_TABS_CLASS } from '../shared'
-import {
-  PC_SEGMENTED_TABS_CLASS,
-  PC_SEGMENTED_TAB_CLASS,
-  getPcSegmentedTabStateClass
-} from '@/components/common/pcSegmentedTabs'
 
-import { useWithdrawFlow } from '@/components/withdraw/shared/useWithdrawFlow'
+import AddAccountPop from '@/components/paymentMethods/addAccountPop.vue'
+import KindReminderPop from '@/components/paymentMethods/kindReminderPop.vue'
+import AccountPaymentPasswordPop from '@/components/paymentMethods/paymentPasswordPop.vue'
+import type { PaymentMethodsOption } from '@/components/paymentMethods/shared/usePaymentMethodsService'
+import AccountSmsVerificationPop from '@/components/paymentMethods/smsVerificationPop.vue'
 import DesktopCryptoPanel from '@/components/withdraw/desktopCryptoPanel.vue'
 import DesktopFiatPanel from '@/components/withdraw/desktopFiatPanel.vue'
+import orderPop from '@/components/withdraw/orderPop.vue'
+import type { WithdrawTab } from '@/components/withdraw/shared/useWithdrawFlow'
+import { useWithdrawFlow } from '@/components/withdraw/shared/useWithdrawFlow'
+import withdrawPaymentPasswordPop from '@/components/withdraw/withdrawPaymentPasswordPop.vue'
+import withdrawSmsVerificationPop from '@/components/withdraw/withdrawSmsVerificationPop.vue'
+import { computed, onMounted } from 'vue'
 import WithdrawPcCryptoSkeleton from './components/WithdrawPcCryptoSkeleton.vue'
 import WithdrawPcFiatSkeleton from './components/WithdrawPcFiatSkeleton.vue'
-import KindReminderPop from '@/components/paymentMethods/kindReminderPop.vue'
-import AddAccountPop from '@/components/paymentMethods/addAccountPop.vue'
-import AccountSmsVerificationPop from '@/components/paymentMethods/smsVerificationPop.vue'
-import AccountPaymentPasswordPop from '@/components/paymentMethods/paymentPasswordPop.vue'
-import orderPop from '@/components/withdraw/orderPop.vue'
-import withdrawSmsVerificationPop from '@/components/withdraw/withdrawSmsVerificationPop.vue'
-import withdrawPaymentPasswordPop from '@/components/withdraw/withdrawPaymentPasswordPop.vue'
-import { computed, onMounted } from 'vue'
-import type { PaymentMethodsOption } from '@/components/paymentMethods/shared/usePaymentMethodsService'
-import type { WithdrawTab } from '@/components/withdraw/shared/useWithdrawFlow'
 
 const {
   smsCountdownTrigger,

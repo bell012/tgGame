@@ -4,10 +4,12 @@ import { useRouter } from 'vue-router'
 import i18n from '@/i18n'
 import {
   getLocaleFromRouteParam,
+  getLocaleOptions,
   getLanguageCode,
   getStoredLocale,
   getPersistedLocale,
   getStorageLanguageCode,
+  isSupportedLocale,
   DEFAULT_LOCALE,
   type Locale
 } from '@/utils/locale'
@@ -15,12 +17,25 @@ import { switchLanguage } from '@/utils/router'
 import { initGlobalDicCache } from '@/utils/global-dic'
 import { useGameStore } from '@/stores/game'
 import { usePromotionsStore } from '@/stores/promotions'
-import type { SiteConfig } from '@/stores/siteConfig'
+import { useSiteConfigStore } from '@/stores/siteConfig'
 
 export const useLocaleStore = defineStore('locale', () => {
   const router = useRouter()
+  const siteConfigStore = useSiteConfigStore()
+  const siteDefaultLanguage = computed(() => {
+    const code = String(siteConfigStore.config?.baseSiteConfig?.defaultLanguageCode ?? '')
+      .trim()
+      .toLowerCase()
+    return isSupportedLocale(code) ? code : undefined
+  })
+  const languageOptions = computed(() =>
+    getLocaleOptions(
+      siteConfigStore.config?.baseSiteConfig?.supportLanguageCode,
+      siteDefaultLanguage.value
+    )
+  )
 
-  // 当前语言（eng、zh 或 vn）
+  // 当前语言
   const currentLanguage = ref<Locale>(getStoredLocale())
 
   // 仅表示本次刷新已应用站点默认配置并完成语言路由切换，不从本地存储恢复。
@@ -77,17 +92,6 @@ export const useLocaleStore = defineStore('locale', () => {
     }
   }
 
-  // 将 /sy/dlicgh 返回的默认语言转换成项目内部使用的语言 code。
-  const normalizeSiteDefaultLanguage = (value: unknown): Locale | null => {
-    const normalizedValue = String(value ?? '').trim()
-    if (!normalizedValue) {
-      return null
-    }
-
-    const languageCode = getStorageLanguageCode(normalizedValue)
-    return languageCode ? (languageCode as Locale) : null
-  }
-
   // 将 /sy/dlicgh 返回的默认货币统一转换成大写币种 code。
   const normalizeSiteDefaultCurrency = (value: unknown) => {
     return String(value ?? '')
@@ -95,20 +99,14 @@ export const useLocaleStore = defineStore('locale', () => {
       .toUpperCase()
   }
 
-  // 页面刷新初始化时，以 /sy/dlicgh 的默认语言为准；默认货币只在本地没有选择时兜底。
+  // 保留站点仍支持的已选语言，否则使用可用的站点默认语言或列表第一项。
   // 登录用户的当前货币以后端 /acct/queryAcctInfo 返回的 currency 为准。
-  const applySiteDefaults = async (siteConfig?: SiteConfig | null) => {
-    const baseSiteConfig = siteConfig?.baseSiteConfig
-    const defaultLanguage = normalizeSiteDefaultLanguage(baseSiteConfig?.defaultLanguageCode)
+  const applySiteDefaults = async () => {
+    const baseSiteConfig = siteConfigStore.config?.baseSiteConfig
+    const options = languageOptions.value
+    const defaultLanguage = options.find(option => option.code === siteDefaultLanguage.value)?.code
+    const currentEnabled = options.some(option => option.code === currentLanguage.value)
     const defaultCurrency = normalizeSiteDefaultCurrency(baseSiteConfig?.defaultCurrency)
-
-    // 仅在用户没有保存语言时应用站点默认值；已保存的选择在刷新后继续生效。
-    const hasSavedLanguage = Boolean(getPersistedLocale())
-    if (defaultLanguage && !hasSavedLanguage) {
-      currentLanguage.value = defaultLanguage
-      i18n.global.locale.value = getLanguageCode(defaultLanguage) as Locale
-      localStorage.setItem('language', defaultLanguage)
-    }
 
     if (defaultCurrency && currentCurrency.value === 'none') {
       setCurrency(defaultCurrency)
@@ -116,8 +114,9 @@ export const useLocaleStore = defineStore('locale', () => {
 
     try {
       // 公告必须等这次导航结束后才能显示，避免先弹出，再被首页重新挂载移除。
-      if (defaultLanguage && !hasSavedLanguage) {
-        await switchLanguage(defaultLanguage)
+      if (!currentEnabled || (defaultLanguage && !getPersistedLocale())) {
+        currentLanguage.value = defaultLanguage ?? options[0].code
+        await switchLanguage(currentLanguage.value)
       }
     } catch (error) {
       console.error('applySiteDefaults language navigation failed', error)
@@ -157,6 +156,7 @@ export const useLocaleStore = defineStore('locale', () => {
 
   return {
     currentLanguage,
+    languageOptions,
     isSiteDefaultsReady,
     currentCurrency,
     actualCurrency,

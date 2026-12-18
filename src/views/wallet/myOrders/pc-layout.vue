@@ -2,15 +2,12 @@
   <!-- PC 页面内容区 -->
   <div class="space-y-4">
     <!-- PC 顶部切换栏 -->
-    <div
-      class="grid h-[48px] grid-cols-2 p-1 text-center text-[14px] font-[700]"
-      :class="[PC_SEGMENTED_TABS_CLASS, WALLET_TABS_CLASS]"
-    >
+    <div class="grid grid-cols-2 text-center" :class="['bg-bg-8 rounded-[8px]', WALLET_TABS_CLASS]">
       <!-- PC 充值订单切换按钮 -->
       <button
         type="button"
-        class="flex items-center justify-center rounded-[8px] transition-colors max-lg:rounded-lg"
-        :class="[PC_SEGMENTED_TAB_CLASS, getPcSegmentedTabStateClass(activeTopTab === 'deposits')]"
+        class="flex items-center justify-center rounded-[8px] text-sm py-3 font-bold transition-colors max-lg:leading-[17px]"
+        :class="getPcSegmentedTabStateClass(activeTopTab === 'deposits')"
         @click="handleTopTabChange('deposits')"
       >
         {{ t('wallet.deposit') }}
@@ -19,11 +16,8 @@
       <!-- PC 提现订单切换按钮 -->
       <button
         type="button"
-        class="flex items-center justify-center rounded-[8px] transition-colors max-lg:rounded-lg"
-        :class="[
-          PC_SEGMENTED_TAB_CLASS,
-          getPcSegmentedTabStateClass(activeTopTab === 'withdrawals')
-        ]"
+        class="flex items-center justify-center rounded-[8px] text-sm py-3 font-bold transition-colors max-lg:leading-[17px]"
+        :class="getPcSegmentedTabStateClass(activeTopTab === 'withdrawals')"
         @click="handleTopTabChange('withdrawals')"
       >
         {{ t('wallet.withdraw') }}
@@ -117,26 +111,22 @@
 </template>
 
 <script setup lang="ts">
-import {
-  PC_SEGMENTED_TABS_CLASS,
-  PC_SEGMENTED_TAB_CLASS,
-  getPcSegmentedTabStateClass
-} from '@/components/common/pcSegmentedTabs'
+import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 
 import Api from '@/api'
 import type {
   QueryMemberPayOrderPageRecord,
   QueryMemberPayOrderPageResult
 } from '@/api/interface/wallet'
-import { WALLET_FILTER_CLASS, WALLET_TABS_CLASS } from '../shared'
 import CustomSelect from '@/components/common/CustomSelect.vue'
 import DesktopPagination from '@/components/common/DesktopPagination.vue'
-import depositPopShell from '@/views/wallet/deposit/components/shared/depositPopShell.vue'
 import EmptyImg from '@/static/img/personalCenter/noData.png'
 import CloseIcon from '@/static/svg/close.svg?component'
 import { globalShowToast } from '@/utils/toast'
+import depositPopShell from '@/views/wallet/deposit/components/shared/depositPopShell.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { WALLET_FILTER_CLASS, WALLET_TABS_CLASS } from '../shared'
 import MyOrdersTablePanel from './MyOrdersTablePanel.vue'
 import OrderDetailScrollPanel from './OrderDetailScrollPanel.vue'
 import {
@@ -156,10 +146,10 @@ import {
   loadWithdrawOrderTypeIconMap,
   matchMyOrdersTypeFilter,
   type MyOrdersFilterValues,
-  type OrderTypeIconMap,
   type OrderTab,
   type OrderTimeFilter,
-  type OrderTypeFilter
+  type OrderTypeFilter,
+  type OrderTypeIconMap
 } from './shared'
 
 const { t, locale } = useI18n()
