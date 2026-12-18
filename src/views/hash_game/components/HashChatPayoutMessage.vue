@@ -3,7 +3,9 @@
     class="m-0 flex max-w-full flex-wrap items-center gap-[5px] rounded-[5px] bg-hash-chat-win-frame px-2 py-1 text-[13px] leading-[18px] text-text-1"
   >
     <span aria-hidden="true">🎉</span>
-    <span class="font-inter font-medium text-theme-primary">{{ t('hashGame.chatMe') }}</span>
+    <span class="font-inter font-medium text-theme-primary sm:max-lg:text-[14px]">{{
+      t('hashGame.chatMe')
+    }}</span>
     <span v-if="amount !== null">{{ t('hashGame.chatRoundPayout') }}:</span>
     <strong v-if="amount !== null" class="font-inter font-semibold text-theme-primary">{{
       formattedAmount
