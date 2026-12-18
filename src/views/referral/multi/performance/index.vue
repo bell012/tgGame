@@ -92,19 +92,19 @@ import type { MultiAgentDateType } from '@/api/modules/agent-multi'
 import FilterPopup, { type FilterGroup } from '@/components/common/FilterPopup.vue'
 import H5Header from '@/components/common/H5Header.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import electronicIcon from '@/static/svg/referral/multi/performance/electronic.svg?url'
-import fishingIcon from '@/static/svg/referral/multi/performance/fishing.svg?url'
-import sportsIcon from '@/static/svg/referral/multi/performance/sports.svg?url'
-import liveIcon from '@/static/svg/referral/multi/performance/live.svg?url'
 import chessIcon from '@/static/svg/referral/multi/performance/chess.svg?url'
-import hashIcon from '@/static/svg/referral/multi/performance/hash.svg?url'
+import electronicIcon from '@/static/svg/referral/multi/performance/electronic.svg?url'
 import FilterIcon from '@/static/svg/referral/multi/performance/filter.svg?component'
-import PcLayout from './pc-layout.vue'
+import fishingIcon from '@/static/svg/referral/multi/performance/fishing.svg?url'
+import hashIcon from '@/static/svg/referral/multi/performance/hash.svg?url'
+import liveIcon from '@/static/svg/referral/multi/performance/live.svg?url'
+import sportsIcon from '@/static/svg/referral/multi/performance/sports.svg?url'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { formatBalance, stripLocalePrefix, withLocalePrefix } from '@/utils/locale'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import PcLayout from './pc-layout.vue'
 
 type PerformanceTab = 'total' | 'direct' | 'agent'
 type PerformanceField = 'totalPerf' | 'oneselfBet' | 'teamBet'
@@ -121,11 +121,26 @@ const summary = ref<MultiAgentPerformanceResult>()
 const performanceTabs = computed<
   { value: PerformanceTab; field: PerformanceField; label: string }[]
 >(() => [
-  { value: 'total', field: 'totalPerf', label: t('referral.multi.performancePage.total') },
-  { value: 'direct', field: 'oneselfBet', label: t('referral.multi.performancePage.direct') },
-  { value: 'agent', field: 'teamBet', label: t('referral.multi.performancePage.agent') }
+  {
+    value: 'total',
+    field: 'totalPerf',
+    label: t('referral.multi.performancePage.total')
+  },
+  {
+    value: 'direct',
+    field: 'oneselfBet',
+    label: t('referral.multi.performancePage.direct')
+  },
+  {
+    value: 'agent',
+    field: 'teamBet',
+    label: t('referral.multi.performancePage.agent')
+  }
 ])
-const metricFields = computed<{ performance: PerformanceField; commission: CommissionField }>(() =>
+const metricFields = computed<{
+  performance: PerformanceField
+  commission: CommissionField
+}>(() =>
   activeTab.value === 'direct'
     ? { performance: 'oneselfBet', commission: 'oneselfRebate' }
     : activeTab.value === 'agent'
@@ -203,7 +218,9 @@ watch(
     summary.value = undefined
     try {
       const response = ensureApiBusinessSuccess(
-        await Api.agentMulti.queryCommissionStats(dateType, { channelId: mobile ? '4' : '3' })
+        await Api.agentMulti.queryCommissionStats(dateType, {
+          channelId: mobile ? '4' : '3'
+        })
       )
       if (currentRequest === requestId) summary.value = response.result ?? {}
     } catch (error) {
