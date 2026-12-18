@@ -3,10 +3,16 @@
     <!-- H5 端页面容器 -->
     <div v-if="isReady && isMobile" class="min-h-svh overflow-x-clip bg-bg-1 sm:hidden">
       <!-- H5 订单详情页面 -->
-      <Transition :name="mobileOrderTransitionName" mode="out-in">
-        <div v-if="selectedMobileOrder" key="mobile-order-detail" class="min-h-svh">
+      <Transition :name="mobileOrderTransitionName" @leave="freezeLeavingOrderPage">
+        <div
+          v-if="selectedMobileOrder"
+          key="mobile-order-detail"
+          class="relative z-10 min-h-dvh bg-bg-1"
+        >
           <!-- H5 详情头部 -->
           <H5Header
+            class="sticky top-0 z-10"
+            :fixed-top="false"
             :title="
               activeTopTab === 'deposits'
                 ? t('wallet.myOrdersPage.depositDetails')
@@ -29,9 +35,11 @@
         </div>
 
         <!-- H5 订单列表页面 -->
-        <div v-else key="mobile-order-list" class="min-h-svh">
+        <div v-else key="mobile-order-list" class="min-h-dvh bg-bg-1">
           <!-- H5 列表头部 -->
           <H5Header
+            class="sticky top-0 z-10"
+            :fixed-top="false"
             :title="t('wallet.myOrders')"
             :show-sort="true"
             @sort="handleOpenMobileFilter"
@@ -300,6 +308,13 @@ usePageScrollLock(() => isMobile.value && showMobileFilterPopup.value, { prevent
 
 // 列表与详情共用同一路由，位置切换由页面负责；跨路由返回仍由布局处理。
 let mobileListScrollTop = 0
+let leavingScrollTop = 0
+
+// 退场页固定在视口内，保留当前可见的订单；新页面独占文档高度和滚动位置。
+const freezeLeavingOrderPage = (element: Element) => {
+  element.scrollTop = leavingScrollTop
+}
+
 watch(selectedMobileOrder, async (order, previousOrder, onCleanup) => {
   if (!isMobile.value) return
   let cancelled = false
@@ -307,7 +322,8 @@ watch(selectedMobileOrder, async (order, previousOrder, onCleanup) => {
     cancelled = true
   })
   const currentPath = route.fullPath
-  if (order && !previousOrder) mobileListScrollTop = window.scrollY
+  leavingScrollTop = Math.max(0, window.scrollY)
+  if (order && !previousOrder) mobileListScrollTop = leavingScrollTop
   await nextTick()
   if (cancelled || !isMobile.value || route.fullPath !== currentPath) return
   window.scrollTo({ top: order ? 0 : mobileListScrollTop, behavior: 'instant' })
@@ -548,6 +564,15 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.order-detail-forward-leave-active,
+.order-detail-back-leave-active {
+  position: fixed;
+  inset: 0;
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .order-detail-forward-enter-active,
 .order-detail-forward-leave-active,
 .order-detail-back-enter-active,
@@ -556,20 +581,15 @@ onMounted(() => {
   will-change: transform;
 }
 
-.order-detail-forward-enter-from {
-  transform: translateX(100%);
-}
-
-.order-detail-forward-leave-to {
-  transform: translateX(-100%);
-}
-
-.order-detail-back-enter-from {
-  transform: translateX(-100%);
-}
-
+.order-detail-forward-enter-from,
 .order-detail-back-leave-to {
   transform: translateX(100%);
+}
+
+/* 详情覆盖列表，列表只做小幅跟随，避免两页交界露出底色。 */
+.order-detail-forward-leave-to,
+.order-detail-back-enter-from {
+  transform: translateX(-25%);
 }
 
 @media (prefers-reduced-motion: reduce) {

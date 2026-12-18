@@ -13,6 +13,7 @@
     :checkbox-animating="checkboxAnimating"
     :countdown="countdown"
     :is-signin-valid="isSigninValid"
+    :is-signing-in="isSigningIn"
     :is-signup-valid="isSignupValid"
     :show-signin-password="showSigninPassword"
     :show-signin-sms-code="showSigninSmsCode"
@@ -135,6 +136,7 @@ const {
 
 const activeTab = ref<AuthTab>(props.defaultTab)
 const activeLoginMethod = ref<SigninMethod>('username')
+const isSigningIn = ref(false)
 const activeSignupMethod = ref<SignupMethod>('username')
 
 watch(
@@ -599,6 +601,7 @@ const syncSignupAccount = () => {
  * 判断当前登录表单是否满足提交条件。
  */
 const isSigninValid = computed(() => {
+  if (isSigningIn.value) return false
   const account = getActiveSigninAccount()
   const isAccountValid =
     activeLoginMethod.value === 'username'
@@ -1173,6 +1176,7 @@ const fetchActiveCaptcha = async () => {
  * 提交登录，根据当前登录方式和校验方式组装密码、短信验证码和图形验证码参数。
  */
 const handleLogin = async () => {
+  if (isSigningIn.value) return
   syncSigninAccount()
 
   const account = getActiveSigninAccount()
@@ -1188,6 +1192,7 @@ const handleLogin = async () => {
     return
   }
 
+  isSigningIn.value = true
   try {
     const loginData: LoginForm = {
       memberId: account,
@@ -1213,12 +1218,12 @@ const handleLogin = async () => {
 
     const response = await Api.auth.login(loginData)
     if (response.code == 'C2') {
+      // 绑定手机号只用于下次回显，避免当前用户名表单在跳转前切到手机号。
       const successfulCredentials = resolveSuccessfulSigninCredentials(response.result, account)
       setRememberedSigninCredentials({
         ...successfulCredentials,
         password: formData.value.signin.rememberMe ? formData.value.signin.password : ''
       })
-      applySavedSigninCredentials(getSavedSigninCredentials())
 
       try {
         await userStore.refreshCurrentUserData(
@@ -1241,6 +1246,8 @@ const handleLogin = async () => {
     if (showSigninCaptcha.value) {
       await fetchSigninCaptcha()
     }
+  } finally {
+    isSigningIn.value = false
   }
 }
 

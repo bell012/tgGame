@@ -22,6 +22,7 @@
         checkboxAnimating,
         countdown,
         isSigninValid,
+        isSigningIn,
         isSignupValid,
         showSigninPassword,
         showSigninSmsCode,
@@ -356,9 +357,10 @@
                       class="btn-primary w-full h-[40px] mt-[40px] rounded-lg text-sm font-[700] text-text-4 transition-all"
                       :class="{ 'opacity-60 cursor-not-allowed': !isSigninValid }"
                       :disabled="!isSigninValid"
+                      :aria-busy="isSigningIn"
                       @click="handleLogin"
                     >
-                      {{ t('home.sign_In') }}
+                      {{ isSigningIn ? t('common.loading') : t('home.sign_In') }}
                     </button>
 
                     <div class="text-center text-sm font-[700] text-text-2 mt-[20px]">

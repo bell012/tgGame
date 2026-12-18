@@ -266,7 +266,11 @@ const switchPanel = (next: Panel) => {
 const goHome = () => navigateTo('/')
 
 const handleLoginSuccess = () => {
-  window.location.replace(router.resolve(redirect.value).href)
+  // H5 登录后直接进入首页，活动详情等明确要求登录的页面保留原目标。
+  if (router.resolve(redirect.value).meta.authLoginPage) {
+    return router.replace(redirect.value)
+  }
+  return navigateTo('/', { replace: true })
 }
 
 let closing = false

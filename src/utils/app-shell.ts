@@ -1,9 +1,19 @@
 // 历史类名继续沿用，Android 和 iOS 套壳共用现有安全区样式。
 const ANDROID_APP_SHELL_CLASS = 'android-app-shell'
 const IOS_APP_SHELL_CLASS = 'ios-app-shell'
-// 套壳顶部距离固定使用对应平台的配置值。
+// 未识别屏幕尺寸时，套壳顶部距离使用对应平台的默认值。
 export const ANDROID_APP_SHELL_TOP_OFFSET = '35px'
 export const IOS_APP_SHELL_TOP_OFFSET = '35px'
+const IOS_LARGE_APP_SHELL_TOP_OFFSET = '50px'
+// iPhone 15 及之后的常见屏幕尺寸；部分旧机型与这些尺寸相同。
+const IOS_LARGE_TOP_OFFSET_SCREEN_SIZES = new Set([
+  '390x844',
+  '393x852',
+  '402x874',
+  '420x912',
+  '430x932',
+  '440x956'
+])
 const ANDROID_APP_SHELL_AUTH_TOP_OFFSET = '8px'
 const ANDROID_APP_SHELL_BOTTOM_OFFSET = '12px'
 const APP_SHELL_STORAGE_KEY = 'tg.androidAppShell'
@@ -31,6 +41,16 @@ type AppShellWindow = Window &
 
 function isAndroidUserAgent(userAgent: string) {
   return /Android/i.test(userAgent)
+}
+
+function getIosAppShellTopOffset(userAgent: string, screen: Screen) {
+  if (!/iPhone/i.test(userAgent)) return IOS_APP_SHELL_TOP_OFFSET
+
+  const width = Math.min(screen.width, screen.height)
+  const height = Math.max(screen.width, screen.height)
+  return IOS_LARGE_TOP_OFFSET_SCREEN_SIZES.has(`${width}x${height}`)
+    ? IOS_LARGE_APP_SHELL_TOP_OFFSET
+    : IOS_APP_SHELL_TOP_OFFSET
 }
 
 function isAndroidWebViewUserAgent(userAgent: string) {
@@ -407,7 +427,10 @@ export function initAppShellSafeArea() {
   }
 
   const platform = resolveAppShellPlatform(state.appWindow, state.userAgent)
-  const topOffset = platform === 'ios' ? IOS_APP_SHELL_TOP_OFFSET : ANDROID_APP_SHELL_TOP_OFFSET
+  const topOffset =
+    platform === 'ios'
+      ? getIosAppShellTopOffset(state.userAgent, state.appWindow.screen)
+      : ANDROID_APP_SHELL_TOP_OFFSET
   appShellTopOffset = topOffset
   if (state.entryPlatform) {
     persistAppShellEntryQueries(state.entryQueries)
