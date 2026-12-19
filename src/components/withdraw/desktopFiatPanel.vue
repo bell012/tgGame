@@ -11,7 +11,7 @@
           @wheel.prevent="handleMethodListWheel"
         >
           <div
-            class="shrink-0 lg:basis-[calc((100%-3rem)/4)] flex items-center justify-center max-lg:h-[41px] max-lg:gap-2 max-lg:rounded-lg max-lg:px-5 lg:p-4 lg:rounded-xl lg:hover:bg-theme-3 lg:hover:border-theme-primary"
+            class="shrink-0 lg:basis-[calc((100%-3rem)/4)] flex items-center justify-center max-lg:h-[41px] max-lg:gap-2 max-lg:rounded-lg max-lg:px-5 lg:cursor-pointer lg:p-4 lg:rounded-xl lg:hover:bg-theme-3 lg:hover:border-theme-primary"
             :class="{
               'max-lg:bg-theme-primary max-lg:text-text-4 lg:border lg:border-theme-primary lg:bg-theme-3':
                 selectMethodsOption?.label === item.label,

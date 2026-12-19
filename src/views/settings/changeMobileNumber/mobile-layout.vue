@@ -27,7 +27,8 @@
               :key="index"
               class="flex h-[50px] w-[50px] items-center justify-center rounded-lg border border-opacity-15 bg-opacity-5 text-lg font-[700] text-text-1"
               :class="
-                currentVerificationCode.length === index - 1
+                currentVerificationInputFocused &&
+                Math.min(currentVerificationCode.length, 5) === index - 1
                   ? 'border-theme-primary bg-opacity-5'
                   : 'border-transparent bg-opacity-5'
               "
@@ -133,7 +134,7 @@
               :key="index"
               class="flex h-[50px] w-[50px] items-center justify-center rounded-lg border border-opacity-15 bg-opacity-5 text-lg font-[700] text-text-1"
               :class="
-                newVerificationCode.length === index - 1
+                newVerificationInputFocused && Math.min(newVerificationCode.length, 5) === index - 1
                   ? 'border-theme-primary bg-opacity-5'
                   : 'border-transparent bg-opacity-5'
               "
@@ -248,6 +249,8 @@ const {
   showSmsCodeHelpPopup,
   currentVerificationInputRef,
   newVerificationInputRef,
+  currentVerificationInputFocused,
+  newVerificationInputFocused,
   isCurrentResendCountdownRunning,
   isNewResendCountdownRunning,
   currentPhoneNumberDisplay,

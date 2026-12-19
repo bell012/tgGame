@@ -67,7 +67,7 @@
                 :key="index"
                 class="flex h-[60px] w-[60px] items-center justify-center rounded-[12px] border border-opacity-15 bg-opacity-5 text-2xl font-[700] text-text-1"
                 :class="
-                  verificationCode.length === index - 1
+                  verificationInputFocused && Math.min(verificationCode.length, 5) === index - 1
                     ? 'border-theme-primary bg-opacity-5'
                     : 'border-transparent bg-opacity-5'
                 "
@@ -141,7 +141,8 @@
                   :key="`transaction-${index}`"
                   class="flex h-[60px] w-[60px] items-center justify-center rounded-[12px] border border-opacity-15 bg-opacity-5 text-2xl font-[700] text-text-1"
                   :class="
-                    transactionPassword.length === index - 1
+                    transactionPasswordInputFocused &&
+                    Math.min(transactionPassword.length, 5) === index - 1
                       ? 'border-theme-primary bg-opacity-5'
                       : 'border-transparent bg-opacity-5'
                   "
@@ -175,7 +176,8 @@
                   :key="`confirm-transaction-${index}`"
                   class="flex h-[60px] w-[60px] items-center justify-center rounded-[12px] border border-opacity-15 bg-opacity-5 text-2xl font-[700] text-text-1"
                   :class="
-                    confirmTransactionPassword.length === index - 1
+                    confirmTransactionPasswordInputFocused &&
+                    Math.min(confirmTransactionPassword.length, 5) === index - 1
                       ? 'border-theme-primary bg-opacity-5'
                       : 'border-transparent bg-opacity-5'
                   "
@@ -268,6 +270,9 @@ const {
   verificationInputRef,
   transactionPasswordInputRef,
   confirmTransactionPasswordInputRef,
+  verificationInputFocused,
+  transactionPasswordInputFocused,
+  confirmTransactionPasswordInputFocused,
   isResendCountdownRunning,
   hasLoginMobile,
   currentAreaCodeDisplay,
