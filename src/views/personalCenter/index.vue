@@ -301,7 +301,7 @@
       <LanguagePopup
         v-model:visible="showLanguagePopup"
         :selected-language="localeStore.currentLanguage"
-        :options="languageOptions"
+        :options="localeStore.languageOptions"
         @select="pendingLanguage = $event"
         @closed="applyLanguage"
       />
@@ -344,13 +344,7 @@ import { useThemeStore } from '@/stores/theme'
 import { useTradeMessageSyncStore } from '@/stores/tradeMessageSync'
 import { useUserStore } from '@/stores/user'
 import { useVipStore } from '@/stores/vip'
-import {
-  formatBalance,
-  getLocaleLabel,
-  getLocaleOptions,
-  type Locale,
-  type LocaleOption
-} from '@/utils/locale'
+import { formatBalance, getLocaleLabel, type Locale } from '@/utils/locale'
 import { resolveProfileAvatarUrl } from '@/utils/profile-customization'
 import { navigateTo } from '@/utils/router'
 import { globalShowToast } from '@/utils/toast.ts'
@@ -558,8 +552,6 @@ const notificationUnreadBadge = computed(() => {
 const currentLanguage = computed(() => {
   return getLocaleLabel(localeStore.currentLanguage)
 })
-
-const languageOptions = computed<LocaleOption[]>(() => getLocaleOptions())
 
 // 快捷操作
 const quickActions = computed(() => [
@@ -807,7 +799,7 @@ const openCurrencyPopup = () => {
 }
 
 // 语言切换会更新路由，等退场结束后再执行。
-const applyLanguage = () => {
+const applyLanguage: () => void = () => {
   const code = pendingLanguage.value
   pendingLanguage.value = undefined
   if (code) void localeStore.setLanguage(code)

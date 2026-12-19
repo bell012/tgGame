@@ -1,26 +1,48 @@
 <template>
   <div
-    class="ticket-voucher-card flex h-[76.67px] items-center gap-3 rounded-[13px] px-3"
+    class="ticket-voucher-card flex items-center"
+    :class="
+      large
+        ? 'mx-auto h-[108px] w-full max-w-[404px] gap-4 rounded-2xl px-4'
+        : 'h-[76.67px] gap-3 rounded-[13px] px-3'
+    "
     :style="{ background: resolvedBg }"
   >
     <div
       class="flex shrink-0 items-center justify-center"
-      :class="isMobile ? 'h-[56px] w-[50px]' : 'h-[72px] w-[64px]'"
+      :class="large ? 'h-[86px] w-[75px]' : isMobile ? 'h-[56px] w-[50px]' : 'h-[72px] w-[64px]'"
     >
       <img :src="resolvedIcon" alt="" class="max-h-full max-w-full object-contain" />
     </div>
-    <div class="min-w-0 flex-1 border-l border-dashed border-black/10 pl-3">
-      <p class="truncate text-[13px] font-[700] text-[var(--color-ticket-voucher-title)]">
+    <div
+      class="min-w-0 flex-1 border-l border-dashed"
+      :class="large ? 'flex h-[86px] flex-col justify-center pl-4' : 'border-black/10 pl-3'"
+      :style="large ? { borderColor: textColors.meta + '40' } : undefined"
+    >
+      <p
+        class="truncate font-[700]"
+        :class="
+          large
+            ? 'text-[18px] leading-[22px] text-black'
+            : 'text-[13px] text-[var(--color-ticket-voucher-title)]'
+        "
+      >
         {{ data.title }}
       </p>
       <p
         v-if="data.rewardText"
-        class="mt-0.5 text-[12px] font-[500]"
+        :class="
+          large ? 'mt-1 truncate text-[14px] leading-[17px]' : 'mt-0.5 text-[12px] font-[500]'
+        "
         :style="{ color: textColors.reward }"
       >
         {{ data.rewardText }}
       </p>
-      <p v-if="data.expiresAt" class="mt-0.5 text-[10px]" :style="{ color: textColors.meta }">
+      <p
+        v-if="data.expiresAt"
+        :class="large ? 'mt-4 text-[12px] leading-[15px]' : 'mt-0.5 text-[10px]'"
+        :style="{ color: textColors.meta }"
+      >
         {{ t('luckySpinPage.expiresOn') }}: {{ data.expiresAt }}
       </p>
     </div>
@@ -40,6 +62,7 @@ import { useI18n } from 'vue-i18n'
 
 interface Props {
   data: TicketVoucherCardData
+  large?: boolean
 }
 
 const props = defineProps<Props>()

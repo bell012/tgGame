@@ -485,7 +485,7 @@
       <LanguagePopup
         v-model:visible="showLanguagePopup"
         :selected-language="localeStore.currentLanguage"
-        :options="languageOptions"
+        :options="localeStore.languageOptions"
         @select="handleLanguageSelect"
       />
     </Teleport>
@@ -515,13 +515,7 @@ import { useLocaleStore } from '@/stores/locale'
 import { usePromotionsStore } from '@/stores/promotions'
 import { useRedPacketPanelStore } from '@/stores/redPacketPanel'
 import { useThemeStore } from '@/stores/theme'
-import {
-  getLocaleLabel,
-  getLocaleOptions,
-  stripLocalePrefix,
-  type Locale,
-  type LocaleOption
-} from '@/utils/locale'
+import { getLocaleLabel, stripLocalePrefix, type Locale } from '@/utils/locale'
 import { openLuckySpin } from '@/utils/openLuckySpin'
 import { openTicketActivity } from '@/utils/openTicketActivity'
 import { navigateTo } from '@/utils/router'
@@ -684,7 +678,6 @@ let submenuHideTimer: ReturnType<typeof setTimeout> | null = null
 const currentLanguageName = computed(() => {
   return getLocaleLabel(localeStore.currentLanguage)
 })
-const languageOptions = computed<LocaleOption[]>(() => getLocaleOptions())
 
 const handleLanguageSelect = (code: Locale) => {
   localeStore.setLanguage(code)
