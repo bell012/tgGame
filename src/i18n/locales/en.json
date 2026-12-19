@@ -985,7 +985,15 @@
         "performance": "Performance"
       },
       "introductionPage": {
-        "agentSuffix": " Agent",
+        "agentTabLabel": "{gameType} Agent",
+        "tabGameTypes": {
+          "fishing": "Fishing",
+          "lottery": "Lottery",
+          "slots": "Slots",
+          "cards": "Cards",
+          "live": "Live",
+          "sports": "Sports"
+        },
         "rebateByCurrency": "{amount} {currency} / 10,000",
         "title": "Details",
         "sports": "Sports Agent",
