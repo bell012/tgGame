@@ -52,20 +52,30 @@
     <FilterPopup v-model:visible="showFilter" v-model="dateFilter" :filter-groups="filterGroups" />
   </div>
   <PcAgentFrame v-else current-tab="report">
-    <main class="space-y-6" :aria-busy="loading">
-      <div class="flex items-center justify-between gap-6 pt-2">
-        <div class="flex gap-3" role="tablist" :aria-label="t('referral.multi.report')">
+    <main class="max-lg:[container:agent-report/inline-size] lg:space-y-6" :aria-busy="loading">
+      <div
+        class="flex items-center justify-between gap-4 max-lg:mb-4 lg:gap-6 lg:pt-2 [@container_agent-report_(width<660px)]:mb-3.5 [@container_agent-report_(width<660px)]:gap-2"
+      >
+        <div
+          ref="teamMenu"
+          class="scrollbar-none flex gap-2 lg:gap-3 [@container_agent-report_(width<660px)]:min-w-0 [@container_agent-report_(width<660px)]:overflow-x-auto [@container_agent-report_(width<660px)]:select-none"
+          role="tablist"
+          :aria-label="t('referral.multi.report')"
+        >
           <button
             v-for="tab in tabs"
             :key="`pc-${tab.value}`"
             :id="`pc-report-tab-${tab.value}`"
             type="button"
             role="tab"
+            data-scroll-center
             aria-controls="pc-report-stats"
             :aria-selected="activeTeam === tab.value"
-            class="rounded-full px-7 py-3 text-sm font-bold transition-colors"
+            class="rounded-full px-4 py-2.5 text-sm font-bold transition-colors lg:px-7 lg:py-3 [@container_agent-report_(width<660px)]:h-8 [@container_agent-report_(width<660px)]:shrink-0 [@container_agent-report_(width<660px)]:whitespace-nowrap [@container_agent-report_(width<660px)]:px-3 [@container_agent-report_(width<660px)]:py-0 [@container_agent-report_(width<660px)]:text-[13px]"
             :class="
-              activeTeam === tab.value ? 'bg-theme-primary text-text-4' : 'bg-bg-2 text-text-2'
+              activeTeam === tab.value
+                ? 'bg-theme-primary text-text-4'
+                : 'bg-bg-2 text-text-2 [@container_agent-report_(width<660px)]:bg-opacity-6 [@container_agent-report_(width<660px)]:font-normal'
             "
             @click="activeTeam = tab.value"
           >
@@ -73,7 +83,7 @@
           </button>
         </div>
         <CustomSelect
-          class="w-[230px] shrink-0"
+          class="w-[200px] shrink-0 lg:w-[230px] [@container_agent-report_(width<660px)]:min-w-[140px] [@container_agent-report_(width<660px)]:max-w-[200px] [@container_agent-report_(width<660px)]:flex-1 [@container_agent-report_(width<660px)]:[&_.select-box]:pr-10 [@container_agent-report_(width<660px)]:[&_span]:text-xs"
           :model-value="String(dateFilter.time)"
           :options="dateOptions"
           :placeholder="t('referral.detailsPage.dateSelection')"
@@ -93,11 +103,23 @@
         id="pc-report-stats"
         role="tabpanel"
         :aria-labelledby="`pc-report-tab-${activeTeam}`"
-        class="grid grid-cols-3 gap-y-8 rounded-[10px] bg-bg-2 py-7 text-center"
+        class="grid grid-cols-3 gap-y-6 rounded-2xl bg-bg-2 py-6 text-center max-lg:[overflow-wrap:anywhere] lg:gap-y-8 lg:rounded-[10px] lg:py-7 [@container_agent-report_(width<660px)]:grid-cols-2 [@container_agent-report_(width<660px)]:gap-y-[30px] [@container_agent-report_(width<660px)]:rounded-[10px] [@container_agent-report_(width<660px)]:py-5"
       >
-        <div v-for="stat in pcStats" :key="`pc-${stat.key}`" class="min-w-0 px-4">
-          <p class="text-2xl font-bold leading-7">{{ stat.value }}</p>
-          <p class="mt-2 text-sm text-text-2">{{ stat.label }}</p>
+        <div
+          v-for="stat in pcStats"
+          :key="`pc-${stat.key}`"
+          class="min-w-0 px-3 lg:px-4 [@container_agent-report_(width<660px)]:px-2 [@container_agent-report_(width<660px)]:odd:border-r [@container_agent-report_(width<660px)]:odd:border-opacity-6"
+        >
+          <p
+            class="text-xl font-bold leading-6 lg:text-2xl lg:leading-7 [@container_agent-report_(width<660px)]:text-base/5"
+          >
+            {{ stat.value }}
+          </p>
+          <p
+            class="mt-2 text-sm text-text-2 [@container_agent-report_(width<660px)]:mt-[5px] [@container_agent-report_(width<660px)]:text-xs/[18px]"
+          >
+            {{ stat.label }}
+          </p>
         </div>
       </section>
     </main>
@@ -118,11 +140,13 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 
 type Team = 'all' | 'direct' | 'indirect'
 const { t } = useI18n()
 const router = useRouter()
 const isMobile = useIsMobile()
+const { menu: teamMenu } = useTabletMenuScroll()
 const activeTeam = ref<Team>('all')
 const showFilter = ref(false)
 const dateFilter = ref<Record<string, string | string[]>>({

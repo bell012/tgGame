@@ -1,33 +1,51 @@
 <template>
-  <div class="mx-auto w-full max-w-[1336px] px-[14px] pb-[40px]">
-    <div class="mt-[16px]">
-      <h1 class="text-xl font-[700] text-text-1">{{ $t('userMenu.vipClub') }}</h1>
+  <div class="w-full px-4 pb-10 max-lg:[container:vip/inline-size] lg:px-3.5">
+    <div class="mx-auto mt-4 max-w-[1388px]">
+      <h1
+        class="mx-auto max-w-[1308px] text-xl font-bold text-text-1 max-lg:font-inter max-lg:leading-6 [@container_vip_(width<40rem)]:text-base"
+      >
+        {{ $t('userMenu.vipClub') }}
+      </h1>
 
-      <div class="mt-4 flex flex-col gap-4">
-        <div class="relative h-[256px]">
+      <div class="mt-4">
+        <div
+          class="max-lg:h-[220px] max-lg:font-inter [@container_vip_(width<40rem)]:h-40 lg:grid lg:h-[256px] lg:grid-cols-[28px_minmax(0,1fr)_28px] lg:items-center lg:gap-3"
+        >
           <button
             type="button"
             :disabled="!canGoPrev"
             @click="goToPrevVip"
             :class="canGoPrev ? 'cursor-pointer' : 'cursor-not-allowed'"
-            class="absolute left-[-40px] top-1/2 flex h-[40px] w-[28px] -translate-y-1/2 items-center justify-center rounded-lg bg-opacity-5 transition-opacity"
+            class="hidden h-10 items-center justify-center rounded-lg bg-opacity-5 transition-opacity lg:flex"
           >
             <Arrow_left :class="canGoPrev ? 'h-6 w-6 text-text-1' : 'h-6 w-6 text-text-3'" />
           </button>
 
-          <div class="vip-card-stage">
+          <div
+            class="vip-card-stage max-lg:cursor-grab max-lg:touch-pan-y max-lg:touch-pinch-zoom max-lg:select-none max-lg:active:cursor-grabbing"
+            :tabindex="isDesktop ? undefined : 0"
+            @pointerdown="startVipSwipe"
+            @pointerup="finishVipSwipe"
+            @lostpointercapture="swipeStart = null"
+            @keydown.left="!isDesktop && goToPrevVip()"
+            @keydown.right="!isDesktop && goToNextVip()"
+          >
             <Transition :name="vipCardTransitionName">
               <section
                 :key="viewedVipLevel"
-                class="vip-card-panel overflow-hidden rounded-[30px] px-[64px] pb-[39px] pt-[56px]"
+                class="vip-card-panel flex items-center justify-between overflow-hidden rounded-[30px] max-lg:pl-16 max-lg:pr-[47px] [@container_vip_(width<40rem)]:rounded-[15px] [@container_vip_(width<40rem)]:px-5"
                 :style="{ background: viewedVipCardTheme.background }"
               >
-                <div class="relative z-[1] flex h-full flex-col">
-                  <div class="flex items-center gap-[25px]">
+                <div
+                  class="min-w-0 max-w-[847px] flex-1 max-lg:grid max-lg:h-full max-lg:grid-cols-1 max-lg:grid-rows-[auto_minmax(0,40px)_auto_16px_auto] max-lg:content-end max-lg:py-5 [@container_vip_(width<40rem)]:grid-rows-[auto_minmax(0,15px)_auto_minmax(0,15px)_auto] [@container_vip_(width<40rem)]:content-center [@container_vip_(width<40rem)]:py-1.5 lg:flex lg:flex-col lg:pt-5"
+                >
+                  <div
+                    class="vip-card-heading flex items-center gap-6 [@container_vip_(width<40rem)]:gap-3 lg:gap-[25px]"
+                  >
                     <div class="flex shrink-0 items-center">
                       <span
                         aria-hidden="true"
-                        class="h-[59px] w-[66px]"
+                        class="h-12 w-[54px] [@container_vip_(width<40rem)]:h-[30px] [@container_vip_(width<40rem)]:w-[33px] lg:h-[59px] lg:w-[66px]"
                         :style="
                           getVipMaskIconStyle(
                             viewedVipCardTheme.wordmarkIcon,
@@ -37,7 +55,7 @@
                       ></span>
                       <span
                         aria-hidden="true"
-                        class="ml-[1px] h-[59px]"
+                        class="h-[45px] [@container_vip_(width<40rem)]:ml-[3px] [@container_vip_(width<40rem)]:h-[30px] lg:ml-px lg:h-[59px]"
                         :style="[
                           getVipMaskIconStyle(
                             viewedVipCardTheme.levelNumberIcon,
@@ -48,25 +66,26 @@
                       ></span>
                     </div>
 
-                    <div class="min-w-0 flex-1 space-y-[12px]">
-                      <div v-for="item in progressItems" :key="item.key" class="flex items-center">
-                        <span
-                          class="text-[20px] leading-none"
-                          :style="{ color: viewedVipCardTheme.progressTextColor }"
-                          >{{ item.label }}：</span
-                        >
-                        <span
-                          class="text-[20px] font-[700] leading-none"
-                          :style="{ color: viewedVipCardTheme.progressTextColor }"
-                          >{{ item.displayText ?? `${item.current}/${item.target}` }}</span
-                        >
+                    <div
+                      class="min-w-0 flex-1 space-y-3 text-xl leading-6 [@container_vip_(width<40rem)]:space-y-1.5 [@container_vip_(width<40rem)]:text-xs lg:text-[clamp(14px,2.2cqw,20px)] lg:leading-none"
+                      :style="{ color: viewedVipCardTheme.progressTextColor }"
+                    >
+                      <div
+                        v-for="item in progressItems"
+                        :key="item.key"
+                        class="flex flex-wrap max-lg:gap-x-2 max-lg:[overflow-wrap:anywhere] [@container_vip_(width<40rem)]:gap-x-1"
+                      >
+                        <span class="max-lg:break-keep">{{ item.label }}：</span>
+                        <span class="font-[700]">
+                          {{ item.displayText ?? `${item.current}/${item.target}` }}
+                        </span>
                       </div>
                     </div>
                   </div>
 
-                  <div class="mt-[48px]">
+                  <div class="max-lg:contents lg:mt-[min(5cqw,48px)]">
                     <div
-                      class="h-[18px] w-[847px] overflow-hidden rounded-full"
+                      class="h-3 overflow-hidden rounded-full max-lg:row-start-3 [@container_vip_(width<40rem)]:h-2 max-lg:w-[calc(100cqw*365/736)] max-lg:max-w-full lg:h-[18px]"
                       :style="{ background: viewedVipCardTheme.progressTrackColor }"
                     >
                       <div
@@ -79,7 +98,7 @@
                     </div>
 
                     <p
-                      class="mt-[16px] text-base"
+                      class="text-base max-lg:row-start-5 max-lg:leading-5 [@container_vip_(width<40rem)]:text-xs lg:mt-4"
                       :style="{ color: viewedVipCardTheme.progressTextColor }"
                     >
                       {{ $t(viewedVipCardTheme.goalHintKey) }}
@@ -87,15 +106,19 @@
                   </div>
                 </div>
 
-                <img
-                  :src="viewedVipCardTheme.rightDecorationIcon"
-                  alt=""
-                  aria-hidden="true"
-                  class="pointer-events-none absolute right-[32px] top-1/2 z-[2] h-[256px] w-[282px] -translate-y-1/2"
-                />
+                <div
+                  class="pointer-events-none relative mt-[13px] h-[168px] w-[179px] shrink-0 self-start [@container_vip_(width<40rem)]:mt-0 [@container_vip_(width<40rem)]:h-40 [@container_vip_(width<40rem)]:w-[120px] [@container_vip_(width<40rem)]:self-center lg:contents"
+                >
+                  <img
+                    :src="viewedVipCardTheme.rightDecorationIcon"
+                    alt=""
+                    aria-hidden="true"
+                    class="pointer-events-none shrink-0 object-contain max-lg:absolute max-lg:left-1/2 max-lg:size-[212px] max-lg:max-w-none max-lg:-translate-x-1/2 [@container_vip_(width<40rem)]:top-1/2 [@container_vip_(width<40rem)]:size-40 [@container_vip_(width<40rem)]:-translate-y-1/2 lg:h-full lg:w-1/4 lg:max-w-[282px]"
+                  />
+                </div>
                 <component
                   :is="viewedVipCardTheme.cornerBadgeIcon"
-                  class="pointer-events-none absolute bottom-[-2px] right-[-3px] z-[2] h-[54px] w-[64px] text-common-100"
+                  class="pointer-events-none absolute bottom-0 right-0 z-[2] h-[54px] w-16 text-common-100 [@container_vip_(width<40rem)]:h-[21px] [@container_vip_(width<40rem)]:w-[25px] lg:-bottom-0.5 lg:-right-[3px]"
                 />
               </section>
             </Transition>
@@ -106,43 +129,54 @@
             :disabled="!canGoNext"
             @click="goToNextVip"
             :class="canGoNext ? 'cursor-pointer' : 'cursor-not-allowed'"
-            class="absolute right-[-40px] top-1/2 flex h-[40px] w-[28px] -translate-y-1/2 items-center justify-center rounded-lg bg-opacity-5 transition-opacity"
+            class="hidden h-10 items-center justify-center rounded-lg bg-opacity-5 transition-opacity lg:flex"
           >
             <Arrow_right :class="canGoNext ? 'h-6 w-6 text-text-1' : 'h-6 w-6 text-text-3'" />
           </button>
         </div>
       </div>
+    </div>
 
-      <div class="my-4 flex items-center">
-        <span class="text-sm font-[700] text-text-1">
+    <div class="mx-auto max-w-[1308px]">
+      <div
+        class="my-4 flex items-center max-lg:font-inter [@container_vip_(width<40rem)]:mt-3.5 [@container_vip_(width<40rem)]:mb-[7px]"
+      >
+        <span class="text-sm font-bold text-text-1 max-lg:leading-[17px]">
           {{ $t('vipPage.exclusiveBenefitsTitle', { vipId: currentVipLevel }) }}
         </span>
         <button
           type="button"
-          class="flex items-center justify-center px-[12px] py-[4px]"
+          class="flex items-center justify-center px-3 [@container_vip_(width<40rem)]:px-[7px] [@container_vip_(width<40rem)]:py-1 lg:py-1"
+          :aria-label="$t('vipPage.benefitExplainPopup.title')"
           @click="openBenefitExplainPopup"
         >
-          <ExplainIcon class="h-4 w-4 text-text-2" />
+          <ExplainIcon class="size-4 text-text-2 [@container_vip_(width<40rem)]:size-3.5" />
         </button>
       </div>
 
-      <section class="grid grid-cols-3 gap-3.5">
+      <section
+        class="grid grid-cols-3 max-lg:font-inter max-lg:[--card-gap:11px] [@container_vip_(width<40rem)]:[--card-gap:7px] max-lg:gap-[var(--card-gap)] max-lg:[--card-unit:calc((100cqw-2*var(--card-gap))/3/238)] lg:gap-3.5"
+      >
         <article
           v-for="card in benefitCards"
           :key="card.key"
           :style="{ background: card.background }"
-          class="flex h-[365px] flex-col items-center overflow-hidden rounded-[32px] px-[52px] py-[36px]"
+          class="flex min-w-0 flex-col items-center overflow-hidden rounded-[32px] max-lg:min-h-[calc(312*var(--card-unit))] max-lg:px-[calc(25*var(--card-unit))] max-lg:pt-[calc(36*var(--card-unit))] max-lg:pb-[calc(25*var(--card-unit))] max-lg:[overflow-wrap:anywhere] [@container_vip_(width<40rem)]:rounded-2xl lg:h-[365px] lg:px-[52px] lg:py-9"
         >
           <img
             :src="card.image"
             alt="VIP Benefit"
-            class="h-[148px] w-[148px] shrink-0 object-contain"
+            class="shrink-0 object-contain max-lg:size-[calc(106*var(--card-unit))] lg:size-[148px]"
           />
 
-          <p class="mt-[8px] text-center text-lg font-[700] text-text-1">
+          <p
+            class="text-center font-bold text-text-1 max-lg:mt-[calc(8*var(--card-unit))] max-lg:max-w-full max-lg:grow max-lg:text-[length:max(12px,18*var(--card-unit))] max-lg:leading-[max(16px,22*var(--card-unit))] lg:mt-2 lg:text-lg"
+          >
             {{ card.title }}
           </p>
-          <p class="mt-[20px] text-center text-3xl font-[700] text-text-1">
+          <p
+            class="text-center font-bold text-text-1 max-lg:mt-[calc(8*var(--card-unit))] max-lg:max-w-full max-lg:text-[length:max(16px,29.23*var(--card-unit))] max-lg:leading-[max(20px,35*var(--card-unit))] lg:mt-5 lg:text-3xl"
+          >
             {{ card.amount }}
           </p>
 
@@ -159,7 +193,7 @@
                   ? 'bg-theme-primary text-text-4'
                   : 'text-secondary-7 border border-secondary-7'
             "
-            class="relative mt-[20px] flex h-[40px] w-[300px] items-center justify-center overflow-hidden rounded-lg text-sm font-[700] cursor-pointer disabled:cursor-not-allowed"
+            class="relative flex w-full items-center justify-center overflow-hidden font-bold cursor-pointer disabled:cursor-not-allowed max-lg:mt-[calc(20*var(--card-unit))] max-lg:min-h-[max(34px,40*var(--card-unit))] max-lg:rounded-[calc(8*var(--card-unit))] max-lg:text-[length:max(12px,14*var(--card-unit))] max-lg:leading-[max(16px,16*var(--card-unit))] lg:mt-5 lg:h-10 lg:w-[300px] lg:rounded-lg lg:text-sm"
           >
             <span
               v-if="card.status === 'claimed'"
@@ -171,14 +205,19 @@
       </section>
 
       <!-- tab栏 -->
-      <section class="mt-[24px]">
-        <div class="flex w-full" :class="PC_SEGMENTED_TABS_CLASS">
+      <section class="mt-4 [@container_vip_(width<40rem)]:mt-3.5 lg:mt-6">
+        <div
+          class="flex w-full max-lg:rounded-lg max-lg:font-inter"
+          :class="PC_SEGMENTED_TABS_CLASS"
+        >
           <button
             type="button"
-            class="h-[48px] w-full rounded-[8px] p-[14px] font-[700]"
+            class="h-12 w-full rounded-[8px] p-3.5 font-bold max-lg:rounded-lg max-lg:leading-5 [@container_vip_(width<40rem)]:h-[39px] [@container_vip_(width<40rem)]:px-2 [@container_vip_(width<40rem)]:py-0"
             :class="[
               PC_SEGMENTED_TAB_CLASS,
-              'text-base',
+              activeContentTab === 'comparison'
+                ? 'text-base [@container_vip_(width<40rem)]:text-sm'
+                : 'text-base [@container_vip_(width<40rem)]:text-xs',
               getPcSegmentedTabStateClass(activeContentTab === 'comparison')
             ]"
             @click="activeContentTab = 'comparison'"
@@ -187,10 +226,12 @@
           </button>
           <button
             type="button"
-            class="h-[48px] w-full rounded-[8px] p-[14px] font-[700]"
+            class="h-12 w-full rounded-[8px] p-3.5 font-bold max-lg:rounded-lg max-lg:leading-5 [@container_vip_(width<40rem)]:h-[39px] [@container_vip_(width<40rem)]:px-2 [@container_vip_(width<40rem)]:py-0"
             :class="[
               PC_SEGMENTED_TAB_CLASS,
-              'text-base',
+              activeContentTab === 'rules'
+                ? 'text-base [@container_vip_(width<40rem)]:text-sm'
+                : 'text-base [@container_vip_(width<40rem)]:text-xs',
               getPcSegmentedTabStateClass(activeContentTab === 'rules')
             ]"
             @click="activeContentTab = 'rules'"
@@ -199,7 +240,7 @@
           </button>
         </div>
 
-        <div class="mt-[24px]">
+        <div class="mt-3 [@container_vip_(width<40rem)]:mt-2.5 lg:mt-6">
           <BenefitComparisonPanel
             v-if="activeContentTab === 'comparison'"
             :columns="benefitComparisonColumns"
@@ -238,6 +279,8 @@ import {
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useMediaQuery } from '@/composables/useMediaQuery'
+import { useLayoutStore } from '@/stores/layout'
 import CommonFooter from '@/components/commonFooter.vue'
 import { useVipStore } from '@/stores/vip'
 import ExplainIcon from '@/static/svg/vip/explain.svg?component'
@@ -259,6 +302,7 @@ import Arrow_right from '@/static/svg/arrow_right2.svg?component'
 
 const { t } = useI18n()
 const vipStore = useVipStore()
+const isDesktop = useMediaQuery(`(min-width: ${useLayoutStore().PC_BREAKPOINT}px)`)
 const showBenefitExplainPopup = ref(false)
 const showLevelUpConfirmationPopup = ref(false)
 const showClaimSuccessPopup = ref(false)
@@ -322,6 +366,25 @@ const goToNextVip = () => {
   }
 
   updateSelectedVipIndex(selectedVipIndex.value + 1, 'next')
+}
+
+let swipeStart: { id: number; x: number; y: number } | null = null
+
+const startVipSwipe = (event: PointerEvent) => {
+  if (isDesktop.value || !event.isPrimary || event.button !== 0) return
+  if (!(event.currentTarget instanceof HTMLElement)) return
+  event.currentTarget.setPointerCapture(event.pointerId)
+  swipeStart = { id: event.pointerId, x: event.clientX, y: event.clientY }
+}
+
+const finishVipSwipe = (event: PointerEvent) => {
+  if (isDesktop.value || swipeStart?.id !== event.pointerId) return
+  const dx = event.clientX - swipeStart.x
+  const dy = event.clientY - swipeStart.y
+  swipeStart = null
+  if (Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy)) return
+  if (dx < 0) goToNextVip()
+  else goToPrevVip()
 }
 
 const openBenefitExplainPopup = () => {
@@ -434,6 +497,7 @@ onMounted(() => {
 <style scoped>
 .vip-card-stage {
   position: relative;
+  container-type: inline-size;
   height: 100%;
   overflow: hidden;
 }
@@ -441,6 +505,21 @@ onMounted(() => {
 .vip-card-panel {
   position: absolute;
   inset: 0;
+}
+
+@screen lg {
+  .vip-card-panel {
+    gap: min(2cqw, 24px);
+    padding-inline: min(5cqw, 64px) min(2.5cqw, 32px);
+  }
+
+  @container (max-width: 720px) {
+    .vip-card-heading {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+  }
 }
 
 .vip-card-slide-next-enter-active,

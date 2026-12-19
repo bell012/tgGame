@@ -248,13 +248,20 @@ export const getLocaleSearchKeywords = (locale?: string | null): string[] => {
   return [...getLocaleConfig(locale).searchKeywords]
 }
 
-/**
- * 获取语言选项列表。
- * @returns 供 UI 使用的语言选项数组
- * @example
- */
-export const getLocaleOptions = (): LocaleOption[] => {
-  return SUPPORTED_LOCALES.map(code => ({
+/** 按站点配置顺序展示可用语言，列表为空或全部无效时仅提供站点默认语言。 */
+export const getLocaleOptions = (
+  supportLanguageCode?: string | null,
+  fallbackLocale: Locale = DEFAULT_LOCALE
+): LocaleOption[] => {
+  const codes = new Set<Locale>()
+  const configuredCodes = typeof supportLanguageCode === 'string' ? supportLanguageCode : ''
+  for (const item of configuredCodes.split(',')) {
+    const code = item.trim().toLowerCase()
+    if (isSupportedLocale(code)) codes.add(code)
+  }
+  if (!codes.size) codes.add(fallbackLocale)
+
+  return Array.from(codes, code => ({
     code,
     label: LOCALE_CONFIG[code].label
   }))

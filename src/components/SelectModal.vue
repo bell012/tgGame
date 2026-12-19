@@ -139,7 +139,7 @@ import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocaleStore } from '@/stores/locale'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
-import { getLocaleOptions, getLocaleSearchKeywords, type Locale } from '@/utils/locale'
+import { getLocaleSearchKeywords, type Locale } from '@/utils/locale'
 import CloseIcon from '@/static/svg/close.svg?component'
 import SearchIcon from '@/static/svg/search-icon.svg?component'
 import RadioCheckedIcon from '@/static/svg/radio-checked.svg?component'
@@ -200,7 +200,7 @@ const selectedCurrency = computed(() => {
 
 // 语言列表
 const languages = computed<Language[]>(() => {
-  return getLocaleOptions().map(({ code, label }) => ({
+  return localeStore.languageOptions.map(({ code, label }) => ({
     code,
     name: label,
     searchKeywords: getLocaleSearchKeywords(code)

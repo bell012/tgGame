@@ -104,27 +104,16 @@ export const useDisplayCurrency = (currencyOverride?: Readonly<Ref<string | unde
   })
 
   const currencySelectOptions = computed<CurrencyOptionItem[]>(() => {
-    const baseOptions = getCurrencySelectOptionsFromCache(config.value)
-    const currentCode = currentCurrencyCode.value
-
-    if (!currentCode || baseOptions.some(item => item.value === currentCode)) {
-      return baseOptions
-    }
-
-    return [
-      {
-        value: currentCode,
-        label: currentCode,
-        icon: getCurrencyImageByCode(currentCode)
-      },
-      ...baseOptions
-    ]
+    return getCurrencySelectOptionsFromCache(config.value)
   })
 
   const currentCurrencyOption = computed(() => {
     return (
-      currencySelectOptions.value.find(item => item.value === currentCurrencyCode.value) ??
-      currencySelectOptions.value[0]
+      currencySelectOptions.value.find(item => item.value === currentCurrencyCode.value) ?? {
+        value: currentCurrencyCode.value,
+        label: currentCurrencyCode.value,
+        icon: getCurrencyImageByCode(currentCurrencyCode.value)
+      }
     )
   })
 
@@ -164,18 +153,7 @@ export const useDisplayCurrency = (currencyOverride?: Readonly<Ref<string | unde
   const currentCurrencyIcon = computed(() => getCurrencyImageByCode(currentCurrencyCode.value))
 
   const currencyOptions = computed<DisplayCurrencyOption[]>(() => {
-    const codesFromConfig = readDisplayCurrencyCodesFromSiteConfig(config.value)
-    const fallbackCode =
-      currentCurrencyCode.value || normalizeDisplayCurrencyCode(getCurrentCurrency()) || 'PHP'
-    const mergedCodes = [...codesFromConfig]
-
-    if (!mergedCodes.includes(currentCurrencyCode.value)) {
-      mergedCodes.unshift(currentCurrencyCode.value)
-    }
-
-    const codes = mergedCodes.length ? mergedCodes : [fallbackCode]
-
-    return codes.map(code => {
+    return currencySelectOptions.value.map(({ value: code }) => {
       const balance = getDisplayBalanceByCode(code)
 
       return {

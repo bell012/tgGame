@@ -1,5 +1,6 @@
 import Api from '@/api'
 import { usePersistentCountdown } from '@/composables/usePersistentCountdown'
+import { useDigitInput } from '@/composables/useDigitInput'
 import { useUserStore } from '@/stores/user'
 import {
   DEFAULT_PHONE_AREA_CODE,
@@ -10,7 +11,7 @@ import { StringExtension } from '@/utils/string-extension'
 import { navigateToName } from '@/utils/router'
 import { globalShowToast } from '@/utils/toast.ts'
 import { storeToRefs } from 'pinia'
-import { computed, nextTick, onMounted, ref, type ComputedRef } from 'vue'
+import { computed, onMounted, ref, type ComputedRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const SMS_COUNTDOWN_STORAGE_KEY = 'transaction-password-sms-countdown'
@@ -33,6 +34,9 @@ export const useTransactionPassword = (options?: { onPasswordUpdated?: () => voi
   const verificationInputRef = ref<HTMLInputElement | null>(null)
   const transactionPasswordInputRef = ref<HTMLInputElement | null>(null)
   const confirmTransactionPasswordInputRef = ref<HTMLInputElement | null>(null)
+  const verificationInput = useDigitInput(verificationInputRef)
+  const transactionPasswordInput = useDigitInput(transactionPasswordInputRef)
+  const confirmTransactionPasswordInput = useDigitInput(confirmTransactionPasswordInputRef)
 
   const countdownState = usePersistentCountdown({
     storageKey: SMS_COUNTDOWN_STORAGE_KEY,
@@ -90,7 +94,9 @@ export const useTransactionPassword = (options?: { onPasswordUpdated?: () => voi
 
   const isUpdatePasswordButtonDisabled: ComputedRef<boolean> = computed(
     () =>
-      !transactionPassword.value || !confirmTransactionPassword.value || isUpdatingPassword.value
+      transactionPassword.value.length !== 6 ||
+      confirmTransactionPassword.value.length !== 6 ||
+      isUpdatingPassword.value
   )
 
   /**
@@ -132,8 +138,7 @@ export const useTransactionPassword = (options?: { onPasswordUpdated?: () => voi
    * 聚焦验证码输入框。
    */
   const focusVerificationInput = async () => {
-    await nextTick()
-    verificationInputRef.value?.focus()
+    verificationInput.focus()
   }
 
   /**
@@ -147,16 +152,14 @@ export const useTransactionPassword = (options?: { onPasswordUpdated?: () => voi
    * 聚焦交易密码输入框。
    */
   const focusTransactionPasswordInput = async () => {
-    await nextTick()
-    transactionPasswordInputRef.value?.focus()
+    transactionPasswordInput.focus()
   }
 
   /**
    * 聚焦确认交易密码输入框。
    */
   const focusConfirmTransactionPasswordInput = async () => {
-    await nextTick()
-    confirmTransactionPasswordInputRef.value?.focus()
+    confirmTransactionPasswordInput.focus()
   }
 
   /**
@@ -197,9 +200,13 @@ export const useTransactionPassword = (options?: { onPasswordUpdated?: () => voi
    * 处理交易密码输入。
    */
   const handleTransactionPasswordChange = (event: Event) => {
+    const previousLength = transactionPassword.value.length
     handleVerificationCodeInput(event, value => {
       transactionPassword.value = value
     })
+    if (previousLength < 6 && transactionPassword.value.length === 6) {
+      confirmTransactionPasswordInput.focus()
+    }
   }
 
   /**
@@ -359,6 +366,9 @@ export const useTransactionPassword = (options?: { onPasswordUpdated?: () => voi
     verificationInputRef,
     transactionPasswordInputRef,
     confirmTransactionPasswordInputRef,
+    verificationInputFocused: verificationInput.focused,
+    transactionPasswordInputFocused: transactionPasswordInput.focused,
+    confirmTransactionPasswordInputFocused: confirmTransactionPasswordInput.focused,
     isResendCountdownRunning,
     hasLoginMobile,
     currentAreaCodeDisplay,

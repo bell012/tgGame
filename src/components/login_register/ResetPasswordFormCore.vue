@@ -19,8 +19,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { usePersistentCountdown } from '@/composables/usePersistentCountdown'
+import { usePhoneAreaCodes } from '@/composables/usePhoneAreaCodes'
 import {
   handleLoosePhoneInput,
   handlePasswordInput,
@@ -39,6 +40,7 @@ import { useAuthModalStore } from '@/stores/authModal'
 const { t } = useI18n()
 const RESET_PASSWORD_SMS_COUNTDOWN_STORAGE_KEY = 'reset-password-sms-countdown'
 const authModalStore = useAuthModalStore()
+const { options: phoneAreaCodes, ready: phoneAreaCodesReady, resolveAreaCode } = usePhoneAreaCodes()
 
 const emit = defineEmits<{
   'reset-success': []
@@ -65,6 +67,15 @@ const formData = ref({
   password: '',
   confirmPassword: ''
 })
+
+watch(
+  [phoneAreaCodes, phoneAreaCodesReady],
+  () => {
+    if (!phoneAreaCodesReady.value) return
+    formData.value.areaCode = resolveAreaCode(formData.value.areaCode)
+  },
+  { immediate: true }
+)
 
 // 重置密码表单验证
 const isResetValid = computed(() => {
@@ -253,7 +264,7 @@ const handleResetPassword = async () => {
 const resetForm = () => {
   // 重置表单字段
   formData.value.account = ''
-  formData.value.areaCode = DEFAULT_PHONE_AREA_CODE
+  formData.value.areaCode = resolveAreaCode()
   formData.value.code = ''
   formData.value.password = ''
   formData.value.confirmPassword = ''

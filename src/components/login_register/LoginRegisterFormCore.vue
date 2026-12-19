@@ -64,6 +64,7 @@
 import Api from '@/api'
 import type { LoginForm, LoginSetResult, RegisterForm } from '@/api/interface/login_register'
 import { usePersistentCountdown } from '@/composables/usePersistentCountdown'
+import { usePhoneAreaCodes } from '@/composables/usePhoneAreaCodes'
 import { useUserStore } from '@/stores/user'
 import { AESUtils } from '@/utils/encrypt'
 import { clearInvitationCode, getInvitationCode } from '@/utils/invitationAttribution'
@@ -112,6 +113,7 @@ const emit = defineEmits<{
 }>()
 
 const userStore = useUserStore()
+const { options: phoneAreaCodes, ready: phoneAreaCodesReady, resolveAreaCode } = usePhoneAreaCodes()
 const REGISTER_SMS_COUNTDOWN_STORAGE_KEY = 'register-sms-countdown'
 const REMEMBERED_ACCOUNT_STORAGE_KEY = 'rememberedAccount'
 const REMEMBERED_PASSWORD_STORAGE_KEY = 'rememberedPassword'
@@ -345,7 +347,7 @@ const applySavedSigninCredentials = (credentials: RememberedSigninCredentials) =
   formData.value.signin.usernameAccount =
     credentials.method === 'username' ? formatSigninUsername(credentials.account) : ''
   formData.value.signin.phoneAccount = credentials.method === 'phone' ? credentials.account : ''
-  formData.value.signin.areaCode = credentials.areaCode || DEFAULT_PHONE_AREA_CODE
+  formData.value.signin.areaCode = resolveAreaCode(credentials.areaCode)
   formData.value.signin.password = credentials.password
   formData.value.signin.smsCode = ''
   formData.value.signin.captchaCode = ''
@@ -360,7 +362,7 @@ const resetSignupForm = () => {
   formData.value.signup.account = ''
   formData.value.signup.usernameAccount = ''
   formData.value.signup.phoneAccount = ''
-  formData.value.signup.areaCode = DEFAULT_PHONE_AREA_CODE
+  formData.value.signup.areaCode = resolveAreaCode()
   formData.value.signup.code = ''
   formData.value.signup.password = ''
   formData.value.signup.confirmPassword = ''
@@ -430,6 +432,16 @@ const formData = ref({
     agreementAccepted: true
   }
 })
+
+watch(
+  [phoneAreaCodes, phoneAreaCodesReady],
+  () => {
+    if (!phoneAreaCodesReady.value) return
+    formData.value.signin.areaCode = resolveAreaCode(formData.value.signin.areaCode)
+    formData.value.signup.areaCode = resolveAreaCode(formData.value.signup.areaCode)
+  },
+  { immediate: true }
+)
 
 activeLoginMethod.value = savedSigninCredentials.method
 

@@ -17,7 +17,7 @@
       />
       <gameRemoteImg class="h-full w-full" :img="gameImage" :alt="game.itemName" />
       <span
-        v-if="String(game.enableDemo) === '1'"
+        v-if="showDemoBadge"
         class="pointer-events-none absolute left-0 top-0 inline-flex h-[calc(56px/3)] items-center justify-center whitespace-nowrap rounded-br-xl bg-secondary-2 px-[calc(20px/3)] text-xs font-medium leading-none text-common-100"
       >
         {{ $t('casino.demo_available') }}
@@ -114,6 +114,7 @@ import gameRemoteImg from '@/components/common/gameRemoteImg.vue'
 import GameCoverNameText from '@/components/common/GameCoverNameText.vue'
 import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useGameStore } from '@/stores/game'
+import { useUserStore } from '@/stores/user'
 import underMaintenanceIcon from '@/static/svg/game/under_maintenance.svg'
 import FavoritesGamesIcon from '@/static/svg/game/favorites_games.svg?component'
 import { resolveGameImageUrl } from '@/utils/image'
@@ -163,6 +164,13 @@ const siteConfigStore = useSiteConfigStore()
 const cardElement = ref<HTMLElement | null>(null)
 const isMobile = useIsMobile()
 const gameStore = useGameStore()
+const userStore = useUserStore()
+const showDemoBadge = computed(
+  () =>
+    String(props.game.enableDemo) === '1' &&
+    (!userStore.userInfo?.traceId || userStore.isTrialAccount)
+)
+
 const gameImage = computed(() => {
   const imagePath = props.game.icon2 || props.game.conUrl || props.game.icon1 || props.game.icon3
   const src = resolveGameImageUrl(imagePath)

@@ -6,7 +6,6 @@ export type Theme = 'light' | 'dark'
 
 export const useThemeStore = defineStore('theme', () => {
   const theme = ref<Theme>('dark')
-  const systemPreference = ref<Theme>('light')
 
   const syncSystemThemeColor = () => {
     const html = document.documentElement
@@ -33,38 +32,16 @@ export const useThemeStore = defineStore('theme', () => {
 
   const initTheme = () => {
     const storedTheme = localStorage.getItem('theme')
-    const savedTheme: Theme | null =
-      storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : null
-    const colorSchemeQuery =
-      typeof window.matchMedia === 'function'
-        ? window.matchMedia('(prefers-color-scheme: dark)')
-        : null
-    // 若浏览器不支持系统主题查询，统一使用深色作为兜底。
-    systemPreference.value = colorSchemeQuery
-      ? colorSchemeQuery.matches
-        ? 'dark'
-        : 'light'
-      : 'dark'
-
-    if (savedTheme) {
-      theme.value = savedTheme
-    } else {
-      theme.value = systemPreference.value
+    theme.value = storedTheme === 'light' ? 'light' : 'dark'
+    if (storedTheme !== theme.value) {
+      localStorage.setItem('theme', theme.value)
     }
-
     applyTheme(theme.value)
-
-    colorSchemeQuery?.addEventListener('change', e => {
-      systemPreference.value = e.matches ? 'dark' : 'light'
-      // 没有手动选择时继续跟随手机系统或 PC 浏览器主题；手动选择会在刷新后保留。
-      if (!localStorage.getItem('theme')) {
-        theme.value = systemPreference.value
-      }
-    })
   }
 
   const applyTheme = (newTheme: Theme) => {
     const html = document.documentElement
+    html.style.colorScheme = newTheme
 
     if (newTheme === 'dark') {
       html.classList.remove('light')
@@ -89,22 +66,14 @@ export const useThemeStore = defineStore('theme', () => {
     setTheme(newTheme)
   }
 
-  const useSystemTheme = () => {
-    localStorage.removeItem('theme')
-    theme.value = systemPreference.value
-    applyTheme(theme.value)
-  }
-
   watch(theme, newTheme => {
     applyTheme(newTheme)
   })
 
   return {
     theme,
-    systemPreference,
     initTheme,
     setTheme,
-    toggleTheme,
-    useSystemTheme
+    toggleTheme
   }
 })

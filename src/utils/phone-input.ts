@@ -1,4 +1,5 @@
 export type PhoneAreaCodeOption = {
+  countryCode: string
   country: string
   code: string
   display: string
@@ -9,7 +10,11 @@ export const DEFAULT_PHONE_AREA_CODE = '63'
 const PHONE_AREA_CODE_MAX_LENGTH: Record<string, number> = {
   '63': 10,
   '86': 11,
-  '84': 9
+  '84': 9,
+  '61': 9,
+  '62': 9,
+  '60': 9,
+  '66': 9
 }
 
 const PHONE_AREA_CODE_PATTERN: Record<string, RegExp> = {
@@ -20,30 +25,76 @@ const PHONE_AREA_CODE_PATTERN: Record<string, RegExp> = {
 
 export const PHONE_AREA_CODE_OPTIONS: PhoneAreaCodeOption[] = [
   {
+    countryCode: 'PH',
     country: 'Philippines',
     code: '63',
     display: '+63',
     searchText: 'philippines 63 +63'
   },
   {
+    countryCode: 'CN',
     country: 'China',
     code: '86',
     display: '+86',
     searchText: 'china 86 +86'
   },
   {
+    countryCode: 'VN',
     country: 'Vietnam',
     code: '84',
     display: '+84',
     searchText: 'vietnam 84 +84'
+  },
+  {
+    countryCode: 'AU',
+    country: 'Australia',
+    code: '61',
+    display: '+61',
+    searchText: 'australia au 61 +61'
+  },
+  {
+    countryCode: 'ID',
+    country: 'Indonesia',
+    code: '62',
+    display: '+62',
+    searchText: 'indonesia id 62 +62'
+  },
+  {
+    countryCode: 'MY',
+    country: 'Malaysia',
+    code: '60',
+    display: '+60',
+    searchText: 'malaysia my 60 +60'
+  },
+  {
+    countryCode: 'TH',
+    country: 'Thailand',
+    code: '66',
+    display: '+66',
+    searchText: 'thailand th 66 +66'
   }
 ]
 
 /**
  * 获取手机号区号选项。
  */
-export const getPhoneAreaCodeOptions = (): PhoneAreaCodeOption[] => {
-  return PHONE_AREA_CODE_OPTIONS.map(item => ({ ...item }))
+export const getPhoneAreaCodeOptions = (
+  supportCountry?: string | null,
+  defaultCountry?: string | null
+): PhoneAreaCodeOption[] => {
+  const codes = typeof supportCountry === 'string' ? supportCountry.split(',') : []
+  const options = [...new Set(codes.map(code => code.trim().toUpperCase()))]
+    .map(code => PHONE_AREA_CODE_OPTIONS.find(item => item.countryCode === code))
+    .filter((item): item is PhoneAreaCodeOption => Boolean(item))
+  if (options.length) return options
+  const fallback = PHONE_AREA_CODE_OPTIONS.find(
+    item =>
+      item.countryCode ===
+      String(defaultCountry ?? '')
+        .trim()
+        .toUpperCase()
+  )
+  return [fallback ?? PHONE_AREA_CODE_OPTIONS[0]]
 }
 
 /**
@@ -105,8 +156,7 @@ export const isValidPhoneNumberByAreaCode = (
   value: string,
   areaCode = DEFAULT_PHONE_AREA_CODE
 ): boolean => {
-  const pattern =
-    PHONE_AREA_CODE_PATTERN[areaCode] || PHONE_AREA_CODE_PATTERN[DEFAULT_PHONE_AREA_CODE]
+  const pattern = PHONE_AREA_CODE_PATTERN[areaCode] || /^\d{7,15}$/
   return pattern.test(value)
 }
 

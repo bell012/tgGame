@@ -117,6 +117,8 @@ export interface DlicghBaseSiteConfig {
   agentShareUrl?: string
   supportLanguageCode?: string
   defaultLanguageCode?: string
+  supportCountry?: string
+  defaultCountry?: string
   supportCurrency?: string
   defaultCurrency?: string
   ossDomain?: string
@@ -181,6 +183,7 @@ export interface QuerySlideshowItem {
   jumpType: QuerySlideshowJumpType
   languageCode: string
   linkId: string
+  /** jumpType=3 时：0 不跳转，1 自定义类型游戏，2 厂商游戏，3 游戏类型 */
   linkType: QuerySlideshowUrlLinkType | QuerySlideshowInnerLinkType
   linkUrl: string
   platformType?: QuerySlideshowPlatformType

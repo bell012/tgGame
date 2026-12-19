@@ -101,7 +101,7 @@ import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import LiquidGlass from '@/components/common/LiquidGlass.vue'
 import SearchIcon from '@/static/svg/search-icon.svg?component'
 import { useLocaleStore } from '@/stores/locale'
-import { getLocaleOptions, getLocaleSearchKeywords, type Locale } from '@/utils/locale'
+import { getLocaleSearchKeywords, type Locale } from '@/utils/locale'
 
 const visible = defineModel<boolean>({ required: true })
 
@@ -122,7 +122,7 @@ watch(visible, open => {
 })
 
 const languages = computed(() =>
-  getLocaleOptions().map(option => ({
+  localeStore.languageOptions.map(option => ({
     ...option,
     keywords: getLocaleSearchKeywords(option.code)
   }))

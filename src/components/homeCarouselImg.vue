@@ -82,18 +82,20 @@
 </template>
 <script setup lang="ts">
 import type { QuerySlideshowItem } from '@/api/interface/home.interface'
-import { useAuthModalStore } from '@/stores/authModal'
+import { useGameStore } from '@/stores/game'
 import { useUserStore } from '@/stores/user'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { findGameRowIdByCodes, getNormalizedLinkType } from '@/utils/contentJump'
 import { resolveGameImageUrl } from '@/utils/image'
 import { navigateTo, navigateToName } from '@/utils/router'
 import { openLuckySpin } from '@/utils/openLuckySpin'
+import { PROMOTION_COMPREHENSIVE_GROUP_CODE } from '@/views/activity/promotions/shared'
 import { storeToRefs } from 'pinia'
 import type { SwipeInstance } from 'vant'
 import { Swipe, SwipeItem } from 'vant'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-const authModalStore = useAuthModalStore()
+const gameStore = useGameStore()
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 const isMobile = useIsMobile()
@@ -138,7 +140,7 @@ const getSlideImage = (slide: QuerySlideshowItem): string => {
   return resolveGameImageUrl(slide?.url)
 }
 const handleCarouselClick = (slide: QuerySlideshowItem) => {
-  switch (slide.jumpType) {
+  switch (Number(slide.jumpType)) {
     case 1:
       handleUrlJump(slide)
       return
@@ -146,7 +148,7 @@ const handleCarouselClick = (slide: QuerySlideshowItem) => {
       handleInternalJump(slide)
       return
     case 3:
-      handleGameJump(slide)
+      void handleGameJump(slide)
       return
     default:
       return
@@ -169,36 +171,62 @@ const handleUrlJump = (slide: QuerySlideshowItem) => {
   navigateTo(linkUrl)
 }
 
-// 1活动，2充值栏目，3分享转盘，4充值页面，5积分转盘，6 邀请好友，7 登录注册页
 const handleInternalJump = (slide: QuerySlideshowItem) => {
-  switch (slide.linkType) {
-    case 1:
-      console.log('活动')
+  switch (getNormalizedLinkType(slide.linkType)) {
+    case 1: {
+      const activityId = String(slide.linkId ?? '').trim()
+      if (/^[1-9]\d*$/.test(activityId)) {
+        navigateToName('promotionsDetail', {
+          params: { groupCode: PROMOTION_COMPREHENSIVE_GROUP_CODE, activityId }
+        })
+        return
+      }
+      navigateToName('promotionsList')
       return
+    }
     case 2:
+    case 4:
       navigateTo('/deposit')
       return
     case 3:
       openLuckySpin()
       return
-    case 4:
-      navigateTo('/deposit')
-      return
     case 5:
       console.log('积分转盘')
       return
     case 6:
-      console.log('邀请好友')
+      navigateTo('/referral')
       return
     case 7:
-      authModalStore.openLoginModal()
+      navigateTo('/login')
       return
     default:
       return
   }
 }
 
-const handleGameJump = (slide: QuerySlideshowItem) => {
+const handleGameJump = async (slide: QuerySlideshowItem) => {
+  if (getNormalizedLinkType(slide.linkType ?? slide.platformType) === 2) {
+    // 兼容平台编码|游戏编码和游戏类型|平台编码|游戏编码。
+    const link = String(slide.linkUrl ?? '').trim() || String(slide.linkId ?? '')
+    const codes = link.split('|').map(code => code.trim())
+    const [platformCode, gameCode] = codes.length === 3 ? codes.slice(1) : codes
+    if (codes.length > 3 || !platformCode || !gameCode) {
+      return
+    }
+
+    try {
+      const games = await gameStore.ensureGameData()
+      const rowId = findGameRowIdByCodes(games, platformCode, gameCode)
+      if (rowId) {
+        await navigateToName('gameDetail', { params: { rowId } })
+      }
+    } catch (error) {
+      console.error('首页轮播厂商游戏跳转失败', error)
+    }
+    return
+  }
+
   const idFromLinkUrl = Number(slide.linkUrl)
   const gameRowId =
     Number.isFinite(idFromLinkUrl) && idFromLinkUrl > 0 ? idFromLinkUrl : slide.rowId

@@ -1,5 +1,6 @@
 import Api from '@/api'
 import { usePersistentCountdown } from '@/composables/usePersistentCountdown'
+import { useDigitInput } from '@/composables/useDigitInput'
 import { useUserStore } from '@/stores/user'
 import {
   DEFAULT_PHONE_AREA_CODE,
@@ -12,7 +13,7 @@ import { StringExtension } from '@/utils/string-extension'
 import { globalShowToast } from '@/utils/toast.ts'
 import { navigateToName } from '@/utils/router'
 import { storeToRefs } from 'pinia'
-import { computed, nextTick, onMounted, ref, type ComputedRef } from 'vue'
+import { computed, onMounted, ref, type ComputedRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const SMS_COUNTDOWN_STORAGE_KEY = 'change-login-password-sms-countdown'
@@ -35,6 +36,7 @@ export const useChangeLoginPassword = () => {
   const hasRequestedSmsCode = ref(false)
   const showSmsCodeHelpPopup = ref(false)
   const verificationInputRef = ref<HTMLInputElement | null>(null)
+  const verificationInput = useDigitInput(verificationInputRef)
 
   const countdownState = usePersistentCountdown({
     storageKey: SMS_COUNTDOWN_STORAGE_KEY,
@@ -105,8 +107,7 @@ export const useChangeLoginPassword = () => {
    * 聚焦验证码输入框。
    */
   const focusVerificationInput = async () => {
-    await nextTick()
-    verificationInputRef.value?.focus()
+    verificationInput.focus()
   }
 
   /**
@@ -311,6 +312,7 @@ export const useChangeLoginPassword = () => {
     isUpdatingPassword,
     showSmsCodeHelpPopup,
     verificationInputRef,
+    verificationInputFocused: verificationInput.focused,
     isResendCountdownRunning,
     hasLoginMobile,
     currentAreaCodeDisplay,
