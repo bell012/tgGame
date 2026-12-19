@@ -148,6 +148,23 @@ const flattenGameListForAppItems = (items: GameListForAppNode[]) => {
   return flattenedItems
 }
 
+/** 用平台编码和游戏编码从游戏列表查找 rowId，可额外限定游戏类型。 */
+export const findGameRowIdByCodes = (
+  gameList: GameListForAppNode[],
+  platformCode: string,
+  gameCode: string,
+  gameTypeCode?: string
+) => {
+  const matchedGame = flattenGameListForAppItems(gameList).find(
+    game =>
+      isGameLookupValueMatched(game.platformCode, platformCode) &&
+      isGameLookupValueMatched(game.itemCode, gameCode) &&
+      (!gameTypeCode || isGameLookupValueMatched(game.gameTypeCode, gameTypeCode))
+  )
+
+  return normalizeGameLookupValue(matchedGame?.rowId)
+}
+
 /**
  * 执行真正跳转前的公共前置逻辑。
  */
@@ -266,15 +283,7 @@ const handleGameJump = async (item: ContentJumpSource, options: ContentJumpOptio
     }
 
     const gameList = (await options.loadGameData()) as GameListForAppNode[]
-    const matchedGame = flattenGameListForAppItems(gameList).find(game => {
-      return (
-        isGameLookupValueMatched(game.gameTypeCode, pgType) &&
-        isGameLookupValueMatched(game.platformCode, platformCode) &&
-        isGameLookupValueMatched(game.itemCode, gameCode)
-      )
-    })
-
-    const targetRowId = normalizeGameLookupValue(matchedGame?.rowId)
+    const targetRowId = findGameRowIdByCodes(gameList, platformCode, gameCode, pgType)
     if (!targetRowId) {
       return false
     }
