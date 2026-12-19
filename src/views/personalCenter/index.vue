@@ -57,7 +57,7 @@
 
             <div class="flex w-full min-w-0 items-center justify-between pl-[8px]">
               <div class="w-full min-w-0">
-                <div class="flex w-full min-w-0 items-center justify-between mb-1">
+                <div class="flex w-full min-w-0 items-center justify-between mb-1 gap-[8px]">
                   <span class="min-w-0 flex-1 break-words text-theme-primary text-xs"
                     >{{
                       isMaxVipLevel
