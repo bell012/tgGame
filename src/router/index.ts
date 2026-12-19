@@ -3,6 +3,7 @@ import { recordGameSelectionPath } from '@/composables/useGameSelectionReturn'
 import { syncSidebarMenuForRoute } from '@/composables/useSidebarMenuState'
 import i18n from '@/i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
+import { clearNotificationListState } from '@/utils/notification-cache'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
 import { showTrialAccountActivityToast } from '@/utils/trialAccountActivity'
@@ -1320,6 +1321,9 @@ router.beforeEach((to, _from, next) => {
 
 router.afterEach((to, _from, failure) => {
   if (failure) return
+
+  // 回到首页就结束上一次通知列表访问，从首页再次进入时加载最新通知。
+  if (to.name === 'Home' || to.name === 'LocaleHome') clearNotificationListState()
 
   const fullPath = stripLocalePrefix(to.fullPath)
   syncSidebarMenuForRoute(fullPath)

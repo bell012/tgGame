@@ -227,6 +227,7 @@ import { resolveGameImageUrl } from '@/utils/image'
 import HomeDownloadBar from '@/components/HomeDownloadBar.vue'
 import NotificationDetailPage from '@/views/menu/notifications/detail/index.vue'
 import NotificationListPage from '@/views/menu/notifications/index.vue'
+import { clearNotificationListState } from '@/utils/notification-cache'
 import { storeToRefs } from 'pinia'
 import {
   computed,
@@ -1039,6 +1040,8 @@ const handleNotificationClick = () => {
 
   if (showNotificationPanel.value) {
     activeNotificationDetail.value = null
+  } else {
+    clearNotificationListState()
   }
 
   showNotificationPanel.value = !showNotificationPanel.value
