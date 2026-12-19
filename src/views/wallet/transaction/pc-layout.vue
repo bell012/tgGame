@@ -79,7 +79,7 @@
                 <span>{{ getCurrencySymbol(item.currency) }}</span>
                 <span>{{ item.profit }}</span>
               </span>
-              <ArrowLeftIcon class="w-4 h-4 text-text-1" />
+              <ArrowRightIcon class="w-4 h-4 text-text-1" />
             </div>
           </div>
 
@@ -117,7 +117,7 @@ import DesktopPagination from '@/components/common/DesktopPagination.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { getCurrencySymbol } from '@/utils/locale'
 import DetailsModal from '../transactionDetails/detailsModal.vue'
-import ArrowLeftIcon from '@/static/svg/arrow_left2.svg?component'
+import ArrowRightIcon from '@/static/svg/arrow_right.svg?component'
 import defaultImgDark from '@/static/img/explore/default.png'
 import defaultImgLight from '@/static/img/explore/default_white.png'
 import {

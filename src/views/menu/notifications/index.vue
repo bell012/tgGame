@@ -588,11 +588,14 @@ import { resolveGameImageUrl } from '@/utils/image'
 import { getLanguageCode } from '@/utils/locale'
 import { SITE_CODE } from '@/utils/webConfig'
 import {
+  clearNotificationListState,
   getDeletedNotificationIds,
   getReadNotificationIds,
   markNotificationAsDeleted,
   markNotificationAsRead,
-  markNotificationsAsRead
+  markNotificationsAsRead,
+  NOTIFICATION_LIST_RESTORE_FLAG_STORAGE_KEY,
+  NOTIFICATION_LIST_STATE_STORAGE_KEY
 } from '@/utils/notification-cache'
 import type { TradeMessageStreamItem } from '@/utils/payOrderSync'
 import { getPayOrderDisplayStatus, normalizePayOrderType } from '@/utils/payOrderSync'
@@ -614,10 +617,6 @@ const NOTIFICATION_CATEGORIES: NotificationCategory[] = ['promotions', 'transact
 const PAGE_SIZE = 30
 // 通知详情数据在 sessionStorage 中的缓存键。
 const NOTIFICATION_DETAIL_STORAGE_KEY = 'menuNotificationDetail'
-// 通知列表状态在 sessionStorage 中的缓存键。
-const NOTIFICATION_LIST_STATE_STORAGE_KEY = 'menuNotificationListState'
-// 通知列表恢复标记在 sessionStorage 中的缓存键。
-const NOTIFICATION_LIST_RESTORE_FLAG_STORAGE_KEY = 'menuNotificationListRestoreFlag'
 // 通知内部 URL 连通性校验的超时时间。
 const NOTIFICATION_URL_OPEN_TIMEOUT_MS = 8000
 const CRYPTO_PAY_CHANNEL_CODE = '45'
@@ -852,18 +851,19 @@ const updateCategoryState = (
   }
 }
 
-// 合并分类数据并按 rowId 去重。
+// 按 rowId 合并分类数据；同一通知以最新响应为准。
 const mergeCategoryItems = (current: NotificationItem[], incoming: NotificationItem[]) => {
-  const seenRowIds = new Set(current.map(item => item.rowId))
   const merged = [...current]
+  const indexByRowId = new Map(merged.map((item, index) => [item.rowId, index]))
 
   for (const item of incoming) {
-    if (seenRowIds.has(item.rowId)) {
-      continue
+    const existingIndex = indexByRowId.get(item.rowId)
+    if (existingIndex !== undefined) {
+      merged[existingIndex] = item
+    } else {
+      indexByRowId.set(item.rowId, merged.length)
+      merged.push(item)
     }
-
-    seenRowIds.add(item.rowId)
-    merged.push(item)
   }
 
   return merged
@@ -1384,12 +1384,6 @@ const persistNotificationListState = () => {
   }
 
   sessionStorage.setItem(NOTIFICATION_LIST_STATE_STORAGE_KEY, JSON.stringify(nextState))
-}
-
-// 清理通知列表页缓存和一次性恢复标记。
-const clearNotificationListState = () => {
-  sessionStorage.removeItem(NOTIFICATION_LIST_STATE_STORAGE_KEY)
-  sessionStorage.removeItem(NOTIFICATION_LIST_RESTORE_FLAG_STORAGE_KEY)
 }
 
 // 在语言切换后重置 promotions/system 的分页状态，并按当前页签重新拉取数据。
