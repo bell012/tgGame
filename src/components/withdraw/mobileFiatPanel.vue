@@ -2,27 +2,48 @@
   <div class="w-full font-['Inter']">
     <div class="w-full p-3.5 bg-bg-2 rounded-lg">
       <p class="text-xs font-normal leading-normal text-text-1">{{ t('withdraw.methods') }}</p>
-      <div class="mt-2.5 overflow-hidden">
+      <div v-if="methodItems.length > 0" class="mt-2.5 flex flex-col items-center gap-[6px]">
         <div
           ref="methodListRef"
-          class="flex flex-nowrap gap-1 overflow-x-auto scrollbar-hide touch-pan-x scroll-smooth"
-          @wheel.prevent="handleMethodListWheel"
+          class="grid w-full grid-cols-3 gap-[7px] pt-[5px] transition-all duration-300"
+          :class="methodsExpanded ? 'overflow-visible' : 'max-h-[193px] overflow-hidden'"
         >
-          <div
-            class="shrink-0 flex flex-col items-center justify-center p-2 rounded-lg basis-[31.25%]"
-            :class="{
-              'border border-theme-primary bg-theme-3': selectMethodsOption?.label === item.label,
-              'border border-transparent bg-bg-4': selectMethodsOption?.label !== item.label
-            }"
-            v-for="(item, index) in methodsOptions"
-            :key="index"
-            :ref="el => setMethodItemRef(el, index)"
-            @click.stop="selectMethod(item, index)"
+          <button
+            v-for="item in methodItems"
+            :key="item.rowId ?? item.label"
+            type="button"
+            class="relative flex min-w-0 flex-col items-center gap-[3px] rounded-[8px] p-[8px]"
+            :class="
+              selectMethodsOption?.label === item.label
+                ? 'border border-theme-primary bg-theme-3'
+                : 'border border-transparent bg-bg-4'
+            "
+            @click.stop="selectMethod(item)"
           >
-            <img class="h-5" :src="item.customIcon" />
-            <p class="text-sm font-bold leading-normal text-text-1">{{ item.label }}</p>
-          </div>
+            <span class="flex h-6 w-full items-center justify-center">
+              <img
+                v-if="item.customIcon"
+                :src="item.customIcon"
+                alt=""
+                class="max-h-full max-w-full object-contain"
+              />
+            </span>
+            <span class="w-full truncate text-center text-xs leading-[15px] text-text-1">
+              {{ item.label }}
+            </span>
+          </button>
         </div>
+        <button
+          v-if="canExpandMethods"
+          type="button"
+          class="flex h-[17px] items-center gap-[5px] text-[11px] leading-[13px] text-text-3"
+          :aria-expanded="methodsExpanded"
+          @click="methodsExpanded = !methodsExpanded"
+        >
+          {{ methodsExpanded ? t('gameDetail.collapse') : t('gameDetail.expand') }}
+          <ExpandUpDoubleIcon v-if="methodsExpanded" class="h-2 w-[9px]" />
+          <ExpandDownDoubleIcon v-else class="h-2 w-[9px]" />
+        </button>
       </div>
     </div>
     <div class="mt-2.5 p-3.5 bg-bg-2 rounded-lg">
@@ -82,7 +103,7 @@
         </div>
       </div>
       <div
-        class="mt-2.5 flex h-[45px] w-full items-center gap-[7px] rounded-[8px] border border-transparent bg-opacity-6 px-[14px] text-base focus-within:border-theme-primary"
+        class="withdraw-amount-field mt-2.5 flex h-[45px] w-full items-center gap-[7px] rounded-[8px] border border-input-2 bg-input-4 px-[14px] text-[16px]"
       >
         <span class="inline-flex size-5 shrink-0 items-center text-xl leading-5 text-theme-primary">
           {{ currencySymbol }}
@@ -91,7 +112,7 @@
           type="number"
           v-model="amountModel"
           :placeholder="t('withdraw.amount_placeholder')"
-          class="min-w-0 flex-1 bg-transparent font-bold text-text-1 outline-none placeholder:text-xs placeholder:font-normal placeholder:text-text-3 focus:outline-none focus:ring-0"
+          class="min-w-0 flex-1 bg-transparent text-[16px] font-bold text-text-1 outline-none placeholder:text-xs placeholder:font-[400] placeholder:text-text-3 focus:outline-none focus:ring-0"
         />
       </div>
       <div
@@ -149,7 +170,7 @@ import ExpandDownDoubleIcon from '@/static/svg/deposit/expand-down-double.svg?co
 import ExpandUpDoubleIcon from '@/static/svg/deposit/expand-up-double.svg?component'
 import AddPlusIcon from '@/static/svg/withdraw/add-plus.svg?component'
 import { usePresetGrid } from '@/views/wallet/deposit/components/shared/usePresetGrid'
-import { computed, nextTick, ref, type ComponentPublicInstance } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -174,7 +195,13 @@ interface Props {
 const props = defineProps<Props>()
 
 const methodListRef = ref<HTMLDivElement | null>(null)
-const methodItemRefs = ref<Array<HTMLElement | null>>([])
+const methodItems = computed(() => props.methodsOptions ?? [])
+const { expanded: methodsExpanded, canExpand: canExpandMethods } = usePresetGrid(
+  methodListRef,
+  methodItems,
+  3,
+  3
+)
 const presetsRef = ref<HTMLDivElement | null>(null)
 const { expanded } = usePresetGrid(presetsRef)
 const showExpandButton = computed(() => props.quickAmounts && props.quickAmounts.length > 6)
@@ -192,42 +219,8 @@ const emit = defineEmits<{
   beginSubmitWithdraw: []
 }>()
 
-const setMethodItemRef = (el: Element | ComponentPublicInstance | null, index: number) => {
-  const target =
-    el instanceof HTMLElement
-      ? el
-      : el && '$el' in el && el.$el instanceof HTMLElement
-        ? el.$el
-        : null
-
-  methodItemRefs.value[index] = target
-}
-
-const handleMethodListWheel = (event: WheelEvent) => {
-  if (!methodListRef.value) return
-
-  methodListRef.value.scrollBy({
-    left: event.deltaY !== 0 ? event.deltaY : event.deltaX,
-    behavior: 'auto'
-  })
-}
-
-const selectMethod = async (option: PaymentMethodsOption, index: number) => {
+const selectMethod = (option: PaymentMethodsOption) => {
   emit('methodTabClick', option)
-  scrollMethodIntoView(index)
-}
-
-const scrollMethodIntoView = async (index: number) => {
-  await nextTick()
-
-  const target = methodItemRefs.value[index]
-  if (!target || !methodListRef.value) return
-
-  target.scrollIntoView({
-    behavior: 'smooth',
-    block: 'nearest',
-    inline: 'center'
-  })
 }
 
 const formatQuickAmount = (value: FastAmountItem['amount']) => {
@@ -250,6 +243,22 @@ const doWithdrawDeposit = () => {
 }
 </script>
 <style scoped lang="scss">
+.withdraw-amount-field {
+  background-color: var(--color-input-level-4);
+  border-color: var(--color-input-level-2);
+}
+
+.withdraw-amount-field:focus-within {
+  border-color: var(--color-theme-level-1);
+}
+
+.withdraw-amount-field input::placeholder {
+  color: var(--color-text-level-3);
+  font-weight: 400;
+  opacity: 1;
+  -webkit-text-fill-color: var(--color-text-level-3);
+}
+
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;

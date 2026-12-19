@@ -52,7 +52,7 @@
         </h2>
         <button
           type="button"
-          class="button inactive ml-auto flex h-8 shrink-0 items-center justify-center gap-0.5 rounded-lg bg-bg-2 px-2 font-bold leading-none text-text-1 whitespace-nowrap"
+          class="button inactive ml-auto flex h-8 shrink-0 items-center justify-center gap-0.5 rounded-lg bg-bg-2 px-2 font-bold leading-none text-text-1 whitespace-nowrap max-sm:min-w-[52px] max-sm:px-3"
           :class="props.module.sysGameTypeCode === 'providers' ? 'text-xs sm:text-sm' : allClass"
           @click="handleViewAll(props.module)"
         >

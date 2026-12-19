@@ -1028,7 +1028,7 @@ const openPolicySheet = () => {
 
 .auth-mobile-form :deep(.auth-method-tabs-mobile) {
   gap: 50px;
-  padding-left: 18px;
+  padding-left: 0;
   margin-bottom: 16px;
 }
 
@@ -1055,8 +1055,8 @@ const openPolicySheet = () => {
   background: var(--color-background-level-6);
   padding-top: 0;
   padding-bottom: 0;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .auth-mobile-form :deep(input.auth-input-placeholder::placeholder) {
@@ -1083,7 +1083,8 @@ const openPolicySheet = () => {
 }
 
 .auth-mobile-form :deep(.auth-password-mask:not(:placeholder-shown)) {
-  font-size: 20px;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 @media (max-width: 380px) {

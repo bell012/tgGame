@@ -75,10 +75,6 @@ defineProps<{
 </script>
 
 <style scoped lang="scss">
-.rebate-progress-mobile {
-  border: 1px solid var(--color-opacity-5);
-}
-
 .rebate-progress-track {
   position: relative;
   border-radius: 9999px;

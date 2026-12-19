@@ -114,7 +114,7 @@
             {{ t('deposit.deposit_amount') }}
           </p>
           <div
-            class="flex h-[45px] w-full items-center gap-[7px] rounded-[8px] bg-opacity-6 px-[14px] text-[16px] deposit-amount-field"
+            class="deposit-amount-field flex h-[45px] w-full items-center gap-[7px] rounded-[8px] border border-input-2 bg-input-4 px-[14px] text-[16px]"
           >
             <span
               class="inline-flex size-5 shrink-0 items-center text-xl leading-5 text-theme-primary"
@@ -127,7 +127,7 @@
               :readonly="!isManualAmountAllowed"
               :inputmode="isManualAmountAllowed ? 'decimal' : 'none'"
               :placeholder="amountPlaceholder"
-              class="min-w-0 flex-1 bg-transparent text-text-1 outline-none placeholder:text-xs placeholder:text-text-3 focus:outline-none focus:ring-0 font-bold"
+              class="min-w-0 flex-1 bg-transparent text-[16px] font-bold text-text-1 outline-none placeholder:text-xs placeholder:font-[400] placeholder:text-text-3 focus:outline-none focus:ring-0"
               :class="{ 'cursor-not-allowed': !isManualAmountAllowed }"
             />
           </div>
@@ -378,11 +378,19 @@ defineExpose({ back: () => orderPopup.value?.back() ?? false })
 </script>
 <style scoped lang="scss">
 .deposit-amount-field {
-  border: 1px solid transparent;
+  background-color: var(--color-input-level-4);
+  border-color: var(--color-input-level-2);
 }
 
 .deposit-amount-field:focus-within {
   border-color: var(--color-theme-level-1);
+}
+
+.deposit-amount-field input::placeholder {
+  color: var(--color-text-level-3);
+  font-weight: 400;
+  opacity: 1;
+  -webkit-text-fill-color: var(--color-text-level-3);
 }
 
 input::-webkit-outer-spin-button,

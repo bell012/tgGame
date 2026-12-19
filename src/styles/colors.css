@@ -78,6 +78,7 @@
   --color-input-level-1: rgba(255, 255, 255, 0.06);
   --color-input-level-2: rgba(255, 255, 255, 0.1);
   --color-input-level-3: rgba(0, 0, 0, 0.2);
+  --color-input-level-4: rgba(0, 0, 0, 0.2);
   /* ========== 悬停 (hover) - 深色模式 ========== */
   --color-hover-1: #444a4b;
   /* ========== 小弹窗 (popup) - 深色模式 ========== */
@@ -178,6 +179,7 @@
   --color-input-level-1: #ffffff;
   --color-input-level-2: #f0f0f0;
   --color-input-level-3: #ffffff;
+  --color-input-level-4: #ecedee;
   /* ========== 悬停 (hover) - 浅色模式 ========== */
   --color-hover-1: #f1f1f1;
   /* ========== 小弹窗 (popup) - 浅色模式 ========== */

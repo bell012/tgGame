@@ -48,48 +48,42 @@
                 "
                 @click.stop
               >
-                <div class="w-full relative h-50 box-content">
-                  <div class="w-full z-10 p-3.5">
-                    <div class="flex items-center justify-between">
-                      <div class="flex items-center">
-                        <FoldIconH5
-                          class="h-5 w-5 text-text-1 mr-[7px] cursor-pointer"
-                          @click="handleNavigateToMenu"
-                        />
-                        <SmartImage
-                          v-if="logoUrl"
-                          :src="logoUrl"
-                          alt=""
-                          class="h-[49px] w-auto object-contain"
-                        />
-                        <MainLogoIcon v-else class="h-[49px] w-auto text-text-1" />
-                      </div>
-                      <button
-                        class="w-7 h-7 bg-opacity-10 rounded-md flex items-center justify-center"
-                        @click="handleClose"
-                      >
-                        <CloseIcon class="h-2.5 w-2.5 text-text-1" />
-                      </button>
-                    </div>
-                    <div class="relative h-[140px] w-full overflow-hidden">
-                      <div
-                        v-if="showH5BackgroundSkeleton"
-                        class="absolute inset-0 animate-pulse bg-bg-4 rounded-xl"
-                      ></div>
-                      <img
-                        v-if="h5BackgroundImage"
-                        :src="h5BackgroundImage"
-                        alt=""
-                        class="h-full w-full transition-opacity duration-300"
-                        :class="showH5BackgroundSkeleton ? 'opacity-0' : 'opacity-100'"
-                        @load="handleH5BackgroundLoad"
-                        @error="handleH5BackgroundError"
-                      />
-                    </div>
+                <div class="auth-mobile-hero relative h-[min(77.2vw,340px)] w-full overflow-hidden">
+                  <div class="pointer-events-none absolute inset-x-0 top-0 aspect-[1125/868]">
+                    <LottiePlayer
+                      path="/lottie/login/app/data.json"
+                      class="h-full w-full"
+                      :fallback-src="h5BackgroundImage"
+                      @failed="handleH5BackgroundError"
+                    />
+                  </div>
+                  <div
+                    class="auth-mobile-hero-top-mask pointer-events-none absolute inset-x-0 top-0 z-[1] h-[95px]"
+                  />
+                  <div
+                    class="auth-mobile-hero-bottom-mask pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[43px]"
+                  />
+                  <div
+                    class="absolute inset-x-[14px] top-[9px] z-[2] flex items-center justify-between gap-3"
+                  >
+                    <SmartImage
+                      v-if="logoUrl"
+                      :src="logoUrl"
+                      alt=""
+                      class="h-[49px] w-[150px] max-w-[58%] object-contain object-left"
+                    />
+                    <MainLogoIcon v-else class="h-[49px] w-[150px] max-w-[58%] text-text-1" />
+                    <button
+                      type="button"
+                      class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-opacity-10"
+                      @click="handleClose"
+                    >
+                      <CloseIcon class="h-2.5 w-2.5 text-text-1" />
+                    </button>
                   </div>
                 </div>
 
-                <div class="px-3.5 pb-6">
+                <div class="auth-mobile-reset-form -mt-3 px-[14px] pb-8">
                   <div class="flex gap-[80px] mb-[20px]">
                     <button
                       class="relative min-w-20 pb-1.5 text-lg font-[700] font-inter transition-all duration-200 tab-button-new"
@@ -102,14 +96,10 @@
                     </button>
                   </div>
 
-                  <!-- 账号 -->
-                  <div class="text-sm font-[700] text-text-1 mb-1.5">
-                    {{ t('common.account') }}
-                  </div>
                   <div class="mb-3">
                     <!-- 请输入账号 -->
                     <div ref="resetAreaCodeAnchorRef" class="relative">
-                      <div class="absolute left-4 top-[23.5px] z-10 -translate-y-1/2">
+                      <div class="absolute left-4 top-1/2 z-10 -translate-y-1/2">
                         <button
                           type="button"
                           class="flex items-center gap-1 text-[var(--color-theme-level-1)] text-base font-[700]"
@@ -133,10 +123,6 @@
                     </div>
                   </div>
 
-                  <!-- 验证码 -->
-                  <div class="text-sm font-[700] text-text-1 mb-1.5">
-                    {{ t('common.verification') }}
-                  </div>
                   <div class="mb-3">
                     <div class="relative">
                       <SafeIcon class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5" />
@@ -166,10 +152,6 @@
                     </div>
                   </div>
 
-                  <!-- 密码 -->
-                  <div class="text-sm font-[700] text-text-1 mb-1.5">
-                    {{ t('common.password') }}
-                  </div>
                   <div class="mb-3">
                     <div class="relative">
                       <PasswordIcon class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5" />
@@ -193,10 +175,6 @@
                     </div>
                   </div>
 
-                  <!-- 确认密码 -->
-                  <div class="text-sm font-[700] text-text-1 mb-1.5">
-                    {{ t('common.confirm_password') }}
-                  </div>
                   <div class="mb-10">
                     <div class="relative">
                       <PasswordIcon class="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5" />
@@ -257,11 +235,10 @@ import PasswordIcon from '@/static/svg/login/password.svg?skipsvgo'
 import MainLogoIcon from '@/static/svg/main-logo.svg?component'
 import XiaIcon from '@/static/svg/login/xia.svg?skipsvgo'
 import { getPhoneAreaCodeOption } from '@/utils/phone-input'
+import LottiePlayer from '@/components/LottiePlayer.vue'
 import ResetPasswordFormCore from './ResetPasswordFormCore.vue'
 import PhoneAreaCodePopup from './PhoneAreaCodePopup.vue'
 import { useI18n } from 'vue-i18n'
-import FoldIconH5 from '@/static/svg/foldH5.svg?component'
-import { navigateTo } from '@/utils/router'
 
 const { t } = useI18n()
 interface Props {
@@ -281,7 +258,6 @@ const emit = defineEmits<{
 
 const showDrawer = ref(false)
 const resetPasswordFormRef = ref<InstanceType<typeof ResetPasswordFormCore> | null>(null)
-const isH5BackgroundLoaded = ref(false)
 const isResetAreaCodeDropdownOpen = ref(false)
 const resetAreaCodeAnchorRef = ref<HTMLElement | null>(null)
 
@@ -302,21 +278,6 @@ const h5BackgroundImage = computed(() => {
   return props.backgroundImageUrl
 })
 
-const showH5BackgroundSkeleton = computed(() => {
-  return (
-    (!h5BackgroundImage.value && !!props.backgroundLoading) ||
-    (!!h5BackgroundImage.value && !isH5BackgroundLoaded.value)
-  )
-})
-
-watch(
-  () => h5BackgroundImage.value,
-  () => {
-    isH5BackgroundLoaded.value = false
-  },
-  { immediate: true }
-)
-
 watch(
   () => props.visible,
   async (newVal, _, onCleanup) => {
@@ -327,7 +288,6 @@ watch(
       clearTimeout(drawerTimer)
     })
     if (newVal) {
-      isH5BackgroundLoaded.value = false
       await nextTick()
       if (cancelled) return
       drawerTimer = setTimeout(() => {
@@ -340,13 +300,7 @@ watch(
   { immediate: true }
 )
 
-const handleH5BackgroundLoad = () => {
-  isH5BackgroundLoaded.value = true
-}
-
-const handleH5BackgroundError = () => {
-  isH5BackgroundLoaded.value = true
-}
+const handleH5BackgroundError = () => {}
 
 /**
  * 获取当前选中的手机号区号配置。
@@ -389,18 +343,6 @@ const handleClose = () => {
   setTimeout(() => {
     resetPasswordFormRef.value?.resetForm()
     emit('update:visible', false)
-  }, 350)
-}
-
-/**
- * 关闭 H5 忘记密码页并跳转到菜单页。
- */
-const handleNavigateToMenu = () => {
-  showDrawer.value = false
-  closeResetAreaCodeDropdown()
-  setTimeout(() => {
-    resetPasswordFormRef.value?.resetForm()
-    void navigateTo('/menu', { replace: true })
   }, 350)
 }
 
@@ -477,7 +419,21 @@ const handleResetPasswordSuccess = () => {
 }
 
 .auth-mobile-drawer {
+  background-color: var(--color-background-level-1);
   padding-top: var(--app-shell-auth-top-safe-offset);
   touch-action: pan-y;
+}
+
+.auth-mobile-hero-top-mask {
+  background: linear-gradient(180deg, var(--color-background-level-1), transparent);
+}
+
+.auth-mobile-hero-bottom-mask {
+  background: linear-gradient(180deg, transparent, var(--color-background-level-1));
+}
+
+.auth-mobile-reset-form {
+  position: relative;
+  z-index: 2;
 }
 </style>
