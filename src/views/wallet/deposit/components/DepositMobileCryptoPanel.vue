@@ -76,7 +76,7 @@
 
         <!-- 充值金额输入框容器 -->
         <div
-          class="flex items-center w-full mt-[10px] h-[45px] px-[14px] rounded-lg bg-opacity-6 deposit-amount-field"
+          class="deposit-amount-field mt-[10px] flex h-[45px] w-full items-center rounded-lg border border-input-2 bg-input-4 px-[14px]"
         >
           <img
             v-if="selectedCoinIcon"
@@ -92,7 +92,7 @@
             :readonly="!isManualAmountAllowed"
             :inputmode="isManualAmountAllowed ? 'decimal' : 'none'"
             :placeholder="amountPlaceholder"
-            class="flex-1 bg-transparent outline-none focus:outline-none focus:ring-0 placeholder:text-xs sm:placeholder:text-sm"
+            class="flex-1 bg-transparent text-[16px] font-bold text-text-1 outline-none placeholder:text-xs placeholder:font-[400] placeholder:text-text-3 focus:outline-none focus:ring-0 sm:placeholder:text-sm"
             :class="{ 'cursor-not-allowed': !isManualAmountAllowed }"
           />
         </div>
@@ -162,7 +162,7 @@
             v-for="preset in presetAmounts"
             :key="preset"
             @click="selectPresetAmount(preset)"
-            class="relative text-base sm:text-lg py-[7px] sm:py-3 rounded-lg lg:hover:bg-theme-primary"
+            class="relative rounded-lg py-[7px] text-base font-bold sm:py-3 sm:text-lg lg:hover:bg-theme-primary"
             :class="[preset === amount ? 'bg-theme-primary text-text-4' : 'bg-bg-10 text-text-1']"
           >
             {{ preset }}
@@ -351,11 +351,19 @@ defineExpose({ back: () => orderPopup.value?.back() ?? false })
 </script>
 <style scoped lang="scss">
 .deposit-amount-field {
-  border: 1px solid transparent;
+  background-color: var(--color-input-level-4);
+  border-color: var(--color-input-level-2);
 }
 
 .deposit-amount-field:focus-within {
   border-color: var(--color-theme-level-1);
+}
+
+.deposit-amount-field input::placeholder {
+  color: var(--color-text-level-3);
+  font-weight: 400;
+  opacity: 1;
+  -webkit-text-fill-color: var(--color-text-level-3);
 }
 
 input::-webkit-outer-spin-button,

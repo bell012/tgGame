@@ -225,11 +225,11 @@
               <span class="text-text-2 text-[12px]">{{ t('personalCenter.commission') }}</span>
             </div>
             <div
-              class="flex items-center bg-input-3 border border-input-2 rounded-lg h-[40px] px-2.5"
+              class="flex h-[40px] items-center rounded-lg border border-input-2 bg-input-3 py-1 pl-2.5 pr-1"
             >
               <span class="text-theme-primary text-xs truncate flex-1">{{ referralLink }}</span>
               <button
-                class="bg-bg-3 text-text-1 text-xs rounded-md px-1.5 py-[7px]"
+                class="h-full shrink-0 rounded-md bg-bg-3 px-1.5 text-xs text-text-1"
                 @click.stop="copyReferralLink"
               >
                 {{ t('personalCenter.copy') }}
@@ -268,7 +268,7 @@
           <button
             v-for="social in socialLinks"
             :key="social.id"
-            class="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md bg-bg-5"
+            class="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md bg-bg-3"
             @click="social.handler"
           >
             <component :is="social.icon" class="w-5 h-5 text-text-1" />
