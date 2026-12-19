@@ -20,7 +20,10 @@ export const API_ERROR_CODE_MESSAGES = {
   C15: ['Unknown error.', '未知错误'],
   C19: ['Record ID cannot be empty.', '记录ID不能为空'],
   C22: ['Invalid amount.', '非法金额'],
-  C23: ['The account has been frozen.', '账号被冻结'],
+  C23: [
+    'Your account has been frozen. Please contact customer service.',
+    '账号已被冻结，请联系客服'
+  ],
   C24: ['Incorrect account or password.', '账号或密码错误'],
   C29: ['Invalid terminal device.', '无效终端设备'],
   C32: ['Start time must be earlier than end time.', '开始时间必须小于结束时间'],
@@ -347,7 +350,14 @@ export const API_ERROR_CODE_MESSAGES = {
   E290: ['Please make your first deposit before claiming the reward.', '请先首充再领取奖励'],
   E291: ['Demo accounts do not support manual deposits.', '试玩账号不支持人工存款'],
   E292: ['Please claim using the desktop client.', '请使用桌面客户端领取'],
-  DV01: ['Network fluctuation. Please try again later.', '网络波动，请稍后重试'],
+  DV01: [
+    'Your account cannot participate at the moment. Please contact customer service.',
+    '账号暂时不能参与，请联系客服'
+  ],
+  DV02: [
+    'Your account cannot participate at the moment. Please contact customer service.',
+    '账号暂时不能参与，请联系客服'
+  ],
   G001: ['The match has ended.', '比赛已结束'],
   G002: ['Registration failed.', '报名失败'],
   G003: ['Failed to cancel registration.', '取消报名失败'],
@@ -390,6 +400,60 @@ export const API_ERROR_CODE_MESSAGES = {
     'This promotion is automatically issued and cannot be claimed manually.',
     '该活动为自动派发，禁止手动领取'
   ],
+  E294: ['The verification code has expired. Please request a new one.', '验证码过期，请重新获取'],
+  E295: ['The image verification code is no longer valid.', '图形验证码已失效'],
+  E296: [
+    'Risky activity has been detected on this device. Login is temporarily unavailable. If you have any questions, please contact customer service.',
+    '当前设备存在风险行为，暂不支持登录。如有疑问，请联系客服处理。'
+  ],
+  E297: ['Withdrawals are not allowed before making a deposit.', '未充值禁止提现'],
+  E298: ['The reason for removal cannot be empty.', '解除原因不能为空'],
+  E299: ['This member has no active withdrawal restrictions.', '当前会员没有生效中的取款限制'],
+  E300: ['Demo accounts cannot view member details at the moment.', '试玩账号暂不支持查询会员详情'],
+  pre29: ['Games not developed in-house are not available for demo play.', '非自研游戏不可试玩'],
+  me3: [
+    'The daily registration limit for this IP address has been reached.',
+    '同IP当日注册次数已达上限'
+  ],
+  me4: [
+    'The daily registration limit for this device has been reached.',
+    '同设备当日注册次数已达上限'
+  ],
+  me5: [
+    'The daily registration limit for this browser fingerprint has been reached.',
+    '同浏览器指纹当日注册次数已达上限'
+  ],
+  C71: ['This registration method has been disabled.', '该注册方式已关闭'],
+  C72: [
+    'At least one of mobile phone, email, or standard account registration must remain enabled.',
+    '手机号、邮箱账号、普通账号至少保留一种启用'
+  ],
+  C73: [
+    'Please select at least one device type that allows one-click registration.',
+    '请至少选择一个允许一键注册的端类型'
+  ],
+  CR001: [
+    'Your account cannot access games at the moment. Please contact customer service.',
+    '当前账号暂无法进入游戏，请联系客服'
+  ],
+  CR002: [
+    'Your account cannot claim promotions at the moment. Please contact customer service.',
+    '当前账号暂无法领取优惠，请联系客服'
+  ],
+  CR003: [
+    'Your account cannot withdraw at the moment. Please contact customer service.',
+    '当前账号暂无法提现，请联系客服'
+  ],
+  V001: ['This channel is temporarily unavailable.', '当前通道暂不可用'],
+  V002: [
+    'The channel configuration has been updated. Please refresh and try again.',
+    '通道配置已更新，请刷新后重试'
+  ],
+  V003: [
+    'This customer service agent is offline. Please try again later.',
+    '当前客服不在线，稍后重试'
+  ],
+  V004: ['Connection failed. Please try again later.', '连接失败，请稍后重试'],
   R001: ['Only one red packet promotion of this type can be added.', '该类型红包活动最多添加一个'],
   L001: ['Failed to acquire lock.', '获取锁失败'],
   A001: ['Promotion parameter type does not match.', '活动参数类型不匹配'],
@@ -414,9 +478,15 @@ export const API_ERROR_CODE_MESSAGES = {
     'A member prize burst record already exists for this game.',
     '该游戏对应会员爆奖记录已存在'
   ],
-  A020: ['Please complete reward claim information first.', '请先完善领奖资料'],
-  A021: ['Voucher usage conditions have not been met.', '未满足票券使用条件'],
-  A022: ['The information does not meet the requirements.', '资料不满足要求'],
+  A020: ['VIP0 is the default level and cannot be deleted.', 'VIP0为默认等级，不允许删除'],
+  A021: ['Only the current highest VIP level can be deleted.', '仅允许删除当前最高VIP等级'],
+  A022: [
+    'Members exist at this VIP level, so it cannot be deleted.',
+    '当前VIP等级下存在会员，不允许删除'
+  ],
+  A025: ['Please complete your reward claim information first.', '请先完善领奖资料'],
+  A026: ['The voucher usage conditions have not been met.', '未满足票券使用条件'],
+  A027: ['The information does not meet the requirements.', '资料不满足要求'],
   C16: ['This promotion has not started yet.', '该活动尚未开始。'],
   C18: ['The deposit count condition is not met.', '未满足存款次数条件。'],
   C20: ['Lucky draw chance has been used.', '幸运转盘次数已使用。'],
@@ -638,7 +708,7 @@ export const API_ERROR_CODE_MESSAGES_VN = {
   C15: 'Lỗi không xác định.',
   C19: 'ID bản ghi không được để trống.',
   C22: 'Số tiền không hợp lệ.',
-  C23: 'Tài khoản đã bị đóng băng.',
+  C23: 'Tài khoản đã bị đóng băng. Vui lòng liên hệ bộ phận chăm sóc khách hàng.',
   C24: 'Tài khoản hoặc mật khẩu không đúng.',
   C29: 'Thiết bị đầu cuối không hợp lệ.',
   C32: 'Thời gian bắt đầu phải trước thời gian kết thúc.',
@@ -866,7 +936,8 @@ export const API_ERROR_CODE_MESSAGES_VN = {
   E290: 'Vui lòng nạp tiền lần đầu trước khi nhận thưởng.',
   E291: 'Tài khoản dùng thử không hỗ trợ nạp tiền thủ công.',
   E292: 'Vui lòng dùng ứng dụng trên máy tính để nhận thưởng.',
-  DV01: 'Mạng không ổn định. Vui lòng thử lại sau.',
+  DV01: 'Tài khoản tạm thời không thể tham gia. Vui lòng liên hệ bộ phận chăm sóc khách hàng.',
+  DV02: 'Tài khoản tạm thời không thể tham gia. Vui lòng liên hệ bộ phận chăm sóc khách hàng.',
   G001: 'Trận đấu đã kết thúc.',
   G002: 'Đăng ký thất bại.',
   G003: 'Hủy đăng ký thất bại.',
@@ -885,6 +956,27 @@ export const API_ERROR_CODE_MESSAGES_VN = {
   B036: 'Đã đạt giới hạn tài khoản vay có cùng dấu vân tay trình duyệt.',
   B037: 'Đã đạt giới hạn tài khoản vay có cùng IP.',
   E293: 'Chương trình này được phát tự động và không thể nhận thủ công.',
+  E294: 'Mã xác minh đã hết hạn. Vui lòng yêu cầu mã mới.',
+  E295: 'Mã xác minh hình ảnh không còn hiệu lực.',
+  E296: 'Thiết bị hiện tại có hoạt động rủi ro nên tạm thời không thể đăng nhập. Nếu có thắc mắc, vui lòng liên hệ bộ phận chăm sóc khách hàng.',
+  E297: 'Không thể rút tiền khi chưa nạp tiền.',
+  E298: 'Lý do gỡ bỏ không được để trống.',
+  E299: 'Thành viên hiện không có hạn chế rút tiền nào đang có hiệu lực.',
+  E300: 'Tài khoản dùng thử tạm thời không thể xem chi tiết thành viên.',
+  pre29: 'Không thể chơi thử trò chơi không do công ty tự phát triển.',
+  me3: 'Đã đạt giới hạn số lần đăng ký trong ngày cho cùng địa chỉ IP.',
+  me4: 'Đã đạt giới hạn số lần đăng ký trong ngày cho cùng thiết bị.',
+  me5: 'Đã đạt giới hạn số lần đăng ký trong ngày cho cùng dấu vân tay trình duyệt.',
+  C71: 'Phương thức đăng ký này đã bị tắt.',
+  C72: 'Phải bật ít nhất một phương thức đăng ký bằng số điện thoại, email hoặc tài khoản thông thường.',
+  C73: 'Vui lòng chọn ít nhất một loại thiết bị cho phép đăng ký một chạm.',
+  CR001: 'Tài khoản hiện không thể vào trò chơi. Vui lòng liên hệ bộ phận chăm sóc khách hàng.',
+  CR002: 'Tài khoản hiện không thể nhận ưu đãi. Vui lòng liên hệ bộ phận chăm sóc khách hàng.',
+  CR003: 'Tài khoản hiện không thể rút tiền. Vui lòng liên hệ bộ phận chăm sóc khách hàng.',
+  V001: 'Kênh hiện tạm thời không khả dụng.',
+  V002: 'Cấu hình kênh đã được cập nhật. Vui lòng làm mới và thử lại.',
+  V003: 'Nhân viên hỗ trợ hiện không trực tuyến. Vui lòng thử lại sau.',
+  V004: 'Kết nối thất bại. Vui lòng thử lại sau.',
   R001: 'Chỉ có thể thêm một chương trình lì xì loại này.',
   L001: 'Không thể lấy khóa.',
   A001: 'Loại tham số chương trình không khớp.',
@@ -906,9 +998,12 @@ export const API_ERROR_CODE_MESSAGES_VN = {
   A017: 'Không có phần thưởng nào để quay.',
   A018: 'Cấu hình VIP cho ngôn ngữ trang web này đã tồn tại.',
   A019: 'Bản ghi nổ thưởng của thành viên cho trò chơi này đã tồn tại.',
-  A020: 'Vui lòng hoàn thiện thông tin nhận thưởng trước.',
-  A021: 'Chưa đáp ứng điều kiện sử dụng phiếu thưởng.',
-  A022: 'Thông tin không đáp ứng yêu cầu.',
+  A020: 'VIP0 là cấp mặc định và không thể xóa.',
+  A021: 'Chỉ có thể xóa cấp VIP cao nhất hiện tại.',
+  A022: 'Không thể xóa vì vẫn có thành viên ở cấp VIP này.',
+  A025: 'Vui lòng hoàn thiện thông tin nhận thưởng trước.',
+  A026: 'Chưa đáp ứng điều kiện sử dụng phiếu thưởng.',
+  A027: 'Thông tin không đáp ứng yêu cầu.',
   C16: 'Chương trình này chưa bắt đầu.',
   C18: 'Chưa đáp ứng điều kiện số lần nạp tiền.',
   C20: 'Lượt quay may mắn đã được sử dụng.',
@@ -1092,7 +1187,7 @@ export const API_ERROR_CODE_MESSAGES_FIL = {
   C15: 'Hindi kilalang error.',
   C19: 'Hindi maaaring walang laman ang record ID.',
   C22: 'Hindi wasto ang halaga.',
-  C23: 'Na-freeze ang account.',
+  C23: 'Na-freeze ang account. Mangyaring makipag-ugnayan sa customer service.',
   C24: 'Mali ang account o password.',
   C29: 'Hindi wastong device.',
   C32: 'Dapat mas maaga ang oras ng pagsisimula kaysa oras ng pagtatapos.',
@@ -1268,7 +1363,8 @@ export const API_ERROR_CODE_MESSAGES_FIL = {
   E290: 'Mangyaring magdeposito muna bago i-claim ang reward.',
   E291: 'Hindi sinusuportahan ng demo account ang manual na deposito.',
   E292: 'Mangyaring mag-claim gamit ang desktop client.',
-  DV01: 'Hindi matatag ang network. Pakisubukang muli mamaya.',
+  DV01: 'Pansamantalang hindi maaaring sumali ang account. Mangyaring makipag-ugnayan sa customer service.',
+  DV02: 'Pansamantalang hindi maaaring sumali ang account. Mangyaring makipag-ugnayan sa customer service.',
   G001: 'Natapos na ang laban.',
   G002: 'Nabigo ang pagpaparehistro.',
   G003: 'Nabigong kanselahin ang pagpaparehistro.',
@@ -1291,9 +1387,12 @@ export const API_ERROR_CODE_MESSAGES_FIL = {
   A013: 'Nagkaroon ng error sa check-in.',
   A014: 'Mangyaring mag-claim gamit ang app.',
   A017: 'Walang available na premyo para sa draw.',
-  A020: 'Mangyaring kumpletuhin muna ang impormasyon para sa pag-claim ng reward.',
-  A021: 'Hindi pa natutugunan ang mga kondisyon sa paggamit ng voucher.',
-  A022: 'Hindi natutugunan ng impormasyon ang mga kinakailangan.',
+  A020: 'Ang VIP0 ang default na level at hindi maaaring tanggalin.',
+  A021: 'Ang kasalukuyang pinakamataas na VIP level lamang ang maaaring tanggalin.',
+  A022: 'Hindi maaaring tanggalin ang VIP level na ito dahil mayroon pa itong mga miyembro.',
+  A025: 'Mangyaring kumpletuhin muna ang impormasyon para sa pag-claim ng reward.',
+  A026: 'Hindi pa natutugunan ang mga kondisyon sa paggamit ng voucher.',
+  A027: 'Hindi natutugunan ng impormasyon ang mga kinakailangan.',
   C16: 'Hindi pa nagsisimula ang promosyon na ito.',
   C18: 'Hindi natutugunan ang kinakailangang bilang ng deposito.',
   C20: 'Nagamit na ang pagkakataon sa lucky draw.',
@@ -1433,6 +1532,30 @@ export const API_ERROR_CODE_MESSAGES_FIL = {
   B036: 'Naabot na ang limitasyon ng mga account na humihiram gamit ang parehong browser fingerprint.',
   B037: 'Naabot na ang limitasyon ng mga account na humihiram gamit ang parehong IP.',
   E293: 'Awtomatikong ibinibigay ang promosyon na ito at hindi maaaring i-claim nang mano-mano.',
+  E294: 'Nag-expire na ang verification code. Mangyaring humingi ng bagong code.',
+  E295: 'Hindi na wasto ang image verification code.',
+  E296: 'May natukoy na mapanganib na aktibidad sa device na ito kaya pansamantalang hindi maaaring mag-log in. Kung may tanong, mangyaring makipag-ugnayan sa customer service.',
+  E297: 'Hindi maaaring mag-withdraw nang walang deposito.',
+  E298: 'Hindi maaaring walang laman ang dahilan ng pag-alis.',
+  E299: 'Walang aktibong paghihigpit sa withdrawal ang miyembrong ito.',
+  E300: 'Pansamantalang hindi maaaring tingnan ng demo account ang detalye ng miyembro.',
+  pre29: 'Hindi maaaring subukan ang mga larong hindi sariling gawa.',
+  me3: 'Naabot na ang arawang limitasyon ng pagpaparehistro para sa IP address na ito.',
+  me4: 'Naabot na ang arawang limitasyon ng pagpaparehistro para sa device na ito.',
+  me5: 'Naabot na ang arawang limitasyon ng pagpaparehistro para sa browser fingerprint na ito.',
+  C71: 'Naka-disable na ang paraan ng pagpaparehistrong ito.',
+  C72: 'Dapat manatiling naka-enable ang hindi bababa sa isa sa pagpaparehistro gamit ang mobile number, email o karaniwang account.',
+  C73: 'Mangyaring pumili ng hindi bababa sa isang uri ng device na pinapayagan ang one-click registration.',
+  CR001:
+    'Pansamantalang hindi makapasok sa laro ang account na ito. Mangyaring makipag-ugnayan sa customer service.',
+  CR002:
+    'Pansamantalang hindi makapag-claim ng promosyon ang account na ito. Mangyaring makipag-ugnayan sa customer service.',
+  CR003:
+    'Pansamantalang hindi makapag-withdraw ang account na ito. Mangyaring makipag-ugnayan sa customer service.',
+  V001: 'Pansamantalang hindi available ang channel na ito.',
+  V002: 'Na-update ang configuration ng channel. Mangyaring i-refresh at subukang muli.',
+  V003: 'Hindi online ang customer service agent sa ngayon. Pakisubukang muli mamaya.',
+  V004: 'Nabigo ang koneksyon. Pakisubukang muli mamaya.',
   R001: 'Isang red packet promotion lamang ng ganitong uri ang maaaring idagdag.',
   L001: 'Nabigong makuha ang lock.',
   A001: 'Hindi tugma ang uri ng parameter ng promosyon.',

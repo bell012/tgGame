@@ -1,5 +1,6 @@
 import Api from '@/api'
 import { usePersistentCountdown } from '@/composables/usePersistentCountdown'
+import { useDigitInput } from '@/composables/useDigitInput'
 import { usePhoneAreaCodes } from '@/composables/usePhoneAreaCodes'
 import { useUserStore } from '@/stores/user'
 import {
@@ -12,7 +13,7 @@ import {
 } from '@/utils/phone-input'
 import { globalShowToast } from '@/utils/toast.ts'
 import { storeToRefs } from 'pinia'
-import { computed, nextTick, onMounted, ref, watch, type ComputedRef } from 'vue'
+import { computed, onMounted, ref, watch, type ComputedRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const CURRENT_SMS_COUNTDOWN_STORAGE_KEY = 'change-mobile-number-current-sms-countdown'
@@ -52,6 +53,8 @@ export const useChangeMobileNumber = () => {
   const showSmsCodeHelpPopup = ref(false)
   const currentVerificationInputRef = ref<HTMLInputElement | null>(null)
   const newVerificationInputRef = ref<HTMLInputElement | null>(null)
+  const currentVerificationInput = useDigitInput(currentVerificationInputRef)
+  const newVerificationInput = useDigitInput(newVerificationInputRef)
 
   const currentCountdownState = usePersistentCountdown({
     storageKey: CURRENT_SMS_COUNTDOWN_STORAGE_KEY,
@@ -192,16 +195,14 @@ export const useChangeMobileNumber = () => {
    * 聚焦当前手机号验证码输入框。
    */
   const focusCurrentVerificationInput = async () => {
-    await nextTick()
-    currentVerificationInputRef.value?.focus()
+    currentVerificationInput.focus()
   }
 
   /**
    * 聚焦新手机号验证码输入框。
    */
   const focusNewVerificationInput = async () => {
-    await nextTick()
-    newVerificationInputRef.value?.focus()
+    newVerificationInput.focus()
   }
 
   /**
@@ -514,6 +515,8 @@ export const useChangeMobileNumber = () => {
     showSmsCodeHelpPopup,
     currentVerificationInputRef,
     newVerificationInputRef,
+    currentVerificationInputFocused: currentVerificationInput.focused,
+    newVerificationInputFocused: newVerificationInput.focused,
     isCurrentResendCountdownRunning,
     isNewResendCountdownRunning,
     currentPhoneNumberDisplay,
