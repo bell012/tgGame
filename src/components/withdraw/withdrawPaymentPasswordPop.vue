@@ -52,7 +52,11 @@
             v-for="index in 6"
             :key="index"
             class="flex h-9 items-center justify-center rounded-lg sm:rounded-xl border border-opacity-15 bg-opacity-6 text-2xl font-bold text-text-1 sm:h-[60px]"
-            :class="passwordValue.length === index - 1 ? 'border-theme-primary' : ''"
+            :class="
+              digitInputFocused && Math.min(passwordValue.length, 5) === index - 1
+                ? 'border-theme-primary'
+                : ''
+            "
           >
             <!-- <span v-if="passwordValue.length >= index" class="size-3 rounded-full bg-text-1" /> -->
             <span class="text-lg">{{ passwordValue[index - 1] || '' }}</span>
@@ -84,9 +88,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useDigitInput } from '@/composables/useDigitInput'
 import CloseIcon from '@/static/svg/close.svg?component'
 import PopShell from './popShell.vue'
 
@@ -112,6 +117,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const isMobile = useIsMobile()
 const inputRef = ref<HTMLInputElement | null>(null)
+const { focused: digitInputFocused, focus: focusDigitInput } = useDigitInput(inputRef)
 const passwordValue = ref('')
 
 const visible = computed({
@@ -128,8 +134,7 @@ const resolvedTitleText = computed(() => props.titleText || t('withdraw.payment_
 const resolvedDescriptionText = computed(() => props.descriptionText || '')
 
 const focusInput = async () => {
-  await nextTick()
-  inputRef.value?.focus()
+  focusDigitInput()
 }
 
 const resetState = () => {

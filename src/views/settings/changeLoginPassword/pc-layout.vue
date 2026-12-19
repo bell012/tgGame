@@ -68,7 +68,7 @@
                 :key="index"
                 class="flex h-[60px] w-[60px] items-center justify-center rounded-[12px] border border-opacity-15 bg-opacity-5 text-2xl font-[700] text-text-1"
                 :class="
-                  verificationCode.length === index - 1
+                  verificationInputFocused && Math.min(verificationCode.length, 5) === index - 1
                     ? 'border-theme-primary bg-opacity-5'
                     : 'border-transparent bg-opacity-5'
                 "
@@ -235,6 +235,7 @@ const {
   isUpdatingPassword,
   showSmsCodeHelpPopup,
   verificationInputRef,
+  verificationInputFocused,
   isResendCountdownRunning,
   hasLoginMobile,
   currentAreaCodeDisplay,
