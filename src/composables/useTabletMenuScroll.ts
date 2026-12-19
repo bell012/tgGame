@@ -3,7 +3,7 @@ import { useLayoutStore } from '@/stores/layout'
 import { useHorizontalScroll } from './useHorizontalScroll'
 import { useIsMobile, useMediaQuery } from './useMediaQuery'
 
-/** 平板菜单复用横滑和点击居中，路由选中项用 aria-current，按钮选中项用 aria-pressed。 */
+/** 平板菜单复用横滑和点击居中，按路由、按钮或标签页的选中状态定位。 */
 export function useTabletMenuScroll({ horizontalOnDesktop = false } = {}) {
   const menu = ref<HTMLElement | null>(null)
   const layoutStore = useLayoutStore()
@@ -15,7 +15,7 @@ export function useTabletMenuScroll({ horizontalOnDesktop = false } = {}) {
     const element = viewport.value
     if (!element) return
     const current = element.querySelector<HTMLElement>(
-      '[aria-current="page"], [aria-pressed="true"]'
+      '[aria-current="page"], [aria-pressed="true"], [role="tab"][aria-selected="true"]'
     )
     if (!current) return
 
