@@ -1766,10 +1766,10 @@
     "inviteFriendsEarnBonus": "Imbitahan ang friends, kumita ng bonus",
     "shareViaWebLink": "Share sa web link",
     "copyLink": "Kopyahin ang link",
-    "upgrade": "Upgrade",
+    "upgrade": "Level Up",
     "vipLevelGoalCompleted": "Naabot mo ang VIP level goal",
-    "deposit": "Deposit",
-    "validBet": "Valid Bets",
+    "deposit": "Dep",
+    "validBet": "Valid Bet",
     "buy": "Bumili",
     "swap": "Swap",
     "vaultPro": "Vault Pro",
@@ -2150,8 +2150,8 @@
       "monthly": "Monthly Bonus"
     },
     "progress": {
-      "validBetRequirement": "Valid Bet Requirement",
-      "depositRequirement": "Deposit Requirement"
+      "validBetRequirement": "Bet Req",
+      "depositRequirement": "Deposit Req"
     },
     "ongoing": "Ongoing",
     "claimed": "Nakuha na",
@@ -2159,7 +2159,7 @@
     "completed": "Naabot na",
     "exclusiveBenefitsTitle": "VIP {vipId} Exclusive Perks",
     "tabs": {
-      "benefitsComparison": "Paghambingin ang Perks",
+      "benefitsComparison": "Compare Benefits",
       "vipRules": "VIP Rules"
     },
     "benefitsComparison": {
