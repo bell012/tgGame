@@ -531,7 +531,7 @@ const listImg = computed(() => [
     lgTitleClass: entryLgClasses.value.categoryTitle,
     h5Name: t('home.fishing'),
     xlTitleClass: 'xl:text-xl xl:leading-6 2xl:text-xl 2xl:leading-6',
-    xlContentClass: 'xl:left-[13.6187%] xl:w-[31.5175%] xl:min-w-[81px] xl:gap-[1.5564cqw]',
+    xlContentClass: 'xl:left-[7.9371%] xl:w-[40.4669%] xl:min-w-[104px] xl:gap-[1.5564cqw]',
     xlArtClass: 'xl:left-[56.3412%] xl:top-[10.8333%] xl:w-[35.4086%]',
     img: fishingCardImg,
     mdImg: fishingCardMdImg,
@@ -577,9 +577,17 @@ const listImg = computed(() => [
 ])
 
 const navigateToCasinoCategory = (path: string) => {
-  const hasTab = casinoTabsStore.tabButtons.some(tab => path === `/casino/${tab.sysGameTypeCode}`)
-  if (path !== '/casino' && !hasTab) return
-  navigateTo(path)
+  if (path === '/casino') {
+    navigateTo(path)
+    return
+  }
+
+  const tabs = casinoTabsStore.tabButtons
+  const tab =
+    tabs.find(item => path === `/casino/${item.sysGameTypeCode}`) ??
+    tabs.find(item => path.toLowerCase() === `/casino/${item.sysGameTypeCode}`.toLowerCase())
+  if (!tab) return
+  navigateTo(`/casino/${tab.sysGameTypeCode}`)
 }
 
 const getCardBgStyle = (card: { img: string; h5Img: string; mdImg: string; xlImg: string }) => ({

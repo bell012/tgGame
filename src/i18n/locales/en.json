@@ -441,7 +441,7 @@
     "slots": "SLOTS",
     "fishing": "FISHING",
     "Fishing": "Fishing",
-    "table": "TABLE",
+    "table": "POKER",
     "live": "LIVE",
     "lottery": "LOTTERY",
     "hash": "HASH",
@@ -1779,9 +1779,9 @@
     "inviteFriendsEarnBonus": "Invite friends, earn bonus",
     "shareViaWebLink": "Share via web link",
     "copyLink": "Copy link",
-    "upgrade": "Upgrade",
+    "upgrade": "Level Up",
     "vipLevelGoalCompleted": "You've completed this VIP level goal",
-    "deposit": "Deposit",
+    "deposit": "Dep",
     "validBet": "Valid Bet",
     "buy": "Buy",
     "swap": "Swap",
@@ -2163,8 +2163,8 @@
       "monthly": "Monthly Reward"
     },
     "progress": {
-      "validBetRequirement": "Valid Bet Requirement",
-      "depositRequirement": "Deposit Requirement"
+      "validBetRequirement": "Bet Req",
+      "depositRequirement": "Deposit Req"
     },
     "ongoing": "Ongoing",
     "claimed": "Claimed",
