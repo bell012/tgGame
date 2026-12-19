@@ -1399,9 +1399,9 @@
       "yesterday": "Kahapon",
       "lastSevenDays": "Huling 7 araw",
       "performancePage": {
-        "total": "Total",
-        "direct": "Direct",
-        "agent": "Agent",
+        "total": "Total Perf",
+        "direct": "Direct Perf",
+        "agent": "Agent Perf",
         "turnover": "Turnover",
         "commission": "Komisyon",
         "dateSelection": "Petsa",
