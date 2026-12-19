@@ -82,18 +82,18 @@
 </template>
 <script setup lang="ts">
 import type { QuerySlideshowItem } from '@/api/interface/home.interface'
-import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { getNormalizedLinkType } from '@/utils/contentJump'
 import { resolveGameImageUrl } from '@/utils/image'
 import { navigateTo, navigateToName } from '@/utils/router'
 import { openLuckySpin } from '@/utils/openLuckySpin'
+import { PROMOTION_COMPREHENSIVE_GROUP_CODE } from '@/views/activity/promotions/shared'
 import { storeToRefs } from 'pinia'
 import type { SwipeInstance } from 'vant'
 import { Swipe, SwipeItem } from 'vant'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-const authModalStore = useAuthModalStore()
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 const isMobile = useIsMobile()
@@ -138,7 +138,7 @@ const getSlideImage = (slide: QuerySlideshowItem): string => {
   return resolveGameImageUrl(slide?.url)
 }
 const handleCarouselClick = (slide: QuerySlideshowItem) => {
-  switch (slide.jumpType) {
+  switch (Number(slide.jumpType)) {
     case 1:
       handleUrlJump(slide)
       return
@@ -169,29 +169,34 @@ const handleUrlJump = (slide: QuerySlideshowItem) => {
   navigateTo(linkUrl)
 }
 
-// 1活动，2充值栏目，3分享转盘，4充值页面，5积分转盘，6 邀请好友，7 登录注册页
 const handleInternalJump = (slide: QuerySlideshowItem) => {
-  switch (slide.linkType) {
-    case 1:
-      console.log('活动')
+  switch (getNormalizedLinkType(slide.linkType)) {
+    case 1: {
+      const activityId = String(slide.linkId ?? '').trim()
+      if (/^[1-9]\d*$/.test(activityId)) {
+        navigateToName('promotionsDetail', {
+          params: { groupCode: PROMOTION_COMPREHENSIVE_GROUP_CODE, activityId }
+        })
+        return
+      }
+      navigateToName('promotionsList')
       return
+    }
     case 2:
+    case 4:
       navigateTo('/deposit')
       return
     case 3:
       openLuckySpin()
       return
-    case 4:
-      navigateTo('/deposit')
-      return
     case 5:
       console.log('积分转盘')
       return
     case 6:
-      console.log('邀请好友')
+      navigateTo('/referral')
       return
     case 7:
-      authModalStore.openLoginModal()
+      navigateTo('/login')
       return
     default:
       return
