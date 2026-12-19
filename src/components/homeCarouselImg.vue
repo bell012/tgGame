@@ -82,9 +82,10 @@
 </template>
 <script setup lang="ts">
 import type { QuerySlideshowItem } from '@/api/interface/home.interface'
+import { useGameStore } from '@/stores/game'
 import { useUserStore } from '@/stores/user'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import { getNormalizedLinkType } from '@/utils/contentJump'
+import { findGameRowIdByCodes, getNormalizedLinkType } from '@/utils/contentJump'
 import { resolveGameImageUrl } from '@/utils/image'
 import { navigateTo, navigateToName } from '@/utils/router'
 import { openLuckySpin } from '@/utils/openLuckySpin'
@@ -94,6 +95,7 @@ import type { SwipeInstance } from 'vant'
 import { Swipe, SwipeItem } from 'vant'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+const gameStore = useGameStore()
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 const isMobile = useIsMobile()
@@ -146,7 +148,7 @@ const handleCarouselClick = (slide: QuerySlideshowItem) => {
       handleInternalJump(slide)
       return
     case 3:
-      handleGameJump(slide)
+      void handleGameJump(slide)
       return
     default:
       return
@@ -203,7 +205,28 @@ const handleInternalJump = (slide: QuerySlideshowItem) => {
   }
 }
 
-const handleGameJump = (slide: QuerySlideshowItem) => {
+const handleGameJump = async (slide: QuerySlideshowItem) => {
+  if (getNormalizedLinkType(slide.linkType ?? slide.platformType) === 2) {
+    // 兼容平台编码|游戏编码和游戏类型|平台编码|游戏编码。
+    const link = String(slide.linkUrl ?? '').trim() || String(slide.linkId ?? '')
+    const codes = link.split('|').map(code => code.trim())
+    const [platformCode, gameCode] = codes.length === 3 ? codes.slice(1) : codes
+    if (codes.length > 3 || !platformCode || !gameCode) {
+      return
+    }
+
+    try {
+      const games = await gameStore.ensureGameData()
+      const rowId = findGameRowIdByCodes(games, platformCode, gameCode)
+      if (rowId) {
+        await navigateToName('gameDetail', { params: { rowId } })
+      }
+    } catch (error) {
+      console.error('首页轮播厂商游戏跳转失败', error)
+    }
+    return
+  }
+
   const idFromLinkUrl = Number(slide.linkUrl)
   const gameRowId =
     Number.isFinite(idFromLinkUrl) && idFromLinkUrl > 0 ? idFromLinkUrl : slide.rowId
