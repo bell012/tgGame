@@ -204,9 +204,9 @@
               @click.stop="openRewardClaimPopup"
             >
               <SmartImage
-                :src="giftImage"
+                :src="giftIconSrc"
                 alt=""
-                class="pointer-events-none absolute inset-0 size-full"
+                class="pointer-events-none h-4 w-4 object-contain"
               />
               <!-- H5 稿 1125÷3：角标 18×12，圆角 4，字号 8，绿底黑字 -->
               <span
@@ -218,16 +218,18 @@
             </div>
             <!-- 通知图标 -->
             <div
-              class="cursor-pointer search w-[33px] h-[33px] flex items-center justify-center rounded-lg mr-2 max-[375px]:mr-1"
+              class="relative flex h-[33px] w-[33px] cursor-pointer items-center justify-center rounded-lg search mr-2 max-[375px]:mr-1"
               @click="handleNotificationClick"
             >
               <SmartImage
-                v-if="shouldShowUnreadBell"
-                :src="bellUnreadImage"
+                :src="bellIconSrc"
                 alt=""
-                class="w-6 h-6"
+                class="pointer-events-none h-4 w-4 object-contain"
               />
-              <SmartImage v-else :src="bellDefaultImage" alt="" class="w-6 h-6" />
+              <span
+                v-if="shouldShowUnreadBell"
+                class="pointer-events-none absolute -right-[2px] -top-[4px] z-[1] h-2 w-2 rounded-full bg-theme-primary"
+              />
             </div>
             <!-- 用户头像 (H5端) -->
             <div
@@ -248,7 +250,11 @@
               class="relative mr-3 flex h-[40px] w-[40px] cursor-pointer items-center justify-center rounded-lg search"
               @click.stop="openRewardClaimPopup"
             >
-              <SmartImage :src="giftImage" alt="" class="pointer-events-none h-6 w-6" />
+              <SmartImage
+                :src="giftIconSrc"
+                alt=""
+                class="pointer-events-none h-6 w-6 object-contain"
+              />
               <!-- PC 暂无独立稿：按 H5 角标比例略放大 -->
               <span
                 v-if="pendingClaimBadgeText"
@@ -388,7 +394,10 @@ import { useIsMobile } from '@/composables/useMediaQuery'
 import { useUserBalancePolling } from '@/composables/useUserBalancePolling'
 import bellDefaultImage from '@/static/img/bell.png'
 import bellUnreadImage from '@/static/img/bell_n.png'
-import giftImage from '@/static/img/top-nav-gift.png'
+import topNavBellLight from '@/static/img/top-nav-bell-light.png'
+import topNavBell from '@/static/img/top-nav-bell.png'
+import topNavGiftLight from '@/static/img/top-nav-gift-light.png'
+import topNavGift from '@/static/img/top-nav-gift.png'
 import ChatIcon from '@/static/svg/chat.svg?component'
 import FoldIconH5 from '@/static/svg/foldH5.svg?component'
 import LanguageIcon from '@/static/svg/language.svg?component'
@@ -401,6 +410,7 @@ import { useLocaleStore } from '@/stores/locale'
 import { useNotificationIndicatorStore } from '@/stores/notificationIndicator'
 import { useRewardCenterStore } from '@/stores/rewardCenter'
 import { useSiteConfigStore } from '@/stores/siteConfig'
+import { useThemeStore } from '@/stores/theme'
 import { useUserStore } from '@/stores/user'
 import { stripLocalePrefix, withLocalePrefix, type Locale } from '@/utils/locale'
 import { resolveProfileAvatarUrl } from '@/utils/profile-customization'
@@ -570,6 +580,10 @@ const syncPendingClaimCount = () => {
 const shouldShowUnreadBell = computed(() => {
   return isLoggedIn.value && hasUnread.value
 })
+
+const { theme } = storeToRefs(useThemeStore())
+const giftIconSrc = computed(() => (theme.value === 'light' ? topNavGiftLight : topNavGift))
+const bellIconSrc = computed(() => (theme.value === 'light' ? topNavBellLight : topNavBell))
 
 // 用户头像 URL
 const avatarUrl = computed(() => {
