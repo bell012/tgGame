@@ -45,7 +45,7 @@ import { computed, defineComponent, h, nextTick, onBeforeUnmount, ref, watch } f
 import { useI18n } from 'vue-i18n'
 import SearchIcon from '@/static/svg/login/sousuo.svg?skipsvgo'
 import SelectedIcon from '@/static/svg/login/selected.svg?skipsvgo'
-import { getPhoneAreaCodeOptions } from '@/utils/phone-input'
+import { usePhoneAreaCodes } from '@/composables/usePhoneAreaCodes'
 
 type AreaCodePopupVariant = 'desktop' | 'mobile'
 
@@ -75,7 +75,7 @@ const { t } = useI18n()
 const popupRef = ref<HTMLElement | null>(null)
 const searchKeyword = ref('')
 const desktopPopupStyle = ref<Record<string, string>>({})
-const phoneAreaCodeOptions = getPhoneAreaCodeOptions()
+const { options: phoneAreaCodeOptions } = usePhoneAreaCodes()
 const DESKTOP_POPUP_HEIGHT = 320
 const DESKTOP_POPUP_GAP = 4
 const DESKTOP_POPUP_VIEWPORT_PADDING = 12
@@ -84,10 +84,10 @@ const filteredPhoneAreaCodeOptions = computed(() => {
   const keyword = searchKeyword.value.trim().toLowerCase()
 
   if (!keyword) {
-    return phoneAreaCodeOptions
+    return phoneAreaCodeOptions.value
   }
 
-  return phoneAreaCodeOptions.filter(option => option.searchText.includes(keyword))
+  return phoneAreaCodeOptions.value.filter(option => option.searchText.includes(keyword))
 })
 
 /**

@@ -133,7 +133,11 @@ export const useSiteConfigStore = defineStore('siteConfig', () => {
       merged.baseSiteConfig = {
         ...merged.baseSiteConfig,
         supportLanguageCode: undefined,
-        defaultLanguageCode: undefined
+        defaultLanguageCode: undefined,
+        supportCountry: undefined,
+        defaultCountry: undefined,
+        supportCurrency: undefined,
+        defaultCurrency: undefined
       }
     }
     return merged

@@ -1,5 +1,6 @@
 import Api from '@/api'
 import { usePersistentCountdown } from '@/composables/usePersistentCountdown'
+import { usePhoneAreaCodes } from '@/composables/usePhoneAreaCodes'
 import { useUserStore } from '@/stores/user'
 import {
   DEFAULT_PHONE_AREA_CODE,
@@ -11,7 +12,7 @@ import {
 } from '@/utils/phone-input'
 import { globalShowToast } from '@/utils/toast.ts'
 import { storeToRefs } from 'pinia'
-import { computed, nextTick, onMounted, ref, type ComputedRef } from 'vue'
+import { computed, nextTick, onMounted, ref, watch, type ComputedRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const CURRENT_SMS_COUNTDOWN_STORAGE_KEY = 'change-mobile-number-current-sms-countdown'
@@ -20,6 +21,11 @@ const NEW_SMS_COUNTDOWN_STORAGE_KEY = 'change-mobile-number-new-sms-countdown'
 export const useChangeMobileNumber = () => {
   const { t } = useI18n()
   const userStore = useUserStore()
+  const {
+    options: phoneAreaCodes,
+    ready: phoneAreaCodesReady,
+    resolveAreaCode
+  } = usePhoneAreaCodes()
   const { userInfo, acctInfo } = storeToRefs(userStore)
   const currentStep = ref<'currentVerification' | 'newNumber' | 'success'>('newNumber')
   const currentVerificationCode = ref('')
@@ -28,6 +34,14 @@ export const useChangeMobileNumber = () => {
   const newVerificationCode = ref('')
   const updatedAreaCode = ref(DEFAULT_PHONE_AREA_CODE)
   const updatedTelephone = ref('')
+  watch(
+    [phoneAreaCodes, phoneAreaCodesReady],
+    () => {
+      if (!phoneAreaCodesReady.value) return
+      newAreaCode.value = resolveAreaCode(newAreaCode.value)
+    },
+    { immediate: true }
+  )
   const isSendingCurrentCode = ref(false)
   const isConfirmingCurrentCode = ref(false)
   const isSendingNewCode = ref(false)
@@ -208,7 +222,7 @@ export const useChangeMobileNumber = () => {
     syncNewCountdown()
     hasRequestedCurrentSmsCode.value = currentRemainingSeconds.value > 0
     hasRequestedNewSmsCode.value = newRemainingSeconds.value > 0
-    newAreaCode.value = currentAreaCode.value
+    newAreaCode.value = resolveAreaCode(currentAreaCode.value)
     updatedAreaCode.value = currentAreaCode.value
     currentStep.value = 'newNumber'
   }
@@ -264,7 +278,7 @@ export const useChangeMobileNumber = () => {
    * 重置新手机号相关的表单状态。
    */
   const resetNewMobileFlowState = () => {
-    newAreaCode.value = currentAreaCode.value
+    newAreaCode.value = resolveAreaCode(currentAreaCode.value)
     newTelephone.value = ''
     newVerificationCode.value = ''
     updatedAreaCode.value = currentAreaCode.value
@@ -281,7 +295,7 @@ export const useChangeMobileNumber = () => {
 
     currentStep.value = 'newNumber'
     currentVerificationCode.value = ''
-    newAreaCode.value = currentAreaCode.value
+    newAreaCode.value = resolveAreaCode(currentAreaCode.value)
     newTelephone.value = ''
     newVerificationCode.value = ''
     updatedAreaCode.value = currentAreaCode.value
