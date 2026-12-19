@@ -7,7 +7,13 @@
       <slot v-if="useDocumentScroll" name="header" />
     </div>
     <div :class="tabHeaderWrapperClass">
-      <div :class="tabHeaderClass">
+      <WalletMobileSegmentedTabs
+        v-if="props.mode === 'mobile'"
+        :model-value="props.modelValue"
+        :tabs="depositMobileTabs"
+        @update:model-value="setActiveTab($event as DepositTabType)"
+      />
+      <div v-else :class="tabHeaderClass">
         <button
           v-for="tab in depositTabs"
           :key="tab"
@@ -73,6 +79,7 @@
 
 <script setup lang="ts">
 import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
+import WalletMobileSegmentedTabs from '../../components/WalletMobileSegmentedTabs.vue'
 import { WALLET_TABS_CLASS } from '../../shared'
 
 import { computed, ref } from 'vue'
@@ -118,11 +125,10 @@ const tabHeaderWrapperClass = computed(() =>
   props.mode === 'pc' ? 'w-full shrink-0' : 'w-full shrink-0 flex flex-col bg-bg-1 px-4 pt-4'
 )
 
-const tabHeaderClass = computed(() =>
-  props.mode === 'pc'
-    ? ['flex w-full  bg-bg-8 rounded-[8px] ', !props.embedded && WALLET_TABS_CLASS]
-    : 'flex h-[39px] rounded-[8px] bg-bg-4'
-)
+const tabHeaderClass = computed(() => [
+  'flex w-full bg-bg-8 rounded-[8px]',
+  !props.embedded && WALLET_TABS_CLASS
+])
 
 const contentClass = computed(() =>
   props.mode === 'pc'
@@ -136,22 +142,19 @@ const contentClass = computed(() =>
 const getTabClass = (tab: DepositTabType) => {
   const isActive = props.modelValue === tab
 
-  if (props.mode === 'pc') {
-    return [
-      'text-sm py-3 font-bold',
-      'rounded-[8px]',
-      !props.embedded && 'max-lg:rounded-lg max-lg:leading-[17px]',
-      getPcSegmentedTabStateClass(isActive)
-    ]
-  }
-
   return [
-    'flex items-center justify-center rounded-[8px] font-bold',
-    isActive ? 'bg-bg-2 text-sm text-text-1' : 'text-xs text-text-2'
+    'text-sm py-3 font-bold',
+    'rounded-[8px]',
+    !props.embedded && 'max-lg:rounded-lg max-lg:leading-[17px]',
+    getPcSegmentedTabStateClass(isActive)
   ]
 }
 
 const getTabLabel = (tab: DepositTabType) => t(getDepositTabI18nKey(tab))
+
+const depositMobileTabs = computed(() =>
+  depositTabs.map(tab => ({ value: tab, label: getTabLabel(tab) }))
+)
 
 const setActiveTab = (tab: DepositTabType) => {
   const resetDocumentScroll = useDocumentScroll.value && tab !== props.modelValue

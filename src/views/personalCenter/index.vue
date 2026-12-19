@@ -6,9 +6,9 @@
       class="fixed inset-x-0 top-[var(--app-shell-top-safe-offset)] z-10 bg-bg-1 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-[var(--app-shell-top-safe-offset)] before:bg-bg-1 before:content-['']"
     >
       <!-- 用户信息区域 -->
-      <div class="px-3.5 pt-3.5">
-        <div class="mb-3.5 flex items-center cursor-pointer" @click="goToMyProfile">
-          <div class="relative mr-3.5 h-[55px] w-[55px] overflow-visible">
+      <div class="px-3.5 pt-[10px]">
+        <div class="mb-2 flex items-center cursor-pointer" @click="goToMyProfile">
+          <div class="relative mr-[6px] h-[55px] w-[55px] overflow-visible">
             <div
               class="absolute overflow-hidden rounded-full inset-[4px] border-4 border-opacity-15"
             >
@@ -17,7 +17,7 @@
           </div>
           <div class="flex flex-1 items-center justify-between">
             <div class="flex flex-col">
-              <h2 class="text-text-1 text-base font-bold mb-1">
+              <h2 class="text-text-1 text-base font-bold leading-5 mb-[-2px]">
                 {{ userInfo?.nickName || '-' }}
               </h2>
               <div class="flex items-center">

@@ -151,7 +151,7 @@
           <!-- H5 余额和充值容器；375 及以下的小屏收紧外边距，给金额多留一点宽度 -->
           <div
             ref="mobileCurrencyAnchorRef"
-            class="search mr-2 flex h-[33px] min-w-0 max-w-[184px] flex-1 cursor-pointer items-center rounded-lg p-1 max-[375px]:mr-1 sm:hidden"
+            class="search top-nav-mobile-balance mr-2 flex h-[33px] min-w-0 max-w-[184px] flex-1 cursor-pointer items-center rounded-lg border border-input-2 p-1 max-[375px]:mr-1 sm:hidden"
             @click="openLoggedInCurrencyPopup"
           >
             <div class="ml-1 mr-1 h-5 w-5 shrink-0 max-[375px]:ml-0">
@@ -169,12 +169,15 @@
             <div
               class="mr-1 flex h-6 min-w-0 flex-1 flex-wrap content-start items-center justify-between overflow-hidden"
             >
-              <span class="max-w-full truncate text-[14px] font-[600] leading-6 text-text-1">
+              <span class="max-w-full truncate text-[14px] font-bold leading-6 text-text-1">
                 {{ currentCompactBalanceText }}
               </span>
-              <button type="button" class="top-nav-currency-arrow-bg ml-2 shrink-0 cursor-pointer">
+              <button
+                type="button"
+                class="ml-2 flex shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0"
+              >
                 <svg
-                  class="top-nav-currency-arrow"
+                  class="top-nav-currency-arrow top-nav-currency-arrow--mobile"
                   viewBox="0 0 20 20"
                   aria-hidden="true"
                   focusable="false"
@@ -1030,6 +1033,10 @@ defineExpose({
 .top-nav-currency-arrow-pc {
   width: 16px;
   height: 16px;
+}
+.top-nav-currency-arrow--mobile {
+  width: 12px;
+  height: 12px;
 }
 .text {
   font-size: 14px;
