@@ -84,6 +84,7 @@ export default {
         'input-1': 'var(--color-input-level-1)',
         'input-2': 'var(--color-input-level-2)',
         'input-3': 'var(--color-input-level-3)',
+        'input-4': 'var(--color-input-level-4)',
         'hover-1': 'var(--color-hover-1)',
         'popup-1': 'var(--color-popup-1)',
         'popup-2': 'var(--color-popup-2)',

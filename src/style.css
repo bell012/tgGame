@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer utilities {
+  .bg-input-4 {
+    background-color: var(--color-input-level-4);
+  }
+}
+
 @layer base {
   :root {
     --app-shell-header-height: 49px;

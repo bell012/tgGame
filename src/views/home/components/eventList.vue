@@ -16,7 +16,7 @@
         </h2>
         <button
           type="button"
-          class="button ml-auto flex h-8 items-center gap-1 rounded-lg bg-black_alpha5 px-2 font-extrabold dark:bg-[var(--color-background-level-3)]"
+          class="button ml-auto flex h-8 items-center justify-center gap-1 rounded-lg bg-black_alpha5 px-2 font-extrabold max-sm:min-w-[52px] max-sm:px-3 dark:bg-[var(--color-background-level-3)]"
           @click="goSports"
         >
           {{ $t('home.All') }}

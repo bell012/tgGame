@@ -1281,7 +1281,15 @@
         "performance": "Doanh số"
       },
       "introductionPage": {
-        "agentSuffix": " Đại lý",
+        "agentTabLabel": "Đại lý {gameType}",
+        "tabGameTypes": {
+          "fishing": "bắn cá",
+          "lottery": "xổ số",
+          "slots": "slot",
+          "cards": "game bài",
+          "live": "casino live",
+          "sports": "thể thao"
+        },
         "rebateByCurrency": "{amount} {currency} / 10.000",
         "title": "Chi tiết",
         "sports": "Đại lý thể thao",

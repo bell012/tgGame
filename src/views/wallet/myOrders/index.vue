@@ -50,38 +50,12 @@
             <!-- H5 列表内容区域 -->
             <div class="px-3.5 pb-4 pt-3.5">
               <!-- H5 顶部切换栏 -->
-              <div class="mb-3.5 rounded-[8px] bg-bg-2 p-0.5">
-                <!-- H5 顶部切换栏按钮组 -->
-                <div class="grid h-[39px] grid-cols-2 gap-0.5 rounded-[8px]">
-                  <!-- H5 充值订单切换按钮 -->
-                  <button
-                    type="button"
-                    class="flex items-center justify-center rounded-[8px] text-sm leading-[17px] transition-colors"
-                    :class="
-                      activeTopTab === 'deposits'
-                        ? 'bg-bg-3 font-[700] text-text-1'
-                        : 'font-[400] text-text-2'
-                    "
-                    @click="handleTopTabChange('deposits')"
-                  >
-                    {{ t('wallet.deposit') }}
-                  </button>
-
-                  <!-- H5 提现订单切换按钮 -->
-                  <button
-                    type="button"
-                    class="flex items-center justify-center rounded-[8px] text-sm leading-[17px] transition-colors"
-                    :class="
-                      activeTopTab === 'withdrawals'
-                        ? 'bg-bg-3 font-[700] text-text-1'
-                        : 'font-[400] text-text-2'
-                    "
-                    @click="handleTopTabChange('withdrawals')"
-                  >
-                    {{ t('wallet.withdraw') }}
-                  </button>
-                </div>
-              </div>
+              <WalletMobileSegmentedTabs
+                :model-value="activeTopTab"
+                wrapper-class="mb-3.5"
+                :tabs="myOrdersMobileTabs"
+                @update:model-value="handleTopTabChange($event as OrderTab)"
+              />
 
               <!-- H5 请求错误状态 -->
               <div
@@ -262,6 +236,7 @@ import { globalShowToast } from '@/utils/toast'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import WalletMobileSegmentedTabs from '../components/WalletMobileSegmentedTabs.vue'
 import WalletLayout from '../index.vue'
 import OrderDetailScrollPanel from './OrderDetailScrollPanel.vue'
 import PcLayout from './pc-layout.vue'
@@ -296,6 +271,10 @@ const { open: openOnlineCustomer } = useOnlineCustomerService()
 const isReady = ref(false)
 
 const activeTopTab = ref<OrderTab>('deposits')
+const myOrdersMobileTabs = computed(() => [
+  { value: 'deposits', label: t('wallet.deposit') },
+  { value: 'withdrawals', label: t('wallet.withdraw') }
+])
 const selectedMobileOrder = ref<QueryMemberPayOrderPageRecord | null>(null)
 const mobileOrderTransitionName = computed(() =>
   selectedMobileOrder.value ? 'order-detail-forward' : 'order-detail-back'

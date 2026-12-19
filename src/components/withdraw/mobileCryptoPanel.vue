@@ -86,7 +86,7 @@
       <div class="mt-5">
         <div class="text-xs font-normal leading-normal">{{ t('withdraw.amount') }}</div>
         <div
-          class="mt-2.5 flex h-[45px] w-full items-center gap-[7px] rounded-[8px] border border-transparent bg-opacity-6 px-[14px] text-base focus-within:border-theme-primary"
+          class="withdraw-amount-field mt-2.5 flex h-[45px] w-full items-center gap-[7px] rounded-[8px] border border-input-2 bg-input-4 px-[14px] text-[16px]"
         >
           <span
             class="inline-flex h-5 min-w-5 shrink-0 items-center text-xl leading-5 text-theme-primary"
@@ -97,7 +97,7 @@
             type="number"
             v-model="amountModel"
             :placeholder="t('withdraw.amount_placeholder')"
-            class="min-w-0 flex-1 bg-transparent font-bold text-text-1 outline-none placeholder:text-xs placeholder:font-normal placeholder:text-text-3 focus:outline-none focus:ring-0"
+            class="min-w-0 flex-1 bg-transparent text-[16px] font-bold text-text-1 outline-none placeholder:text-xs placeholder:font-[400] placeholder:text-text-3 focus:outline-none focus:ring-0"
           />
           <div v-if="amountModel && youGetAmount" class="flex shrink-0 items-center">
             <p class="mr-1 whitespace-nowrap text-xs text-text-1">
@@ -233,6 +233,22 @@ const doWithdrawDeposit = () => {
 }
 </script>
 <style scoped lang="scss">
+.withdraw-amount-field {
+  background-color: var(--color-input-level-4);
+  border-color: var(--color-input-level-2);
+}
+
+.withdraw-amount-field:focus-within {
+  border-color: var(--color-theme-level-1);
+}
+
+.withdraw-amount-field input::placeholder {
+  color: var(--color-text-level-3);
+  font-weight: 400;
+  opacity: 1;
+  -webkit-text-fill-color: var(--color-text-level-3);
+}
+
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;

@@ -18,5 +18,11 @@ export const WALLET_TABLE_GRID_CLASS =
 
 export const WALLET_TABS_CLASS = 'max-lg:h-[41px] max-lg:rounded-lg max-lg:p-0'
 
+/** H5 钱包分段 Tab，与充值页 Crypto/Fiat 切换一致。 */
+export const getWalletMobileSegmentedTabClass = (active: boolean) =>
+  active
+    ? 'flex items-center justify-center rounded-[8px] bg-bg-2 text-sm font-bold text-text-1'
+    : 'flex items-center justify-center rounded-[8px] text-xs font-bold text-text-2'
+
 export const WITHDRAW_ADD_CARD_CLASS =
   'flex h-[132px] w-[216px] lg:h-[154px] lg:w-[280px] shrink-0 flex-col items-center justify-center rounded-xl border border-dashed border-theme-primary text-sm lg:text-base font-bold text-theme-primary'

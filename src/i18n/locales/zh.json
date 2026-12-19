@@ -1279,7 +1279,15 @@
         "performance": "业绩"
       },
       "introductionPage": {
-        "agentSuffix": "代理",
+        "agentTabLabel": "{gameType}代理",
+        "tabGameTypes": {
+          "fishing": "捕鱼",
+          "lottery": "彩票",
+          "slots": "电子",
+          "cards": "棋牌",
+          "live": "真人",
+          "sports": "体育"
+        },
         "rebateByCurrency": "每万返{amount} {currency}",
         "title": "详情",
         "sports": "体育代理",

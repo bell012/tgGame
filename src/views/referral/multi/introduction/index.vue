@@ -26,7 +26,7 @@
           aria-controls="intro-content"
           :aria-selected="activeTab === tab.value"
           :tabindex="activeTab === tab.value ? 0 : -1"
-          class="min-h-[30px] min-w-[88px] shrink-0 rounded-full px-4 py-1.5 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-theme-primary"
+          class="min-h-[30px] min-w-[88px] shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-xs font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-theme-primary"
           :class="activeTab === tab.value ? 'bg-theme-primary text-text-4' : 'bg-bg-2 text-text-2'"
           @click="selectTab(tab.value)"
           @keydown="handleTabKeydown($event, tab.value)"
@@ -295,13 +295,26 @@ const categoryQuery = useAgentData(
   () => contextKey.value,
   () => queryMultiAgentGameTypes({ channelId: channelId.value })
 )
+const gameTypeLabelKeys = new Map([
+  ['BY', 'fishing'],
+  ['CP', 'lottery'],
+  ['DZ', 'slots'],
+  ['QP', 'cards'],
+  ['SX', 'live'],
+  ['TY', 'sports']
+])
+
 const tabs = computed(() =>
   (categoryQuery.data.value ?? [])
     .filter(item => item.sysGameTypeCode != null && String(item.sysGameTypeCode).trim())
-    .map(item => ({
-      value: String(item.sysGameTypeCode),
-      label: `${item.sysGameTypeName || item.sysGameTypeCode}${t(`${prefix}.agentSuffix`)}`
-    }))
+    .map(item => {
+      const value = String(item.sysGameTypeCode)
+      const labelKey = gameTypeLabelKeys.get(value.trim().toUpperCase())
+      const gameType = labelKey
+        ? t(`${prefix}.tabGameTypes.${labelKey}`)
+        : item.sysGameTypeName?.trim() || value
+      return { value, label: t(`${prefix}.agentTabLabel`, { gameType }) }
+    })
 )
 watch(
   tabs,
@@ -312,7 +325,7 @@ watch(
   { immediate: true }
 )
 watch(tabs, centerCurrentPage, { flush: 'post' })
-watch([activeTab, tabs, () => t('referral.multi.introductionPage.agentSuffix')], () => {
+watch([activeTab, tabs], () => {
   void nextTick(centerActiveTab)
 })
 const tierQuery = useAgentData(
