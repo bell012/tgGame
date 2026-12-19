@@ -3,16 +3,19 @@ const ANDROID_APP_SHELL_CLASS = 'android-app-shell'
 const IOS_APP_SHELL_CLASS = 'ios-app-shell'
 // 未识别屏幕尺寸时，套壳顶部距离使用对应平台的默认值。
 export const ANDROID_APP_SHELL_TOP_OFFSET = '35px'
-export const IOS_APP_SHELL_TOP_OFFSET = '35px'
-const IOS_LARGE_APP_SHELL_TOP_OFFSET = '50px'
-// iPhone 15 及之后的常见屏幕尺寸；部分旧机型与这些尺寸相同。
-const IOS_LARGE_TOP_OFFSET_SCREEN_SIZES = new Set([
-  '390x844',
-  '393x852',
-  '402x874',
-  '420x912',
-  '430x932',
-  '440x956'
+export const IOS_APP_SHELL_TOP_OFFSET = '47px'
+// 按屏幕逻辑尺寸（短边 × 长边）匹配竖屏顶部安全区，不乘设备像素比。
+const IPHONE_TOP_OFFSETS = new Map([
+  ['320x568', '20px'], // 5 / 5s / 5c / SE 一代
+  ['375x667', '20px'], // 6 / 6s / 7 / 8 / SE 二、三代
+  ['414x736', '20px'], // 6 至 8 的 Plus 机型
+  ['390x844', '47px'], // 12 / 12 Pro / 13 / 13 Pro / 14 / 16e / 17e
+  ['428x926', '47px'], // 12 Pro Max / 13 Pro Max / 14 Plus
+  ['393x852', '59px'], // 14 Pro / 15 / 15 Pro / 16
+  ['430x932', '59px'], // 14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus
+  ['402x874', '62px'], // 16 Pro / 17 / 17 Pro / 18 Pro
+  ['440x956', '62px'], // 16 至 18 的 Pro Max
+  ['420x912', '68px'] // Air
 ])
 const ANDROID_APP_SHELL_AUTH_TOP_OFFSET = '8px'
 const ANDROID_APP_SHELL_BOTTOM_OFFSET = '12px'
@@ -43,14 +46,30 @@ function isAndroidUserAgent(userAgent: string) {
   return /Android/i.test(userAgent)
 }
 
-function getIosAppShellTopOffset(userAgent: string, screen: Screen) {
+function getIosAppShellTopOffset(userAgent: string, win: Window) {
   if (!/iPhone/i.test(userAgent)) return IOS_APP_SHELL_TOP_OFFSET
 
+  const { screen, devicePixelRatio } = win
   const width = Math.min(screen.width, screen.height)
   const height = Math.max(screen.width, screen.height)
-  return IOS_LARGE_TOP_OFFSET_SCREEN_SIZES.has(`${width}x${height}`)
-    ? IOS_LARGE_APP_SHELL_TOP_OFFSET
-    : IOS_APP_SHELL_TOP_OFFSET
+  const size = `${width}x${height}`
+
+  if (size === '414x896') {
+    if (devicePixelRatio === 2) return '48px' // XR / 11
+    if (devicePixelRatio === 3) return '44px' // XS Max / 11 Pro Max
+  }
+
+  // X / XS / 11 Pro 和 12 / 13 mini 的尺寸及像素比均相同，只有系统安全区能区分。
+  if (size === '375x812' && win.document.body) {
+    const probe = win.document.createElement('div')
+    probe.style.cssText = 'position:fixed;visibility:hidden;height:env(safe-area-inset-top, 0px)'
+    win.document.body.appendChild(probe)
+    const inset = probe.offsetHeight
+    probe.remove()
+    if (inset === 44 || inset === 50) return `${inset}px`
+  }
+
+  return IPHONE_TOP_OFFSETS.get(size) ?? IOS_APP_SHELL_TOP_OFFSET
 }
 
 function isAndroidWebViewUserAgent(userAgent: string) {
@@ -429,7 +448,7 @@ export function initAppShellSafeArea() {
   const platform = resolveAppShellPlatform(state.appWindow, state.userAgent)
   const topOffset =
     platform === 'ios'
-      ? getIosAppShellTopOffset(state.userAgent, state.appWindow.screen)
+      ? getIosAppShellTopOffset(state.userAgent, state.appWindow)
       : ANDROID_APP_SHELL_TOP_OFFSET
   appShellTopOffset = topOffset
   if (state.entryPlatform) {

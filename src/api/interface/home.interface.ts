@@ -117,6 +117,8 @@ export interface DlicghBaseSiteConfig {
   agentShareUrl?: string
   supportLanguageCode?: string
   defaultLanguageCode?: string
+  supportCountry?: string
+  defaultCountry?: string
   supportCurrency?: string
   defaultCurrency?: string
   ossDomain?: string

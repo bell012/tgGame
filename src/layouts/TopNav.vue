@@ -236,7 +236,11 @@
           </div>
 
           <!-- 礼物图标 -->
-          <div ref="desktopGiftMenuRef" class="relative hidden sm:block">
+          <div
+            ref="desktopGiftMenuRef"
+            class="relative hidden"
+            :class="isChatOverlay ? 'lg:block' : 'sm:block'"
+          >
             <div
               class="relative mr-3 flex h-[40px] w-[40px] cursor-pointer items-center justify-center rounded-lg search"
               @click.stop="openRewardClaimPopup"
@@ -259,7 +263,10 @@
           </div>
 
           <!-- 聊天和通知容器 (带边框和分隔线) -->
-          <div class="hidden sm:flex items-center search h-[40px] rounded-lg mr-3">
+          <div
+            class="hidden items-center search h-[40px] rounded-lg mr-3"
+            :class="isChatOverlay ? 'lg:flex' : 'sm:flex'"
+          >
             <!-- 聊天图标 -->
             <div class="flex items-center justify-center cursor-pointer w-[40px] h-[40px]">
               <ChatIcon class="w-6 h-6 fill-none" />
@@ -300,7 +307,8 @@
         <!-- 未登录时显示的聊天图标 -->
         <div
           v-if="!isLoggedIn"
-          class="hidden sm:flex items-center justify-center cursor-pointer search w-[40px] h-[40px] rounded-lg mr-3 sm:mr-4"
+          class="hidden items-center justify-center cursor-pointer search w-[40px] h-[40px] rounded-lg mr-3 sm:mr-4"
+          :class="isChatOverlay ? 'lg:flex' : 'sm:flex'"
         >
           <ChatIcon class="w-5 h-5 fill-none translate-y-[2px] translate-x-[2px]" />
         </div>
@@ -414,6 +422,7 @@ const route = useRoute()
 const router = useRouter()
 const userStore = useUserStore()
 const isMobile = useIsMobile()
+const isChatOverlay = computed(() => route.meta.desktopOverlay === true)
 useUserBalancePolling()
 const { userInfo } = storeToRefs(userStore)
 const { visible: showLoginModal } = storeToRefs(authModalStore)

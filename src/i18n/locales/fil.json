@@ -1131,9 +1131,9 @@
     "deleteAria": "Burahin ang abiso",
     "closeDeleteDialogAria": "Isara ang delete confirmation",
     "tabs": {
-      "promotions": "Mga Anunsyo",
+      "promotions": "Anunsyo",
       "transactions": "Transactions",
-      "system": "Mga Mensahe"
+      "system": "Mensahe"
     },
     "showUnread": "Unread lang",
     "markAllAsRead": "Markahang read lahat",

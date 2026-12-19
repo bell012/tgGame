@@ -83,13 +83,7 @@
 
         try {
           const savedTheme = localStorage.getItem('theme')
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
-          const resolvedTheme =
-            savedTheme === 'dark' || savedTheme === 'light'
-              ? savedTheme
-              : prefersDark
-                ? 'dark'
-                : 'light'
+          const resolvedTheme = savedTheme === 'light' ? 'light' : 'dark'
           const themeColor = resolvedTheme === 'dark' ? DARK_THEME_COLOR : LIGHT_THEME_COLOR
           const pageBackground =
             resolvedTheme === 'dark' ? DARK_PAGE_BACKGROUND : LIGHT_PAGE_BACKGROUND
@@ -98,6 +92,7 @@
 
           html.classList.remove('light', 'dark')
           html.classList.add(resolvedTheme)
+          html.style.colorScheme = resolvedTheme
           html.style.backgroundColor = pageBackground
           themeColorMeta?.setAttribute('content', themeColor)
 

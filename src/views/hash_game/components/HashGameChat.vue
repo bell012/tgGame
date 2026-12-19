@@ -52,10 +52,10 @@
             class="hash-chat-streak-badge shrink-0 whitespace-nowrap px-1 py-0.5 font-bold text-common-100"
             >{{ t('hashGame.chatStreakBadge', { count: message.streak }) }}</span
           >
-          <span>{{ message.nickname }}</span>
-          <span>{{ t('hashGame.chatStreakPrefix') }}</span>
-          <span class="font-medium text-[#ff6620]">{{ message.streak }}</span>
-          <span>{{ t('hashGame.chatStreakSuffix') }}</span>
+          <span class="sm:max-lg:text-[14px]">{{ message.nickname }}</span>
+          <span class="sm:max-lg:text-[14px]">{{ t('hashGame.chatStreakPrefix') }}</span>
+          <span class="font-medium text-[#ff6620] sm:max-lg:text-[14px]">{{ message.streak }}</span>
+          <span class="sm:max-lg:text-[14px]">{{ t('hashGame.chatStreakSuffix') }}</span>
           <span aria-hidden="true">🔥</span>
         </template>
         <HashChatFormattedContent
@@ -98,7 +98,7 @@
       >
         <span
           v-if="message.privateKind === 'BET'"
-          class="shrink-0 font-inter text-[13px] font-normal leading-[16px] text-[#2AEE88]"
+          class="shrink-0 font-inter text-[13px] font-normal leading-[16px] text-[#2AEE88] sm:max-lg:text-[14px]"
           >{{ t('hashGame.chatMe') }}：</span
         >
         <template v-if="privateBetParts(message.content)">
@@ -129,7 +129,7 @@
           :class="
             message.mergeKey
               ? 'text-text-3'
-              : 'shrink-0 font-inter text-[13px] font-normal leading-[16px] text-[#2AEE88]'
+              : 'shrink-0 font-inter text-[13px] font-normal leading-[16px] text-[#2AEE88] sm:max-lg:text-[14px]'
           "
           >{{ message.mergeKey ? message.nickname : t('hashGame.chatMe') }}：</span
         >

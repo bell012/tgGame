@@ -119,18 +119,31 @@
     </main>
   </div>
   <PcAgentFrame v-else current-tab="introduction">
-    <main class="space-y-6" :aria-busy="tierLoading || categoryLoading">
-      <div class="flex flex-wrap gap-3" role="tablist" :aria-label="t(`${prefix}.title`)">
+    <main
+      class="space-y-4 max-lg:[container:agent-intro/inline-size] lg:space-y-6"
+      :aria-busy="tierLoading || categoryLoading"
+    >
+      <div
+        ref="categoryMenu"
+        class="scrollbar-none flex gap-2 max-lg:select-none max-lg:overflow-x-auto lg:flex-wrap lg:gap-3"
+        role="tablist"
+        :aria-label="t(`${prefix}.title`)"
+      >
         <button
           v-for="tab in tabs"
           :id="`pc-intro-tab-${tab.value}`"
           :key="tab.value"
           type="button"
           role="tab"
+          data-scroll-center
           aria-controls="pc-intro-content"
           :aria-selected="activeTab === tab.value"
-          class="h-[52px] min-w-[154px] rounded-full px-6 text-sm font-bold transition-colors"
-          :class="activeTab === tab.value ? 'bg-theme-primary text-text-4' : 'bg-bg-2 text-text-2'"
+          class="h-10 rounded-full px-4 text-sm transition-colors max-lg:shrink-0 max-lg:whitespace-nowrap lg:h-[52px] lg:min-w-[154px] lg:px-6 lg:font-bold [@container_agent-intro_(width<660px)]:h-8 [@container_agent-intro_(width<660px)]:px-3 [@container_agent-intro_(width<660px)]:text-[13px]"
+          :class="
+            activeTab === tab.value
+              ? 'bg-theme-primary font-bold text-text-4'
+              : 'text-text-2 max-lg:bg-opacity-6 lg:bg-bg-2'
+          "
           @click="selectTab(tab.value)"
         >
           {{ tab.label }}
@@ -152,22 +165,30 @@
         id="pc-intro-content"
         role="tabpanel"
         :aria-labelledby="`pc-intro-tab-${activeTab}`"
-        class="space-y-6"
+        class="space-y-5 max-lg:[overflow-wrap:anywhere] lg:space-y-6"
       >
         <section aria-labelledby="pc-commission-example-title">
-          <h2 id="pc-commission-example-title" class="mb-3 text-base font-bold">
+          <h2
+            id="pc-commission-example-title"
+            class="mb-4 text-base font-bold max-lg:leading-[19px] lg:mb-3 [@container_agent-intro_(width<660px)]:mb-2 [@container_agent-intro_(width<660px)]:text-sm"
+          >
             {{ t(`${prefix}.tableTitle`) }}
           </h2>
           <MultiAgentIntroductionSkeleton v-if="tierLoading && !tierError" />
-          <div v-else class="overflow-hidden rounded-[10px] bg-bg-2">
-            <table class="w-full table-fixed text-center text-sm leading-5">
+          <div
+            v-else
+            class="overflow-hidden rounded-2xl bg-bg-2 lg:rounded-[10px] [@container_agent-intro_(width<660px)]:rounded-[10px]"
+          >
+            <table
+              class="w-full table-fixed text-center text-sm leading-5 [@container_agent-intro_(width<660px)]:text-xs/[18px]"
+            >
               <thead class="text-text-2">
                 <tr>
                   <th
                     v-for="column in ['level', 'performance', 'rebate']"
                     :key="column"
                     scope="col"
-                    class="px-4 py-4 font-bold"
+                    class="p-3 font-bold lg:p-4 [@container_agent-intro_(width<660px)]:px-1 [@container_agent-intro_(width<660px)]:py-[9px] [@container_agent-intro_(width<660px)]:font-normal"
                   >
                     {{ t(`${prefix}.${column}`) }}
                   </th>
@@ -175,11 +196,21 @@
               </thead>
               <tbody>
                 <tr v-for="(tier, index) in tiers" :key="index" class="odd:bg-bg-3">
-                  <td class="px-4 py-[14px]">{{ tier.levelName ?? '—' }}</td>
-                  <td class="px-4 py-[14px]">
+                  <td
+                    class="p-3 lg:px-4 lg:py-[14px] [@container_agent-intro_(width<660px)]:px-1 [@container_agent-intro_(width<660px)]:py-[9px]"
+                  >
+                    {{ tier.levelName ?? '—' }}
+                  </td>
+                  <td
+                    class="p-3 lg:px-4 lg:py-[14px] [@container_agent-intro_(width<660px)]:px-1 [@container_agent-intro_(width<660px)]:py-[9px]"
+                  >
                     {{ formatIntroPerformance(tier.minVal, tier.maxVal) }}
                   </td>
-                  <td class="px-4 py-[14px]">{{ formatRebateCell(tier.commissionRatio) }}</td>
+                  <td
+                    class="p-3 lg:px-4 lg:py-[14px] [@container_agent-intro_(width<660px)]:px-1 [@container_agent-intro_(width<660px)]:py-[9px]"
+                  >
+                    {{ formatRebateCell(tier.commissionRatio) }}
+                  </td>
                 </tr>
                 <tr v-if="!tierLoading && !tierError && tiers.length === 0">
                   <td colspan="3" class="px-4 py-8 text-text-2">{{ t('common.noData') }}</td>
@@ -190,10 +221,15 @@
         </section>
 
         <section aria-labelledby="pc-commission-calculation-title">
-          <h2 id="pc-commission-calculation-title" class="mb-3 text-base font-bold">
+          <h2
+            id="pc-commission-calculation-title"
+            class="mb-4 text-base font-bold max-lg:leading-[19px] lg:mb-3 [@container_agent-intro_(width<660px)]:mb-2 [@container_agent-intro_(width<660px)]:text-sm"
+          >
             {{ t(`${prefix}.calculationTitle`) }}
           </h2>
-          <div class="space-y-5 rounded-[10px] bg-bg-2 p-6 text-sm leading-5">
+          <div
+            class="space-y-5 rounded-2xl bg-bg-2 p-6 text-sm leading-5 lg:rounded-[10px] [@container_agent-intro_(width<660px)]:space-y-4 [@container_agent-intro_(width<660px)]:rounded-[10px] [@container_agent-intro_(width<660px)]:p-3.5 [@container_agent-intro_(width<660px)]:text-xs/4"
+          >
             <div v-for="formula in ['direct', 'agent', 'a', 'b']" :key="formula">
               <p>{{ t(`${prefix}.${formula}Title`) }}</p>
               <p class="whitespace-pre-line text-text-2">{{ t(`${prefix}.${formula}Formula`) }}</p>
@@ -209,6 +245,7 @@
 import H5Header from '@/components/common/H5Header.vue'
 import PcAgentFrame from '../PcAgentFrame.vue'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
+import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 import commissionCover from '@/static/img/referral/multi/commission-cover.webp'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { queryMultiAgentGameTypes, queryMultiAgentCommissionTiers } from '@/api/modules/agent'
@@ -235,6 +272,7 @@ const { open: openOnlineCustomer } = useOnlineCustomerService()
 const { currencyCode, channelId, contextKey } = useAgentContext()
 const activeTab = ref('')
 const tabsContainerRef = ref<HTMLElement | null>(null)
+const { menu: categoryMenu, centerCurrentPage } = useTabletMenuScroll()
 
 function centerActiveTab() {
   const container = tabsContainerRef.value
@@ -273,6 +311,7 @@ watch(
   },
   { immediate: true }
 )
+watch(tabs, centerCurrentPage, { flush: 'post' })
 watch([activeTab, tabs, () => t('referral.multi.introductionPage.agentSuffix')], () => {
   void nextTick(centerActiveTab)
 })

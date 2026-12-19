@@ -109,9 +109,13 @@
                   <th class="h-11 font-normal">
                     {{ t('referral.multi.performancePage.ranking') }}
                   </th>
-                  <th class="font-normal">{{ t('referral.multi.performancePage.account') }}</th>
+                  <th class="font-normal">
+                    {{ t('referral.multi.performancePage.account') }}
+                  </th>
                   <th class="font-normal">ID</th>
-                  <th class="font-normal">{{ t('referral.multi.performancePage.turnover') }}</th>
+                  <th class="font-normal">
+                    {{ t('referral.multi.performancePage.turnover') }}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -123,7 +127,9 @@
                   <td>{{ item.ranking ?? index + 1 }}</td>
                   <td class="truncate px-1">{{ item.userAccount || '-' }}</td>
                   <td class="truncate px-1">{{ item.userId ?? '-' }}</td>
-                  <td class="truncate px-1">{{ formatMoney(item.totalBet) }}</td>
+                  <td class="truncate px-1">
+                    {{ formatMoney(item.totalBet) }}
+                  </td>
                 </tr>
                 <tr v-if="!loading && filteredPcRanks.length === 0">
                   <td colspan="4">
@@ -157,8 +163,8 @@ import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import emptyLightImage from '@/static/img/explore/default_white.png'
 import emptyImage from '@/static/img/referral/multi/performance/empty.png'
-import searchIcon from '@/static/svg/referral/multi/performance/search.svg?url'
 import closeIcon from '@/static/svg/referral/multi/pc-close.svg?url'
+import searchIcon from '@/static/svg/referral/multi/performance/search.svg?url'
 import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { formatBalance, stripLocalePrefix, withLocalePrefix } from '@/utils/locale'
 import { computed, ref, watch } from 'vue'

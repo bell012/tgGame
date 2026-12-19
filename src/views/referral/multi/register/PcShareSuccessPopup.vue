@@ -26,7 +26,9 @@
         <h3 class="mt-5 text-lg font-bold text-theme-primary">
           {{ t('referral.multi.register.pcShareCopied') }}
         </h3>
-        <p class="mt-3 text-base">{{ t('referral.multi.register.shareHint') }}</p>
+        <p class="mt-3 text-base">
+          {{ t('referral.multi.register.shareHint') }}
+        </p>
       </div>
       <button
         type="button"
