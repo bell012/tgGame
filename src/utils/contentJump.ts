@@ -1,4 +1,5 @@
-import { navigateTo } from '@/utils/router'
+import { navigateTo, navigateToName } from '@/utils/router'
+import { PROMOTION_COMPREHENSIVE_GROUP_CODE } from '@/views/activity/promotions/shared'
 import { NavigationFailureType, isNavigationFailure } from 'vue-router'
 
 interface GameListForAppNode {
@@ -18,8 +19,10 @@ export interface ContentJumpSource {
    * jumpType=2 时：0 不跳转、1 活动、2 充值栏目、3 分享转盘、4 充值页面、5 积分转盘、6 邀请好友、7 登录注册页
    */
   linkType?: unknown
-  /** 跳转目标：URL、路由路径或游戏跳转 payload */
+  /** 跳转目标：URL、路由路径、活动 ID 或游戏跳转配置 */
   linkUrl?: unknown
+  /** 单独配置的活动 ID */
+  linkId?: unknown
 }
 
 interface ContentJumpOptions {
@@ -90,9 +93,9 @@ export const isConfiguredJumpItem = (item: ContentJumpSource) => {
     return (linkType === 1 || linkType === 2) && Boolean(linkUrl)
   }
 
-  // jumpType=2：内部页面跳转，只要配置了 linkType 或 linkUrl 就认为可跳。
+  // 积分转盘尚未接入，不标记为可直接跳转。
   if (jumpType === 2) {
-    return linkType > 0 || Boolean(linkUrl)
+    return linkType !== 5 && (linkType > 0 || Boolean(linkUrl))
   }
 
   // jumpType=3：游戏跳转，必须存在 payload。
@@ -219,6 +222,30 @@ const handleInternalPageJump = async (item: ContentJumpSource, options: ContentJ
   const linkType = getNormalizedLinkType(item.linkType)
   const linkUrl = getNormalizedLinkUrl(item.linkUrl)
 
+  // linkType=1：活动。指定活动地址时直接打开，活动 ID 沿用首页轮播的详情路由。
+  if (linkType === 1) {
+    const activityIdPattern = /^[1-9]\d*$/
+    if (
+      !activityIdPattern.test(linkUrl) &&
+      (isAbsoluteHttpUrl(linkUrl) || isInternalRoutePath(linkUrl))
+    ) {
+      return openConfiguredInternalUrl(linkUrl, options)
+    }
+
+    const linkId = getNormalizedLinkUrl(item.linkId)
+    const activityId = activityIdPattern.test(linkId) ? linkId : linkUrl
+    runBeforeNavigate(options)
+    if (activityIdPattern.test(activityId)) {
+      await navigateToName('promotionsDetail', {
+        params: { groupCode: PROMOTION_COMPREHENSIVE_GROUP_CODE, activityId }
+      })
+    } else {
+      // 未指定有效活动 ID 时进入活动中心。
+      await navigateToName('promotionsList')
+    }
+    return true
+  }
+
   // linkType=2/4：充值栏目或充值页面，统一跳转到充值页。
   if (linkType === 2 || linkType === 4) {
     runBeforeNavigate(options)
@@ -226,16 +253,21 @@ const handleInternalPageJump = async (item: ContentJumpSource, options: ContentJ
     return true
   }
 
-  // 如果配置了内部 URL，则优先按 URL 规则处理。
-  if (await openConfiguredInternalUrl(linkUrl, options)) {
+  // linkType=3：分享转盘。复用 Lucky Spin 入口处理登录和票券状态。
+  if (linkType === 3) {
+    const { openLuckySpin } = await import('@/utils/openLuckySpin')
+    runBeforeNavigate(options)
+    openLuckySpin()
     return true
   }
 
-  // linkType=3：分享转盘（Lucky Spin）。
-  if (linkType === 3) {
-    runBeforeNavigate(options)
-    const { openLuckySpin } = await import('@/utils/openLuckySpin')
-    openLuckySpin()
+  // linkType=5：积分转盘。待确认入口后接入，目前不执行跳转。
+  if (linkType === 5) {
+    return false
+  }
+
+  // 其余内部页面可按配置的 URL 或站内路径跳转。
+  if (await openConfiguredInternalUrl(linkUrl, options)) {
     return true
   }
 
