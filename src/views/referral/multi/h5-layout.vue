@@ -4,6 +4,7 @@
       :title="t('referral.multi.title')"
       :show-sort="true"
       :right-icon="CustomerServiceIcon"
+      @sort="openOnlineCustomer"
     />
 
     <main class="space-y-4 px-[14px] pt-[10px]">
@@ -172,6 +173,7 @@
 
 <script setup lang="ts">
 import H5Header from '@/components/common/H5Header.vue'
+import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import coinBackImage from '@/static/img/referral/multi/coin-back.png'
 import coinFrontImage from '@/static/img/referral/multi/coin-front.png'
 import copyIcon from '@/static/img/referral/multi/copy-icon.svg?url'
@@ -190,6 +192,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
+const { open: openOnlineCustomer } = useOnlineCustomerService()
 interface Props {
   claimableAmount: string
   claimDisabled: boolean
