@@ -96,7 +96,7 @@
               >
                 {{ item.resultAmount }}
               </span>
-              <ArrowLeftIcon class="w-4 h-4 text-text-1" />
+              <ArrowRightIcon class="w-4 h-4 text-text-1" />
             </div>
           </div>
 
@@ -133,7 +133,7 @@ import CustomSelect from '@/components/common/CustomSelect.vue'
 import DesktopPagination from '@/components/common/DesktopPagination.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import BetDetailsModal from '../betDetails/BetDetailsModal.vue'
-import ArrowLeftIcon from '@/static/svg/arrow_left2.svg?component'
+import ArrowRightIcon from '@/static/svg/arrow_right.svg?component'
 import defaultImgDark from '@/static/img/explore/default.png'
 import defaultImgLight from '@/static/img/explore/default_white.png'
 import {
