@@ -6,6 +6,8 @@ import { useIsMobile } from './useMediaQuery'
 export const PC_GAME_GRID_CLASS_WITHOUT_SIDEBAR =
   'sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 xl:grid-cols-8 2xl:grid-cols-8'
 
+export const PC_FIXED_GAME_GRID_CLASS = 'grid-cols-[repeat(auto-fill,160px)] auto-rows-[213px]'
+
 const gridClasses = {
   expanded: 'sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 2xl:grid-cols-8',
   collapsed: PC_GAME_GRID_CLASS_WITHOUT_SIDEBAR

@@ -18,9 +18,10 @@ export function useBetChipAnimation(options: {
   betGrid: Ref<HTMLElement | null>
   soundEnabled: Readonly<Ref<boolean>>
   slotSize: number
+  stackStep?: number
 }) {
   const maxVisibleChips = 6
-  const chipStackStep = (8 / 60) * options.slotSize
+  const chipStackStep = options.stackStep ?? (8 / 60) * options.slotSize
   const chipFlights = ref<ChipFlight[]>([])
   let latestChipId = Math.max(0, ...options.chips.value.map(chip => chip.id))
   const landedChips = computed(() => {

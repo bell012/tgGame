@@ -3,7 +3,7 @@
     <div class="header">
       <h2 class="text-base font-bold text-text-1 sm:text-xl">{{ $t('home.LatestRound&Race') }}</h2>
 
-      <div class="tabs" :class="isMobile ? 'rounded-[8px] bg-bg-8' : PC_SEGMENTED_TABS_CLASS">
+      <div class="tabs rounded-lg bg-bg-8">
         <button
           v-for="tab in tabItems"
           :key="tab.type"
@@ -11,9 +11,7 @@
           :class="[
             'tab rounded-lg h-[39px] flex-1 shrink-0 items-center justify-center font-bold',
             { active: activeType === tab.type, 'home-tab-mobile': isMobile },
-            !isMobile
-              ? [PC_SEGMENTED_TAB_CLASS, getPcSegmentedTabStateClass(activeType === tab.type)]
-              : ''
+            !isMobile ? getPcSegmentedTabStateClass(activeType === tab.type) : ''
           ]"
           @click="switchType(tab.type)"
         >
@@ -38,11 +36,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  PC_SEGMENTED_TABS_CLASS,
-  PC_SEGMENTED_TAB_CLASS,
-  getPcSegmentedTabStateClass
-} from '@/components/common/pcSegmentedTabs'
+import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 
 import { computed, ref } from 'vue'
 import { useIsMobile } from '@/composables/useMediaQuery'

@@ -10,7 +10,7 @@
     />
     <img
       :src="getChipImage(color)"
-      class="absolute left-0 top-[20%] block h-[44%] w-full rounded-[50%] object-fill"
+      class="absolute left-0 top-[42%] block size-full -translate-y-1/2 scale-y-[0.44] rounded-[50%]"
       alt=""
     />
     <b

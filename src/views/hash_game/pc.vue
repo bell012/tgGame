@@ -12,7 +12,7 @@
           :key="game.gameCode"
           data-scroll-center
           type="button"
-          class="shrink-0 rounded-lg px-4 max-lg:h-10 max-lg:font-inter max-lg:text-[13px] max-lg:leading-4 lg:rounded-md lg:px-3 lg:py-2.5 lg:text-[14px]"
+          class="w-[120px] shrink-0 rounded-lg px-4 max-lg:h-10 max-lg:font-inter max-lg:text-[13px] max-lg:leading-4 lg:rounded-md lg:px-3 lg:py-2.5 lg:text-[14px]"
           :class="
             selectedHashGameCode === game.gameCode
               ? 'bg-theme-primary font-extrabold text-text-4 lg:font-bold'
@@ -126,10 +126,15 @@
             >{{ hashParts.after }}</span
           >
           <span
-            v-if="roundOutcome"
+            v-if="roundOutcomes.length"
             class="mx-[4px] text-[14px] font-[700] text-theme-primary [@container_hash-layout_(width<30.5rem)]:text-[13px]"
           >
-            ({{ roundOutcome }})
+            (<template v-for="(outcome, index) in roundOutcomes" :key="outcome">
+              {{ index > 0 ? t('hashGame.outcomeSeparator') : ''
+              }}<span :class="{ 'text-secondary-2': outcome === 'odd' }">{{
+                t(`hashGame.${outcome}`)
+              }}</span></template
+            >)
           </span>
           <button
             type="button"
@@ -354,23 +359,20 @@
                     v-if="hasBetAmount(option.key)"
                     class="pointer-events-none z-[2] flex w-max items-center justify-center rounded-[36px] bg-theme-primary px-2"
                     :class="[
-                      'text-[10px] font-bold text-text-4 max-lg:relative max-lg:[--bet-total-top:13px] max-lg:col-start-3',
+                      'text-[10px] font-bold text-text-4 max-lg:relative max-lg:top-[13px] max-lg:col-start-3',
                       'max-lg:row-start-1 max-lg:block max-lg:max-w-[48cqw] max-lg:break-words max-lg:min-w-[35px]',
-                      'max-lg:py-0.5 max-lg:text-center max-lg:font-inter max-lg:leading-3 lg:absolute lg:right-[30px]',
-                      'lg:translate-x-1/2 lg:transition-[top] lg:duration-200',
+                      'max-lg:py-0.5 max-lg:text-center max-lg:font-inter max-lg:leading-3 lg:absolute lg:right-[22px]',
+                      'lg:top-[calc(50%-2px)] lg:-translate-y-full lg:translate-x-1/2',
                       '[@container_hash-option_(width<9.5rem)]:static [@container_hash-option_(width<9.5rem)]:ml-auto',
                       '[@container_hash-option_(width<9.5rem)]:max-w-full',
                       '[@container_hash-option_(width<6rem)]:px-1'
                     ]"
-                    :style="{
-                      top: `calc(var(--bet-total-top, 48% - 6px) - ${getChipStackOffset(option.key)}px)`
-                    }"
                   >
                     {{ betTotals[option.key] }}
                   </span>
                 </div>
                 <span
-                  class="pointer-events-none absolute right-3 top-1/2 z-[1] h-[23px] w-6 text-[8px] lg:size-9 lg:text-[12px]"
+                  class="pointer-events-none absolute right-3 top-1/2 z-[1] h-[23px] w-6 lg:right-1 lg:size-9"
                   :class="[
                     'max-lg:group-aria-pressed/bet:relative max-lg:group-aria-pressed/bet:inset-auto',
                     'max-lg:group-aria-pressed/bet:col-start-3 max-lg:group-aria-pressed/bet:row-start-2',
@@ -384,15 +386,14 @@
                   aria-hidden="true"
                 >
                   <span
-                    v-for="(chip, layer) in landedChips[option.key] || []"
-                    :key="chip.id"
-                    class="absolute inset-0"
-                    :style="{
-                      transform: `translateY(${-layer * chipStackStep}px)`,
-                      zIndex: layer + 1
-                    }"
+                    v-if="landedChips[option.key]?.length"
+                    class="relative mx-auto block aspect-[2/3] h-full"
                   >
-                    <BetChip :amount="chip.amount" :color="chip.color" />
+                    <img :src="chipStackImage" alt="" class="block size-full object-contain" />
+                    <!-- 素材印有固定面额，实际投注金额由上方徽标显示。 -->
+                    <span
+                      class="absolute left-1/2 top-[19%] h-[20%] w-[54%] -translate-x-1/2 rounded-full bg-[#cb5e0f]"
+                    />
                   </span>
                 </span>
                 <strong
@@ -414,7 +415,7 @@
                 >
               </div>
               <span
-                class="flex items-center justify-center gap-2.5 text-[12px] max-lg:flex-wrap max-lg:gap-y-1 max-lg:leading-[15px] max-lg:[overflow-wrap:anywhere] max-lg:[&>span]:max-w-full [@container_hash-option_(width<9.5rem)]:gap-[3px] [@container_hash-option_(width<9.5rem)]:text-[10px]"
+                class="flex items-center justify-center gap-2.5 text-[12px] max-lg:flex-wrap max-lg:gap-y-1 max-lg:leading-[15px] max-lg:[overflow-wrap:anywhere] max-lg:[&>span]:max-w-full lg:group-aria-pressed/bet:flex-wrap lg:group-aria-pressed/bet:gap-y-1 lg:group-aria-pressed/bet:pr-6 [@container_hash-option_(width<9.5rem)]:gap-[3px] [@container_hash-option_(width<9.5rem)]:text-[10px]"
               >
                 <span
                   class="flex items-center gap-[6px] rounded-[4px] bg-opacity-6 px-[6px] py-[4px]"
@@ -618,6 +619,7 @@ import PeopleIcon from '@/static/svg/hash_game/renshu.svg?component'
 import RepeatIcon from '@/static/svg/hash_game/repeat.svg?component'
 import RulesIcon from '@/static/svg/hash_game/rules.svg?component'
 import SettingsIcon from '@/static/svg/hash_game/shezhi.svg?component'
+import chipStackImage from '@/static/svg/hash_game/chips.svg?url'
 import musicOffIcon from '@/static/svg/hash_game/yinyue_guan.svg?url'
 import musicOnIcon from '@/static/svg/hash_game/yinyue_kai.svg?url'
 import ResultArrowIcon2 from '@/static/svg/hash_game/zhixiang2.svg?component'
@@ -626,7 +628,6 @@ import { useUserStore } from '@/stores/user'
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import HashGameBetDetailPopup from './bet-detail.vue'
 import HashGameBetHistory from './bet-history.vue'
-import BetChip from './components/BetChip.vue'
 import ChipEditorPopup from './components/ChipEditorPopup.vue'
 import ChipFace from './components/ChipFace.vue'
 import FlyingChip from './components/FlyingChip.vue'
@@ -655,7 +656,7 @@ const {
   chipOptions,
   selectedChip,
   round,
-  roundOutcome,
+  roundOutcomes,
   hashParts,
   defaultOdds,
   roadmap,
@@ -727,14 +728,14 @@ const { viewport: roadmapViewport, dragging: isDraggingRoadmap } = useHorizontal
   endOnChange: () => roadmap.value.columns
 })
 const betGridRef = ref<HTMLElement | null>(null)
-const { chipStackStep, landedChips, chipFlights, getChipStackOffset, finishChipFlight } =
-  useBetChipAnimation({
-    chips: betChips,
-    chipTrack: chipTrackRef,
-    betGrid: betGridRef,
-    soundEnabled: musicEnabled,
-    slotSize: 36
-  })
+const { landedChips, chipFlights, finishChipFlight } = useBetChipAnimation({
+  chips: betChips,
+  chipTrack: chipTrackRef,
+  betGrid: betGridRef,
+  soundEnabled: musicEnabled,
+  slotSize: 36,
+  stackStep: 0
+})
 const betDetailPopupOpen = ref(false)
 const selectedOrderNo = ref<string>()
 const rulesPopupOpen = ref(false)

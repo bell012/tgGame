@@ -53,7 +53,10 @@
             :class="[
               isMobile
                 ? 'max-h-[75vh] rounded-t-xl bg-bg-1'
-                : 'relative z-[1] max-h-[16rem] w-full overflow-y-auto rounded-lg'
+                : [
+                    'relative z-[1] max-h-[16rem] w-full overflow-y-auto rounded-lg',
+                    desktopPopupClass
+                  ]
             ]"
           >
             <!-- 顶部栏 -->
@@ -170,7 +173,7 @@
                 @click="clearAll"
               >
                 <ClearIcon class="h-3.5 w-3.5" />
-                <div class="ml-1.5 text-xs font-medium text-theme-primary">{{ clearLabel }}</div>
+                <span class="ml-1.5 text-xs font-medium text-theme-primary">{{ clearLabel }}</span>
               </button>
             </div>
 
@@ -215,6 +218,7 @@ const props = defineProps({
   clearLabel: { type: String, default: 'Clear' },
   popupWidth: { type: Number, default: undefined },
   desktopBackdrop: { type: Boolean, default: false },
+  desktopPopupClass: { type: String, default: '' },
   zIndex: { type: Number, default: undefined },
   valueBold: { type: Boolean, default: false },
   optionLabelClass: { type: String, default: '' },
