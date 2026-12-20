@@ -57,6 +57,7 @@
 
 <script setup lang="ts">
 import Api from '@/api'
+import type { ActivityListItem } from '@/api/interface/activity'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useUserStore } from '@/stores/user'
@@ -99,6 +100,7 @@ const CHECK_IN_H5_CHANNEL_ID = '4'
 interface Props {
   modelValue: boolean
   autoPopupOnly?: boolean
+  activity?: ActivityListItem
 }
 
 const props = defineProps<Props>()
@@ -182,7 +184,7 @@ const loadCheckInData = async () => {
   isLoading.value = true
 
   try {
-    const loadedQueue = await loadActiveCheckInDataList({
+    const options = {
       channelId: currentChannelId.value,
       currencyCode: activeCurrencyCode.value,
       languageCode: locale.value,
@@ -192,7 +194,14 @@ const loadCheckInData = async () => {
       // 这里不能再次按高频规则筛选，否则刚写入的 shownVisits 会把活动排除。
       requireAutoPopup: false,
       excludeTodaySigned: props.autoPopupOnly
-    })
+    }
+    let loadedQueue: ActiveCheckInData[]
+    if (props.activity) {
+      const data = await loadCheckInActivityData(props.activity, options)
+      loadedQueue = data ? [data] : []
+    } else {
+      loadedQueue = await loadActiveCheckInDataList(options)
+    }
     const nextQueue = props.autoPopupOnly ? filterOpenedCheckInActivities(loadedQueue) : loadedQueue
 
     checkInDataQueue.value = nextQueue

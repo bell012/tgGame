@@ -61,6 +61,21 @@
       />
     </section>
 
+    <button
+      v-if="checkInActivity"
+      type="button"
+      class="flex w-full shrink-0 items-center justify-center rounded-lg bg-theme-primary px-4 font-bold text-text-4"
+      :class="isDesktop ? 'min-h-12 py-2 text-sm' : 'min-h-11 py-2 text-base'"
+      @click="checkInPopupVisible = true"
+    >
+      {{ t('checkIn.action') }}
+    </button>
+    <CheckInPopup
+      v-if="checkInPopupVisible && checkInActivity"
+      v-model="checkInPopupVisible"
+      :activity="checkInActivity"
+    />
+
     <RegistrationActivityDetail
       v-if="accountPromotion === 'registration' && activity"
       :activity="activity"
@@ -152,7 +167,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { Component } from 'vue'
 import type { ActivityListItem } from '@/api/interface/activity'
@@ -167,6 +182,7 @@ import ElectronicIcon from '@/static/svg/promotions/electronic.svg?component'
 import TopUpIcon from '@/static/svg/promotions/top-up.svg?component'
 import RegistrationIcon from '@/static/svg/withdraw/user.svg?component'
 import { normalizeTimestamp } from '@/utils/date'
+import CheckInPopup from '../../check-in/components/CheckInPopup.vue'
 import {
   getCheckInRewardMatrixColumns,
   getCheckInRewardMatrixRows,
@@ -241,6 +257,16 @@ const accountPromotionBackgrounds = {
 }
 const showRechargeTable = computed(() => Boolean(props.rechargeKind))
 const isCheckInMatrix = computed(() => detailKind.value === 'checkIn')
+const checkInActivity = computed(() =>
+  isCheckInMatrix.value && !accountPromotion.value && props.activity?.rowId ? props.activity : null
+)
+const checkInPopupVisible = ref(false)
+watch(
+  () => checkInActivity.value?.rowId,
+  () => {
+    checkInPopupVisible.value = false
+  }
+)
 const isRewardMatrix = computed(() => isCheckInMatrix.value || detailKind.value === 'electronic')
 const rewardMatrixRows = computed(() => {
   void locale.value
