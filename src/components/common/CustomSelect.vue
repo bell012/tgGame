@@ -62,6 +62,7 @@
             <component
               :is="option.value === modelValue ? DropDownSelectionIcon : DropDownDefaultIcon"
               class="w-4 h-4"
+              :class="option.value === modelValue ? props.selectedIndicatorClass : undefined"
             />
           </div>
         </div>
@@ -95,6 +96,7 @@ interface Props {
   disabled?: boolean
   usePlaceholderWhenAll?: boolean
   dropdownOnly?: boolean
+  selectedIndicatorClass?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {

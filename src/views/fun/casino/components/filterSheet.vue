@@ -6,6 +6,7 @@
       :options="resolvedSortOptions"
       :selected="sortBy"
       :label="t('casino.sort')"
+      desktop-popup-class="text-xl"
       @update:selected="onSortChange"
     />
 
@@ -17,6 +18,7 @@
       Multi
       search
       :clear-label="t('search.botClear')"
+      desktop-popup-class="[&_input]:text-xl [&_button_span]:text-xl"
       @update:selected-list="onProvidersChange"
     />
   </div>

@@ -6,6 +6,7 @@
       :model-value="rewardCenterStore.claimedFilterValues.time"
       :options="timeOptions"
       :placeholder="t('rewardCenter.filters.date')"
+      selected-indicator-class="[&_circle]:fill-icon-1 [.light_&_circle]:fill-common-100"
       use-placeholder-when-all
       @update:model-value="handleDesktopTimeChange"
     />
