@@ -1,7 +1,8 @@
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useCheckInModalStore } from '@/stores/checkInModal'
+import { useLocaleStore } from '@/stores/locale'
 import { useUserStore } from '@/stores/user'
-import { getCurrentCurrency, getLocaleFromRouteParam } from '@/utils/locale'
+import { getCurrentCurrency } from '@/utils/locale'
 import { storeToRefs } from 'pinia'
 import { computed, nextTick, ref, watch } from 'vue'
 import { homePopVisitState } from '@/utils/homePopVisit'
@@ -28,6 +29,7 @@ export const useCheckInAutoPopup = () => {
   const userStore = useUserStore()
   const checkInModalStore = useCheckInModalStore()
   const { acctInfo, userInfo } = storeToRefs(userStore)
+  const { isSiteDefaultsReady } = storeToRefs(useLocaleStore())
   const isChecking = ref(false)
   const lastCheckedKey = ref('')
   const homeEntryId = computed(() => homePopVisitState.id)
@@ -78,8 +80,8 @@ export const useCheckInAutoPopup = () => {
       return
     }
 
-    // 路由语言还没准备好时，initLanguage 会先落到默认英文。这时筛活动会丢掉只有中文简介的签到。
-    if (!getLocaleFromRouteParam(route.params.locale as string | undefined)) {
+    // 默认英文首页没有语言前缀，等站点语言初始化完成后再查询签到活动。
+    if (!isSiteDefaultsReady.value) {
       return
     }
 
@@ -196,7 +198,7 @@ export const useCheckInAutoPopup = () => {
       loginSessionId,
       activeCurrency,
       () => locale.value,
-      () => route.params.locale,
+      isSiteDefaultsReady,
       activeChannelId,
       isHomeRoute,
       homeEntryId
