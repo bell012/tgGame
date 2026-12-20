@@ -191,9 +191,9 @@
                 ? 'bg-theme-2 text-text-4'
                 : card.status === 'claim'
                   ? 'bg-theme-primary text-text-4'
-                  : 'text-secondary-7 border border-secondary-7'
+                  : 'border border-solid border-secondary-7 text-secondary-7'
             "
-            class="relative flex w-full items-center justify-center overflow-hidden font-bold cursor-pointer disabled:cursor-not-allowed max-lg:mt-[calc(20*var(--card-unit))] max-lg:min-h-[max(34px,40*var(--card-unit))] max-lg:rounded-[calc(8*var(--card-unit))] max-lg:text-[length:max(12px,14*var(--card-unit))] max-lg:leading-[max(16px,16*var(--card-unit))] lg:mt-5 lg:h-10 lg:w-[300px] lg:rounded-lg lg:text-sm"
+            class="relative flex w-full max-w-full items-center justify-center overflow-hidden rounded-[8px] font-bold cursor-pointer disabled:cursor-not-allowed max-lg:mt-[calc(20*var(--card-unit))] max-lg:min-h-[max(34px,40*var(--card-unit))] max-lg:text-[length:max(12px,14*var(--card-unit))] max-lg:leading-[max(16px,16*var(--card-unit))] lg:mt-5 lg:h-10 lg:w-[300px] lg:text-sm"
           >
             <span
               v-if="card.status === 'claimed'"
@@ -206,15 +206,11 @@
 
       <!-- tab栏 -->
       <section class="mt-4 [@container_vip_(width<40rem)]:mt-3.5 lg:mt-6">
-        <div
-          class="flex w-full max-lg:rounded-lg max-lg:font-inter"
-          :class="PC_SEGMENTED_TABS_CLASS"
-        >
+        <div class="flex w-full rounded-[8px] bg-bg-8 max-lg:font-inter">
           <button
             type="button"
-            class="h-12 w-full rounded-[8px] p-3.5 font-bold max-lg:rounded-lg max-lg:leading-5 [@container_vip_(width<40rem)]:h-[39px] [@container_vip_(width<40rem)]:px-2 [@container_vip_(width<40rem)]:py-0"
+            class="h-12 w-full rounded-[8px] p-3.5 font-bold max-lg:leading-5 [@container_vip_(width<40rem)]:h-[39px] [@container_vip_(width<40rem)]:px-2 [@container_vip_(width<40rem)]:py-0"
             :class="[
-              PC_SEGMENTED_TAB_CLASS,
               activeContentTab === 'comparison'
                 ? 'text-base [@container_vip_(width<40rem)]:text-sm'
                 : 'text-base [@container_vip_(width<40rem)]:text-xs',
@@ -226,9 +222,8 @@
           </button>
           <button
             type="button"
-            class="h-12 w-full rounded-[8px] p-3.5 font-bold max-lg:rounded-lg max-lg:leading-5 [@container_vip_(width<40rem)]:h-[39px] [@container_vip_(width<40rem)]:px-2 [@container_vip_(width<40rem)]:py-0"
+            class="h-12 w-full rounded-[8px] p-3.5 font-bold max-lg:leading-5 [@container_vip_(width<40rem)]:h-[39px] [@container_vip_(width<40rem)]:px-2 [@container_vip_(width<40rem)]:py-0"
             :class="[
-              PC_SEGMENTED_TAB_CLASS,
               activeContentTab === 'rules'
                 ? 'text-base [@container_vip_(width<40rem)]:text-sm'
                 : 'text-base [@container_vip_(width<40rem)]:text-xs',
@@ -271,11 +266,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  PC_SEGMENTED_TABS_CLASS,
-  PC_SEGMENTED_TAB_CLASS,
-  getPcSegmentedTabStateClass
-} from '@/components/common/pcSegmentedTabs'
+import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'

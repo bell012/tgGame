@@ -783,12 +783,11 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const getIssueOutcomes = (issue: HashGameLotteryIssue) =>
     [...roadmapModes.value].reverse().flatMap(mode => issueOutcome(issue.result, mode) ?? [])
 
+  const roundOutcomes = computed(() =>
+    latestIssue.value ? getIssueOutcomes(latestIssue.value) : []
+  )
   const roundOutcome = computed(() =>
-    latestIssue.value
-      ? getIssueOutcomes(latestIssue.value)
-          .map(key => t(`hashGame.${key}`))
-          .join(t('hashGame.outcomeSeparator'))
-      : ''
+    roundOutcomes.value.map(key => t(`hashGame.${key}`)).join(t('hashGame.outcomeSeparator'))
   )
   const historyRecords = computed<HashGameHistoryRecord[]>(() => {
     const hashHighlight =
@@ -1183,6 +1182,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     hasBetAmount,
     round,
     roundOutcome,
+    roundOutcomes,
     hashParts,
     recentBets,
     recentBetSummary,

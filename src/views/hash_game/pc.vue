@@ -12,7 +12,7 @@
           :key="game.gameCode"
           data-scroll-center
           type="button"
-          class="shrink-0 rounded-lg px-4 max-lg:h-10 max-lg:font-inter max-lg:text-[13px] max-lg:leading-4 lg:rounded-md lg:px-3 lg:py-2.5 lg:text-[14px]"
+          class="w-[120px] shrink-0 rounded-lg px-4 max-lg:h-10 max-lg:font-inter max-lg:text-[13px] max-lg:leading-4 lg:rounded-md lg:px-3 lg:py-2.5 lg:text-[14px]"
           :class="
             selectedHashGameCode === game.gameCode
               ? 'bg-theme-primary font-extrabold text-text-4 lg:font-bold'
@@ -126,10 +126,15 @@
             >{{ hashParts.after }}</span
           >
           <span
-            v-if="roundOutcome"
+            v-if="roundOutcomes.length"
             class="mx-[4px] text-[14px] font-[700] text-theme-primary [@container_hash-layout_(width<30.5rem)]:text-[13px]"
           >
-            ({{ roundOutcome }})
+            (<template v-for="(outcome, index) in roundOutcomes" :key="outcome">
+              {{ index > 0 ? t('hashGame.outcomeSeparator') : ''
+              }}<span :class="{ 'text-[#FC3C3C]': outcome === 'odd' }">{{
+                t(`hashGame.${outcome}`)
+              }}</span></template
+            >)
           </span>
           <button
             type="button"
@@ -357,7 +362,8 @@
                       'text-[10px] font-bold text-text-4 max-lg:relative max-lg:[--bet-total-top:13px] max-lg:col-start-3',
                       'max-lg:row-start-1 max-lg:block max-lg:max-w-[48cqw] max-lg:break-words max-lg:min-w-[35px]',
                       'max-lg:py-0.5 max-lg:text-center max-lg:font-inter max-lg:leading-3 lg:absolute lg:right-[30px]',
-                      'lg:translate-x-1/2 lg:transition-[top] lg:duration-200',
+                      'lg:[--bet-total-top:calc(50%+5px)] lg:-translate-y-full lg:translate-x-1/2',
+                      'lg:transition-[top] lg:duration-200',
                       '[@container_hash-option_(width<9.5rem)]:static [@container_hash-option_(width<9.5rem)]:ml-auto',
                       '[@container_hash-option_(width<9.5rem)]:max-w-full',
                       '[@container_hash-option_(width<6rem)]:px-1'
@@ -655,7 +661,7 @@ const {
   chipOptions,
   selectedChip,
   round,
-  roundOutcome,
+  roundOutcomes,
   hashParts,
   defaultOdds,
   roadmap,

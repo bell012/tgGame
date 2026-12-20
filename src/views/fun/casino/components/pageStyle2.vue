@@ -4,27 +4,18 @@
       v-if="isLoading && pageData.length === 0"
       data-casino-content-loading
       class="grid w-full gap-2.5"
-      :class="isMobile ? 'grid-cols-3 page-style2-grid sm:grid-cols-[repeat(8,160px)]' : gridClass"
+      :class="cardGridClass"
     >
       <div
         v-for="index in resolvedPageSize"
         :key="index"
-        class="aspect-[330/438] rounded-lg bg-bg-2 animate-pulse"
-        :class="isMobile ? 'sm:aspect-auto sm:h-[213px] sm:w-[160px]' : 'min-w-0'"
+        class="rounded-lg bg-bg-2 animate-pulse"
+        :class="cardItemClass"
       />
     </div>
 
-    <div
-      v-else-if="pageData.length > 0"
-      class="grid w-full gap-2.5"
-      :class="isMobile ? 'grid-cols-3 page-style2-grid sm:grid-cols-[repeat(8,160px)]' : gridClass"
-    >
-      <div
-        v-for="(game, i) in pageData"
-        :key="game.rowId ?? i"
-        class="aspect-[330/438]"
-        :class="isMobile ? 'sm:aspect-auto sm:h-[213px] sm:w-[160px]' : 'min-w-0'"
-      >
+    <div v-else-if="pageData.length > 0" class="grid w-full gap-2.5" :class="cardGridClass">
+      <div v-for="(game, i) in pageData" :key="game.rowId ?? i" :class="cardItemClass">
         <CasinoGameCard responsive-pc :game="game" @click="handleClick(game, $event)" />
       </div>
     </div>
@@ -94,7 +85,7 @@ import { useI18n } from 'vue-i18n'
 import { openGameFromCard } from '@/utils/gameCardTransition'
 import { useGameStore } from '@/stores/game'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import { usePcGameCardLayout } from '@/composables/usePcGameCardLayout'
+import { PC_FIXED_GAME_GRID_CLASS, usePcGameCardLayout } from '@/composables/usePcGameCardLayout'
 import type { GameDataItem } from '@/api/interface/game'
 import type { GameQueryOptions } from '@/stores/game'
 import LeftArrow from '@/static/svg/explore/left-arrow.svg?component'
@@ -107,6 +98,7 @@ import CasinoGameCard from '@/components/common/CasinoGameCard.vue'
 interface Props {
   queryOptions?: GameQueryOptions
   modules?: GameQueryOptions
+  fixedPcCards?: boolean
 }
 
 const props = defineProps<Props>()
@@ -115,6 +107,14 @@ const { t } = useI18n()
 const gameStore = useGameStore()
 const isMobile = useIsMobile()
 const { gridClass } = usePcGameCardLayout()
+const cardGridClass = computed(() => {
+  if (isMobile.value) return 'grid-cols-3 page-style2-grid sm:grid-cols-[repeat(8,160px)]'
+  return props.fixedPcCards ? PC_FIXED_GAME_GRID_CLASS : gridClass.value
+})
+const cardItemClass = computed(() => {
+  if (isMobile.value) return 'aspect-[330/438] sm:aspect-auto sm:h-[213px] sm:w-[160px]'
+  return props.fixedPcCards ? 'min-w-0' : 'min-w-0 aspect-[330/438]'
+})
 const pageRootRef = ref<HTMLElement | null>(null)
 const page = ref(1)
 const totalPages = ref(1)

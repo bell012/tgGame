@@ -117,7 +117,7 @@
     <SettingsLayout v-else current-tab="preferences">
       <div class="w-full min-w-0 space-y-4">
         <section class="rounded-xl bg-bg-2 px-5 py-4">
-          <h3 class="border-b border-opacity-10 pb-3 text-xl font-[700] text-text-1">
+          <h3 class="border-b border-opacity-10 pb-3 text-base font-[700] text-text-1">
             {{ t('preferencesSettings.accountSettings') }}
           </h3>
 
@@ -126,7 +126,7 @@
             class="flex w-full items-center justify-between py-4"
             @click="openCurrencyPopup"
           >
-            <span class="text-lg font-[700] text-text-1">{{
+            <span class="text-sm font-[700] text-text-1">{{
               t('preferencesSettings.displayCurrency')
             }}</span>
             <div ref="desktopCurrencyAnchorRef" class="flex items-center gap-2.5">
@@ -142,7 +142,7 @@
             class="flex w-full items-center justify-between py-4"
             @click="openLanguagePopup"
           >
-            <span class="text-lg font-[700] text-text-1">{{
+            <span class="text-sm font-[700] text-text-1">{{
               t('preferencesSettings.changeLanguage')
             }}</span>
             <div ref="desktopLanguageAnchorRef" class="flex items-center gap-2.5">
@@ -154,7 +154,7 @@
           </button>
 
           <div class="flex items-center justify-between py-4">
-            <span class="text-lg font-[700] text-text-1">{{ t('preferencesSettings.theme') }}</span>
+            <span class="text-sm font-[700] text-text-1">{{ t('preferencesSettings.theme') }}</span>
             <div class="flex items-center rounded-lg bg-bg-1 p-0.5">
               <button
                 type="button"
@@ -181,12 +181,12 @@
         </section>
 
         <section class="rounded-xl bg-bg-2 px-5 py-4">
-          <h3 class="border-b border-opacity-10 pb-3 text-xl font-[700] text-text-1">
+          <h3 class="border-b border-opacity-10 pb-3 text-base font-[700] text-text-1">
             {{ t('preferencesSettings.privacySettings') }}
           </h3>
 
           <div class="flex items-center justify-between py-4">
-            <span class="flex-1 pr-4 text-lg font-[700] leading-[1.35] text-text-1">
+            <span class="flex-1 pr-4 text-sm font-[700] leading-[1.35] text-text-1">
               {{ t('preferencesSettings.hideGameDataInProfile') }}
             </span>
             <button
@@ -203,7 +203,7 @@
           </div>
 
           <div class="flex items-center justify-between py-4">
-            <span class="flex-1 pr-4 text-lg font-[700] leading-[1.35] text-text-1">
+            <span class="flex-1 pr-4 text-sm font-[700] leading-[1.35] text-text-1">
               {{ t('preferencesSettings.hideUsernameFromPublicList') }}
             </span>
             <button

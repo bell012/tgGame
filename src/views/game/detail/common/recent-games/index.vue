@@ -7,7 +7,7 @@
       class="recent-games-tabs flex h-[42px] justify-between items-center mb-[10px] p-[4px] max-w-[500px]"
       :class="[
         { 'recent-games-tabs-light': isLightTheme, 'recent-games-tabs-mobile': isMobile },
-        isMobile ? 'rounded-[7px]' : PC_SEGMENTED_TABS_CLASS
+        isMobile ? 'rounded-[7px]' : 'rounded-lg bg-bg-8'
       ]"
     >
       <div
@@ -16,9 +16,7 @@
         class="recent-games-tab flex-1 flex items-center justify-center cursor-pointer"
         :class="[
           { active: tabValue === tab.value },
-          isMobile
-            ? ''
-            : [PC_SEGMENTED_TAB_CLASS, getPcSegmentedTabStateClass(tabValue === tab.value)]
+          isMobile ? '' : ['rounded-lg', getPcSegmentedTabStateClass(tabValue === tab.value)]
         ]"
         @click="tabIndexClick(tab.value)"
       >
@@ -51,11 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  PC_SEGMENTED_TABS_CLASS,
-  PC_SEGMENTED_TAB_CLASS,
-  getPcSegmentedTabStateClass
-} from '@/components/common/pcSegmentedTabs'
+import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 import { useIsMobile } from '@/composables/useMediaQuery'
 
 import '@/views/game/detail/styles/colors.css'

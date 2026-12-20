@@ -49,8 +49,11 @@
         <template v-else>
           <!-- 通知分类导航 -->
           <nav
-            class="tab-bar flex min-h-[37px] w-full items-stretch"
-            :class="isMobile ? 'rounded-[12px] bg-bg-8' : PC_SEGMENTED_TABS_CLASS"
+            class="tab-bar flex min-h-[37px] shrink-0 items-stretch bg-bg-8"
+            :class="[
+              isMobile ? 'rounded-[12px]' : 'rounded-lg',
+              props.panelMode ? 'm-3' : 'w-full'
+            ]"
             :aria-label="$t('notifications.tabsAria')"
           >
             <button
@@ -66,7 +69,7 @@
                         ? 'tab-button-active bg-bg-7 text-text-1'
                         : 'bg-bg-8 text-text-2'
                     ]
-                  : [PC_SEGMENTED_TAB_CLASS, getPcSegmentedTabStateClass(activeTab === tab.key)]
+                  : ['rounded-lg', getPcSegmentedTabStateClass(activeTab === tab.key)]
               "
               @click="switchTab(tab.key)"
             >
@@ -85,13 +88,21 @@
             </button>
           </nav>
 
-          <div class="notice-slide-stage filter-slide-stage">
+          <div
+            class="notice-slide-stage filter-slide-stage"
+            :class="{ 'shrink-0 grow bg-bg-4': props.panelMode }"
+          >
             <Transition :name="slideName">
-              <div :key="activeTab" class="filter-slide-pane w-full">
+              <div
+                :key="activeTab"
+                class="filter-slide-pane w-full"
+                :class="{ 'flex flex-col p-3': props.panelMode }"
+              >
                 <!-- 通知列表区域 -->
                 <section
                   v-if="filteredNotifications.length > 0"
-                  class="notice-stack mt-[14px] flex flex-col gap-[10px]"
+                  class="notice-stack flex flex-col gap-[10px]"
+                  :class="{ 'mt-[14px]': !props.panelMode }"
                 >
                   <!-- 通知卡片 -->
                   <article
@@ -259,7 +270,8 @@
                 <!-- 首次加载提示 -->
                 <div
                   v-else-if="activeCategoryLoading && !activeCategoryLoaded"
-                  class="mt-[14px] flex items-center justify-center py-[36px] text-[12px] text-text-2"
+                  class="flex items-center justify-center py-[36px] text-[12px] text-text-2"
+                  :class="{ 'mt-[14px]': !props.panelMode }"
                 >
                   {{ $t('notifications.loading') }}
                 </div>
@@ -271,6 +283,7 @@
                   :light-image="defaultImgLight"
                   :image-alt="$t('notifications.title')"
                   :message="emptyStateMessage"
+                  :container-class="props.panelMode ? 'my-auto py-3' : undefined"
                   text-class="mt-[28px] w-[193px] text-center text-[12px] font-[500] leading-[18px] text-text-1"
                 />
 
@@ -544,11 +557,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  PC_SEGMENTED_TABS_CLASS,
-  PC_SEGMENTED_TAB_CLASS,
-  getPcSegmentedTabStateClass
-} from '@/components/common/pcSegmentedTabs'
+import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 
 import Api from '@/api'
 import type {
@@ -1064,7 +1073,7 @@ const notificationMainClass = computed(() => {
   }
 
   return props.panelMode
-    ? 'page-body min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 pt-3'
+    ? 'page-body flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain'
     : 'page-body px-[14px] pb-[calc(env(safe-area-inset-bottom)+74px)] pt-[14px]'
 })
 

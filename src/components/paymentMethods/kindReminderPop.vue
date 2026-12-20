@@ -32,7 +32,7 @@
         </button>
         <button
           type="button"
-          class="order-1 sm:order-2 flex h-10 w-full items-center justify-center rounded-lg btn-primary text-sm font-bold text-text-4 sm:h-12"
+          class="order-1 sm:order-2 flex h-10 w-full items-center justify-center rounded-lg bg-theme-primary text-sm font-bold text-text-4 sm:h-12"
           @click="handleGoToSettings"
         >
           {{ t('withdraw.go_to_settings') }}

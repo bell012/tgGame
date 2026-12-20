@@ -68,7 +68,7 @@
         >
           <ArrowLeftIcon class="h-3.5 w-3.5 text-text-1" />
         </button>
-        <h1 class="font-inter text-2xl font-extrabold text-text-1">
+        <h1 class="font-inter text-xl font-extrabold text-text-1">
           {{ t('home.favorites_games') }}
         </h1>
       </div>
@@ -76,20 +76,20 @@
       <div
         v-if="isCollectionsListLoading && favoriteGames.length === 0"
         class="grid w-full gap-2.5"
-        :class="gridClass"
+        :class="PC_FIXED_GAME_GRID_CLASS"
       >
         <div
           v-for="index in 32"
           :key="`favorite-loading-pc-${index}`"
-          class="aspect-[330/438] animate-pulse rounded-lg bg-bg-2"
+          class="animate-pulse rounded-lg bg-bg-2"
         />
       </div>
-      <div v-else-if="favoriteGames.length > 0" class="grid w-full gap-2.5" :class="gridClass">
-        <div
-          v-for="(game, index) in favoriteGames"
-          :key="game.rowId ?? index"
-          class="min-w-0 aspect-[330/438]"
-        >
+      <div
+        v-else-if="favoriteGames.length > 0"
+        class="grid w-full gap-2.5"
+        :class="PC_FIXED_GAME_GRID_CLASS"
+      >
+        <div v-for="(game, index) in favoriteGames" :key="game.rowId ?? index">
           <CasinoGameCard
             responsive-pc
             :game="game"
@@ -115,24 +115,20 @@
         <div
           v-if="isRecommendedLoading && recommendedGames.length === 0"
           class="mt-2.5 grid w-full gap-2.5"
-          :class="gridClass"
+          :class="PC_FIXED_GAME_GRID_CLASS"
         >
           <div
             v-for="index in 32"
             :key="`recommended-loading-pc-${index}`"
-            class="aspect-[330/438] animate-pulse rounded-lg bg-bg-2"
+            class="animate-pulse rounded-lg bg-bg-2"
           />
         </div>
         <div
           v-else-if="recommendedGames.length > 0"
           class="mt-2.5 grid w-full gap-2.5"
-          :class="gridClass"
+          :class="PC_FIXED_GAME_GRID_CLASS"
         >
-          <div
-            v-for="(game, index) in recommendedGames"
-            :key="`rec-pc-${game.rowId ?? index}`"
-            class="min-w-0 aspect-[330/438]"
-          >
+          <div v-for="(game, index) in recommendedGames" :key="`rec-pc-${game.rowId ?? index}`">
             <CasinoGameCard responsive-pc :game="game" @click="handleClick(game)" />
           </div>
         </div>
@@ -153,7 +149,7 @@ import H5Header from '@/components/common/H5Header.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import { usePcGameCardLayout } from '@/composables/usePcGameCardLayout'
+import { PC_FIXED_GAME_GRID_CLASS } from '@/composables/usePcGameCardLayout'
 import { useGameStore } from '@/stores/game'
 import { useUserStore } from '@/stores/user'
 import { openGameFromCard } from '@/utils/gameCardTransition'
@@ -167,7 +163,6 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const isMobile = useIsMobile()
-const { gridClass } = usePcGameCardLayout()
 
 const gameStore = useGameStore()
 const userStore = useUserStore()

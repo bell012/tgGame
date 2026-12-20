@@ -2,7 +2,14 @@
   <Teleport to="body">
     <Transition name="modal">
       <div v-if="modelValue" class="modal-overlay" @click="handleClose">
-        <div class="modal-container rounded-xl max-w-[416px] w-full sm:min-h-32 h-3/4" @click.stop>
+        <div
+          class="modal-container rounded-xl max-w-[416px] w-full sm:min-h-32 h-3/4"
+          :class="{
+            'sm:h-[704px] sm:max-h-[calc(100dvh-32px)] sm:w-[480px] sm:max-w-[calc(100vw-32px)]':
+              activeTab === 'language'
+          }"
+          @click.stop
+        >
           <!-- 关闭按钮 -->
           <button
             class="flex w-full h-12 rounded-lg px-4 items-center justify-end"
@@ -57,9 +64,11 @@
                 @click="selectLanguage(lang.code)"
               >
                 <span class="option-text">{{ lang.name }}</span>
-                <RadioCheckedIcon
+                <img
                   v-if="selectedLanguage === lang.code"
-                  class="w-6 h-6 flex-shrink-0 stroke-text-1 fill-text-1"
+                  :src="SelectedIcon"
+                  alt=""
+                  class="size-6 shrink-0"
                 />
                 <RadioUncheckedIcon v-else class="w-6 h-6 flex-shrink-0 stroke-text-1" />
               </div>
@@ -144,6 +153,7 @@ import CloseIcon from '@/static/svg/close.svg?component'
 import SearchIcon from '@/static/svg/search-icon.svg?component'
 import RadioCheckedIcon from '@/static/svg/radio-checked.svg?component'
 import RadioUncheckedIcon from '@/static/svg/radio-unchecked.svg?component'
+import SelectedIcon from '@/static/svg/selected.svg?url'
 
 const { t } = useI18n()
 const localeStore = useLocaleStore()
