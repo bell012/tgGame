@@ -1779,6 +1779,10 @@
   "personalCenter": {
     "totalBalance": "Total Balance",
     "referralGet": "Referral & get",
+    "referralCardTitle": "Invite Friends & Earn",
+    "referralBannerTitle": "Invite Friends",
+    "referralBannerCommission": "Earn Commission",
+    "referralBannerShare": "Share Your Link",
     "commission": "commission",
     "copy": "Copy",
     "copySuccess": "Copied successfully",
