@@ -132,14 +132,14 @@
 import Api from '@/api'
 import type { QueryNoticeMsgItem } from '@/api/interface/home.interface'
 import { useAuthModalStore } from '@/stores/authModal'
+import { useGameStore } from '@/stores/game'
 import { useLocaleStore } from '@/stores/locale'
 import { computed, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useI18n } from 'vue-i18n'
 import type { SwipeInstance } from 'vant'
 import { Swipe, SwipeItem } from 'vant'
-import { navigateTo, navigateToName } from '@/utils/router'
-import { openLuckySpin } from '@/utils/openLuckySpin'
+import { executeConfiguredJump, type ContentJumpSource } from '@/utils/contentJump'
 import CloseIcon from '@/static/svg/close.svg?component'
 import LeftIcon from '@/static/svg/left-icon.svg?component'
 import RightIcon from '@/static/svg/right-icon.svg?component'
@@ -161,6 +161,7 @@ const emit = defineEmits<{
   close: []
 }>()
 const authModalStore = useAuthModalStore()
+const gameStore = useGameStore()
 const localeStore = useLocaleStore()
 const { locale } = useI18n()
 const HOME_POP_STORAGE_PREFIX = 'home_pop_notice'
@@ -168,15 +169,12 @@ const HOME_POP_SUPPRESS_KEY = `${HOME_POP_STORAGE_PREFIX}:suppress_until`
 const HOME_POP_SUPPRESS_MS = 24 * 60 * 60 * 1000
 const AUTO_PLAY_INTERVAL_MS = 10000
 
-interface HomePopItem {
+interface HomePopItem extends ContentJumpSource {
   rowId: number
   isImage: number
   imageUrl: string
   title: string
   text: string
-  jumpType: number
-  linkType: number
-  linkUrl: string
 }
 
 const noticeList = ref<QueryNoticeMsgItem[]>([])
@@ -190,9 +188,10 @@ const list = computed<HomePopItem[]>(() => {
         imageUrl: isImage === 1 ? normalizeNoticeImage(item.noticeText) : '',
         title: String(item.noticeTitle ?? ''),
         text: sanitizeNoticeHtml(item.noticeText),
-        jumpType: Number(item.jumpType ?? 0),
-        linkType: Number(item.linkType ?? 0),
-        linkUrl: String(item.linkUrl ?? '').trim()
+        jumpType: item.jumpType,
+        linkType: item.linkType,
+        linkUrl: item.linkUrl,
+        linkId: item.linkId
       }
     })
     .filter(item => (item.isImage === 1 ? Boolean(item.imageUrl) : item.isImage === 2))
@@ -266,75 +265,11 @@ const sortNoticeRecords = (records: QueryNoticeMsgItem[]) => {
   })
 }
 
-const handleImageJump = (item: HomePopItem) => {
-  switch (item.jumpType) {
-    case 1:
-      handleUrlJump(item)
-      return
-    case 2:
-      handleInternalJump(item)
-      return
-    case 3:
-      handleGameJump(item)
-      return
-    default:
-      return
-  }
-}
-
-const handleUrlJump = (item: HomePopItem) => {
-  const linkUrl = String(item.linkUrl ?? '').trim()
-  if (!linkUrl) {
-    return
-  }
-  const linkType = Number(item.linkType ?? 0)
-  if (linkType === 0) {
-    return
-  }
-  if (linkType === 2) {
-    window.open(linkUrl, '_blank', 'noopener,noreferrer')
-    return
-  }
-  navigateTo(linkUrl)
-}
-// 1活动，2充值栏目，3分享转盘，4充值页面，5积分转盘，6 邀请好友，7 登录注册页
-const handleInternalJump = (item: HomePopItem) => {
-  switch (item.linkType) {
-    case 1:
-      console.log('活动')
-      return
-    case 2:
-      navigateTo('/deposit')
-      return
-    case 3:
-      openLuckySpin()
-      return
-    case 4:
-      navigateTo('/deposit')
-      return
-    case 5:
-      console.log('积分转盘')
-      return
-    case 6:
-      console.log('邀请好友')
-      return
-    case 7:
-      authModalStore.openLoginModal()
-      return
-
-    default:
-      return
-  }
-}
-
-const handleGameJump = (item: HomePopItem) => {
-  const idFromLinkUrl = Number(item.linkUrl)
-  const gameRowId = Number.isFinite(idFromLinkUrl) && idFromLinkUrl > 0 ? idFromLinkUrl : item.rowId
-  if (!gameRowId) {
-    return
-  }
-  navigateToName('gameDetail', { params: { rowId: gameRowId } })
-}
+const handleImageJump = (item: HomePopItem) =>
+  executeConfiguredJump(item, {
+    openLoginModal: () => authModalStore.openLoginModal(),
+    loadGameData: () => gameStore.ensureGameData()
+  })
 
 const noticeOptions = (item: QueryNoticeMsgItem, context: PopupFrequencyContext) => ({
   ...context,

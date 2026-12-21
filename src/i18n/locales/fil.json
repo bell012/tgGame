@@ -1283,12 +1283,12 @@
       "introductionPage": {
         "agentTabLabel": "{gameType} Agent",
         "tabGameTypes": {
-          "fishing": "Fishing",
-          "lottery": "Lottery",
+          "fishing": "Pangingisda",
+          "lottery": "Loterya",
           "slots": "Slots",
-          "cards": "Cards",
-          "live": "Live",
-          "sports": "Sports"
+          "cards": "Baraha",
+          "live": "Live Casino",
+          "sports": "Isports"
         },
         "rebateByCurrency": "{amount} {currency} kada 10K",
         "title": "Detalye",
