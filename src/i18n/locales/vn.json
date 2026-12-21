@@ -2074,6 +2074,7 @@
     "you_get": "Dự kiến nhận",
     "kind_reminder_title": "Lưu ý",
     "kind_reminder_desc": "Hãy cài mật khẩu giao dịch trước khi tiếp tục！",
+    "kind_reminder_desc_mobile": "Hãy cài số điện thoại trước khi tiếp tục!",
     "go_to_settings": "Đi đến cài đặt",
     "do_not_set_yet": "Để sau",
     "payment_password": "Mật khẩu thanh toán",

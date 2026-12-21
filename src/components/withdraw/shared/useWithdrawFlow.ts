@@ -247,6 +247,7 @@ export const useWithdrawFlow = () => {
     selectAccountCardOption,
     hasTransactionPassword,
     kindReminderVisible,
+    kindReminderReason,
     maskedPhoneNumber,
     resolvedAreaCode,
     resolvedTelephone,
@@ -420,11 +421,6 @@ export const useWithdrawFlow = () => {
   const currencySymbol = computed(() => getCurrencySymbol(resolvedCurrency.value))
 
   const openAcountListPop = () => {
-    if (!hasTransactionPassword.value) {
-      kindReminderVisible.value = true
-      return
-    }
-
     accountListPopVisible.value = true
   }
 
@@ -1028,6 +1024,7 @@ export const useWithdrawFlow = () => {
     youGetAmount,
     isRefreshingBalance,
     kindReminderVisible,
+    kindReminderReason,
     withdrawPaymentPasswordVisible,
     withdrawSmsVerificationVisible,
     withdrawOrderVisible,

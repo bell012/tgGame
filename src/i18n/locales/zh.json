@@ -2072,6 +2072,7 @@
     "you_get": "预计到账",
     "kind_reminder_title": "温馨提示",
     "kind_reminder_desc": "请先设置交易密码后再继续操作！",
+    "kind_reminder_desc_mobile": "请先设置手机号后再继续操作！",
     "go_to_settings": "前往设置",
     "do_not_set_yet": "暂不设置",
     "payment_password": "支付密码",

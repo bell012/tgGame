@@ -84,6 +84,7 @@
     />
     <KindReminderPop
       v-model="kindReminderVisible"
+      :reason="kindReminderReason"
       @settings="handleKindReminderSettings"
       @skip="handleKindReminderSkid"
       @close="handleKindReminderSkid"
@@ -188,6 +189,7 @@ const {
   canAddAccount,
   accountListPopVisible,
   kindReminderVisible,
+  kindReminderReason,
   selectAccountCardOption,
   hasSelectedReceiveAddress,
   amount,

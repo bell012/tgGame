@@ -105,6 +105,7 @@
     />
     <KindReminderPop
       v-model="kindReminderVisible"
+      :reason="kindReminderReason"
       @settings="handleKindReminderSettings"
       @skip="handleKindReminderSkid"
       @close="handleKindReminderSkid"
@@ -145,6 +146,7 @@ const taskCenterAccountType = computed(() => {
 
 const {
   kindReminderVisible,
+  kindReminderReason,
   addAccountOptionVisible,
   deleteNotificationVisible,
   paymentPasswordVisible,

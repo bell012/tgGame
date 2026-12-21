@@ -2074,6 +2074,7 @@
     "you_get": "Tinatayang Matatanggap",
     "kind_reminder_title": "Paalala",
     "kind_reminder_desc": "I-set muna ang transaction password bago magpatuloy!",
+    "kind_reminder_desc_mobile": "I-set muna ang mobile number bago magpatuloy!",
     "go_to_settings": "Pumunta sa Settings",
     "do_not_set_yet": "Hindi muna",
     "payment_password": "Payment Password",

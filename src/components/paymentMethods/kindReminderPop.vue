@@ -20,7 +20,7 @@
       <p
         class="mt-2.5 text-sm font-normal leading-normal text-text-2 font-['Inter'] sm:mt-6 sm:text-left"
       >
-        {{ t('withdraw.kind_reminder_desc') }}
+        {{ descriptionText }}
       </p>
       <div class="mt-[30px] flex flex-col gap-3 sm:mt-6 sm:flex-row sm:gap-6">
         <button
@@ -48,11 +48,22 @@ import { useI18n } from 'vue-i18n'
 import CloseIcon from '@/static/svg/close.svg?component'
 import popShell from './popShell.vue'
 
+export type KindReminderReason = 'password' | 'mobile'
+
 interface Props {
   modelValue: boolean
+  reason?: KindReminderReason
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  reason: 'password'
+})
+
+const descriptionText = computed(() =>
+  props.reason === 'mobile'
+    ? t('withdraw.kind_reminder_desc_mobile')
+    : t('withdraw.kind_reminder_desc')
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]

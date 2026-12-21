@@ -51,3 +51,24 @@ export const getAddMemberCardSecurityVerifyWay = (config: SiteConfigLike) => {
 export const getAddBusiPwdSecurityVerifyWay = (config: SiteConfigLike) => {
   return readBaseSiteConfigEnum(config, ['add_busi_pwd_verify', 'addBusiPwdVerify'], 0)
 }
+
+export type AddMemberCardEntryBlockReason = 'mobile' | 'password'
+
+export const evaluateAddMemberCardEntry = (
+  verifyWay: number,
+  telephone: string,
+  busiPwd: string
+): { ok: true } | { ok: false; reason: AddMemberCardEntryBlockReason } => {
+  const hasBoundMobile = Boolean(String(telephone ?? '').trim())
+  const hasTransactionPassword = Boolean(String(busiPwd ?? '').trim())
+
+  if (verifyWay === 1 && !hasBoundMobile) {
+    return { ok: false, reason: 'mobile' }
+  }
+
+  if (verifyWay === 2 && !hasTransactionPassword) {
+    return { ok: false, reason: 'password' }
+  }
+
+  return { ok: true }
+}

@@ -13,8 +13,12 @@ import {
   usePaymentMethodsService
 } from './usePaymentMethodsService'
 import { globalShowToast } from '@/utils/toast'
+import { evaluateAddMemberCardEntry } from '@/utils/base-site-config'
 import { storeToRefs } from 'pinia'
+import { useUserStore } from '@/stores/user'
+import { useIsMobile } from '@/composables/useMediaQuery'
 import { useMemberCardVerificationFlow } from '@/composables/useMemberCardVerificationFlow'
+import type { KindReminderReason } from '@/components/paymentMethods/kindReminderPop.vue'
 
 /** 任务中心可传入的收款账户任务类型。 */
 type TaskCenterAccountType = 'YHK' | 'SZHB' | 'TXZH'
@@ -40,11 +44,14 @@ const {
 
 export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
   const { t } = useI18n()
+  const isMobile = useIsMobile()
   const selectPaymentMethodsOption = ref<PaymentMethodsOption>()
   const accountCardOption = ref<AccountCardOption>()
   const addAccountOptionVisible = ref(false)
   const deleteNotificationVisible = ref(false)
   const kindReminderVisible = ref(false)
+  const kindReminderReason = ref<KindReminderReason>('password')
+  const userStore = useUserStore()
   const accountDetailsPopVisible = ref(false)
   const selectAccountCardOption = ref<AccountCardOption>()
 
@@ -244,7 +251,10 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
     },
     submitRequest: addAcount,
     onRequireTransactionPassword: () => {
-      kindReminderVisible.value = true
+      showKindReminder('password')
+    },
+    onRequireMobilePhone: () => {
+      showKindReminder('mobile')
     },
     onSubmitted: async () => {
       await requestMemberCards()
@@ -255,9 +265,20 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
     }
   })
 
+  const showKindReminder = (reason: KindReminderReason) => {
+    kindReminderReason.value = reason
+    kindReminderVisible.value = true
+  }
+
   const openAddAcountCard = () => {
-    if (addAccountSecurityVerifyWay.value === 2 && !hasTransactionPassword.value) {
-      kindReminderVisible.value = true
+    const entry = evaluateAddMemberCardEntry(
+      addAccountSecurityVerifyWay.value,
+      userStore.userInfo?.telephone ?? '',
+      userStore.userInfo?.busiPwd ?? ''
+    )
+
+    if (!entry.ok) {
+      showKindReminder(entry.reason)
       return
     }
 
@@ -287,7 +308,19 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
 
   const handleKindReminderSettings = () => {
     kindReminderVisible.value = false
-    navigateToName('security')
+
+    // PC 端 transactionPassword / changeMobileNumber 为 mobileOnly，会触发 MainLayout 重定向首页。
+    if (!isMobile.value) {
+      navigateToName('security')
+      return
+    }
+
+    if (kindReminderReason.value === 'mobile') {
+      navigateToName('changeMobileNumber')
+      return
+    }
+
+    navigateToName('transactionPassword')
   }
 
   const confirmDeleteAccountCard = async () => {
@@ -327,6 +360,7 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
     addAccountOptionVisible,
     deleteNotificationVisible,
     kindReminderVisible,
+    kindReminderReason,
     paymentPasswordVisible,
     smsVerificationVisible,
     paymentMethodsOptions,

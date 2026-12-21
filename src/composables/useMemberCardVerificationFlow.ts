@@ -11,6 +11,7 @@ interface UseMemberCardVerificationFlowOptions<T> {
   buildRequestData: (data: T, verifyCode?: string) => AddMemberCardForm | null
   submitRequest: (requestData: AddMemberCardForm) => Promise<boolean>
   onRequireTransactionPassword?: () => void
+  onRequireMobilePhone?: () => void
   onSubmitted?: () => void | Promise<void>
   onSubmitFailed?: () => void | Promise<void>
 }
@@ -36,6 +37,14 @@ export function useMemberCardVerificationFlow<T>(options: UseMemberCardVerificat
 
   const hasTransactionPassword = computed(() =>
     Boolean(String(userStore.userInfo?.busiPwd ?? '').trim())
+  )
+
+  const hasBoundMobile = computed(() =>
+    Boolean(
+      String(userStore.userInfo?.telephone ?? '')
+        .trim()
+        .replace(/\D/g, '')
+    )
   )
 
   const resolvedAreaCode = computed(() => String(userStore.userInfo?.areaCode ?? '').trim())
@@ -142,6 +151,12 @@ export function useMemberCardVerificationFlow<T>(options: UseMemberCardVerificat
   const beginSubmit = async (data: T): Promise<BeginSubmitResult> => {
     pendingData.value = data
 
+    if (addAccountSecurityVerifyWay.value === 1 && !hasBoundMobile.value) {
+      pendingData.value = null
+      options.onRequireMobilePhone?.()
+      return 'blocked'
+    }
+
     if (addAccountSecurityVerifyWay.value === 2 && !hasTransactionPassword.value) {
       pendingData.value = null
       options.onRequireTransactionPassword?.()
@@ -207,6 +222,7 @@ export function useMemberCardVerificationFlow<T>(options: UseMemberCardVerificat
   return {
     addAccountSecurityVerifyWay,
     hasTransactionPassword,
+    hasBoundMobile,
     maskedPhoneNumber,
     resolvedAreaCode,
     resolvedTelephone,
