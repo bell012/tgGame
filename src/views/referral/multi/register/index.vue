@@ -19,24 +19,7 @@
       @back="returnToReferral"
     />
     <main class="space-y-[14px] px-[14px] pt-[14px]">
-      <div
-        class="grid h-10 grid-cols-2 rounded-[8px] bg-bg-2 p-px text-center text-[13px] font-bold"
-      >
-        <button
-          type="button"
-          :class="tab === 'share' ? 'rounded-[8px] bg-bg-3 text-text-1' : 'text-text-2'"
-          @click="tab = 'share'"
-        >
-          {{ t('referral.multi.register.shareLink') }}
-        </button>
-        <button
-          type="button"
-          :class="tab === 'direct' ? 'rounded-[8px] bg-bg-3 text-text-1' : 'text-text-2'"
-          @click="tab = 'direct'"
-        >
-          {{ t('referral.multi.register.directRegistration') }}
-        </button>
-      </div>
+      <WalletMobileSegmentedTabs v-model="tab" :tabs="registerTabs" />
 
       <template v-if="tab === 'share'">
         <section class="rounded-[10px] bg-bg-2 px-[14px] pb-[14px] pt-5">
@@ -95,14 +78,12 @@
             </p>
             <div class="mt-[10px] space-y-4 rounded-[10px] bg-bg-3 p-[14px] text-sm">
               <div class="flex justify-between">
-                <span class="text-text-2">{{ t('referral.multi.register.myId') }}</span><span>{{
-                  inviteCode || '-'
-                }}</span>
+                <span class="text-text-2">{{ t('referral.multi.register.myId') }}</span
+                ><span>{{ inviteCode || '-' }}</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-text-2">{{ t('referral.multi.register.uplineId') }}</span><span>{{
-                  parentAccount || '--'
-                }}</span>
+                <span class="text-text-2">{{ t('referral.multi.register.uplineId') }}</span
+                ><span>{{ parentAccount || '--' }}</span>
               </div>
             </div>
           </div>
@@ -128,7 +109,8 @@
           <div>
             <label for="agent-account" class="mb-[7px] block text-sm">{{
               t('referral.multi.register.account')
-            }}</label><input
+            }}</label
+            ><input
               id="agent-account"
               v-model.trim="form.account"
               autocomplete="off"
@@ -190,7 +172,8 @@
           <div>
             <label for="agent-name" class="mb-[7px] block text-sm">{{
               t('referral.multi.register.fullName')
-            }}</label><input
+            }}</label
+            ><input
               id="agent-name"
               v-model.trim="form.fullName"
               class="agent-input"
@@ -323,6 +306,7 @@ import QRCode from 'qrcode'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import WalletMobileSegmentedTabs from '@/views/wallet/components/WalletMobileSegmentedTabs.vue'
 import AccountCreatedPopup from './AccountCreatedPopup.vue'
 import PcLayout from './pc-layout.vue'
 import PcDirectAccountPopup from './PcDirectAccountPopup.vue'
@@ -335,6 +319,10 @@ const siteConfigStore = useSiteConfigStore()
 const isMobile = useIsMobile()
 const currentAgentChannelId = computed(() => (isMobile.value ? '4' : '3') as '3' | '4')
 const tab = ref<'share' | 'direct'>('share')
+const registerTabs = computed(() => [
+  { value: 'share', label: t('referral.multi.register.shareLink') },
+  { value: 'direct', label: t('referral.multi.register.directRegistration') }
+])
 const showSharePopup = ref(false)
 const selectedShareChannel = ref('')
 const showDirectPopup = ref(false)

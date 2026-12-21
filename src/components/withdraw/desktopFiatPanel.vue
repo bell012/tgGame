@@ -11,11 +11,11 @@
           @wheel.prevent="handleMethodListWheel"
         >
           <div
-            class="shrink-0 lg:basis-[calc((100%-3rem)/4)] flex items-center justify-center max-lg:h-[41px] max-lg:gap-2 max-lg:rounded-lg max-lg:px-5 lg:cursor-pointer lg:p-4 lg:rounded-xl lg:hover:bg-theme-3 lg:hover:border-theme-primary"
+            class="shrink-0 lg:basis-[calc((100%-3rem)/4)] flex items-center justify-center max-lg:min-w-[calc((100%-14px)/3)] max-lg:flex-col max-lg:gap-[3px] max-lg:rounded-[8px] max-lg:border max-lg:border-solid max-lg:p-2 lg:cursor-pointer lg:p-4 lg:rounded-xl lg:hover:bg-theme-3 lg:hover:border-theme-primary"
             :class="{
-              'max-lg:bg-theme-primary max-lg:text-text-4 lg:border lg:border-theme-primary lg:bg-theme-3':
+              'max-lg:border-theme-primary max-lg:bg-theme-3 max-lg:font-bold max-lg:text-text-1 lg:border lg:border-theme-primary lg:bg-theme-3':
                 selectMethodsOption?.label === item.label,
-              'max-lg:bg-opacity-6 max-lg:text-text-2 lg:border lg:border-transparent lg:bg-bg-4':
+              'max-lg:border-opacity-10 max-lg:text-text-1 lg:border lg:border-transparent lg:bg-bg-4':
                 selectMethodsOption?.label !== item.label
             }"
             v-for="(item, index) in methodsOptions"
@@ -24,11 +24,11 @@
             @click.stop="selectMethod(item, index)"
           >
             <img
-              class="h-4 w-14 object-contain lg:mr-4 lg:h-6 lg:w-auto lg:object-fill"
+              class="max-lg:max-h-6 max-lg:max-w-full max-lg:object-contain lg:mr-4 lg:h-6 lg:w-auto lg:object-fill"
               :src="item.customIcon"
             />
             <p
-              class="text-sm font-bold leading-[17px] lg:text-base lg:leading-normal lg:text-text-1"
+              class="max-lg:w-full max-lg:truncate max-lg:text-center max-lg:text-xs max-lg:leading-[15px] text-sm font-bold leading-[17px] lg:text-base lg:leading-normal lg:text-text-1"
             >
               {{ item.label }}
             </p>

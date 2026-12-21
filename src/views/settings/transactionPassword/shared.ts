@@ -1,7 +1,9 @@
 import Api from '@/api'
 import { usePersistentCountdown } from '@/composables/usePersistentCountdown'
 import { useDigitInput } from '@/composables/useDigitInput'
+import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
+import { getAddBusiPwdSecurityVerifyWay } from '@/utils/base-site-config'
 import {
   DEFAULT_PHONE_AREA_CODE,
   getPhoneAreaCodeOption,
@@ -19,6 +21,7 @@ const SMS_COUNTDOWN_STORAGE_KEY = 'transaction-password-sms-countdown'
 export const useTransactionPassword = (options?: { onPasswordUpdated?: () => void }) => {
   const { t } = useI18n()
   const userStore = useUserStore()
+  const siteConfigStore = useSiteConfigStore()
   userStore.syncStoredUserData()
   const { userInfo, acctInfo } = storeToRefs(userStore)
 
@@ -55,8 +58,26 @@ export const useTransactionPassword = (options?: { onPasswordUpdated?: () => voi
     return String(userInfo.value?.busiPwd ?? '').trim().length > 0
   })
 
+  const addBusiPwdSecurityVerifyWay = computed(() =>
+    getAddBusiPwdSecurityVerifyWay(siteConfigStore.config)
+  )
+  const requiresSmsVerification = computed(() => addBusiPwdSecurityVerifyWay.value === 1)
+  const showSetMobilePrompt = computed(() => requiresSmsVerification.value && !hasLoginMobile.value)
+  const showSmsVerificationStep = computed(
+    () =>
+      requiresSmsVerification.value && hasLoginMobile.value && currentStep.value === 'verification'
+  )
+
+  const resolveInitialStep = (): 'verification' | 'password' => {
+    if (!requiresSmsVerification.value) {
+      return 'password'
+    }
+
+    return 'verification'
+  }
+
   const pageTitle = computed(() => {
-    if (!hasLoginMobile.value) {
+    if (showSetMobilePrompt.value) {
       return t('common.setTransactionPassword')
     }
 
@@ -167,6 +188,7 @@ export const useTransactionPassword = (options?: { onPasswordUpdated?: () => voi
    */
   const initializePage = async () => {
     userStore.syncStoredUserData()
+    await siteConfigStore.initSiteConfig()
 
     const currentMemberId = userInfo.value?.memberId || acctInfo.value?.memberId
 
@@ -176,8 +198,13 @@ export const useTransactionPassword = (options?: { onPasswordUpdated?: () => voi
       await userStore.refreshCurrentUserData()
     }
 
+    currentStep.value = resolveInitialStep()
     syncCountdown()
     hasRequestedSmsCode.value = remainingSeconds.value > 0
+
+    if (currentStep.value === 'password') {
+      await focusTransactionPasswordInput()
+    }
   }
 
   /**
@@ -222,7 +249,7 @@ export const useTransactionPassword = (options?: { onPasswordUpdated?: () => voi
    * 重置交易密码页面本地状态。
    */
   const resetTransactionPasswordState = (options?: { clearCountdown?: boolean }) => {
-    currentStep.value = 'verification'
+    currentStep.value = resolveInitialStep()
     verificationCode.value = ''
     transactionPassword.value = ''
     confirmTransactionPassword.value = ''
@@ -371,6 +398,9 @@ export const useTransactionPassword = (options?: { onPasswordUpdated?: () => voi
     confirmTransactionPasswordInputFocused: confirmTransactionPasswordInput.focused,
     isResendCountdownRunning,
     hasLoginMobile,
+    requiresSmsVerification,
+    showSetMobilePrompt,
+    showSmsVerificationStep,
     currentAreaCodeDisplay,
     resolvedTelephone,
     resendActionText,

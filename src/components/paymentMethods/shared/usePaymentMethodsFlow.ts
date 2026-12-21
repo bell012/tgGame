@@ -85,23 +85,6 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
 
     return value === 1
   })
-  /**新增会员收款账号安全验证方式 | `0` 不验证，`1` 短信，`2` 支付密码（单选） */
-  const addAccountSecurityVerifyWay = computed(() => {
-    const value = Number(
-      (
-        siteConfigStore.config as
-          | {
-              baseSiteConfig?: {
-                add_member_card_security_verify_way?: string | number
-              }
-            }
-          | null
-          | undefined
-      )?.baseSiteConfig?.add_member_card_security_verify_way ?? 0
-    )
-
-    return Number.isFinite(value) && value >= 0 ? value : 2
-  })
   /**是否可以添加收款账户 */
   const canAddAccount = computed(() => {
     const limit = withdrawCardTypeLimit.value
@@ -210,6 +193,7 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
   }
 
   const {
+    addAccountSecurityVerifyWay,
     hasTransactionPassword,
     maskedPhoneNumber,
     resolvedAreaCode,
@@ -272,7 +256,7 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
   })
 
   const openAddAcountCard = () => {
-    if (!hasTransactionPassword.value) {
+    if (addAccountSecurityVerifyWay.value === 2 && !hasTransactionPassword.value) {
       kindReminderVisible.value = true
       return
     }

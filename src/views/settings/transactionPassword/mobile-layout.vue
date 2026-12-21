@@ -3,7 +3,7 @@
     <SmsCodeHelpPopup v-model="showSmsCodeHelpPopup" />
 
     <!-- 第一步 -->
-    <template v-if="!hasLoginMobile">
+    <template v-if="showSetMobilePrompt">
       <button
         type="button"
         class="relative mt-[60px] flex h-[40px] w-full items-center justify-center overflow-hidden rounded-lg bg-theme-primary text-sm font-[700] text-text-4"
@@ -13,7 +13,7 @@
       </button>
     </template>
 
-    <template v-else-if="currentStep === 'verification'">
+    <template v-else-if="showSmsVerificationStep">
       <div class="flex flex-col items-center mt-[30px]">
         <SetIcon class="h-[30px] w-[30px] text-text-2" />
         <h2 class="mt-2.5 text-center text-base font-[700] text-text-1">
@@ -214,7 +214,8 @@ import { useTransactionPassword } from './shared'
 const {
   t,
   updatePasswordButtonText,
-  currentStep,
+  showSetMobilePrompt,
+  showSmsVerificationStep,
   verificationCode,
   transactionPassword,
   confirmTransactionPassword,
@@ -229,7 +230,6 @@ const {
   transactionPasswordInputFocused,
   confirmTransactionPasswordInputFocused,
   isResendCountdownRunning,
-  hasLoginMobile,
   currentAreaCodeDisplay,
   resolvedTelephone,
   resendActionText,

@@ -3,6 +3,7 @@ import type { AddMemberCardForm } from '@/api/interface/withdraw'
 import i18n from '@/i18n'
 import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
+import { getAddMemberCardSecurityVerifyWay } from '@/utils/base-site-config'
 import { globalShowToast } from '@/utils/toast'
 import { computed, ref } from 'vue'
 
@@ -29,22 +30,9 @@ export function useMemberCardVerificationFlow<T>(options: UseMemberCardVerificat
   const smsVerificationVisible = ref(false)
   const smsCountdownTrigger = ref(0)
 
-  const addAccountSecurityVerifyWay = computed(() => {
-    const value = Number(
-      (
-        siteConfigStore.config as
-          | {
-              baseSiteConfig?: {
-                add_member_card_security_verify_way?: string | number
-              }
-            }
-          | null
-          | undefined
-      )?.baseSiteConfig?.add_member_card_security_verify_way ?? 0
-    )
-
-    return Number.isFinite(value) && value >= 0 ? value : 2
-  })
+  const addAccountSecurityVerifyWay = computed(() =>
+    getAddMemberCardSecurityVerifyWay(siteConfigStore.config)
+  )
 
   const hasTransactionPassword = computed(() =>
     Boolean(String(userStore.userInfo?.busiPwd ?? '').trim())
@@ -152,12 +140,13 @@ export function useMemberCardVerificationFlow<T>(options: UseMemberCardVerificat
   }
 
   const beginSubmit = async (data: T): Promise<BeginSubmitResult> => {
-    if (!hasTransactionPassword.value) {
+    pendingData.value = data
+
+    if (addAccountSecurityVerifyWay.value === 2 && !hasTransactionPassword.value) {
+      pendingData.value = null
       options.onRequireTransactionPassword?.()
       return 'blocked'
     }
-
-    pendingData.value = data
 
     if (addAccountSecurityVerifyWay.value === 1) {
       smsVerificationVisible.value = true

@@ -1,18 +1,21 @@
 <template>
   <PcAgentFrame current-tab="register">
     <div class="max-lg:[container:agent-register/inline-size] lg:contents">
+      <WalletMobileSegmentedTabs
+        class="hidden max-lg:block"
+        model-value="share"
+        :tabs="registerTabs"
+        @update:model-value="handleRegisterTabChange"
+      />
       <div
-        class="inline-flex h-10 items-center gap-1.5 rounded-full bg-bg-1 p-0.5 max-lg:max-w-full max-lg:overflow-x-auto max-lg:whitespace-nowrap [@container_agent-register_(width<660px)]:gap-0 [@container_agent-register_(width<660px)]:p-px"
+        class="inline-flex h-10 items-center gap-1.5 rounded-full bg-bg-1 p-0.5 max-lg:hidden max-lg:max-w-full max-lg:overflow-x-auto max-lg:whitespace-nowrap"
       >
-        <button
-          type="button"
-          class="h-9 rounded-full bg-bg-3 px-5 text-base font-bold [@container_agent-register_(width<660px)]:h-full [@container_agent-register_(width<660px)]:px-3 [@container_agent-register_(width<660px)]:text-[13px]"
-        >
+        <button type="button" class="h-9 rounded-full bg-bg-3 px-5 text-base font-bold">
           {{ t('referral.multi.register.shareLink') }}
         </button>
         <button
           type="button"
-          class="h-9 rounded-full px-5 text-base text-text-2 [@container_agent-register_(width<660px)]:h-full [@container_agent-register_(width<660px)]:px-3 [@container_agent-register_(width<660px)]:text-[13px] [@container_agent-register_(width<660px)]:font-bold"
+          class="h-9 rounded-full px-5 text-base text-text-2"
           @click="emit('open-direct')"
         >
           {{ t('referral.multi.register.directRegistration') }}
@@ -153,6 +156,8 @@
 
 <script setup lang="ts">
 import copyIcon from '@/static/svg/referral/multi/pc-copy.svg?url'
+import WalletMobileSegmentedTabs from '@/views/wallet/components/WalletMobileSegmentedTabs.vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PcAgentFrame from '../PcAgentFrame.vue'
 
@@ -171,4 +176,15 @@ const emit = defineEmits<{
   'share-channel': [name: string]
 }>()
 const { t } = useI18n()
+
+const registerTabs = computed(() => [
+  { value: 'share', label: t('referral.multi.register.shareLink') },
+  { value: 'direct', label: t('referral.multi.register.directRegistration') }
+])
+
+const handleRegisterTabChange = (value: string) => {
+  if (value === 'direct') {
+    emit('open-direct')
+  }
+}
 </script>

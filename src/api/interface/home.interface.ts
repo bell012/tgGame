@@ -112,6 +112,10 @@ export interface DlicghSiteItem {
 }
 
 export interface DlicghBaseSiteConfig {
+  add_member_card_security_verify_way?: string | number
+  addMemCardVerifyWay?: string | number
+  add_busi_pwd_verify?: string | number
+  addBusiPwdVerify?: string | number
   agent_type?: 1 | 2 | '1' | '2'
   agent_share_url?: string
   agentShareUrl?: string

@@ -19,7 +19,7 @@
       </div>
 
       <!-- 第一步 -->
-      <template v-if="!hasLoginMobile">
+      <template v-if="showSetMobilePrompt">
         <button
           type="button"
           class="relative mt-[60px] flex h-[49px] w-full items-center justify-center overflow-hidden rounded-lg bg-theme-primary text-sm font-[700] text-text-4"
@@ -29,7 +29,7 @@
         </button>
       </template>
 
-      <template v-else-if="currentStep === 'verification'">
+      <template v-else-if="showSmsVerificationStep">
         <div class="mt-12 flex flex-col items-center">
           <SetIcon class="h-[30px] w-[30px] text-text-2" />
           <h3 class="mt-[9px] text-center text-xl font-[700] text-text-1">
@@ -259,7 +259,8 @@ const {
   t,
   pageTitle,
   updatePasswordButtonText,
-  currentStep,
+  showSetMobilePrompt,
+  showSmsVerificationStep,
   verificationCode,
   transactionPassword,
   confirmTransactionPassword,
@@ -274,7 +275,6 @@ const {
   transactionPasswordInputFocused,
   confirmTransactionPasswordInputFocused,
   isResendCountdownRunning,
-  hasLoginMobile,
   currentAreaCodeDisplay,
   resolvedTelephone,
   resendActionText,

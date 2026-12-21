@@ -82,12 +82,15 @@
             :key="item.rowId"
             data-scroll-center
             type="button"
-            class="relative flex min-h-11 items-center justify-center gap-2 rounded-[8px] px-5 py-2.5 transition-colors"
+            class="deposit-pc-method-tile relative flex min-h-11 items-center justify-center gap-2 rounded-[8px] border border-solid px-5 py-2.5 transition-colors"
             :class="[
-              isTablet ? 'h-[41px] shrink-0' : methods.length === 1 ? 'h-12 w-[180px]' : '',
+              isTablet ? 'h-auto min-w-[calc((100%-14px)/3)] shrink-0 flex-col gap-[3px] p-2' : '',
+              methods.length === 1 && !isTablet ? 'h-12 w-[180px]' : '',
               selectedMethod?.rowId === item.rowId
-                ? 'bg-theme-primary text-text-4'
-                : 'bg-opacity-6 text-text-2 lg:hover:text-text-1'
+                ? 'is-selected border-theme-primary bg-theme-3 font-bold text-text-1'
+                : isTablet
+                  ? 'border-opacity-10 text-text-1'
+                  : 'border-opacity-10 bg-opacity-6 text-text-2 lg:hover:text-text-1'
             ]"
             @click="selectMethod(item)"
           >
@@ -368,6 +371,12 @@ const orderPopup = ref<InstanceType<typeof depositFiatOrderPop>>()
 defineExpose({ back: () => orderPopup.value?.back() ?? false })
 </script>
 <style scoped lang="scss">
+button.deposit-pc-method-tile {
+  border-style: solid;
+  border-width: 1px;
+  background: none;
+}
+
 .deposit-submit {
   font-size: 14px;
   font-weight: 700;

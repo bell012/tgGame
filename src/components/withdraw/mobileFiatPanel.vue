@@ -12,12 +12,8 @@
             v-for="item in methodItems"
             :key="item.rowId ?? item.label"
             type="button"
-            class="relative flex min-w-0 flex-col items-center gap-[3px] rounded-[8px] p-[8px]"
-            :class="
-              selectMethodsOption?.label === item.label
-                ? 'border border-theme-primary bg-theme-3'
-                : 'border border-transparent bg-bg-4'
-            "
+            class="wallet-method-tile relative flex min-w-0 flex-col items-center gap-[3px] rounded-[8px] p-[8px]"
+            :class="{ 'is-selected': selectMethodsOption?.label === item.label }"
             @click.stop="selectMethod(item)"
           >
             <span class="flex h-6 w-full items-center justify-center">
@@ -28,7 +24,7 @@
                 class="max-h-full max-w-full object-contain"
               />
             </span>
-            <span class="w-full truncate text-center text-xs leading-[15px] text-text-1">
+            <span class="w-full truncate text-center text-xs leading-[15px]">
               {{ item.label }}
             </span>
           </button>
@@ -243,6 +239,20 @@ const doWithdrawDeposit = () => {
 }
 </script>
 <style scoped lang="scss">
+button.wallet-method-tile {
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--color-opacity-10);
+  background: none;
+  color: var(--color-text-level-1);
+
+  &.is-selected {
+    border-color: var(--color-theme-level-1);
+    background-color: var(--color-theme-level-3);
+    font-weight: 700;
+  }
+}
+
 .withdraw-amount-field {
   background-color: var(--color-input-level-4);
   border-color: var(--color-input-level-2);

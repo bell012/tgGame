@@ -48,7 +48,7 @@
         </div>
       </div>
 
-      <!-- 充值方式：默认最多 3 排，超出与金额区同样展开/收起 -->
+      <!-- 充值方式 -->
       <div v-if="showMethodSection" class="flex flex-col gap-[10px]">
         <p class="text-sm font-medium leading-[17px] text-text-1">{{ t('deposit.methods') }}</p>
         <div v-if="methods.length > 0" class="flex flex-col items-center gap-[6px]">
@@ -64,12 +64,10 @@
               v-for="item in methods"
               :key="item.rowId"
               type="button"
-              class="relative flex min-w-0 flex-col items-center gap-[3px] rounded-[8px] p-[8px]"
+              class="wallet-method-tile relative flex min-w-0 flex-col items-center gap-[3px] rounded-[8px] p-[8px]"
               :class="[
                 methods.length === 1 ? 'h-[63px] w-[120px]' : 'h-auto',
-                selectedMethod?.rowId === item.rowId
-                  ? 'bg-theme-primary font-bold text-text-4'
-                  : 'bg-opacity-6 text-text-2'
+                { 'is-selected': selectedMethod?.rowId === item.rowId }
               ]"
               @click="selectMethod(item)"
             >
@@ -377,6 +375,20 @@ const orderPopup = ref<InstanceType<typeof depositFiatOrderPop>>()
 defineExpose({ back: () => orderPopup.value?.back() ?? false })
 </script>
 <style scoped lang="scss">
+button.wallet-method-tile {
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--color-opacity-10);
+  background: none;
+  color: var(--color-text-level-1);
+
+  &.is-selected {
+    border-color: var(--color-theme-level-1);
+    background-color: var(--color-theme-level-3);
+    font-weight: 700;
+  }
+}
+
 .deposit-amount-field {
   background-color: var(--color-input-level-4);
   border-color: var(--color-input-level-2);
