@@ -1764,6 +1764,10 @@
   "personalCenter": {
     "totalBalance": "总余额",
     "referralGet": "推荐并获得",
+    "referralCardTitle": "邀请好友，赚取佣金",
+    "referralBannerTitle": "邀请好友",
+    "referralBannerCommission": "赚取佣金",
+    "referralBannerShare": "分享专属邀请链接",
     "commission": "佣金",
     "copy": "复制",
     "copySuccess": "复制成功",

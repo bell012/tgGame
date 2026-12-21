@@ -73,6 +73,7 @@ import { ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { copyTextWithFallback } from '@/utils/clipboard'
 import { formatBalance, withLocalePrefix } from '@/utils/locale'
 import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
+import { buildReferralLink } from '@/utils/referral-link'
 import { globalShowToast } from '@/utils/toast'
 import QRCode from 'qrcode'
 import { showImagePreview } from 'vant'
@@ -108,15 +109,7 @@ const inviteCode = computed(() =>
 const promotionLink = computed(() => {
   const baseConfig = siteConfigStore.config?.baseSiteConfig
   const shareUrl = String(baseConfig?.agent_share_url ?? baseConfig?.agentShareUrl ?? '').trim()
-  if (!shareUrl || !inviteCode.value) return ''
-
-  try {
-    const url = new URL(shareUrl)
-    url.searchParams.set('id', inviteCode.value)
-    return url.toString()
-  } catch {
-    return `${shareUrl}${shareUrl.includes('?') ? '&' : '?'}id=${inviteCode.value}`
-  }
+  return buildReferralLink(shareUrl, inviteCode.value)
 })
 const toNumber = (value: unknown) => {
   const number = Number(value)

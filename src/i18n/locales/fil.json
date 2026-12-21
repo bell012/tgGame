@@ -1766,6 +1766,10 @@
   "personalCenter": {
     "totalBalance": "Total Balance",
     "referralGet": "Refer at Kumita",
+    "referralCardTitle": "Mag-Invite at Kumita",
+    "referralBannerTitle": "Mag-Invite",
+    "referralBannerCommission": "Kumita ng Komisyon",
+    "referralBannerShare": "I-share ang Link",
     "commission": "Komisyon",
     "copy": "Kopyahin",
     "copySuccess": "Nakopya",
