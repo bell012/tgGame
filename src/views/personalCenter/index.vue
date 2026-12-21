@@ -6,7 +6,7 @@
       class="fixed inset-x-0 top-[var(--app-shell-top-safe-offset)] z-10 bg-bg-1 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-[var(--app-shell-top-safe-offset)] before:bg-bg-1 before:content-['']"
     >
       <!-- 用户信息区域 -->
-      <div class="px-3.5 pt-[10px]">
+      <div class="px-3.5 pt-3.5">
         <div class="mb-2 flex items-center cursor-pointer" @click="goToMyProfile">
           <div class="relative mr-[6px] h-[55px] w-[55px] overflow-visible">
             <div
@@ -17,7 +17,7 @@
           </div>
           <div class="flex flex-1 items-center justify-between">
             <div class="flex flex-col">
-              <h2 class="text-text-1 text-base font-bold leading-5 mb-[-2px]">
+              <h2 class="text-text-1 text-base font-bold mb-1">
                 {{ userInfo?.nickName || '-' }}
               </h2>
               <div class="flex items-center">
@@ -214,22 +214,20 @@
       <div class="bg-bg-2 rounded-lg mx-3.5 mb-2.5 px-3 py-2.5" @click="openReferralPopup">
         <div class="flex items-center gap-2.5">
           <SmartImage :src="referralIcon" alt="Referral" class="w-[56px] h-[53px]" />
-          <div class="flex-1">
+          <div class="min-w-0 flex-1">
             <div class="mb-[5px] flex items-center">
-              <span class="text-text-2 text-[12px]">{{ t('personalCenter.referralGet') }}</span>
-              <div class="text-text-1 text-xs font-[700] mx-[1px]">
-                <span class="inline-block">{{ referralRewardText }}</span>
-                <span class="mx-[5px] inline-block">+</span>
-                <span class="inline-block">{{ referralRewardText2 }}</span>
-              </div>
-              <span class="text-text-2 text-[12px]">{{ t('personalCenter.commission') }}</span>
+              <span class="text-text-2 text-[12px]">{{
+                t('personalCenter.referralCardTitle')
+              }}</span>
             </div>
             <div
-              class="flex h-[40px] items-center rounded-lg border border-input-2 bg-input-3 py-1 pl-2.5 pr-1"
+              class="flex items-center bg-input-3 border border-input-2 rounded-lg h-[40px] px-2.5"
             >
-              <span class="text-theme-primary text-xs truncate flex-1">{{ referralLink }}</span>
+              <span class="text-theme-primary text-xs truncate flex-1 pr-[4px]">{{
+                referralLink || '-'
+              }}</span>
               <button
-                class="h-full shrink-0 rounded-md bg-bg-3 px-1.5 text-xs text-text-1"
+                class="bg-bg-3 text-text-1 text-xs rounded-md px-1.5 py-[7px]"
                 @click.stop="copyReferralLink"
               >
                 {{ t('personalCenter.copy') }}
@@ -268,7 +266,7 @@
           <button
             v-for="social in socialLinks"
             :key="social.id"
-            class="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md bg-bg-3"
+            class="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-md bg-bg-5"
             @click="social.handler"
           >
             <component :is="social.icon" class="w-5 h-5 text-text-1" />
@@ -290,8 +288,6 @@
     <Teleport to="body">
       <ReferralPopup
         v-model:visible="showReferralPopup"
-        :reward-text="referralRewardText"
-        :reward-text2="referralRewardText2"
         :link="referralLink"
         @copy="copyReferralLink"
       />
@@ -323,6 +319,7 @@
 import SignOutPopup from '@/components/common/SignOutPopup.vue'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
+import { usePersonalReferralLink } from '@/composables/usePersonalReferralLink'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useUserBalancePolling } from '@/composables/useUserBalancePolling'
 import balanceIcon from '@/static/img/personalCenter/balance.png'
@@ -370,6 +367,7 @@ const notificationIndicatorStore = useNotificationIndicatorStore()
 const themeStore = useThemeStore()
 const tradeMessageSyncStore = useTradeMessageSyncStore()
 const userStore = useUserStore()
+const referralLink = usePersonalReferralLink()
 const vipStore = useVipStore()
 useUserBalancePolling()
 const { open: openOnlineCustomer } = useOnlineCustomerService()
@@ -435,10 +433,6 @@ usePageScrollLock(
     currencyPopupClosing.value ||
     showSignOutPopup.value
 )
-
-const referralRewardText = ref('US$1,000.00')
-const referralRewardText2 = ref('15%')
-const referralLink = ref('https://www.baidu.com/jh/ocja...')
 
 // 头像 URL
 const avatarUrl = computed(() => {

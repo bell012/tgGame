@@ -9,7 +9,7 @@
           <div class="mb-3.5 flex items-center justify-between">
             <div></div>
             <div class="text-base font-bold text-text-1">
-              {{ t('personalCenter.inviteFriends') }}
+              {{ t('personalCenter.referralBannerTitle') }}
             </div>
             <button
               class="flex h-7 w-7 items-center justify-center rounded-md bg-opacity-10"
@@ -27,19 +27,16 @@
                 class="h-[100px] w-[95px] shrink-0 object-contain"
               />
               <div class="min-w-0 flex-1">
-                <div class="mb-1 text-base font-[700] text-text-1">
-                  {{ t('personalCenter.inviteFriendsAndGet') }}
+                <div class="mb-[3px] text-base font-[700] text-text-1">
+                  {{ t('personalCenter.referralBannerTitle') }}
                 </div>
-                <div class="mb-1 text-xl font-[700]">
-                  <span class="text-secondary-7">{{ rewardText }}</span>
-                  <span class="text-text-1 mx-[5px]">+</span>
-                  <span class="text-theme-primary">{{ rewardText2 }}</span>
+                <div class="mb-[7px] text-xl font-[700] text-secondary-7">
+                  {{ t('personalCenter.referralBannerCommission') }}
                 </div>
-                <div class="mb-1 text-base font-[700] text-text-1">
-                  {{ t('personalCenter.commission') }}
-                </div>
-                <div class="text-xs font-[400] text-theme-primary">
-                  {{ t('personalCenter.inviteFriendsEarnBonus') }}
+                <div
+                  class="inline-flex rounded-full border border-theme-primary px-[10px] py-[5px] text-xs font-[400] text-theme-primary"
+                >
+                  {{ t('personalCenter.referralBannerShare') }}
                 </div>
               </div>
             </div>
@@ -53,7 +50,7 @@
             class="mb-5 flex w-full h-[40px] items-center rounded-lg border border-input-2 bg-input-1 px-2"
           >
             <span class="flex-1 truncate text-left text-xs text-theme-primary font-[500]">{{
-              link
+              link || '-'
             }}</span>
           </div>
 
@@ -76,8 +73,6 @@ import inviteImage from '@/static/img/personalCenter/yaoqing2.png'
 
 defineProps<{
   visible: boolean
-  rewardText: string
-  rewardText2: string
   link: string
 }>()
 
