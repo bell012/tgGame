@@ -23,12 +23,12 @@ export function isPwaAppViewport() {
   }
 
   const isStandaloneDisplay = isMediaQueryMatched('(display-mode: standalone)')
-  const isFullscreenDisplay = isMediaQueryMatched('(display-mode: fullscreen)')
   const isIosStandalone =
     typeof navigator !== 'undefined' &&
     (navigator as Navigator & { standalone?: boolean }).standalone === true
 
-  return isStandaloneDisplay || isFullscreenDisplay || isIosStandalone
+  // 普通浏览器也能进入 fullscreen，不能据此认定为 PWA。
+  return isStandaloneDisplay || isIosStandalone
 }
 
 // 同步检测当前视口是否为移动端/H5
