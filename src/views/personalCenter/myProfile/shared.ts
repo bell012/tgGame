@@ -1,4 +1,4 @@
-import { computed, onActivated, onMounted, ref } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import type { GameBetTotalResult } from '@/api/interface/user'
@@ -45,7 +45,7 @@ interface GameBetSummary {
 
 const EMPTY_GAME_BET_SUMMARY: GameBetSummary = { betAmount: 0, total: 0, win: '0' }
 
-export const useMyProfile = (options?: { onEdit?: () => void }) => {
+export const useMyProfile = (options: { isActive: () => boolean; onEdit?: () => void }) => {
   const { t, locale } = useI18n()
   const localeStore = useLocaleStore()
   const userStore = useUserStore()
@@ -202,29 +202,36 @@ export const useMyProfile = (options?: { onEdit?: () => void }) => {
     navigateTo('/personal-center/edit-profile')
   }
 
-  /**
-   * 初始化我的资料统计与用户信息。
-   */
-  onMounted(async () => {
-    const res = await Api.user.getGameBetTotal({})
-    if (res?.code === 'C2') {
-      const result = res.result
-      gameBetSummary.value = {
-        betAmount: Number(result?.betAmount ?? 0),
-        total: Number(result?.total ?? 0),
-        win: String(result?.win ?? '0')
-      }
-      favoriteGameList.value = Array.isArray(result?.list) ? result.list : []
-    }
-    userStore.syncStoredUserData()
-    await userStore.refreshCurrentUserData()
-  })
+  let refreshVersion = 0
 
-  /**
-   * 页面重新激活时同步最新用户信息。
-   */
-  onActivated(() => {
-    userStore.syncStoredUserData()
+  // 弹窗每次打开、H5 从其他路由返回时，都重新请求资料和统计。
+  watch(
+    options.isActive,
+    active => {
+      const version = ++refreshVersion
+      if (!active) return
+
+      userStore.syncStoredUserData()
+      void userStore.refreshCurrentUserData().catch(console.error)
+      void Api.user
+        .getGameBetTotal({})
+        .then(res => {
+          if (version !== refreshVersion || res?.code !== 'C2') return
+          const result = res.result
+          gameBetSummary.value = {
+            betAmount: Number(result?.betAmount ?? 0),
+            total: Number(result?.total ?? 0),
+            win: String(result?.win ?? '0')
+          }
+          favoriteGameList.value = Array.isArray(result?.list) ? result.list : []
+        })
+        .catch(error => console.error(error))
+    },
+    { immediate: true, flush: 'sync' }
+  )
+
+  onUnmounted(() => {
+    refreshVersion += 1
   })
 
   return {
