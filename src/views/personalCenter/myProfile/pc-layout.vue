@@ -150,7 +150,7 @@ import defaultImgDark from '@/static/img/explore/default.png'
 import defaultImgLight from '@/static/img/explore/default_white.png'
 import { useMyProfile } from './shared'
 
-defineProps<{ visible: boolean }>()
+const props = defineProps<{ visible: boolean }>()
 
 const emit = defineEmits<{ close: []; edit: [] }>()
 const { t } = useI18n()
@@ -167,7 +167,7 @@ const {
   joinedOnText,
   copyMemberId,
   goToEditProfile
-} = useMyProfile({ onEdit: () => emit('edit') })
+} = useMyProfile({ isActive: () => props.visible, onEdit: () => emit('edit') })
 
 const handleClose = () => {
   emit('close')

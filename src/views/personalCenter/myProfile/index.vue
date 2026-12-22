@@ -132,6 +132,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import H5Header from '@/components/common/H5Header.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import CopyIcon from '@/static/svg/copy.svg?component'
@@ -142,6 +143,7 @@ import defaultImgLight from '@/static/img/explore/default_white.png'
 import { useMyProfile } from './shared'
 
 const { t } = useI18n()
+const route = useRoute()
 const {
   userInfo,
   avatarUrl,
@@ -155,7 +157,9 @@ const {
   joinedOnText,
   copyMemberId,
   goToEditProfile
-} = useMyProfile()
+} = useMyProfile({
+  isActive: () => String(route.name || '').replace(/^Locale/, '') === 'personal-center-my-profile'
+})
 </script>
 
 <style scoped>
