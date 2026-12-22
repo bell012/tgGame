@@ -183,8 +183,7 @@
                     '[@container_hash-game_(width<41rem)]:text-[11px] [@container_hash-game_(width<41rem)]:leading-[18px]'
                   ]"
                   :style="{ background: entry.color }"
-                  >{{ entry.label }}</i
-                >{{ entry.count }}
+                  >{{ entry.label }}</i>{{ entry.count }}
               </span>
             </div>
             <div
@@ -584,8 +583,6 @@
       variant="pc"
       :games="hashGames"
       :initial-game-code="selectedHashGameCode"
-      :currency-code="currentCurrencyCode"
-      :game-info="currentGameInfo"
     />
     <!-- 飞筹码动画 -->
     <Teleport to="body">
@@ -651,7 +648,6 @@ const {
   hashGameName,
   selectedHashGameCode,
   selectHashGame,
-  currentGameInfo,
   roadmapMode,
   chipOptions,
   selectedChip,

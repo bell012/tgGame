@@ -119,7 +119,115 @@
     "recordsMenu": "Menu lịch sử cược",
     "recentBets": "Cược gần đây",
     "gameRules": "Luật chơi",
-    "rulesImageNotConfigured": "Hình ảnh hướng dẫn cho trò chơi này chưa được thiết lập.",
+    "rules": {
+      "title": "Cách chơi",
+      "fair": "Công bằng, minh bạch",
+      "example": "Ví dụ:",
+      "winningRules": "Quy tắc trúng thưởng",
+      "betExamples": "Ví dụ đặt cược",
+      "stake": "Tiền cược:",
+      "selection": "Lựa chọn:",
+      "blockHash": "Hash khối mở thưởng:",
+      "digit": "Chữ số cuối:",
+      "drawResult": "Kết quả mở thưởng:",
+      "betOutcome": "Kết quả cược:",
+      "win": "Trúng",
+      "loss": "Không trúng. Tiền cược không được hoàn lại.",
+      "payout": "Tiền trả thưởng = {amount} × tỷ lệ trả thưởng",
+      "characters": "Hai ký tự cuối:",
+      "digits": "Ba chữ số cuối:",
+      "sumLabel": "Tổng:",
+      "digitLetter": "chữ số + chữ cái",
+      "letterDigit": "chữ cái + chữ số",
+      "letters": "chữ cái + chữ cái",
+      "numbers": "chữ số + chữ số",
+      "period": "Trò chơi mở thưởng sau mỗi {blocks} khối TRON.",
+      "hashName": "Hash {seconds}s",
+      "minuteName": "Chẵn/Lẻ {minutes} phút",
+      "luckyBanker": "Nhà cái/Người chơi may mắn",
+      "niuNiu": "Ngưu Ngưu",
+      "niuNiu5": "Ngưu Ngưu 5 lá",
+      "empty": "Chưa có hướng dẫn trò chơi",
+      "hash": {
+        "intro": "Chữ số cuối của hash khối quyết định cả Chẵn/Lẻ và Lớn/Nhỏ.",
+        "rules": [
+          "Đọc hash của khối mở thưởng từ phải sang trái. Bỏ qua các chữ cái và lấy chữ số đầu tiên gặp được.",
+          "Ví dụ: 000…a3b45 → 5 → Lẻ và Lớn",
+          "Lẻ: 1, 3, 5, 7, 9.",
+          "Chẵn: 0, 2, 4, 6, 8.",
+          "Lớn: 5, 6, 7, 8, 9.",
+          "Nhỏ: 0, 1, 2, 3, 4.",
+          "Bạn trúng nếu lựa chọn khớp với kết quả của loại cược đã chọn.",
+          "Khi bạn trúng, hệ thống tự động cộng tiền trả thưởng vào tài khoản tương ứng. Tiền trả thưởng = tiền cược × tỷ lệ trả thưởng."
+        ]
+      },
+      "tailOddEven": {
+        "name": "Chẵn/Lẻ số cuối",
+        "intro": "Chữ số cuối của hash khối quyết định kết quả Chẵn hoặc Lẻ.",
+        "rules": [
+          "Đọc hash của khối mở thưởng từ phải sang trái. Bỏ qua các chữ cái và lấy chữ số đầu tiên gặp được.",
+          "Hash khối: 000…a3b45 → 5 → Lẻ",
+          "Hash khối: 000…a3b4a → 4 → Chẵn",
+          "Bạn trúng nếu chọn đúng Chẵn hoặc Lẻ.",
+          "Lẻ: 1, 3, 5, 7, 9.",
+          "Chẵn: 0, 2, 4, 6, 8.",
+          "Khi bạn trúng, hệ thống tự động cộng tiền trả thưởng vào tài khoản tương ứng. Tiền trả thưởng = tiền cược × tỷ lệ trả thưởng."
+        ]
+      },
+      "tailBigSmall": {
+        "name": "Lớn/Nhỏ số cuối",
+        "intro": "Chữ số cuối của hash khối quyết định kết quả Lớn hoặc Nhỏ.",
+        "rules": [
+          "Đọc hash của khối mở thưởng từ phải sang trái. Bỏ qua các chữ cái và lấy chữ số đầu tiên gặp được.",
+          "Hash khối: 000…a3b45 → 5 → Lớn",
+          "Hash khối: 000…a3b4a → 4 → Nhỏ",
+          "Nhỏ: 0, 1, 2, 3, 4.",
+          "Lớn: 5, 6, 7, 8, 9.",
+          "Bạn trúng nếu lựa chọn khớp với kết quả mở thưởng.",
+          "Khi bạn trúng, hệ thống tự động cộng tiền trả thưởng vào tài khoản tương ứng. Tiền trả thưởng = tiền cược × tỷ lệ trả thưởng."
+        ]
+      },
+      "lucky": {
+        "name": "Hash may mắn",
+        "intro": "Kết quả dựa vào 2 ký tự cuối của hash khối.",
+        "rules": [
+          "Lấy 2 ký tự cuối của hash khối mở thưởng, không bỏ qua chữ cái. Bạn trúng nếu có 1 chữ số và 1 chữ cái, không phân biệt thứ tự. Hai chữ số hoặc hai chữ cái đều không trúng.",
+          "Ví dụ: 000…fa2efb6 → b6 → chữ cái + chữ số → Trúng",
+          "Khi bạn trúng, hệ thống tự động cộng tiền trả thưởng vào tài khoản tương ứng. Tiền trả thưởng = tiền cược × tỷ lệ trả thưởng."
+        ]
+      },
+      "sum": {
+        "name": "Tổng chẵn/lẻ",
+        "intro": "Cộng 3 chữ số cuối của hash khối để xác định Chẵn hoặc Lẻ.",
+        "rules": [
+          "Bỏ qua các chữ cái trong hash của khối mở thưởng và cộng 3 chữ số cuối. Xét Chẵn/Lẻ theo chữ số hàng đơn vị của tổng.",
+          "Hash khối: 003…a4b5 → 3, 4, 5",
+          "Tổng: 3 + 4 + 5 = 12",
+          "Chữ số hàng đơn vị của 12 là 2 nên kết quả là Chẵn.",
+          "Nếu chữ số hàng đơn vị của tổng là 1, 3, 5, 7 hoặc 9, kết quả là Lẻ.",
+          "Nếu chữ số hàng đơn vị của tổng là 0, 2, 4, 6 hoặc 8, kết quả là Chẵn.",
+          "Bạn trúng nếu lựa chọn khớp với kết quả mở thưởng.",
+          "Khi bạn trúng, hệ thống tự động cộng tiền trả thưởng vào tài khoản tương ứng. Tiền trả thưởng = tiền cược × tỷ lệ trả thưởng."
+        ]
+      },
+      "minute": {
+        "intro": "Chữ số cuối của hash khối quyết định kết quả Chẵn hoặc Lẻ.",
+        "rules": [
+          "Đọc hash của khối mở thưởng từ phải sang trái. Bỏ qua các chữ cái và lấy chữ số đầu tiên gặp được.",
+          "Hash khối: 000…a3b45 → 5 → Lẻ",
+          "Hash khối: 000…a3b4a → 4 → Chẵn",
+          "Bạn trúng nếu chọn đúng Chẵn hoặc Lẻ.",
+          "Lẻ: 1, 3, 5, 7, 9.",
+          "Chẵn: 0, 2, 4, 6, 8.",
+          "Khi bạn trúng, hệ thống tự động cộng tiền trả thưởng vào tài khoản tương ứng. Tiền trả thưởng = tiền cược × tỷ lệ trả thưởng."
+        ],
+        "oneMinuteRules": [
+          "Trò chơi mở thưởng một lần sau mỗi 20 khối trên mạng TRON. Độ cao của khối mở thưởng kết thúc bằng 00, 20, 40, 60 hoặc 80.",
+          "Ví dụ, nếu độ cao khối mở thưởng là 12345680, hãy dùng hash của khối 12345680."
+        ],
+        "anchorRule": "Dùng khối mở thưởng của kỳ ghi trên phiếu cược. Nếu cược được ghi nhận ngay trong khối mở thưởng của kỳ đó, hãy dùng hash của chính khối này."
+      }
+    },
     "more": "Thêm",
     "currency": "Tiền tệ",
     "bets": "Số cược",

@@ -119,7 +119,115 @@
     "recordsMenu": "Menu ng bet history",
     "recentBets": "Mga huling bet",
     "gameRules": "Mga tuntunin",
-    "rulesImageNotConfigured": "Wala pang larawan ng gabay sa larong ito",
+    "rules": {
+      "title": "Paano Maglaro",
+      "fair": "Patas na Laro",
+      "example": "Halimbawa:",
+      "winningRules": "Paano Manalo",
+      "betExamples": "Mga Halimbawa ng Taya",
+      "stake": "Halaga ng taya:",
+      "selection": "Pinili:",
+      "blockHash": "Hash ng draw block:",
+      "digit": "Huling digit:",
+      "drawResult": "Resulta ng draw:",
+      "betOutcome": "Kinalabasan ng taya:",
+      "win": "Panalo",
+      "loss": "Talo. Hindi ibabalik ang itinaya mo.",
+      "payout": "Payout = {amount} × odds",
+      "characters": "Huling dalawang character:",
+      "digits": "Huling tatlong digit:",
+      "sumLabel": "Kabuuan:",
+      "digitLetter": "digit + letra",
+      "letterDigit": "letra + digit",
+      "letters": "letra + letra",
+      "numbers": "digit + digit",
+      "period": "May draw sa larong ito kada {blocks} block sa TRON.",
+      "hashName": "{seconds}s Hash",
+      "minuteName": "{minutes} Min Odd/Even",
+      "luckyBanker": "Lucky Banker/Player",
+      "niuNiu": "Niu Niu",
+      "niuNiu5": "5-Card Niu Niu",
+      "empty": "Wala pang gabay sa larong ito",
+      "hash": {
+        "intro": "Ang huling digit ng block hash ang batayan ng Odd/Even at Big/Small.",
+        "rules": [
+          "Basahin ang hash ng draw block mula kanan pakaliwa. Laktawan ang mga letra at gamitin ang unang digit na makikita mo.",
+          "Halimbawa: 000…a3b45 → 5 → Odd at Big",
+          "Odd: 1, 3, 5, 7, 9.",
+          "Even: 0, 2, 4, 6, 8.",
+          "Big: 5, 6, 7, 8, 9.",
+          "Small: 0, 1, 2, 3, 4.",
+          "Panalo kung tugma ang pinili mo sa resulta ng uri ng taya mo.",
+          "Kapag nanalo ka, awtomatikong papasok sa account mo ang payout. Payout = halaga ng taya × odds."
+        ]
+      },
+      "tailOddEven": {
+        "name": "Odd/Even ng Huling Digit",
+        "intro": "Ang huling digit ng block hash ang batayan kung Odd o Even ang resulta.",
+        "rules": [
+          "Basahin ang hash ng draw block mula kanan pakaliwa. Laktawan ang mga letra at gamitin ang unang digit na makikita mo.",
+          "Block hash: 000…a3b45 → 5 → Odd",
+          "Block hash: 000…a3b4a → 4 → Even",
+          "Panalo ka kung tama ang pinili mong Odd o Even.",
+          "Odd: 1, 3, 5, 7, 9.",
+          "Even: 0, 2, 4, 6, 8.",
+          "Kapag nanalo ka, awtomatikong papasok sa account mo ang payout. Payout = halaga ng taya × odds."
+        ]
+      },
+      "tailBigSmall": {
+        "name": "Big/Small ng Huling Digit",
+        "intro": "Ang huling digit ng block hash ang batayan kung Big o Small ang resulta.",
+        "rules": [
+          "Basahin ang hash ng draw block mula kanan pakaliwa. Laktawan ang mga letra at gamitin ang unang digit na makikita mo.",
+          "Block hash: 000…a3b45 → 5 → Big",
+          "Block hash: 000…a3b4a → 4 → Small",
+          "Small: 0, 1, 2, 3, 4.",
+          "Big: 5, 6, 7, 8, 9.",
+          "Panalo kung tugma ang pinili mo sa resulta ng draw.",
+          "Kapag nanalo ka, awtomatikong papasok sa account mo ang payout. Payout = halaga ng taya × odds."
+        ]
+      },
+      "lucky": {
+        "name": "Lucky Hash",
+        "intro": "Ang huling dalawang character ng block hash ang batayan ng resulta.",
+        "rules": [
+          "Tingnan ang huling dalawang character ng hash ng draw block. Huwag laktawan ang mga letra. Panalo kung isang digit at isang letra ang lumabas, kahit alin ang mauna. Talo kung parehong digit o parehong letra.",
+          "Halimbawa: 000…fa2efb6 → b6 → letra + digit → Panalo",
+          "Kapag nanalo ka, awtomatikong papasok sa account mo ang payout. Payout = halaga ng taya × odds."
+        ]
+      },
+      "sum": {
+        "name": "Odd/Even ng Kabuuan",
+        "intro": "Ang kabuuan ng huling tatlong digit ng block hash ang batayan kung Odd o Even ang resulta.",
+        "rules": [
+          "Laktawan ang mga letra sa hash ng draw block. Kunin ang kabuuan ng huling tatlong digit. Ang huling digit ng kabuuan ang batayan kung Odd o Even ang resulta.",
+          "Block hash: 003…a4b5 → 3, 4, 5",
+          "Kabuuan: 3 + 4 + 5 = 12",
+          "Even ang resulta dahil 2 ang huling digit ng 12.",
+          "Odd kung 1, 3, 5, 7 o 9 ang huling digit ng kabuuan.",
+          "Even kung 0, 2, 4, 6 o 8 ang huling digit ng kabuuan.",
+          "Panalo kung tugma ang pinili mo sa resulta ng draw.",
+          "Kapag nanalo ka, awtomatikong papasok sa account mo ang payout. Payout = halaga ng taya × odds."
+        ]
+      },
+      "minute": {
+        "intro": "Ang huling digit ng block hash ang batayan kung Odd o Even ang resulta.",
+        "rules": [
+          "Basahin ang hash ng draw block mula kanan pakaliwa. Laktawan ang mga letra at gamitin ang unang digit na makikita mo.",
+          "Block hash: 000…a3b45 → 5 → Odd",
+          "Block hash: 000…a3b4a → 4 → Even",
+          "Panalo ka kung tama ang pinili mong Odd o Even.",
+          "Odd: 1, 3, 5, 7, 9.",
+          "Even: 0, 2, 4, 6, 8.",
+          "Kapag nanalo ka, awtomatikong papasok sa account mo ang payout. Payout = halaga ng taya × odds."
+        ],
+        "oneMinuteRules": [
+          "May draw sa larong ito kada 20 block sa TRON. Ang block height ng draw block ay nagtatapos sa 00, 20, 40, 60 o 80.",
+          "Halimbawa, kung 12345680 ang block height ng draw, gamitin ang hash ng block 12345680."
+        ],
+        "anchorRule": "Gamitin ang draw block ng round na nasa bet slip mo. Kung sa draw block na iyon naitala ang taya mo, gamitin ang hash ng mismong block na iyon."
+      }
+    },
     "more": "Higit pa",
     "currency": "Currency",
     "bets": "Bilang ng bet",
