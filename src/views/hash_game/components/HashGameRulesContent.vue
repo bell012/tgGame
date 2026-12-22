@@ -2,12 +2,12 @@
   <div v-if="guide" class="flex w-full flex-col gap-[20px]">
     <section
       class="rules-hero relative isolate min-h-[114px] overflow-hidden rounded-[13px]"
-      :class="{ 'rules-hero-light': theme === 'light' }"
+      :class="theme === 'light' ? 'rules-hero-light' : 'rules-hero-dark'"
     >
       <div class="pointer-events-none absolute inset-0 -z-[1]" aria-hidden="true">
         <template v-if="theme === 'light'">
           <img :src="lightGlow" alt="" class="absolute inset-0 size-full object-fill" />
-          <img :src="lightArtGlow" alt="" class="rules-hero-art rules-hero-art-rotated" />
+          <!-- <img :src="lightArtGlow" alt="" class="rules-hero-art rules-hero-art-rotated" /> -->
           <img :src="lightArt" alt="" class="rules-hero-art rules-hero-art-light" />
         </template>
         <template v-else>
@@ -17,7 +17,9 @@
             alt=""
             class="rules-hero-dark-glow rules-hero-dark-glow-bottom"
           />
-          <img :src="darkArt" alt="" class="rules-hero-art rules-hero-art-rotated" />
+          <img :src="lightArt" alt="" class="rules-hero-art rules-hero-art-light" />
+
+          <!-- <img :src="darkArt" alt="" class="rules-hero-art rules-hero-art-rotated" /> -->
         </template>
       </div>
 
@@ -137,16 +139,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { storeToRefs } from 'pinia'
-import { useI18n } from 'vue-i18n'
-import darkArt from '@/static/img/hash_game/rules/dark-art.png'
 import darkBottomGlow from '@/static/img/hash_game/rules/dark-bottom-glow.svg?url'
 import darkTopGlow from '@/static/img/hash_game/rules/dark-top-glow.svg?url'
 import lightArt from '@/static/img/hash_game/rules/light-art.png'
-import lightArtGlow from '@/static/img/hash_game/rules/light-art-glow.png'
 import lightGlow from '@/static/img/hash_game/rules/light-glow.svg?url'
 import { useThemeStore } from '@/stores/theme'
+import { storeToRefs } from 'pinia'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { BET_OPTIONS, betResultMarkClass } from '../betOptions'
 import { hashHighlightIndices, hashResultColor } from '../lotteryDisplay'
 import { getRulesContent, type RulesGame } from '../rulesContent'
@@ -206,6 +206,15 @@ const examples = computed(() => {
 .rules-hero {
   background: var(--color-background-level-2);
   color: var(--color-text-level-1);
+}
+
+.rules-hero-dark::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 6px #ffffff52;
+  content: '';
+  pointer-events: none;
 }
 
 .rules-hero-badge {
