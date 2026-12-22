@@ -58,14 +58,11 @@
       <div
         class="grid gap-[4px] rounded-[10px] bg-bg-2 p-[12px] text-[12px] leading-[18px] text-text-2"
       >
-        <template v-if="game.code === 'CL1F'">
-          <p>{{ copy('minute.oneMinuteRules.0') }}</p>
+        <template v-if="game.content === 'minute'">
+          <p v-if="game.code === 'CL1F'">{{ copy('minute.oneMinuteRules.0') }}</p>
+          <p v-else>{{ copy('minute.period', { blocks: game.periodBlocks }) }}</p>
           <p>{{ copy('minute.anchorRule') }}</p>
-          <p>{{ copy('minute.oneMinuteRules.1') }}</p>
-        </template>
-        <template v-else>
-          <p>{{ copy('period', { blocks: game.periodBlocks }, game.periodBlocks) }}</p>
-          <p v-if="game.content === 'minute'">{{ copy('minute.anchorRule') }}</p>
+          <p v-if="game.code === 'CL1F'">{{ copy('minute.oneMinuteRules.1') }}</p>
         </template>
         <p v-for="(line, index) in rules" :key="index">{{ rt(line) }}</p>
       </div>
@@ -157,10 +154,8 @@ import { getRulesContent, type RulesGame } from '../rulesContent'
 const props = defineProps<{ game: RulesGame }>()
 const { theme } = storeToRefs(useThemeStore())
 const { t, tm, rt, locale } = useI18n()
-const copy = (key: string, params: Record<string, string | number> = {}, plural?: number) =>
-  plural === undefined
-    ? t(`hashGame.rules.${key}`, params)
-    : t(`hashGame.rules.${key}`, params, plural)
+const copy = (key: string, params: Record<string, string | number> = {}) =>
+  t(`hashGame.rules.${key}`, params)
 
 const guide = computed(() => getRulesContent(props.game))
 const readMessages = tm as (key: string) => unknown

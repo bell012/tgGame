@@ -141,7 +141,6 @@
       "letterDigit": "letra + digit",
       "letters": "letra + letra",
       "numbers": "digit + digit",
-      "period": "May draw sa larong ito kada {blocks} block sa TRON.",
       "hashName": "{seconds}s Hash",
       "minuteName": "{minutes} Min Odd/Even",
       "luckyBanker": "Lucky Banker/Player",
@@ -211,6 +210,7 @@
         ]
       },
       "minute": {
+        "period": "May draw sa larong ito kada {blocks} block sa TRON.",
         "intro": "Ang huling digit ng block hash ang batayan kung Odd o Even ang resulta.",
         "rules": [
           "Basahin ang hash ng draw block mula kanan pakaliwa. Laktawan ang mga letra at gamitin ang unang digit na makikita mo.",

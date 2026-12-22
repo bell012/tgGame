@@ -141,7 +141,6 @@
       "letterDigit": "letter + digit",
       "letters": "letter + letter",
       "numbers": "digit + digit",
-      "period": "This game draws a result every TRON block. | This game draws a result every {blocks} TRON blocks.",
       "hashName": "{seconds}s Hash",
       "minuteName": "{minutes} Min Odd/Even",
       "luckyBanker": "Lucky Banker/Player",
@@ -211,6 +210,7 @@
         ]
       },
       "minute": {
+        "period": "This game draws a result every {blocks} TRON blocks.",
         "intro": "The last digit of the block hash determines Odd or Even.",
         "rules": [
           "Read the draw block’s hash from right to left. Skip letters and use the first digit you find.",

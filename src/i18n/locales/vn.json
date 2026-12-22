@@ -141,7 +141,6 @@
       "letterDigit": "chữ cái + chữ số",
       "letters": "chữ cái + chữ cái",
       "numbers": "chữ số + chữ số",
-      "period": "Trò chơi mở thưởng sau mỗi {blocks} khối TRON.",
       "hashName": "Hash {seconds}s",
       "minuteName": "Chẵn/Lẻ {minutes} phút",
       "luckyBanker": "Nhà cái/Người chơi may mắn",
@@ -211,6 +210,7 @@
         ]
       },
       "minute": {
+        "period": "Trò chơi mở thưởng sau mỗi {blocks} khối TRON.",
         "intro": "Chữ số cuối của hash khối quyết định kết quả Chẵn hoặc Lẻ.",
         "rules": [
           "Đọc hash của khối mở thưởng từ phải sang trái. Bỏ qua các chữ cái và lấy chữ số đầu tiên gặp được.",
