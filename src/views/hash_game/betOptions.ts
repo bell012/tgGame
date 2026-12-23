@@ -46,3 +46,8 @@ export function chatOptionColor(value: string) {
   const code = chatOptionCode(value)
   return code ? BET_OPTIONS[code].color : '#34D8C7'
 }
+
+/** 游戏历史和规则示例共用开奖结果标记样式。 */
+export function betResultMarkClass(key: BetKey) {
+  return ['even', 'small', 'lose', 'player'].includes(key) ? 'bg-[#E63533]' : 'bg-[#22A89A]'
+}

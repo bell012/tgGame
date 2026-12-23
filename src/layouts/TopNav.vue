@@ -309,7 +309,7 @@
             </div>
 
             <!-- PC 端下拉菜单 -->
-            <UserMenuDropdown v-model="showUserMenu" />
+            <UserMenuDropdown v-if="!isMobile" v-model="showUserMenu" />
           </div>
         </template>
 
