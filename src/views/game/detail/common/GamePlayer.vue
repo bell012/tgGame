@@ -32,6 +32,7 @@
             invisible: !fullscreen && (frameLoading || loadError),
             'pointer-events-none': !fullscreen || depositOpen
           }"
+          :style="previewFrameStyle"
           :inert="!fullscreen || depositOpen"
           :tabindex="fullscreen && !depositOpen ? 0 : -1"
           allowfullscreen
@@ -194,6 +195,17 @@ const { displayFullscreen, fullscreenStyle } = useGameExpandAnimation({
   placeholder: placeholderRef,
   player: playerRef,
   onFullscreenChange: value => emit('fullscreenChange', value)
+})
+// FG Card 的内嵌画布按最高 2 倍像素比绘制，超出时从左上角补足预览尺寸。
+const previewFrameStyle = computed(() => {
+  if (
+    !isMobile.value ||
+    displayFullscreen.value ||
+    detail.value?.platformName?.trim() !== 'FG Card'
+  )
+    return
+  const ratio = window.devicePixelRatio
+  if (ratio > 2) return { transformOrigin: 'top left', transform: `scale(${ratio / 2})` }
 })
 const handlePlay = () => {
   if (!isLogin.value) {
