@@ -242,27 +242,27 @@
 </template>
 
 <script setup lang="ts">
+import type { AgentNumericValue } from '@/api/interface/agent'
+import { queryMultiAgentCommissionTiers, queryMultiAgentGameTypes } from '@/api/modules/agent'
 import H5Header from '@/components/common/H5Header.vue'
-import PcAgentFrame from '../PcAgentFrame.vue'
+import { useIsMobile } from '@/composables/useMediaQuery'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 import commissionCover from '@/static/img/referral/multi/commission-cover.webp'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
-import { queryMultiAgentGameTypes, queryMultiAgentCommissionTiers } from '@/api/modules/agent'
-import type { AgentNumericValue } from '@/api/interface/agent'
+import { navigateTo } from '@/utils/router'
+import { computed, nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import PcAgentFrame from '../PcAgentFrame.vue'
+import { useAgentContext } from '../useAgentContext'
+import { useAgentData } from '../useAgentData'
 import MultiAgentIntroductionSkeleton from './MultiAgentIntroductionSkeleton.vue'
 import {
   formatIntroPerformance,
   formatIntroRebateAmount,
   shouldUseYuanRebateLabel
 } from './formatIntroFields'
-import { useAgentData } from '../useAgentData'
-import { useAgentContext } from '../useAgentContext'
-import { navigateTo } from '@/utils/router'
-import { computed, nextTick, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
-import { useIsMobile } from '@/composables/useMediaQuery'
 
 const prefix = 'referral.multi.introductionPage'
 const { t } = useI18n()

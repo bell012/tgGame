@@ -1034,6 +1034,29 @@
   },
   "referral": {
     "multi": {
+      "rewards": {
+        "close": "Close",
+        "title": "Referral Rewards",
+        "accumulated": "Accumulated bonuses",
+        "validFriends": "Valid friends",
+        "validRecharge": "Valid recharge",
+        "effectiveCoding": "Effective wagering",
+        "notConfigured": "Not configured",
+        "records": "Records",
+        "recordPeople": "(people)",
+        "rules": "Rules",
+        "ruleTitle": "Reward Description",
+        "onePerson": "{count} person",
+        "people": "{count} people",
+        "boxLabel": "{people}, {state}",
+        "claimed": "Already claimed",
+        "claimable": "Ready to claim",
+        "locked": "Locked",
+        "moreFriends": "Invite {count} more valid friends to unlock this chest.",
+        "claimSuccess": "Claim Successful",
+        "shareMethod": "Share method",
+        "shareHint": "Invite friends to register to unlock rewards."
+      },
       "claimHint": "Commission can be claimed daily.",
       "statisticsHint": "Showing weekly statistics.",
       "register": {
