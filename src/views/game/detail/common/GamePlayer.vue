@@ -32,7 +32,7 @@
             invisible: !fullscreen && (frameLoading || loadError),
             'pointer-events-none': !fullscreen || depositOpen
           }"
-          :style="previewFrameStyle"
+          :style="gameFrameStyle"
           :inert="!fullscreen || depositOpen"
           :tabindex="fullscreen && !depositOpen ? 0 : -1"
           allowfullscreen
@@ -196,14 +196,13 @@ const { displayFullscreen, fullscreenStyle } = useGameExpandAnimation({
   player: playerRef,
   onFullscreenChange: value => emit('fullscreenChange', value)
 })
-// FG Card 的内嵌画布按最高 2 倍像素比绘制，超出时从左上角补足预览尺寸。
-const previewFrameStyle = computed(() => {
-  if (
-    !isMobile.value ||
-    displayFullscreen.value ||
-    detail.value?.platformName?.trim() !== 'FG Card'
-  )
-    return
+// FG Card 在 3x 屏上的画面只占左上角的 2/3。预览、全屏共用补偿，浮球不缩放。
+const gameFrameStyle = computed(() => {
+  if (!isMobile.value) return
+  const game = detail.value
+  const provider = game?.platformName?.trim() || String(game?.sysGameTypeName ?? '').trim()
+  if (provider !== 'FG Card') return
+
   const ratio = window.devicePixelRatio
   if (ratio > 2) return { transformOrigin: 'top left', transform: `scale(${ratio / 2})` }
 })
