@@ -119,7 +119,115 @@
     "recordsMenu": "Bet history menu",
     "recentBets": "Recent Bets",
     "gameRules": "Game Rules",
-    "rulesImageNotConfigured": "A tutorial image hasn’t been configured for this game yet.",
+    "rules": {
+      "title": "How to Play",
+      "fair": "Fair Play",
+      "example": "Example:",
+      "winningRules": "Winning Rules",
+      "betExamples": "Bet Examples",
+      "stake": "Stake:",
+      "selection": "Selection:",
+      "blockHash": "Draw block hash:",
+      "digit": "Last digit:",
+      "drawResult": "Draw result:",
+      "betOutcome": "Bet outcome:",
+      "win": "Win",
+      "loss": "Loss. Your stake is not returned.",
+      "payout": "Payout = {amount} × odds",
+      "characters": "Last two characters:",
+      "digits": "Last three digits:",
+      "sumLabel": "Sum:",
+      "digitLetter": "digit + letter",
+      "letterDigit": "letter + digit",
+      "letters": "letter + letter",
+      "numbers": "digit + digit",
+      "hashName": "{seconds}s Hash",
+      "minuteName": "{minutes} Min Odd/Even",
+      "luckyBanker": "Lucky Banker/Player",
+      "niuNiu": "Niu Niu",
+      "niuNiu5": "5-Card Niu Niu",
+      "empty": "No game guide available",
+      "hash": {
+        "intro": "The last digit of the block hash determines both Odd/Even and Big/Small.",
+        "rules": [
+          "Read the draw block’s hash from right to left. Skip letters and use the first digit you find.",
+          "Example: 000…a3b45 → 5 → Odd and Big",
+          "Odd: 1, 3, 5, 7, 9.",
+          "Even: 0, 2, 4, 6, 8.",
+          "Big: 5, 6, 7, 8, 9.",
+          "Small: 0, 1, 2, 3, 4.",
+          "You win if your pick matches the result for the category you chose.",
+          "If you win, your payout is automatically credited to your account. Payout = stake × odds."
+        ]
+      },
+      "tailOddEven": {
+        "name": "Last Digit Odd/Even",
+        "intro": "The last digit of the block hash determines Odd or Even.",
+        "rules": [
+          "Read the draw block’s hash from right to left. Skip letters and use the first digit you find.",
+          "Block hash: 000…a3b45 → 5 → Odd",
+          "Block hash: 000…a3b4a → 4 → Even",
+          "You win if your Odd/Even selection matches the result.",
+          "Odd: 1, 3, 5, 7, 9.",
+          "Even: 0, 2, 4, 6, 8.",
+          "If you win, your payout is automatically credited to your account. Payout = stake × odds."
+        ]
+      },
+      "tailBigSmall": {
+        "name": "Last Digit Big/Small",
+        "intro": "The last digit of the block hash determines Big or Small.",
+        "rules": [
+          "Read the draw block’s hash from right to left. Skip letters and use the first digit you find.",
+          "Block hash: 000…a3b45 → 5 → Big",
+          "Block hash: 000…a3b4a → 4 → Small",
+          "Small: 0, 1, 2, 3, 4.",
+          "Big: 5, 6, 7, 8, 9.",
+          "You win if your selection matches the draw result.",
+          "If you win, your payout is automatically credited to your account. Payout = stake × odds."
+        ]
+      },
+      "lucky": {
+        "name": "Lucky Hash",
+        "intro": "The last two characters of the block hash determine the draw result.",
+        "rules": [
+          "Read the last two characters of the draw block’s hash, including letters. One digit and one letter in either order wins. Two digits or two letters lose.",
+          "Example: 000…fa2efb6 → b6 → letter + digit → Win",
+          "If you win, your payout is automatically credited to your account. Payout = stake × odds."
+        ]
+      },
+      "sum": {
+        "name": "Sum Odd/Even",
+        "intro": "Add the last three digits of the block hash to determine Odd or Even.",
+        "rules": [
+          "Ignore the letters in the draw block’s hash and add the last three digits. Use the last digit of the sum to determine Odd or Even.",
+          "Block hash: 003…a4b5 → 3, 4, 5",
+          "Sum: 3 + 4 + 5 = 12",
+          "The last digit of 12 is 2, so the result is Even.",
+          "The result is Odd if the sum ends in 1, 3, 5, 7 or 9.",
+          "The result is Even if the sum ends in 0, 2, 4, 6 or 8.",
+          "You win if your selection matches the draw result.",
+          "If you win, your payout is automatically credited to your account. Payout = stake × odds."
+        ]
+      },
+      "minute": {
+        "period": "This game draws a result every {blocks} TRON blocks.",
+        "intro": "The last digit of the block hash determines Odd or Even.",
+        "rules": [
+          "Read the draw block’s hash from right to left. Skip letters and use the first digit you find.",
+          "Block hash: 000…a3b45 → 5 → Odd",
+          "Block hash: 000…a3b4a → 4 → Even",
+          "You win if your Odd/Even selection matches the result.",
+          "Odd: 1, 3, 5, 7, 9.",
+          "Even: 0, 2, 4, 6, 8.",
+          "If you win, your payout is automatically credited to your account. Payout = stake × odds."
+        ],
+        "oneMinuteRules": [
+          "This game draws a result every 20 TRON blocks. Draw block heights end in 00, 20, 40, 60 or 80.",
+          "For example, if the draw height is 12345680, use the hash of block 12345680."
+        ],
+        "anchorRule": "Use the draw block for the round shown on your bet. If your bet was recorded in that draw block, use that same block’s hash."
+      }
+    },
     "more": "More",
     "currency": "Currency",
     "bets": "Bets",

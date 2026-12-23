@@ -108,9 +108,7 @@
                         variant === 'pc'
                           ? 'flex size-[20px] items-center justify-center rounded-full not-italic text-[14px] text-[#fff]'
                           : 'flex size-[18px] items-center justify-center rounded-full not-italic text-[11px] text-[#fff]',
-                        ['even', 'small', 'lose', 'player'].includes(mark)
-                          ? 'bg-[#E63533]'
-                          : 'bg-[#22A89A]'
+                        betResultMarkClass(mark)
                       ]"
                       >{{ t(`hashGame.${mark}Mark`) }}</i
                     >
@@ -150,6 +148,7 @@ import CloseIcon from '@/static/svg/close.svg?component'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { HashGameHistoryRecord } from '../index'
+import { betResultMarkClass } from '../betOptions'
 import { hashHighlightIndices, hashResultColor } from '../lotteryDisplay'
 
 const props = withDefaults(
