@@ -81,13 +81,16 @@
             <button
               type="button"
               class="mt-[14px] flex h-[40px] w-full items-center justify-center gap-[10px] rounded-[8px] bg-theme-primary text-[14px] font-[700] text-text-4 disabled:opacity-50"
-              :disabled="activeTab === 'download' && !downloadUrl"
+              :disabled="activeTab === 'download' && !downloadUrl && !openShareKey"
               @click="handleQuickInstall"
             >
               <DownloadIcon class="h-[20px] w-[20px] text-icon-4" aria-hidden="true" />
               {{ t('app_install.quick_install') }}
             </button>
-            <p v-if="activeTab === 'download' && !downloadUrl" class="mt-2 text-[12px] text-text-2">
+            <p
+              v-if="activeTab === 'download' && !downloadUrl && !openShareKey"
+              class="mt-2 text-[12px] text-text-2"
+            >
               {{ t('app_install.download_unavailable') }}
             </p>
 
@@ -240,6 +243,9 @@ watch(
 usePageScrollLock(() => props.modelValue, { preventTouchMove: true })
 
 const instructionKey = computed(() => `${platform}_${activeTab.value}`)
+const openShareKey = computed(
+  () => siteConfigStore.config?.baseSiteConfig?.openSharekey?.trim() || ''
+)
 const downloadUrl = computed(() => {
   const site = siteConfigStore.config?.site?.find(item => String(item.siteLayoutId).trim() === '4')
   const path =
@@ -265,6 +271,26 @@ const openCustomer = () => {
   openOnlineCustomer()
 }
 const handleQuickInstall = () => {
+  if (openShareKey.value) {
+    const OpenShare = (
+      window as Window & {
+        OpenShare?: new (options: { appKey: string }) => { readonly wakeupOrInstall: void }
+      }
+    ).OpenShare
+
+    if (OpenShare) {
+      try {
+        // ops.js 通过 getter 触发唤醒或安装
+        void new OpenShare({ appKey: openShareKey.value }).wakeupOrInstall
+        return
+      } catch (error) {
+        console.error(error)
+      }
+    } else {
+      console.error('[OpenShare] ops.js 未加载')
+    }
+  }
+
   // 安装到桌面展示对应浏览器的图文步骤，应用下载沿用当前设备对应的地址。
   if (activeTab.value === 'desktop') {
     if (supportsHomeScreen) guideVisible.value = true
