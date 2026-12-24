@@ -1328,6 +1328,29 @@
   },
   "referral": {
     "multi": {
+      "rewards": {
+        "close": "关闭",
+        "title": "推荐奖励",
+        "accumulated": "累计已领奖励",
+        "validFriends": "有效好友",
+        "validRecharge": "最低充值",
+        "effectiveCoding": "最低打码",
+        "notConfigured": "暂未配置",
+        "records": "领取记录",
+        "recordPeople": "（人）",
+        "rules": "规则说明",
+        "ruleTitle": "规则说明",
+        "onePerson": "{count} 人",
+        "people": "{count} 人",
+        "boxLabel": "{people}档，{state}",
+        "claimed": "已领取",
+        "claimable": "可领取",
+        "locked": "未解锁",
+        "moreFriends": "还差 {count} 名有效好友即可解锁该宝箱",
+        "claimSuccess": "领取成功",
+        "shareMethod": "分享方式",
+        "shareHint": "邀请好友注册，解锁对应奖励。"
+      },
       "claimHint": "佣金支持每日领取",
       "statisticsHint": "当前展示周维度统计",
       "register": {

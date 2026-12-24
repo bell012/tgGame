@@ -1,15 +1,18 @@
 import type {
   MultiAgentBaseResponse,
-  MultiAgentPerformanceResponse,
   MultiAgentPerformanceRankResponse,
+  MultiAgentPerformanceResponse,
+  MultiAgentRewardRecord,
+  MultiAgentRewardRequirements,
+  MultiAgentRewardResult,
   MultiAgentShareResponse,
   MultiAgentTeamResponse
 } from '@/api/interface/agent-multi'
-import { callAgentAction, type AgentRequestOptions } from './agent'
-import request from '@/utils/request'
 import type { RegisterForm, RegisterResponse } from '@/api/interface/login_register'
 import { isMobileViewport } from '@/composables/useMediaQuery'
 import { isAppShell } from '@/utils/app-shell'
+import request, { getLanguageCode } from '@/utils/request'
+import { callAgentAction, type AgentRequestOptions } from './agent'
 
 export type MultiAgentDateType = 0 | 1 | 2 | 3 | 4 | 5
 
@@ -52,3 +55,19 @@ export const registerSubAccount = (data: RegisterForm): Promise<RegisterResponse
     showSuccessToast: false,
     showErrorToast: false
   })
+
+// 查询推荐奖励档位、领取进度、累计已领奖励和当前语言的规则。
+export const queryRewardBoxes = (options?: AgentRequestOptions) =>
+  callAgentAction<MultiAgentRewardResult>('agent28', { langCode: getLanguageCode() }, options)
+
+// 查询单个直属好友达标所需的最低充值和打码。
+export const queryRewardRequirements = (options?: AgentRequestOptions) =>
+  callAgentAction<MultiAgentRewardRequirements>('agent18', {}, options)
+
+// 按档位 ID 领取推荐奖励，实际发奖使用当前会话币种。
+export const claimRewardBox = (boxId: number, options?: AgentRequestOptions) =>
+  callAgentAction<{ amount: number }>('agent29', { boxId }, options)
+
+// 按会员内部 ID 查询领取记录，返回全部币种。
+export const queryRewardRecords = (rowId: string, options?: AgentRequestOptions) =>
+  callAgentAction<MultiAgentRewardRecord[]>('agent41', { rowId }, options)

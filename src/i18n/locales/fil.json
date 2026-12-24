@@ -1330,6 +1330,29 @@
   },
   "referral": {
     "multi": {
+      "rewards": {
+        "close": "Isara",
+        "title": "Referral Rewards",
+        "accumulated": "Kabuuang nakuhang bonus",
+        "validFriends": "Kwalipikadong kaibigan",
+        "validRecharge": "Minimum na deposito",
+        "effectiveCoding": "Minimum na kwalipikadong taya",
+        "notConfigured": "Hindi pa nakatakda",
+        "records": "Mga record",
+        "recordPeople": "(tao)",
+        "rules": "Mga patakaran",
+        "ruleTitle": "Mga patakaran sa reward",
+        "onePerson": "{count} tao",
+        "people": "{count} tao",
+        "boxLabel": "{people}, {state}",
+        "claimed": "Nakuha na",
+        "claimable": "Puwedeng kunin",
+        "locked": "Naka-lock",
+        "moreFriends": "Mag-imbita pa ng {count} kwalipikadong kaibigan para mabuksan ang chest na ito.",
+        "claimSuccess": "Nakuha ang reward",
+        "shareMethod": "Paraan ng pagbabahagi",
+        "shareHint": "Mag-imbita ng kaibigang magparehistro para ma-unlock ang mga reward."
+      },
       "claimHint": "Makukuha ang komisyon araw-araw",
       "statisticsHint": "Lingguhang stats",
       "register": {
