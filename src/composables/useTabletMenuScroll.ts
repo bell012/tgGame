@@ -1,10 +1,13 @@
 import { ref, watch } from 'vue'
 import { useLayoutStore } from '@/stores/layout'
-import { useHorizontalScroll } from './useHorizontalScroll'
+import { getScrollMarginRight, useHorizontalScroll } from './useHorizontalScroll'
 import { useIsMobile, useMediaQuery } from './useMediaQuery'
 
 /** 平板菜单复用横滑和点击居中，按路由、按钮或标签页的选中状态定位。 */
-export function useTabletMenuScroll({ horizontalOnDesktop = false } = {}) {
+export function useTabletMenuScroll({
+  horizontalOnDesktop = false,
+  observeDesktopWidth = false
+} = {}) {
   const menu = ref<HTMLElement | null>(null)
   const layoutStore = useLayoutStore()
   const isMobile = useIsMobile()
@@ -22,7 +25,8 @@ export function useTabletMenuScroll({ horizontalOnDesktop = false } = {}) {
     if (onlyIfClipped) {
       const bounds = element.getBoundingClientRect()
       const item = current.getBoundingClientRect()
-      if (item.left >= bounds.left && item.right <= bounds.right) return
+      if (item.left >= bounds.left && item.right + getScrollMarginRight(current) <= bounds.right)
+        return
     }
     void centerItem(current)
   }
@@ -30,11 +34,11 @@ export function useTabletMenuScroll({ horizontalOnDesktop = false } = {}) {
   watch(
     [menu, isMobile, isDesktop],
     ([element, mobile, desktop], [previousMenu], onCleanup) => {
-      // 大屏仍使用横向菜单的页面可保留拖动和居中，宽度监听仅在平板启用。
+      // 大屏横向菜单按需启用宽度监听，默认仅在平板监听。
       viewport.value = mobile || (desktop && !horizontalOnDesktop) ? null : element
       if (!element || !viewport.value) return
       centerSelected(element === previousMenu)
-      if (desktop || typeof ResizeObserver === 'undefined') return
+      if ((desktop && !observeDesktopWidth) || typeof ResizeObserver === 'undefined') return
 
       // 侧栏过渡和自动居中可能重叠，等宽度和横向位置都稳定后再检查。
       let width = element.clientWidth
