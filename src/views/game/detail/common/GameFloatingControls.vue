@@ -9,11 +9,11 @@
     }"
   >
     <button
-      v-if="expanded"
+      v-if="isMobile && expanded"
       type="button"
       class="pointer-events-auto absolute inset-0 size-full"
       :aria-label="t('common.cancel')"
-      @click="expanded = false"
+      @click="mobileExpanded = false"
     />
     <div
       ref="bounds"
@@ -22,7 +22,9 @@
       <div
         ref="control"
         class="absolute size-[50px] sm:size-[72px]"
-        :style="{ left: `${position.x}px`, top: `${position.y}px` }"
+        :style="
+          isMobile ? { left: `${position.x}px`, top: `${position.y}px` } : { right: 0, top: 0 }
+        "
       >
         <Transition
           enter-active-class="transition-[opacity,transform] duration-200 motion-reduce:transition-none"
@@ -31,10 +33,10 @@
           :leave-to-class="menuHiddenClass"
         >
           <div
-            v-if="expanded"
+            v-if="active && expanded"
             class="pointer-events-auto absolute top-2 flex h-[34px] w-[227px] max-w-[calc(100vw-env(safe-area-inset-left)-env(safe-area-inset-right)-86px)] items-center gap-[15px] sm:top-2.5 sm:h-[52px] sm:w-[334px] sm:gap-5"
             :class="
-              side === 'right'
+              !isMobile || side === 'right'
                 ? 'right-[62px] sm:right-[92px] origin-right'
                 : 'left-[62px] sm:left-[92px] origin-left'
             "
@@ -78,8 +80,17 @@
               : 'bg-[var(--game-floating-orb)]',
             idle ? 'opacity-30' : 'opacity-100'
           ]"
-          :aria-label="t(expanded ? 'common.cancel' : 'bottom_tab_bar.menu')"
-          :aria-expanded="expanded"
+          :aria-label="
+            t(
+              !isMobile
+                ? 'gameDetail.collapseGame'
+                : expanded
+                  ? 'common.cancel'
+                  : 'bottom_tab_bar.menu'
+            )
+          "
+          :aria-expanded="isMobile ? expanded : undefined"
+          :disabled="!isMobile && disabled"
           @pointerdown="startDrag"
           @pointermove="moveDrag"
           @pointerup="endDrag"
@@ -87,7 +98,7 @@
           @lostpointercapture="endDrag"
           @dragstart.prevent
           @click="toggleMenu"
-          @keydown.esc="expanded = false"
+          @keydown.esc="mobileExpanded = false"
           @focus="wake"
           @blur="scheduleIdle"
         >
@@ -130,7 +141,8 @@ const { t } = useI18n()
 const bounds = ref<HTMLElement>()
 const control = ref<HTMLElement>()
 const toggle = ref<HTMLButtonElement>()
-const expanded = ref(false)
+const mobileExpanded = ref(false)
+const expanded = computed(() => !isMobile.value || mobileExpanded.value)
 const idle = ref(false)
 const side = ref<'left' | 'right'>('right')
 const position = ref({ x: 0, y: isMobile.value ? 8 : 0 })
@@ -225,16 +237,20 @@ const endDrag = (event: PointerEvent) => {
   scheduleIdle()
 }
 const toggleMenu = (event: MouseEvent) => {
+  if (!isMobile.value) {
+    emit('collapse')
+    return
+  }
   if (suppressClick && event.detail !== 0) {
     suppressClick = false
     return
   }
   // 菜单必须从已贴边的位置展开，避免吸边中的视觉位移将它带出屏幕。
   if (!expanded.value) fitToViewport()
-  expanded.value = !expanded.value
+  mobileExpanded.value = !mobileExpanded.value
 }
 const activate = (action: 'exit' | 'collapse') => {
-  expanded.value = false
+  mobileExpanded.value = false
   if (action === 'exit') emit('exit')
   else emit('collapse')
 }
@@ -242,13 +258,13 @@ watch(expanded, scheduleIdle)
 watch(
   () => props.disabled,
   disabled => {
-    if (disabled) expanded.value = false
+    if (disabled) mobileExpanded.value = false
   }
 )
 watch(
-  () => props.active,
-  active => {
-    expanded.value = false
+  [() => props.active, isMobile],
+  ([active]) => {
+    mobileExpanded.value = false
     releaseDrag()
     snapAnimation?.cancel()
     wake()
