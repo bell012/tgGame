@@ -1,63 +1,108 @@
 <template>
-  <div
-    class="min-h-svh bg-bg-1 pb-[calc(14px+max(env(safe-area-inset-bottom,0px),var(--app-shell-bottom-safe-offset,0px)))] font-inter text-text-1"
+  <component
+    :is="isMobile ? 'div' : PcAgentFrame"
+    v-bind="
+      isMobile
+        ? {
+            class:
+              'min-h-svh bg-bg-1 pb-[calc(14px+max(env(safe-area-inset-bottom,0px),var(--app-shell-bottom-safe-offset,0px)))] font-inter text-text-1'
+          }
+        : { currentTab: 'rewards', rewardTabState }
+    "
   >
     <H5Header
+      v-if="isMobile"
       :title="t('referral.multi.rewards.title')"
       :right-icon="CustomerServiceIcon"
       show-sort
       @sort="openOnlineCustomer"
     />
 
-    <main class="space-y-[14px] px-[14px] pt-[14px]">
+    <main :class="isMobile ? 'space-y-[14px] px-[14px] pt-[14px]' : 'space-y-4'">
       <!-- 总览金额和有效人数来自会员数据，充值与打码展示单个直属好友的门槛。 -->
-      <section class="rounded-[10px] bg-bg-2 p-[14px]">
-        <div class="flex items-center gap-3">
-          <div class="relative size-10 shrink-0 overflow-hidden rounded-full">
+      <section class="bg-bg-2" :class="isMobile ? 'rounded-[10px] p-[14px]' : 'rounded-2xl'">
+        <div class="flex items-center gap-3" :class="{ 'gap-8 px-6 py-5 lg:px-10': !isMobile }">
+          <div
+            class="relative shrink-0 overflow-hidden rounded-full"
+            :class="isMobile ? 'size-10' : 'size-[60px]'"
+          >
             <img :src="coinBackImage" alt="" class="absolute inset-0 size-full object-cover" />
             <img :src="coinFrontImage" alt="" class="absolute inset-0 size-full object-contain" />
           </div>
-          <div class="flex flex-wrap items-baseline gap-x-1 text-xs text-text-2">
+          <div
+            class="flex flex-wrap items-baseline"
+            :class="
+              isMobile ? 'gap-x-1 text-xs text-text-2' : 'gap-x-4 text-base font-bold text-text-1'
+            "
+          >
             {{ t('referral.multi.rewards.accumulated') }}
-            <strong class="text-base text-text-1">
+            <strong :class="isMobile ? 'text-base text-text-1' : 'text-[40px] leading-tight'">
               {{ rewards ? formatMoney(rewards.totalAmount) : '—' }}
             </strong>
           </div>
         </div>
-        <dl class="mt-[14px] grid grid-cols-3 gap-1 border-t border-opacity-6 pt-3 text-center">
-          <div v-for="stat in stats" :key="stat.label" class="flex min-w-0 flex-col-reverse gap-1">
-            <dt class="text-xs text-text-2">{{ stat.label }}</dt>
-            <dd class="break-words text-sm font-bold">{{ stat.value }}</dd>
+        <dl
+          class="grid grid-cols-3 border-t border-opacity-6 text-center"
+          :class="isMobile ? 'mt-[14px] gap-1 pt-3' : 'py-5'"
+        >
+          <div
+            v-for="stat in stats"
+            :key="stat.label"
+            class="flex min-w-0 flex-col-reverse"
+            :class="isMobile ? 'gap-1' : 'gap-3.5 border-r border-opacity-6 px-2 last:border-r-0'"
+          >
+            <dt class="text-text-2" :class="isMobile ? 'text-xs' : 'text-sm font-bold'">
+              {{ stat.label }}
+            </dt>
+            <dd class="break-words font-bold" :class="isMobile ? 'text-sm' : 'text-xl'">
+              {{ stat.value }}
+            </dd>
           </div>
         </dl>
       </section>
 
-      <div class="grid grid-cols-2 gap-2.5">
+      <div class="grid grid-cols-2" :class="isMobile ? 'gap-2.5' : 'gap-5'">
         <button
           type="button"
-          class="flex min-h-10 items-center justify-center gap-2 rounded-[8px] bg-bg-2 px-2 text-sm text-text-2"
+          class="flex items-center justify-center gap-2 bg-bg-2 px-2 text-sm text-text-2"
+          :class="isMobile ? 'min-h-10 rounded-lg' : 'min-h-14 gap-3 rounded-2xl font-bold'"
           @click="openRecords"
         >
           {{ t('referral.multi.rewards.records') }}
-          <RecordsIcon class="size-3.5 shrink-0 [&_path]:fill-current" aria-hidden="true" />
+          <RecordsIcon
+            v-if="isMobile"
+            class="size-3.5 shrink-0 [&_path]:fill-current"
+            aria-hidden="true"
+          />
         </button>
         <button
           type="button"
-          class="flex min-h-10 items-center justify-center gap-2 rounded-[8px] bg-bg-2 px-2 text-sm text-text-2"
+          class="flex items-center justify-center gap-2 bg-bg-2 px-2 text-sm text-text-2"
+          :class="isMobile ? 'min-h-10 rounded-lg' : 'min-h-14 gap-3 rounded-2xl font-bold'"
           @click="sheet = 'rules'"
         >
           {{ t('referral.multi.rewards.rules') }}
           <span
-            class="relative grid size-3.5 shrink-0 place-items-center text-[9px]"
+            class="relative grid shrink-0 place-items-center"
+            :class="isMobile ? 'size-3.5 text-[9px]' : 'size-4 text-[11px]'"
             aria-hidden="true"
           >
-            <RulesIcon class="absolute inset-0 size-full [&_circle]:stroke-current" />?
+            <RulesIcon
+              v-if="isMobile"
+              class="absolute inset-0 size-full [&_circle]:stroke-current"
+            />
+            <img v-else :src="pcRulesIcon" alt="" class="absolute inset-0" />
           </span>
         </button>
       </div>
 
-      <!-- 每行四档；偶数行从右向左排，换行的箭头跟随当前行的末档。 -->
-      <section class="rounded-[10px] bg-bg-2 p-[14px]">
+      <!-- PC 每行六档，H5 每行四档；偶数行反向，换行箭头跟随末档。 -->
+      <section
+        class="bg-bg-2"
+        :class="
+          isMobile ? 'rounded-[10px] p-[14px]' : 'rounded-2xl px-4 py-12 lg:px-[42px] lg:py-16'
+        "
+      >
         <p
           v-if="boxesLoading && !rewards"
           role="status"
@@ -74,14 +119,19 @@
         <p v-else-if="!rows.length" class="py-8 text-center text-xs text-text-2">
           {{ t('common.noData') }}
         </p>
-        <div v-else class="space-y-4">
+        <div v-else :class="isMobile ? 'space-y-4' : 'space-y-[80px]'">
           <div
             v-for="(row, rowIndex) in rows"
             :key="row[0].boxId"
             class="-mx-1 flex"
             :class="{ 'flex-row-reverse': rowIndex % 2 }"
           >
-            <div v-for="(box, column) in row" :key="box.boxId" class="relative w-1/4 min-w-0">
+            <div
+              v-for="(box, column) in row"
+              :key="box.boxId"
+              class="relative min-w-0"
+              :class="isMobile ? 'w-1/4' : 'w-1/6'"
+            >
               <button
                 type="button"
                 class="flex w-full flex-col items-center gap-1 px-1 text-center"
@@ -95,8 +145,11 @@
                 @click="handleRewardBox(box)"
               >
                 <span
-                  class="relative aspect-[150/122] w-full max-w-[50px] overflow-hidden"
-                  :class="{ 'opacity-60': box.status === 'locked' }"
+                  class="relative aspect-[150/122] w-full overflow-hidden"
+                  :class="[
+                    isMobile ? 'max-w-[50px]' : 'mb-2 max-w-[72px] lg:max-w-[96px]',
+                    { 'opacity-60': box.status === 'locked' }
+                  ]"
                 >
                   <img
                     :src="box.status === 'claimed' ? chestOpen : chestClosed"
@@ -105,30 +158,51 @@
                   />
                 </span>
                 <span
-                  class="text-[11px] leading-4"
-                  :class="box.status === 'locked' ? 'text-text-3' : 'text-text-2'"
+                  :class="[
+                    isMobile ? 'text-[11px] leading-4' : 'text-sm font-bold',
+                    box.status === 'locked'
+                      ? 'text-text-3'
+                      : isMobile
+                        ? 'text-text-2'
+                        : 'text-text-1'
+                  ]"
                 >
                   {{ peopleLabel(box.efficientPeopleNum) }}
                 </span>
                 <strong
-                  class="break-all text-xs"
-                  :class="box.status === 'locked' ? 'text-text-3' : 'text-[#ff9d26]'"
+                  class="break-all"
+                  :class="[
+                    isMobile ? 'text-xs' : 'text-2xl leading-tight',
+                    box.status === 'locked' ? 'text-text-3' : 'text-secondary-7'
+                  ]"
                 >
-                  +{{ formatRewardAmount(box.amount) }}
+                  +{{ isMobile ? formatRewardAmount(box.amount) : formatMoney(box.amount, true) }}
                 </strong>
+                <span v-if="!isMobile" class="text-sm text-text-2">
+                  {{ t(`referral.multi.rewards.${box.status}`) }}
+                </span>
               </button>
               <img
                 v-if="column < row.length - 1"
-                :src="chestArrow"
+                :src="isMobile ? chestArrow : rowIndex % 2 ? pcArrowBack : pcArrowForward"
                 alt=""
-                class="pointer-events-none absolute top-3.5 size-3"
-                :class="rowIndex % 2 ? '-left-1.5 rotate-180' : '-right-1.5'"
+                class="pointer-events-none absolute"
+                :class="
+                  isMobile
+                    ? rowIndex % 2
+                      ? '-left-1.5 top-3.5 size-3 rotate-180'
+                      : '-right-1.5 top-3.5 size-3'
+                    : rowIndex % 2
+                      ? '-left-2.5 top-8 -rotate-90'
+                      : '-right-2.5 top-8 rotate-90'
+                "
               />
               <img
                 v-else-if="rowIndex < rows.length - 1"
-                :src="chestArrow"
+                :src="isMobile ? chestArrow : pcArrowDown"
                 alt=""
-                class="pointer-events-none absolute -bottom-3.5 left-1/2 size-3 -translate-x-1/2 rotate-90"
+                class="pointer-events-none absolute left-1/2 -translate-x-1/2"
+                :class="isMobile ? '-bottom-3.5 size-3 rotate-90' : '-bottom-14 rotate-180'"
               />
             </div>
           </div>
@@ -138,22 +212,36 @@
       <!-- 分享渠道沿用代理注册页的接口、顺序和复制邀请链接的交互。 -->
       <section
         v-if="socialItems.length"
-        class="rounded-[10px] border border-opacity-10 bg-bg-2 p-[14px]"
+        class="bg-bg-2"
+        :class="
+          isMobile ? 'rounded-[10px] border border-opacity-10 p-[14px]' : 'rounded-[30px] p-6'
+        "
       >
-        <h2 class="text-base font-bold">{{ t('referral.multi.rewards.shareMethod') }}</h2>
-        <p class="mt-1 text-xs text-text-2">{{ t('referral.multi.rewards.shareHint') }}</p>
+        <h2 class="font-bold" :class="isMobile ? 'text-base' : 'text-sm'">
+          {{ t('referral.multi.rewards.shareMethod') }}
+        </h2>
+        <p class="text-text-2" :class="isMobile ? 'mt-1 text-xs' : 'mt-2.5 text-sm'">
+          {{ t('referral.multi.rewards.shareHint') }}
+        </p>
         <div
-          class="mt-3 flex gap-4 overflow-x-auto border-t border-opacity-6 pt-[14px] text-center text-xs text-text-2"
+          class="mt-3 flex overflow-x-auto border-t border-opacity-6 pt-[14px] text-center text-xs text-text-2"
+          :class="isMobile ? 'gap-4' : 'mt-4 gap-10 pt-4 lg:gap-14'"
         >
           <button
             v-for="(item, index) in socialItems"
             :key="`${item.name}-${index}`"
             type="button"
-            class="w-[60px] shrink-0"
+            class="shrink-0"
+            :class="isMobile ? 'w-[60px]' : 'w-14'"
             @click="shareWithChannel(item.name)"
           >
-            <img :src="item.icon" alt="" class="mx-auto size-10 object-contain" />
-            <span class="mt-[6px] block">{{ item.name }}</span>
+            <img
+              :src="item.icon"
+              alt=""
+              class="mx-auto object-contain"
+              :class="isMobile ? 'size-10' : 'size-[45px]'"
+            />
+            <span class="block" :class="isMobile ? 'mt-1.5' : 'mt-4'">{{ item.name }}</span>
           </button>
         </div>
       </section>
@@ -165,13 +253,13 @@
       :amount="claimedAmount"
       :currency-symbol="claimedCurrency"
       :title="t('referral.multi.rewards.claimSuccess')"
-      desc=""
       :close-on-overlay-click="false"
     />
 
     <!-- 记录成功且筛选后为空，或规则没有文字与配图时，复用主题空态。 -->
-    <RewardBottomSheet
+    <RewardDialog
       v-if="sheet"
+      :desktop="!isMobile"
       :title="
         t(
           sheet === 'records'
@@ -200,23 +288,34 @@
         image-class="h-[170px] w-[174px] object-contain"
         text-class="mt-2.5 text-center text-xs text-text-1"
       />
-      <ul v-else-if="sheet === 'records'" class="space-y-2">
+      <ul v-else-if="sheet === 'records'" :class="isMobile ? 'space-y-2' : 'space-y-4'">
         <li
           v-for="(record, index) in visibleRecords"
           :key="`${record.boxId}-${record.creationDate}-${index}`"
-          class="flex items-center justify-between gap-3 rounded-[8px] bg-bg-2 p-[14px]"
+          class="flex items-center justify-between gap-3 bg-bg-2"
+          :class="isMobile ? 'rounded-lg p-[14px]' : 'rounded-xl px-6 py-3'"
         >
           <div class="min-w-0">
-            <p class="text-xs text-text-2">
-              <strong class="mr-1 text-base text-text-1">{{ record.people }}</strong>
+            <p class="text-text-2" :class="isMobile ? 'text-xs' : 'text-base'">
+              <strong class="mr-1 text-text-1" :class="isMobile ? 'text-base' : 'text-xl'">{{
+                record.people
+              }}</strong>
               {{ t('referral.multi.rewards.recordPeople') }}
             </p>
-            <p class="mt-1 text-xs text-text-2">{{ formatUsDateTime12h(record.creationDate) }}</p>
+            <p class="text-text-2" :class="isMobile ? 'mt-1 text-xs' : 'mt-2 text-sm'">
+              {{ formatUsDateTime12h(record.creationDate) }}
+            </p>
           </div>
-          <strong class="text-base">{{ formatMoney(record.amount, true) }}</strong>
+          <strong :class="isMobile ? 'text-base' : 'text-xl'">{{
+            formatMoney(record.amount, true)
+          }}</strong>
         </li>
       </ul>
-      <div v-else class="space-y-3 text-sm leading-relaxed text-text-2">
+      <div
+        v-else
+        class="space-y-3 leading-relaxed text-text-2"
+        :class="isMobile ? 'text-sm' : 'text-base'"
+      >
         <div
           v-if="ruleHtml"
           class="whitespace-pre-wrap break-words [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:pl-5 [&_ul]:pl-5"
@@ -224,12 +323,18 @@
         ></div>
         <img v-if="ruleImage" :src="ruleImage" alt="" class="mx-auto max-w-full rounded-lg" />
       </div>
-    </RewardBottomSheet>
+    </RewardDialog>
 
     <Teleport to="body">
-      <H5ShareSuccessPopup v-model:visible="showSharePopup" />
+      <H5ShareSuccessPopup v-if="isMobile" v-model:visible="showSharePopup" />
+      <PcShareSuccessPopup
+        v-else
+        :visible="showSharePopup"
+        :channel-name="selectedShareChannel"
+        @close="showSharePopup = false"
+      />
     </Teleport>
-  </div>
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -240,9 +345,11 @@ import type {
   MultiAgentRewardRequirements,
   MultiAgentRewardResult
 } from '@/api/interface/agent-multi'
+import type { AgentChannelId } from '@/api/modules/agent'
 import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
 import H5Header from '@/components/common/H5Header.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
+import { useIsMobile } from '@/composables/useMediaQuery'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import defaultImgDark from '@/static/img/explore/default.png'
@@ -252,10 +359,16 @@ import coinFrontImage from '@/static/img/referral/multi/coin-front.png'
 import chestArrow from '@/static/img/referral/multi/rewards/chest-arrow.svg?url'
 import chestClosed from '@/static/img/referral/multi/rewards/chest-closed.png'
 import chestOpen from '@/static/img/referral/multi/rewards/chest-open.png'
+import pcArrowBack from '@/static/img/referral/multi/rewards/pc-arrow-back.svg?url'
+import pcArrowDown from '@/static/img/referral/multi/rewards/pc-arrow-down.svg?url'
+import pcArrowForward from '@/static/img/referral/multi/rewards/pc-arrow-forward.svg?url'
+import pcRulesIconDark from '@/static/img/referral/multi/rewards/pc-rules-icon-dark.svg?url'
+import pcRulesIconLight from '@/static/img/referral/multi/rewards/pc-rules-icon-light.svg?url'
 import RecordsIcon from '@/static/img/referral/multi/rewards/records-icon.svg?component'
 import RulesIcon from '@/static/img/referral/multi/rewards/rules-icon.svg?component'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { useSiteConfigStore } from '@/stores/siteConfig'
+import { useThemeStore } from '@/stores/theme'
 import { useUserStore } from '@/stores/user'
 import { formatUsDateTime12h } from '@/utils/date'
 import { resolveGameImageUrl } from '@/utils/image'
@@ -265,12 +378,20 @@ import { globalShowToast } from '@/utils/toast'
 import { showTrialAccountActivityToast } from '@/utils/trialAccountActivity'
 import { computed, onActivated, onDeactivated, onMounted, onScopeDispose, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import PcAgentFrame from '../PcAgentFrame.vue'
 import H5ShareSuccessPopup from '../register/H5ShareSuccessPopup.vue'
+import PcShareSuccessPopup from '../register/PcShareSuccessPopup.vue'
 import { useMultiAgentShare } from '../useMultiAgentShare'
-import RewardBottomSheet from './RewardBottomSheet.vue'
+import RewardDialog from './RewardDialog.vue'
 
 const { t, locale } = useI18n()
 const userStore = useUserStore()
+const themeStore = useThemeStore()
+const pcRulesIcon = computed(() =>
+  themeStore.theme === 'light' ? pcRulesIconLight : pcRulesIconDark
+)
+const isMobile = useIsMobile()
+const channelId = computed<AgentChannelId>(() => (isMobile.value ? '4' : '3'))
 const siteConfigStore = useSiteConfigStore()
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 const memberRowId = computed(() =>
@@ -286,16 +407,19 @@ const promotionLink = computed(() => {
     memberRowId.value
   )
 })
-const { socialItems, showSharePopup, loadShareChannels, shareWithChannel } = useMultiAgentShare(
-  promotionLink,
-  ref('4')
-)
+const { socialItems, showSharePopup, selectedShareChannel, loadShareChannels, shareWithChannel } =
+  useMultiAgentShare(promotionLink, channelId)
 
 const rewards = ref<MultiAgentRewardResult | null>(null)
 const requirements = ref<MultiAgentRewardRequirements | null>(null)
 const validFriends = ref<number | null>(null)
 const boxesLoading = ref(true)
 const boxesFailed = ref(false)
+// 共用页面已经在查档位，PC 导航直接消费结果，避免同时发起另一笔查询。
+const rewardTabState = computed(() => {
+  if (rewards.value) return rewards.value.boxInfos.length > 0 ? 'visible' : 'hidden'
+  return boxesLoading.value ? 'loading' : 'hidden'
+})
 const sheet = ref<'records' | 'rules' | null>(null)
 const records = ref<MultiAgentRewardRecord[]>([])
 const recordsLoading = ref(false)
@@ -351,7 +475,7 @@ const rows = computed(() => {
       : claimableIds.has(box.boxId)
         ? 'claimable'
         : 'locked'
-    const rowIndex = Math.floor(index / 4)
+    const rowIndex = Math.floor(index / (isMobile.value ? 4 : 6))
     const row = (rows[rowIndex] ??= [])
     row.push({ ...box, status })
   })
@@ -380,7 +504,7 @@ async function loadBoxes() {
   boxesLoading.value = true
   boxesFailed.value = false
   try {
-    const response = await Api.agentMulti.queryRewardBoxes()
+    const response = await Api.agentMulti.queryRewardBoxes({ channelId: channelId.value })
     if (request !== boxRequest) return
     if (response.code !== 'C2' || !Array.isArray(response.result?.boxInfos)) {
       throw new Error(response.message)
@@ -400,12 +524,12 @@ async function loadBoxes() {
 async function loadMetrics() {
   const request = ++metricsRequest
   await Promise.allSettled([
-    Api.agentMulti.queryRewardRequirements().then(response => {
+    Api.agentMulti.queryRewardRequirements({ channelId: channelId.value }).then(response => {
       if (request === metricsRequest && response.code === 'C2') {
         requirements.value = response.result ?? {}
       }
     }),
-    Api.agentMulti.queryBaseInfo().then(response => {
+    Api.agentMulti.queryBaseInfo({ channelId: channelId.value }).then(response => {
       if (request === metricsRequest && response.code === 'C2') {
         validFriends.value = response.result?.efficientPeopleNum ?? null
       }
@@ -420,7 +544,9 @@ async function loadRecords() {
   recordsFailed.value = false
   try {
     if (!memberRowId.value) throw new Error('Missing member row ID')
-    const response = await Api.agentMulti.queryRewardRecords(memberRowId.value)
+    const response = await Api.agentMulti.queryRewardRecords(memberRowId.value, {
+      channelId: channelId.value
+    })
     if (request !== recordsRequest) return
     if (response.code !== 'C2') throw new Error(response.message)
     records.value = Array.isArray(response.result) ? response.result : []
@@ -476,7 +602,7 @@ async function claimBox(boxId: number) {
   const isCurrentClaim = () =>
     active && memberRowId.value === claimMember && currency.value === claimCurrency
   try {
-    const response = await Api.agentMulti.claimRewardBox(boxId)
+    const response = await Api.agentMulti.claimRewardBox(boxId, { channelId: channelId.value })
     if (response.code === 'C2' && memberRowId.value === claimMember) {
       void userStore.refreshBalance({ force: true })
     }
@@ -525,7 +651,11 @@ onMounted(activatePage)
 onActivated(activatePage)
 onDeactivated(deactivatePage)
 onScopeDispose(deactivatePage)
-watch([memberRowId, currency, locale], () => {
+watch(channelId, () => {
+  showSharePopup.value = false
+  if (active) void loadShareChannels()
+})
+watch([memberRowId, currency, locale, channelId], () => {
   if (!active) return
   rewards.value = null
   requirements.value = null

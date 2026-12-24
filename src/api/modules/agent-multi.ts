@@ -57,17 +57,17 @@ export const registerSubAccount = (data: RegisterForm): Promise<RegisterResponse
   })
 
 // 查询推荐奖励档位、领取进度、累计已领奖励和当前语言的规则。
-export const queryRewardBoxes = () =>
-  callAgentAction<MultiAgentRewardResult>('agent28', { langCode: getLanguageCode() })
+export const queryRewardBoxes = (options?: AgentRequestOptions) =>
+  callAgentAction<MultiAgentRewardResult>('agent28', { langCode: getLanguageCode() }, options)
 
 // 查询单个直属好友达标所需的最低充值和打码。
-export const queryRewardRequirements = () =>
-  callAgentAction<MultiAgentRewardRequirements>('agent18', {})
+export const queryRewardRequirements = (options?: AgentRequestOptions) =>
+  callAgentAction<MultiAgentRewardRequirements>('agent18', {}, options)
 
 // 按档位 ID 领取推荐奖励，实际发奖使用当前会话币种。
-export const claimRewardBox = (boxId: number) =>
-  callAgentAction<{ amount: number }>('agent29', { boxId })
+export const claimRewardBox = (boxId: number, options?: AgentRequestOptions) =>
+  callAgentAction<{ amount: number }>('agent29', { boxId }, options)
 
 // 按会员内部 ID 查询领取记录，返回全部币种。
-export const queryRewardRecords = (rowId: string) =>
-  callAgentAction<MultiAgentRewardRecord[]>('agent41', { rowId })
+export const queryRewardRecords = (rowId: string, options?: AgentRequestOptions) =>
+  callAgentAction<MultiAgentRewardRecord[]>('agent41', { rowId }, options)

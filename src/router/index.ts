@@ -1,4 +1,3 @@
-import { isMobileViewport } from '@/composables/useMediaQuery'
 import { installEarlyPopStateListener } from '@/composables/earlyPopState'
 import { recordGameSelectionPath } from '@/composables/useGameSelectionReturn'
 import { syncSidebarMenuForRoute } from '@/composables/useSidebarMenuState'
@@ -386,10 +385,6 @@ const baseRoutes: RouteRecordRaw[] = [
     path: 'referral/multi/rewards',
     name: 'multiReferralRewards',
     component: () => import('@/views/referral/multi/rewards/index.vue'),
-    beforeEnter: to =>
-      isMobileViewport()
-        ? true
-        : withLocalePrefix('/referral', to.params.locale as string | undefined),
     meta: {
       title: 'Referral Rewards',
       requiresAuth: true,
