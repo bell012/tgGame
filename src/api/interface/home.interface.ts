@@ -112,6 +112,7 @@ export interface DlicghSiteItem {
 }
 
 export interface DlicghBaseSiteConfig {
+  openSharekey?: string
   add_member_card_security_verify_way?: string | number
   addMemCardVerifyWay?: string | number
   add_busi_pwd_verify?: string | number
