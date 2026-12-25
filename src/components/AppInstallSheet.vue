@@ -77,6 +77,7 @@
                 <SupportIcon class="h-[20px] w-[20px] text-icon-1" aria-hidden="true" />
               </button>
             </div>
+            <p class="mt-2 break-all text-[12px] text-text-2">{{ installUrl }}</p>
 
             <button
               type="button"
@@ -178,10 +179,11 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useSiteConfigStore } from '@/stores/siteConfig'
-import { getInstallAttributionParams } from '@/utils/installAttribution'
+import { getInstallAttributionUrl } from '@/utils/installAttribution'
 import SmartImage from '@/components/common/SmartImage.vue'
 import CloseIcon from '@/static/svg/close.svg?component'
 import SupportIcon from '@/static/svg/app_download/download_icon2.svg?component'
@@ -199,10 +201,16 @@ import safari4 from '@/static/img/app_download/safari_4.png'
 const props = defineProps<{ modelValue: boolean; logoUrl: string; siteName: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 const { t } = useI18n()
+const route = useRoute()
 const siteConfigStore = useSiteConfigStore()
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 const activeTab = ref<'desktop' | 'download'>('download')
 const guideVisible = ref(false)
+const installUrl = computed(() => {
+  // 监听路由变化，确保弹窗显示的是本次安装将读取的地址。
+  void route.fullPath
+  return getInstallAttributionUrl()
+})
 
 // 浏览器标识用于区分支持的安装入口，排除常见的第三方浏览器和内置 WebView。
 const userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent
@@ -275,17 +283,25 @@ const handleQuickInstall = () => {
   if (openShareKey.value) {
     const OpenShare = (
       window as Window & {
-        OpenShare?: new (options: Record<string, string> & { appKey: string }) => {
-          readonly wakeupOrInstall: void
-        }
+        OpenShare?: new (options: { appKey: string }) => { readonly wakeupOrInstall: void }
       }
     ).OpenShare
 
     if (OpenShare) {
       try {
-        // ops.js 通过 getter 触发唤醒或安装
-        void new OpenShare({ ...getInstallAttributionParams(), appKey: openShareKey.value })
-          .wakeupOrInstall
+        const currentUrl = window.location.href
+        const preparedUrl = getInstallAttributionUrl()
+        // ops.js 同步读取 location.href，读取后恢复地址栏及路由状态。
+        if (preparedUrl !== currentUrl) {
+          window.history.replaceState(window.history.state, '', preparedUrl)
+        }
+        try {
+          void new OpenShare({ appKey: openShareKey.value }).wakeupOrInstall
+        } finally {
+          if (preparedUrl !== currentUrl) {
+            window.history.replaceState(window.history.state, '', currentUrl)
+          }
+        }
         return
       } catch (error) {
         console.error(error)
