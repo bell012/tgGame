@@ -77,8 +77,6 @@
                 <SupportIcon class="h-[20px] w-[20px] text-icon-1" aria-hidden="true" />
               </button>
             </div>
-            <p class="mt-2 break-all text-[12px] text-text-2">{{ installUrl }}</p>
-
             <button
               type="button"
               class="mt-[14px] flex h-[40px] w-full items-center justify-center gap-[10px] rounded-[8px] bg-theme-primary text-[14px] font-[700] text-text-4 disabled:opacity-50"
@@ -179,7 +177,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useSiteConfigStore } from '@/stores/siteConfig'
@@ -201,16 +198,10 @@ import safari4 from '@/static/img/app_download/safari_4.png'
 const props = defineProps<{ modelValue: boolean; logoUrl: string; siteName: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
 const { t } = useI18n()
-const route = useRoute()
 const siteConfigStore = useSiteConfigStore()
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 const activeTab = ref<'desktop' | 'download'>('download')
 const guideVisible = ref(false)
-const installUrl = computed(() => {
-  // 监听路由变化，确保弹窗显示的是本次安装将读取的地址。
-  void route.fullPath
-  return getInstallAttributionUrl()
-})
 
 // 浏览器标识用于区分支持的安装入口，排除常见的第三方浏览器和内置 WebView。
 const userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent
