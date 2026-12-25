@@ -1,5 +1,5 @@
 <template>
-  <section>
+  <section data-home-floating-h5-anchor>
     <div class="mt-2 flex h-8 items-center sm:mt-6">
       <h2 class="flex items-center text-base font-extrabold">
         <div class="relative mr-2 h-2 w-2">
