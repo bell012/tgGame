@@ -169,12 +169,13 @@
       </section>
     </main>
 
-    <!-- 悬浮宝箱在档位查询成功并有配置时挂载，拖动后仍通过轻点进入奖励页。 -->
+    <!-- 有奖励档位时显示宝箱，拖动结束后吸附侧边，轻点进入奖励页。 -->
     <FloatingBubble
       v-if="showRewardsEntry"
       axis="xy"
+      magnetic="x"
       teleport=""
-      :gap="{ x: 18, y: 118 }"
+      :gap="{ x: 0, y: 118 }"
       class="!z-[90] !h-[56px] !w-[71px] !overflow-visible !bg-transparent"
       @click="openRewards"
     >

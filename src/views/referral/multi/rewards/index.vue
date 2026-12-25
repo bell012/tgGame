@@ -82,17 +82,12 @@
           @click="sheet = 'rules'"
         >
           {{ t('referral.multi.rewards.rules') }}
-          <span
-            class="relative grid shrink-0 place-items-center"
-            :class="isMobile ? 'size-3.5 text-[9px]' : 'size-4 text-[11px]'"
-            aria-hidden="true"
-          >
-            <RulesIcon
-              v-if="isMobile"
-              class="absolute inset-0 size-full [&_circle]:stroke-current"
-            />
-            <img v-else :src="pcRulesIcon" alt="" class="absolute inset-0" />
-          </span>
+          <img
+            :src="pcRulesIcon"
+            alt=""
+            class="shrink-0"
+            :class="isMobile ? 'size-3.5' : 'size-4'"
+          />
         </button>
       </div>
 
@@ -365,7 +360,6 @@ import pcArrowForward from '@/static/img/referral/multi/rewards/pc-arrow-forward
 import pcRulesIconDark from '@/static/img/referral/multi/rewards/pc-rules-icon-dark.svg?url'
 import pcRulesIconLight from '@/static/img/referral/multi/rewards/pc-rules-icon-light.svg?url'
 import RecordsIcon from '@/static/img/referral/multi/rewards/records-icon.svg?component'
-import RulesIcon from '@/static/img/referral/multi/rewards/rules-icon.svg?component'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useThemeStore } from '@/stores/theme'
