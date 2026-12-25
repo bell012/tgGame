@@ -23,10 +23,7 @@
         <div class="overflow-hidden px-4 sm:rounded-xl sm:bg-layer3 sm:px-3">
           <div class="-mx-4 bg-layer2 sm:-mx-3">
             <div class="flex w-full flex-col items-stretch gap-2 sm:mt-4 lg:!gap-4 xl:!gap-3">
-              <div
-                class="flex gap-2 sm:grid sm:grid-cols-2 lg:!gap-4 xl:!gap-3"
-                data-home-floating-h5-anchor-part
-              >
+              <div class="flex gap-2 sm:grid sm:grid-cols-2 lg:!gap-4 xl:!gap-3">
                 <button
                   v-for="card in featureCards"
                   :key="card.path"

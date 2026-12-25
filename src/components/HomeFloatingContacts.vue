@@ -38,7 +38,7 @@ import { useIsMobile } from '@/composables/useMediaQuery'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import type { HomeFloatingContactView } from '@/composables/useHomeFloatingContacts'
 import { handleHomeFloatingJump } from '@/utils/homeFloatingJump'
-import { computed, nextTick, onMounted, onUnmounted, ref, toRef, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, toRef, watch } from 'vue'
 
 const props = defineProps<{
   active: boolean
@@ -49,96 +49,40 @@ const props = defineProps<{
 const isMobile = useIsMobile()
 const viewportWidth = ref(typeof window !== 'undefined' ? window.innerWidth : 0)
 const homeContentRight = ref<number | null>(null)
-const verticalAnchorY = ref<number | null>(null)
 const installVisible = ref(false)
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 
 let homeResizeObserver: ResizeObserver | null = null
-let measureRetryTimer: number | undefined
 
 const measureHorizontalAnchor = () => {
+  if (isMobile.value || !props.active) return
   viewportWidth.value = window.innerWidth
   const home = document.querySelector<HTMLElement>('.home')
   homeContentRight.value = home ? home.getBoundingClientRect().right : null
 }
 
-/** H5：靠右偏下（Casino/Sports 大卡一带）；PC：首行 Slots 游戏列表。 */
-const measureVerticalAnchor = () => {
-  measureHorizontalAnchor()
-
-  if (isMobile.value) {
-    const featureRow = document.querySelector<HTMLElement>(
-      '.home [data-home-floating-h5-anchor-part]'
-    )
-    const recentWins = document.querySelector<HTMLElement>('.home [data-home-floating-h5-anchor]')
-
-    if (featureRow) {
-      const rowRect = featureRow.getBoundingClientRect()
-      const winsRect = recentWins?.getBoundingClientRect()
-      const winsBottom = winsRect && winsRect.height > 0 ? winsRect.bottom : rowRect.top
-      verticalAnchorY.value =
-        winsBottom + (rowRect.bottom - winsBottom) * 0.76 + rowRect.height * 0.1
-      return
-    }
-
-    if (recentWins) {
-      const rect = recentWins.getBoundingClientRect()
-      verticalAnchorY.value = rect.bottom - rect.height * 0.12
-      return
-    }
-
-    verticalAnchorY.value = null
-    return
-  }
-
-  const gameGrid = document.querySelector<HTMLElement>('.home .modules .snap-x')
-  if (!gameGrid) {
-    verticalAnchorY.value = null
-    return
-  }
-
-  const rect = gameGrid.getBoundingClientRect()
-  const rowBandHeight = Math.min(rect.height, 216)
-  verticalAnchorY.value = rect.top + rowBandHeight / 2
-}
-
-const scheduleMeasureRetries = () => {
-  if (measureRetryTimer) {
-    window.clearTimeout(measureRetryTimer)
-  }
-  void nextTick(() => {
-    measureVerticalAnchor()
-    window.setTimeout(measureVerticalAnchor, 400)
-    measureRetryTimer = window.setTimeout(measureVerticalAnchor, 1500)
-  })
-}
-
 onMounted(() => {
-  scheduleMeasureRetries()
-  window.addEventListener('resize', measureVerticalAnchor)
+  measureHorizontalAnchor()
+  window.addEventListener('resize', measureHorizontalAnchor)
   window.addEventListener('scroll', measureHorizontalAnchor, { passive: true })
 
   const home = document.querySelector<HTMLElement>('.home')
   if (home) {
-    homeResizeObserver = new ResizeObserver(measureVerticalAnchor)
+    homeResizeObserver = new ResizeObserver(measureHorizontalAnchor)
     homeResizeObserver.observe(home)
   }
 })
 
 onUnmounted(() => {
-  window.removeEventListener('resize', measureVerticalAnchor)
+  window.removeEventListener('resize', measureHorizontalAnchor)
   window.removeEventListener('scroll', measureHorizontalAnchor)
   homeResizeObserver?.disconnect()
-  if (measureRetryTimer) {
-    window.clearTimeout(measureRetryTimer)
-  }
 })
 
 /** PC：贴在 .home 右外侧凹槽；H5：贴视口右侧（无凹槽，不能沿用 PC 大偏移否则会挤出屏外）。 */
 const floatingPositionStyle = computed(() => {
   const iconWidth = isMobile.value ? 48 : 56
   const nudgeRightPx = 60
-  const nudgeDownPx = isMobile.value ? 24 : 28
   const contentRight = homeContentRight.value
   const horizontal: Record<string, string> = {}
 
@@ -156,33 +100,20 @@ const floatingPositionStyle = computed(() => {
     horizontal.right = '16px'
   }
 
-  const vertical: Record<string, string> =
-    verticalAnchorY.value != null
-      ? {
-          top: `${verticalAnchorY.value + nudgeDownPx}px`,
-          transform: 'translateY(-50%)'
-        }
-      : isMobile.value
-        ? { bottom: 'calc(var(--mobile-bottom-tab-space) + 4rem)' }
-        : { bottom: `${Math.max(8, 24 - nudgeDownPx)}px` }
-
+  // 固定在视口 65% 处，矮屏上避开底部导航和安全区。
+  const bottomSpace = isMobile.value ? 'var(--mobile-bottom-tab-space, 0px)' : '0px'
   return {
     ...horizontal,
-    ...vertical
+    top: '65%',
+    transform: `translateY(min(-50%, 35vh - 100% - ${bottomSpace} - 8px))`,
+    maxHeight: `calc(100vh - ${bottomSpace} - 16px)`
   }
 })
 
 const enabled = toRef(props, 'active')
 const { items } = useHomeFloatingContacts({ enabled })
 
-watch(
-  () => [props.active, items.value.length] as const,
-  ([active]) => {
-    if (active) {
-      scheduleMeasureRetries()
-    }
-  }
-)
+watch([enabled, () => items.value.length, isMobile], measureHorizontalAnchor, { flush: 'post' })
 
 const installSheetReady = computed(
   () => Boolean(props.downloadLogoUrl?.trim()) && Boolean(props.downloadSiteName?.trim())
