@@ -95,7 +95,10 @@ import { useI18n } from 'vue-i18n'
 import { openGameFromCard } from '@/utils/gameCardTransition'
 import { useGameStore } from '@/stores/game'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import { PC_FIXED_GAME_GRID_CLASS } from '@/composables/usePcGameCardLayout'
+import {
+  PC_EIGHT_COL_GRID_CLASS,
+  PC_FIXED_GAME_GRID_CLASS
+} from '@/composables/usePcGameCardLayout'
 import type { GameDataItem } from '@/api/interface/game'
 import type { GamePlatformOption } from '@/stores/game'
 import type { GameQueryOptions } from '@/stores/game'
@@ -115,6 +118,7 @@ interface Props {
   providerNames?: string[]
   providerCodes?: string[]
   hideSortWhenKeyword?: boolean
+  fixedPcCards?: boolean
 }
 
 const props = defineProps<Props>()
@@ -127,9 +131,10 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const gameStore = useGameStore()
 const isMobile = useIsMobile()
-const cardGridClass = computed(() =>
-  isMobile.value ? 'grid-cols-3 sm:grid-cols-8' : PC_FIXED_GAME_GRID_CLASS
-)
+const cardGridClass = computed(() => {
+  if (isMobile.value) return 'grid-cols-3 sm:grid-cols-8'
+  return props.fixedPcCards ? PC_EIGHT_COL_GRID_CLASS : PC_FIXED_GAME_GRID_CLASS
+})
 const cardItemClass = computed(() => (isMobile.value ? 'aspect-[330/438]' : 'min-w-0'))
 const pageRootRef = ref<HTMLElement | null>(null)
 const closeDesktopModalFlag = inject<Ref<boolean> | null>('search-close-desktop-modal', null)
@@ -216,12 +221,13 @@ const hideSortFilter = computed(() => {
   return keyword.length > 0
 })
 const filterSheetWrapClass = computed(() => {
+  const base = 'mt-2.5 mb-3.5 w-full sm:relative sm:z-30'
   if (isMobile.value || !hideSortFilter.value) {
-    return 'mt-2.5 mb-3.5 w-full'
+    return base
   }
 
   // PC 搜索关键词场景只显示“供应商”时，避免筛选框占满整行
-  return 'mt-2.5 mb-3.5 w-full sm:max-w-[420px]'
+  return `${base} sm:max-w-[420px]`
 })
 const resolvedQueryKey = computed(() =>
   JSON.stringify({

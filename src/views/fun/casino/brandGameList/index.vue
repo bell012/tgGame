@@ -11,20 +11,22 @@
     </div>
 
     <div v-else class="w-full p-4">
-      <div class="mb-4 flex w-full max-w-[1350px] items-center gap-3 mx-auto">
-        <button
-          type="button"
-          class="flex size-[33px] items-center justify-center rounded-md bg-opacity-5"
-          @click="handleBack"
-        >
-          <ArrowLeftIcon class="h-3.5 w-3.5 text-text-1" />
-        </button>
-        <h1 class="brand-game-list-title font-inter text-base font-semibold text-text-1">
-          {{ pageTitle }}
-        </h1>
-      </div>
+      <div :class="PC_EIGHT_COL_CENTERED_WRAP_CLASS">
+        <div class="mb-4 flex items-center gap-3">
+          <button
+            type="button"
+            class="flex size-[33px] items-center justify-center rounded-md bg-opacity-5"
+            @click="handleBack"
+          >
+            <ArrowLeftIcon class="h-3.5 w-3.5 text-text-1" />
+          </button>
+          <h1 class="brand-game-list-title font-inter text-base font-semibold text-text-1">
+            {{ pageTitle }}
+          </h1>
+        </div>
 
-      <pageStyle2 fixed-pc-cards :query-options="queryOptions" />
+        <pageStyle2 fixed-pc-cards :query-options="queryOptions" />
+      </div>
       <CommonFooter class="mt-[40px]" />
     </div>
   </div>
@@ -38,6 +40,7 @@ import H5Header from '@/components/common/H5Header.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { PC_EIGHT_COL_CENTERED_WRAP_CLASS } from '@/composables/usePcGameCardLayout'
 import pageStyle2 from '../components/pageStyle2.vue'
 
 interface Props {

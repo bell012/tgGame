@@ -43,7 +43,10 @@
       <Transition v-bind="popupMoveTransition">
         <div
           v-show="popupShow"
-          :class="popupShellClass"
+          :class="[
+            popupShellClass,
+            !isMobile && popupShow && !desktopPopupPositioned ? 'invisible' : ''
+          ]"
           :style="[isMobile ? undefined : desktopStyle, { zIndex: popupZIndex }]"
         >
           <LiquidGlass v-if="!isMobile" />
@@ -94,11 +97,11 @@
                 <div
                   v-for="item in filteredOptions"
                   :key="item.value"
-                  class="mb-2.5 flex h-[42px] cursor-pointer items-center rounded-lg px-2.5"
+                  class="mb-2.5 flex h-[42px] cursor-pointer items-center gap-2.5 rounded-lg px-2.5"
                   :class="{
                     'bg-bg-2': isSelected(item) && isMobile,
                     'bg-opacity-10': isSelected(item) && !isMobile,
-                    'justify-between': !Multi || (Multi && isMobile)
+                    'justify-between': !Multi
                   }"
                   @click="selectItem(item)"
                 >
@@ -108,7 +111,14 @@
                   >
                     {{ item.label }}
                   </span>
-                  <div v-if="Multi && isMobile" class="flex min-w-0 flex-1 items-center">
+                  <template v-else>
+                    <component
+                      :is="isSelected(item) ? CubeChecedIcon : CubeUnchecedIcon"
+                      :class="[
+                        'size-5 shrink-0 min-[641px]:size-4',
+                        isSelected(item) ? 'text-theme-primary' : 'text-opacity-10'
+                      ]"
+                    />
                     <div class="flex h-[22px] w-[22px] shrink-0 items-center justify-center">
                       <gameRemoteImg
                         class="!bg-transparent h-[22px] max-h-[22px]"
@@ -120,43 +130,17 @@
                         :alt="item?.label"
                       />
                     </div>
-                    <span class="ml-2.5 truncate text-[13px] font-normal leading-none text-text-1">
+                    <span
+                      class="min-w-0 flex-1 truncate text-[13px] font-normal leading-none text-text-1 sm:text-xl"
+                    >
                       {{ item.label }}
                     </span>
-                  </div>
+                  </template>
                   <component
-                    :is="
-                      isSelected(item)
-                        ? Multi
-                          ? CubeChecedIcon
-                          : RadioCheckedIcon
-                        : Multi
-                          ? CubeUnchecedIcon
-                          : RadioUncheckedIcon
-                    "
-                    :class="
-                      Multi
-                        ? [
-                            'size-5 shrink-0 min-[641px]:size-4',
-                            isSelected(item) ? 'text-theme-primary' : 'text-opacity-10'
-                          ]
-                        : ['h-5 w-5 shrink-0', radioIconClass]
-                    "
+                    v-if="!Multi"
+                    :is="isSelected(item) ? RadioCheckedIcon : RadioUncheckedIcon"
+                    :class="['h-5 w-5 shrink-0', radioIconClass]"
                   />
-                  <div
-                    v-if="Multi && !isMobile"
-                    class="ml-2.5 flex h-[22px] min-w-0 items-center justify-start"
-                  >
-                    <gameRemoteImg
-                      class="!bg-transparent h-[22px] max-h-[22px]"
-                      :img="{
-                        maintain: false,
-                        src: item?.icon,
-                        fit: 'contain' as const
-                      }"
-                      :alt="item?.label"
-                    />
-                  </div>
                 </div>
               </div>
             </div>
@@ -187,7 +171,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch, onBeforeUnmount, onDeactivated } from 'vue'
+import { ref, computed, watch, onBeforeUnmount, onDeactivated, nextTick } from 'vue'
 import type { CSSProperties } from 'vue'
 import LiquidGlass from '@/components/common/LiquidGlass.vue'
 import { useI18n } from 'vue-i18n'
@@ -296,6 +280,7 @@ const triggerRef = ref<HTMLElement | null>(null)
 const popupRef = ref<HTMLElement | null>(null)
 const popupPlacement = ref<'bottom' | 'top'>('bottom')
 const desktopStyle = ref<CSSProperties>({})
+const desktopPopupPositioned = ref(false)
 
 const togglePopup = () => (popupShow.value = !popupShow.value)
 const closePopup = () => (popupShow.value = false)
@@ -327,7 +312,10 @@ const clearAll = () => {
 const GAP = 5
 let triggerOffset: { left: number; top: number } | undefined
 const updatePopupPlacement = () => {
-  if (!popupShow.value || isMobile.value || !triggerRef.value || !popupRef.value) return
+  if (!popupShow.value || isMobile.value || !triggerRef.value || !popupRef.value) {
+    desktopPopupPositioned.value = false
+    return
+  }
 
   const triggerRect = triggerRef.value.getBoundingClientRect()
   const width = Math.min(props.popupWidth ?? triggerRect.width, window.innerWidth)
@@ -366,6 +354,7 @@ const updatePopupPlacement = () => {
     width: `${width}px`,
     top: `${top}px`
   }
+  desktopPopupPositioned.value = true
 }
 
 const followTriggerScroll = () => {
@@ -382,10 +371,16 @@ let placementFrame = 0
 let placementNeedsMeasure = false
 const schedulePlacement = () => {
   placementNeedsMeasure = true
+  desktopPopupPositioned.value = false
   cancelAnimationFrame(placementFrame)
-  placementFrame = requestAnimationFrame(() => {
-    placementNeedsMeasure = false
-    updatePopupPlacement()
+  void nextTick(() => {
+    placementFrame = requestAnimationFrame(() => {
+      updatePopupPlacement()
+      placementFrame = requestAnimationFrame(() => {
+        placementNeedsMeasure = false
+        updatePopupPlacement()
+      })
+    })
   })
 }
 const onPageScroll = (event: Event) => {
@@ -417,6 +412,7 @@ const onLayoutTransitionEnd = (event: TransitionEvent) => {
 const stopPlacementTracking = () => {
   cancelAnimationFrame(placementFrame)
   placementNeedsMeasure = false
+  desktopPopupPositioned.value = false
   triggerOffset = undefined
   window.removeEventListener('resize', schedulePlacement)
   window.removeEventListener('scroll', onPageScroll, true)
