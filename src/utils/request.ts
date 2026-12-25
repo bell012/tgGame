@@ -1,6 +1,7 @@
 import axios, { AxiosInstance, AxiosResponse, AxiosError, InternalAxiosRequestConfig } from 'axios'
 import { v4 as uuidv4 } from 'uuid'
 import { getDeviceTraceId } from './deviceId'
+import { getAdAttributionHeaders } from './adAttribution'
 import { AESUtils } from './encrypt'
 import { getLanguageCode as getLocaleLanguageCode } from './locale'
 import { globalShowToast } from './toast.ts'
@@ -167,6 +168,7 @@ export function generateAuthorization(): string {
 
 export function buildCommonRequestHeaders(url = ''): Record<string, string> {
   const headers: Record<string, string> = {
+    ...getAdAttributionHeaders(),
     TraceId: getDeviceTraceId(),
     uuid: uuidv4(),
     site: SITE_CODE,
