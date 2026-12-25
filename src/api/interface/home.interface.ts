@@ -358,3 +358,32 @@ export interface SubGameItem2 {
   sysGameTypeCode: string
   sysGameTypeName: string
 }
+
+/** 首页浮窗查询请求 */
+export interface QueryHomeFloatingRequest {
+  /** 按浮窗名称模糊查询 */
+  name?: string
+  /** 1：外部链接；2：内部页面 */
+  jumpType?: number
+}
+
+/** 首页浮窗条目 */
+export interface HomeFloatingItem {
+  rowId: number
+  sort?: number
+  name?: string
+  icon?: string
+  site?: string
+  jumpType?: number
+  url?: string
+  enable?: number
+  updateTime?: number
+  modifyBy?: string
+}
+
+export interface QueryHomeFloatingResponse {
+  code: string
+  message: string
+  success: boolean
+  result?: HomeFloatingItem[]
+}
