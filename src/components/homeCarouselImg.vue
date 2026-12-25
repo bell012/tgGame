@@ -36,7 +36,7 @@
                 <img
                   :src="getSlideImage(item)"
                   :alt="`slide-${index + 1}`"
-                  class="absolute inset-0 block h-full w-full select-none rounded-xl object-cover"
+                  class="absolute inset-0 block h-full w-full select-none rounded-xl object-contain"
                   draggable="false"
                   @click="handleCarouselClick(item)"
                   @load="relayoutSwipe"

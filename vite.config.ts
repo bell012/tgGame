@@ -3,7 +3,7 @@ import imagemin from 'imagemin'
 import imageminWebp from 'imagemin-webp'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'path'
-import { defineConfig, type Plugin, type ProxyOptions } from 'vite'
+import { createLogger, defineConfig, type Plugin, type ProxyOptions } from 'vite'
 import viteImagemin from 'vite-plugin-imagemin'
 import { VitePWA } from 'vite-plugin-pwa'
 import svgLoader from 'vite-svg-loader'
@@ -50,13 +50,34 @@ const createSvgInstanceIdPlugin = (): Plugin => ({
   }
 })
 
-const createWebpAssetsPlugin = (): Plugin => ({
+const convertToWebp = (source: Buffer) =>
+  imagemin.buffer(source, { plugins: [imageminWebp({ quality: 80 })] })
+
+const supportsJpegToWebp = async () => {
+  const sample = readFileSync(
+    resolve(__dirname, 'src/static/img/chat/public/chat-image-sample.jpg')
+  )
+
+  try {
+    await convertToWebp(sample)
+    return true
+  } catch (error) {
+    if (!(error instanceof Error) || !error.message.includes('JPEG support not compiled')) {
+      throw error
+    }
+
+    createLogger().warn('[tg-game:webp-assets] cwebp 不支持 JPEG，保留 JPG/JPEG 原图。')
+    return false
+  }
+}
+
+const createWebpAssetsPlugin = (imagePattern: RegExp): Plugin => ({
   name: 'tg-game:webp-assets',
   apply: 'build',
   enforce: 'post',
   async generateBundle(_, bundle) {
     const assetEntries = Object.entries(bundle).filter(([, output]) => {
-      return output.type === 'asset' && convertibleImagePattern.test(output.fileName)
+      return output.type === 'asset' && imagePattern.test(output.fileName)
     })
 
     await Promise.all(
@@ -69,13 +90,7 @@ const createWebpAssetsPlugin = (): Plugin => ({
           typeof output.source === 'string'
             ? Buffer.from(output.source)
             : Buffer.from(output.source)
-        const webpSource = await imagemin.buffer(sourceBuffer, {
-          plugins: [
-            imageminWebp({
-              quality: 80
-            })
-          ]
-        })
+        const webpSource = await convertToWebp(sourceBuffer)
 
         this.emitFile({
           type: 'asset',
@@ -109,7 +124,10 @@ const createPwaAssetsPlugin = (): Plugin => ({
 })
 
 // https://vitejs.dev/config/
-export default defineConfig(() => {
+export default defineConfig(async ({ command }) => {
+  // arm64 沿用现有的原生图片编码器跳过策略。
+  const webpEnabled = command === 'build' && process.arch !== 'arm64'
+  const jpegWebpEnabled = webpEnabled && (await supportsJpegToWebp())
   const apiProxy: ProxyOptions = {
     target: 'https://web.txtvv9.top/v1',
     changeOrigin: true,
@@ -118,6 +136,10 @@ export default defineConfig(() => {
     rewrite: path => path.replace(/^\/api/, '')
   }
   return {
+    define: {
+      'import.meta.env.TG_WEBP_ENABLED': JSON.stringify(webpEnabled),
+      'import.meta.env.TG_JPEG_WEBP_ENABLED': JSON.stringify(jpegWebpEnabled)
+    },
     plugins: [
       vue(),
       svgLoader({
@@ -152,12 +174,10 @@ export default defineConfig(() => {
       }),
       createSvgInstanceIdPlugin(),
       createPwaAssetsPlugin(),
-      // pngquant / mozjpeg / cwebp 预编译包是 x86_64。arm64 上 spawn 会 errno -86，
-      // 所以只在 x64 走原来的压缩；arm64 跳过这三个原生二进制，其余构建不变。
       ...(process.arch === 'arm64'
         ? []
         : [
-            createWebpAssetsPlugin(),
+            createWebpAssetsPlugin(jpegWebpEnabled ? convertibleImagePattern : /\.png$/i),
             viteImagemin({
               filter: /\.(png|jpe?g)$/i,
               mozjpeg: {

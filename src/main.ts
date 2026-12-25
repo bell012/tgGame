@@ -1,4 +1,9 @@
 import { loadWebConfig } from '@/utils/webConfig'
+import { initAdAttribution } from '@/utils/adAttribution'
+import { initInstallAttribution } from '@/utils/installAttribution'
+
+initAdAttribution()
+initInstallAttribution()
 
 async function startApp() {
   try {
