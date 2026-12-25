@@ -25,7 +25,7 @@ export function initInstallAttribution() {
 }
 
 /** 保留入口邀请码，其余参数以点击安装时的地址为准。 */
-export function getInstallAttributionParams(): Record<string, string> {
+export function getInstallAttributionUrl(): string {
   const url = new URL(window.location.href)
   const params = new URLSearchParams(entryQuery)
   const entryId = params.get('id')
@@ -33,10 +33,5 @@ export function getInstallAttributionParams(): Record<string, string> {
   if (entryId) params.set('id', entryId)
   url.search = params.toString()
 
-  const result: Record<string, string> = Object.create(null)
-  params.forEach((value, key) => {
-    result[key] = value
-  })
-  result.url = url.href
-  return result
+  return url.href
 }
