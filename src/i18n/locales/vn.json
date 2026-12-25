@@ -1333,7 +1333,7 @@
       "rewards": {
         "close": "Đóng",
         "title": "Thưởng giới thiệu",
-        "accumulated": "Tổng thưởng đã nhận",
+        "accumulated": "Tổng đã nhận",
         "validFriends": "Bạn bè đủ điều kiện",
         "validRecharge": "Nạp tối thiểu",
         "effectiveCoding": "Cược hợp lệ tối thiểu",
@@ -1348,7 +1348,7 @@
         "claimed": "Đã nhận",
         "claimable": "Có thể nhận",
         "locked": "Chưa mở khóa",
-        "moreFriends": "Cần thêm {count} bạn bè đủ điều kiện để mở rương.",
+        "moreFriends": "Cần thêm {count} bạn đủ điều kiện để mở rương.",
         "claimSuccess": "Đã nhận thưởng",
         "shareMethod": "Chia sẻ",
         "shareHint": "Mời bạn bè đăng ký. Mở khóa phần thưởng khi đủ số người đạt yêu cầu."

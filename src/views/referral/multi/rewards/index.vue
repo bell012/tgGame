@@ -253,7 +253,8 @@
 
     <!-- 记录成功且筛选后为空，或规则没有文字与配图时，复用主题空态。 -->
     <RewardDialog
-      v-if="sheet"
+      v-if="isMobile || sheet"
+      :visible="Boolean(sheet)"
       :desktop="!isMobile"
       :title="
         t(
@@ -295,7 +296,7 @@
               <strong class="mr-1 text-text-1" :class="isMobile ? 'text-base' : 'text-xl'">{{
                 record.people
               }}</strong>
-              {{ t('referral.multi.rewards.recordPeople') }}
+              {{ t('referral.multi.rewards.recordPeople', record.people) }}
             </p>
             <p class="text-text-2" :class="isMobile ? 'mt-1 text-xs' : 'mt-2 text-sm'">
               {{ formatUsDateTime12h(record.creationDate) }}

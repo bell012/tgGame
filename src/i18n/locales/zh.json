@@ -1335,7 +1335,7 @@
         "validFriends": "有效好友",
         "validRecharge": "最低充值",
         "effectiveCoding": "最低有效投注",
-        "notConfigured": "暂未配置",
+        "notConfigured": "未设置",
         "records": "领取记录",
         "recordPeople": "（人）",
         "rules": "规则",
@@ -1346,10 +1346,10 @@
         "claimed": "已领取",
         "claimable": "可领取",
         "locked": "未解锁",
-        "moreFriends": "还需 {count} 名有效好友才能解锁宝箱",
+        "moreFriends": "再有 {count} 名有效好友即可解锁宝箱",
         "claimSuccess": "领取成功",
         "shareMethod": "分享",
-        "shareHint": "邀请好友注册，有效好友人数达标后解锁奖励。"
+        "shareHint": "邀请好友注册，有效人数达标即可解锁奖励。"
       },
       "claimHint": "佣金支持每日领取",
       "statisticsHint": "当前展示周维度统计",
