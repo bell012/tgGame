@@ -64,8 +64,8 @@ export const usePcAgentRewardTabStore = defineStore('pcAgentRewardTab', () => {
     return request
   }
 
-  function ensureTabState() {
-    if (availability.get(contextKey.value) == null) {
+  function ensureTabState(refresh = false) {
+    if (refresh || availability.get(contextKey.value) == null) {
       // 失败时由导航使用回退状态，奖励页自行处理请求错误。
       void loadBoxes().catch(() => {})
     }

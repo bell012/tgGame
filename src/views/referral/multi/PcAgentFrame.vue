@@ -64,11 +64,11 @@ const { t } = useI18n()
 const rewardTabStore = usePcAgentRewardTabStore()
 const { contextKey, tabState } = storeToRefs(rewardTabStore)
 
-// 奖励页加载档位时会同步导航，其余代理页只在缺少确认结果时查询。
+// 回到代理首页时重新确认奖励入口，等待期间沿用已确认的 Tab。
 watch(
-  [contextKey, () => props.currentTab === 'rewards'],
-  ([, isRewards]) => {
-    if (!isRewards) rewardTabStore.ensureTabState()
+  [contextKey, () => props.currentTab],
+  ([, currentTab]) => {
+    if (currentTab !== 'rewards') rewardTabStore.ensureTabState(currentTab === 'home')
   },
   { immediate: true }
 )
