@@ -71,6 +71,8 @@ declare module '*.avif' {
 declare global {
   interface ImportMetaEnv {
     readonly VITE_API_BASE_URL: string
+    readonly TG_WEBP_ENABLED: boolean
+    readonly TG_JPEG_WEBP_ENABLED: boolean
   }
 
   interface ImportMeta {
