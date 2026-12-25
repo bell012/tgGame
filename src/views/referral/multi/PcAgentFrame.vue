@@ -48,50 +48,27 @@
 </template>
 
 <script setup lang="ts">
-import Api from '@/api'
 import CommonFooter from '@/components/commonFooter.vue'
 import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
-import { useUserStore } from '@/stores/user'
+import { usePcAgentRewardTabStore } from '@/stores/pcAgentRewardTab'
 import { navigateTo } from '@/utils/router'
-import { computed, ref, watch } from 'vue'
+import { storeToRefs } from 'pinia'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 type PcAgentTab = 'home' | 'rewards' | 'register' | 'performance' | 'report' | 'introduction'
-type RewardTabState = 'loading' | 'visible' | 'hidden'
 
-const props = defineProps<{ currentTab: PcAgentTab; rewardTabState?: RewardTabState }>()
+const props = defineProps<{ currentTab: PcAgentTab }>()
 
-const { t, locale } = useI18n()
-const userStore = useUserStore()
-const queriedTabState = ref<RewardTabState>('loading')
-const tabState = computed(() => props.rewardTabState ?? queriedTabState.value)
+const { t } = useI18n()
+const rewardTabStore = usePcAgentRewardTabStore()
+const { contextKey, tabState } = storeToRefs(rewardTabStore)
 
-// 奖励页用自己的查询结果控制 Tab，其余代理页仅查询当前账号是否有奖励档位。
+// 奖励页加载档位时会同步导航，其余代理页只在缺少确认结果时查询。
 watch(
-  [
-    () => props.currentTab,
-    () => userStore.userInfo?.rowId ?? userStore.acctInfo?.memberRowId,
-    () => userStore.acctInfo?.currency,
-    locale
-  ],
-  async ([currentTab], _, onCleanup) => {
-    if (currentTab === 'rewards') return
-    let current = true
-    onCleanup(() => {
-      current = false
-    })
-    queriedTabState.value = 'loading'
-    try {
-      const { code, result } = await Api.agentMulti.queryRewardBoxes({ channelId: '3' })
-      if (current) {
-        queriedTabState.value =
-          code === 'C2' && Array.isArray(result?.boxInfos) && result.boxInfos.length > 0
-            ? 'visible'
-            : 'hidden'
-      }
-    } catch {
-      if (current) queriedTabState.value = 'hidden'
-    }
+  [contextKey, () => props.currentTab === 'rewards'],
+  ([, isRewards]) => {
+    if (!isRewards) rewardTabStore.ensureTabState()
   },
   { immediate: true }
 )

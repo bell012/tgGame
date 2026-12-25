@@ -7,7 +7,7 @@
             class:
               'min-h-svh bg-bg-1 pb-[calc(14px+max(env(safe-area-inset-bottom,0px),var(--app-shell-bottom-safe-offset,0px)))] font-inter text-text-1'
           }
-        : { currentTab: 'rewards', rewardTabState }
+        : { currentTab: 'rewards' }
     "
   >
     <H5Header
@@ -362,6 +362,7 @@ import pcRulesIconDark from '@/static/img/referral/multi/rewards/pc-rules-icon-d
 import pcRulesIconLight from '@/static/img/referral/multi/rewards/pc-rules-icon-light.svg?url'
 import RecordsIcon from '@/static/img/referral/multi/rewards/records-icon.svg?component'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
+import { usePcAgentRewardTabStore } from '@/stores/pcAgentRewardTab'
 import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useThemeStore } from '@/stores/theme'
 import { useUserStore } from '@/stores/user'
@@ -387,6 +388,7 @@ const pcRulesIcon = computed(() =>
 )
 const isMobile = useIsMobile()
 const channelId = computed<AgentChannelId>(() => (isMobile.value ? '4' : '3'))
+const rewardTabStore = usePcAgentRewardTabStore()
 const siteConfigStore = useSiteConfigStore()
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 const memberRowId = computed(() =>
@@ -410,11 +412,6 @@ const requirements = ref<MultiAgentRewardRequirements | null>(null)
 const validFriends = ref<number | null>(null)
 const boxesLoading = ref(true)
 const boxesFailed = ref(false)
-// 共用页面已经在查档位，PC 导航直接消费结果，避免同时发起另一笔查询。
-const rewardTabState = computed(() => {
-  if (rewards.value) return rewards.value.boxInfos.length > 0 ? 'visible' : 'hidden'
-  return boxesLoading.value ? 'loading' : 'hidden'
-})
 const sheet = ref<'records' | 'rules' | null>(null)
 const records = ref<MultiAgentRewardRecord[]>([])
 const recordsLoading = ref(false)
@@ -499,7 +496,9 @@ async function loadBoxes() {
   boxesLoading.value = true
   boxesFailed.value = false
   try {
-    const response = await Api.agentMulti.queryRewardBoxes({ channelId: channelId.value })
+    const response = await (channelId.value === '3'
+      ? rewardTabStore.loadBoxes()
+      : Api.agentMulti.queryRewardBoxes({ channelId: channelId.value }))
     if (request !== boxRequest) return
     if (response.code !== 'C2' || !Array.isArray(response.result?.boxInfos)) {
       throw new Error(response.message)
@@ -650,13 +649,22 @@ watch(channelId, () => {
   showSharePopup.value = false
   if (active) void loadShareChannels()
 })
-watch([memberRowId, currency, locale, channelId], () => {
-  if (!active) return
-  rewards.value = null
-  requirements.value = null
-  validFriends.value = null
-  void loadBoxes()
-  void loadMetrics()
-  if (sheet.value === 'records') void loadRecords()
-})
+watch(
+  [
+    memberRowId,
+    currency,
+    locale,
+    channelId,
+    () => (channelId.value === '3' ? rewardTabStore.contextKey : null)
+  ],
+  () => {
+    if (!active) return
+    rewards.value = null
+    requirements.value = null
+    validFriends.value = null
+    void loadBoxes()
+    void loadMetrics()
+    if (sheet.value === 'records') void loadRecords()
+  }
+)
 </script>
