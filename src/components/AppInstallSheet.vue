@@ -181,6 +181,7 @@ import { useI18n } from 'vue-i18n'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useSiteConfigStore } from '@/stores/siteConfig'
+import { getInstallAttributionParams } from '@/utils/installAttribution'
 import SmartImage from '@/components/common/SmartImage.vue'
 import CloseIcon from '@/static/svg/close.svg?component'
 import SupportIcon from '@/static/svg/app_download/download_icon2.svg?component'
@@ -274,14 +275,17 @@ const handleQuickInstall = () => {
   if (openShareKey.value) {
     const OpenShare = (
       window as Window & {
-        OpenShare?: new (options: { appKey: string }) => { readonly wakeupOrInstall: void }
+        OpenShare?: new (options: Record<string, string> & { appKey: string }) => {
+          readonly wakeupOrInstall: void
+        }
       }
     ).OpenShare
 
     if (OpenShare) {
       try {
         // ops.js 通过 getter 触发唤醒或安装
-        void new OpenShare({ appKey: openShareKey.value }).wakeupOrInstall
+        void new OpenShare({ ...getInstallAttributionParams(), appKey: openShareKey.value })
+          .wakeupOrInstall
         return
       } catch (error) {
         console.error(error)
