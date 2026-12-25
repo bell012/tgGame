@@ -5,10 +5,23 @@
         <h1 class="mb-4 text-xl font-bold leading-6 max-lg:sr-only">
           {{ t('referral.multi.title') }}
         </h1>
+        <!-- 等接口确认后一次渲染完整导航，加载时只占用原有 Tab 栏高度。 -->
+        <div
+          v-if="tabState === 'loading'"
+          role="status"
+          :aria-label="t('common.loading')"
+          class="h-10 rounded-lg bg-bg-8 motion-safe:animate-pulse"
+        >
+          <div class="flex h-full items-center justify-around gap-3 px-4" aria-hidden="true">
+            <span v-for="item in 5" :key="item" class="h-3 w-1/2 max-w-24 rounded bg-opacity-10" />
+          </div>
+        </div>
         <nav
+          v-else
           ref="menu"
           :aria-label="t('referral.multi.title')"
-          class="scrollbar-none h-10 max-lg:flex max-lg:select-none max-lg:gap-2 max-lg:overflow-x-auto max-lg:text-[13px] max-lg:leading-4 lg:grid lg:grid-cols-5 lg:rounded-lg lg:bg-bg-8 lg:text-sm lg:font-bold"
+          :class="tabState === 'visible' ? 'lg:grid-cols-6' : 'lg:grid-cols-5'"
+          class="scrollbar-none h-10 max-lg:flex max-lg:select-none max-lg:gap-2 max-lg:overflow-x-auto max-lg:text-[13px] max-lg:leading-4 lg:grid lg:rounded-lg lg:bg-bg-8 lg:text-sm lg:font-bold"
         >
           <button
             v-for="tab in tabs"
@@ -37,20 +50,42 @@
 <script setup lang="ts">
 import CommonFooter from '@/components/commonFooter.vue'
 import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
+import { usePcAgentRewardTabStore } from '@/stores/pcAgentRewardTab'
 import { navigateTo } from '@/utils/router'
-import { computed } from 'vue'
+import { storeToRefs } from 'pinia'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-type PcAgentTab = 'home' | 'register' | 'performance' | 'report' | 'introduction'
+type PcAgentTab = 'home' | 'rewards' | 'register' | 'performance' | 'report' | 'introduction'
 
-defineProps<{ currentTab: PcAgentTab }>()
+const props = defineProps<{ currentTab: PcAgentTab }>()
 
 const { t } = useI18n()
+const rewardTabStore = usePcAgentRewardTabStore()
+const { contextKey, tabState } = storeToRefs(rewardTabStore)
+
+// 回到代理首页时重新确认奖励入口，等待期间沿用已确认的 Tab。
+watch(
+  [contextKey, () => props.currentTab],
+  ([, currentTab]) => {
+    if (currentTab !== 'rewards') rewardTabStore.ensureTabState(currentTab === 'home')
+  },
+  { immediate: true }
+)
 const { menu } = useTabletMenuScroll()
 const tabs = computed(
   () =>
     [
       { key: 'home', label: t('referral.multi.title'), path: '/referral' },
+      ...(tabState.value === 'visible'
+        ? [
+            {
+              key: 'rewards',
+              label: t('referral.multi.rewards.title'),
+              path: '/referral/multi/rewards'
+            }
+          ]
+        : []),
       {
         key: 'register',
         label: t('referral.multi.openAccount'),

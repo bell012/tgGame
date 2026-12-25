@@ -168,10 +168,56 @@
         </div>
       </section>
     </main>
+
+    <!-- 有奖励档位时显示宝箱，拖动结束后吸附侧边，轻点进入奖励页。 -->
+    <FloatingBubble
+      v-if="showRewardsEntry"
+      axis="xy"
+      magnetic="x"
+      teleport=""
+      :gap="{ x: 0, y: 118 }"
+      class="!z-[90] !h-[56px] !w-[71px] !overflow-visible !bg-transparent"
+      @click="openRewards"
+    >
+      <button
+        type="button"
+        class="relative size-full select-none"
+        :aria-label="t('referral.multi.rewards.title')"
+        @keydown.enter.prevent="openRewards"
+        @keydown.space.prevent="openRewards"
+      >
+        <span class="absolute bottom-[7px] right-[4px] h-[49px] w-[62px] overflow-hidden">
+          <img
+            :src="rewardChest"
+            alt=""
+            draggable="false"
+            class="pointer-events-none absolute -left-[23%] -top-[24%] h-[158%] w-[145%] max-w-none"
+          />
+        </span>
+        <span
+          class="absolute inset-x-0 bottom-0 flex h-5 items-center justify-center overflow-hidden"
+        >
+          <img
+            :src="rewardEntryLabel"
+            alt=""
+            draggable="false"
+            class="pointer-events-none absolute -top-[8%] h-[118%] w-full"
+          />
+          <span class="relative whitespace-nowrap text-[7px] font-bold text-white">
+            {{ t('referral.multi.rewards.title') }}
+          </span>
+        </span>
+      </button>
+    </FloatingBubble>
   </div>
 </template>
 
 <script setup lang="ts">
+import Api from '@/api'
+import { useUserStore } from '@/stores/user'
+import rewardChest from '@/static/img/referral/multi/rewards/chest-closed.png'
+import rewardEntryLabel from '@/static/img/referral/multi/rewards/entry-label.png'
+import { FloatingBubble } from 'vant'
 import H5Header from '@/components/common/H5Header.vue'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import coinBackImage from '@/static/img/referral/multi/coin-back.png'
@@ -187,11 +233,65 @@ import performanceDarkIcon from '@/static/svg/referral/multi/performance-dark.sv
 import performanceLightIcon from '@/static/svg/referral/multi/performance-light.svg?url'
 import promoteAccountDarkIcon from '@/static/svg/referral/multi/promote-account-dark.svg?url'
 import promoteAccountLightIcon from '@/static/svg/referral/multi/promote-account-light.svg?url'
+import { stripLocalePrefix } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
-import { computed } from 'vue'
+import { computed, onActivated, onDeactivated, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const userStore = useUserStore()
+const route = useRoute()
+const showRewardsEntry = ref(false)
+let rewardsRequest = 0
+let entryActive = false
+
+// 语言或账户变化时清掉旧入口，只有当前请求成功且存在档位才显示。
+const refreshRewardsEntry = async () => {
+  const request = ++rewardsRequest
+  showRewardsEntry.value = false
+  try {
+    const response = await Api.agentMulti.queryRewardBoxes()
+    if (request === rewardsRequest) {
+      showRewardsEntry.value =
+        response.code === 'C2' &&
+        Array.isArray(response.result?.boxInfos) &&
+        response.result.boxInfos.length > 0
+    }
+  } catch {
+    // 请求失败时保留隐藏状态。
+  }
+}
+
+const activateRewardsEntry = () => {
+  if (entryActive) return
+  entryActive = true
+  void refreshRewardsEntry()
+}
+
+onMounted(activateRewardsEntry)
+onActivated(activateRewardsEntry)
+onDeactivated(() => {
+  entryActive = false
+  rewardsRequest++
+  showRewardsEntry.value = false
+})
+
+watch([locale, () => userStore.userInfo?.rowId, () => userStore.acctInfo?.currency], () => {
+  if (entryActive) void refreshRewardsEntry()
+})
+
+// 路由抽屉关闭后，代理中心实例可能仍在，返回时也要重新核对档位。
+watch(
+  () => stripLocalePrefix(route.path),
+  (path, previousPath) => {
+    if (entryActive && path === '/referral' && previousPath !== path) {
+      void refreshRewardsEntry()
+    }
+  }
+)
+
+const openRewards = () => navigateTo('/referral/multi/rewards')
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 interface Props {
   claimableAmount: string

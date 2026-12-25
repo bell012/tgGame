@@ -382,6 +382,21 @@ const baseRoutes: RouteRecordRaw[] = [
     }
   },
   {
+    path: 'referral/multi/rewards',
+    name: 'multiReferralRewards',
+    component: () => import('@/views/referral/multi/rewards/index.vue'),
+    meta: {
+      title: 'Referral Rewards',
+      requiresAuth: true,
+      slideTransition: true,
+      mobile: {
+        documentScroll: true,
+        hideBottomBar: true,
+        hideTopNav: true
+      }
+    }
+  },
+  {
     path: 'referral/multi/register',
     name: 'multiReferralRegister',
     component: () => import('@/views/referral/multi/register/index.vue'),

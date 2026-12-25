@@ -12,6 +12,9 @@ const dragThreshold = 6
 const limitScroll = (element: HTMLElement, left: number) =>
   Math.min(Math.max(left, 0), Math.max(0, element.scrollWidth - element.clientWidth))
 
+export const getScrollMarginRight = (item: HTMLElement) =>
+  Number.parseFloat(getComputedStyle(item).scrollMarginRight) || 0
+
 /** 共用横向拖动和定位。触屏、触控板以及键盘继续使用浏览器原生滚动。 */
 export function useHorizontalScroll(options: HorizontalScrollOptions = {}) {
   const viewport = ref<HTMLElement | null>(null)
@@ -37,12 +40,14 @@ export function useHorizontalScroll(options: HorizontalScrollOptions = {}) {
 
     const itemRect = item.getBoundingClientRect()
     const viewportLeft = element.getBoundingClientRect().left + element.clientLeft
-    const left =
-      element.scrollLeft +
-      itemRect.left +
-      itemRect.width / 2 -
-      viewportLeft -
-      element.clientWidth / 2
+    const freeSpace = element.clientWidth - itemRect.width
+    const marginRight = getScrollMarginRight(item)
+    // 优先居中，仅当能完整容纳按钮和角标时，给被遮挡的角标让出必要的空间。
+    const inset =
+      marginRight > 0 && marginRight <= freeSpace
+        ? Math.min(freeSpace / 2, freeSpace - marginRight)
+        : freeSpace / 2
+    const left = element.scrollLeft + itemRect.left - viewportLeft - inset
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     element.scrollTo({
       left: limitScroll(element, left),

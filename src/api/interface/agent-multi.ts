@@ -4,6 +4,7 @@ export interface MultiAgentBaseResult {
   amount?: number | string
   parentAccount?: string
   openStatus?: number
+  efficientPeopleNum?: number
 }
 
 export interface MultiAgentTeamResult {
@@ -59,3 +60,31 @@ export interface MultiAgentShareResult {
 }
 
 export type MultiAgentShareResponse = AgentApiResponse<MultiAgentShareResult>
+
+export interface MultiAgentRewardBox {
+  boxId: number
+  efficientPeopleNum: number
+  amount: number
+}
+
+export interface MultiAgentRewardResult {
+  totalAmount: number
+  boxInfos: MultiAgentRewardBox[]
+  boxList?: number[]
+  finishBoxIdList?: number[]
+  missionIntroduction?: string
+  previewPic?: string
+}
+
+export interface MultiAgentRewardRequirements {
+  minRecharge?: number
+  minBet?: number
+}
+
+export interface MultiAgentRewardRecord {
+  boxId: number
+  people: number
+  creationDate: number
+  amount: number
+  currency: string
+}

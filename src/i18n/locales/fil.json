@@ -1330,6 +1330,29 @@
   },
   "referral": {
     "multi": {
+      "rewards": {
+        "close": "Isara",
+        "title": "Bonus sa pag-imbita",
+        "accumulated": "Kabuuang nakuha",
+        "validFriends": "Kwalipikado",
+        "validRecharge": "Min. deposito",
+        "effectiveCoding": "Min. balidong taya",
+        "notConfigured": "Hindi pa nakatakda",
+        "records": "Mga nakuhang bonus",
+        "recordPeople": "(tao)",
+        "rules": "Mga tuntunin",
+        "ruleTitle": "Mga tuntunin sa bonus",
+        "onePerson": "{count} tao",
+        "people": "{count} tao",
+        "boxLabel": "Kahon kapag umabot sa {people}, {state}",
+        "claimed": "Nakuha na",
+        "claimable": "Puwedeng kunin",
+        "locked": "Nakakandado",
+        "moreFriends": "Kailangan pa ng {count} kwalipikadong kaibigan.",
+        "claimSuccess": "Nakuha ang bonus",
+        "shareMethod": "Ibahagi",
+        "shareHint": "Anyayahang magparehistro ang mga kaibigan. May bonus kapag sapat na ang kwalipikado."
+      },
       "claimHint": "Makukuha ang komisyon araw-araw",
       "statisticsHint": "Lingguhang stats",
       "register": {

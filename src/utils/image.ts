@@ -78,7 +78,15 @@ export const canGenerateWebpVariant = (value: string) => {
 export const resolveWebpUrl = (value: string) => {
   const source = String(value ?? '')
 
-  if (!import.meta.env.PROD || !canGenerateWebpVariant(source)) {
+  if (
+    !import.meta.env.PROD ||
+    !import.meta.env.TG_WEBP_ENABLED ||
+    !canGenerateWebpVariant(source)
+  ) {
+    return ''
+  }
+
+  if (!import.meta.env.TG_JPEG_WEBP_ENABLED && getImageMimeType(source) === 'image/jpeg') {
     return ''
   }
 

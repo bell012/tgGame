@@ -78,12 +78,14 @@
             </p>
             <div class="mt-[10px] space-y-4 rounded-[10px] bg-bg-3 p-[14px] text-sm">
               <div class="flex justify-between">
-                <span class="text-text-2">{{ t('referral.multi.register.myId') }}</span
-                ><span>{{ inviteCode || '-' }}</span>
+                <span class="text-text-2">{{ t('referral.multi.register.myId') }}</span><span>{{
+                  inviteCode || '-'
+                }}</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-text-2">{{ t('referral.multi.register.uplineId') }}</span
-                ><span>{{ parentAccount || '--' }}</span>
+                <span class="text-text-2">{{ t('referral.multi.register.uplineId') }}</span><span>{{
+                  parentAccount || '--'
+                }}</span>
               </div>
             </div>
           </div>
@@ -109,8 +111,7 @@
           <div>
             <label for="agent-account" class="mb-[7px] block text-sm">{{
               t('referral.multi.register.account')
-            }}</label
-            ><input
+            }}</label><input
               id="agent-account"
               v-model.trim="form.account"
               autocomplete="off"
@@ -172,8 +173,7 @@
           <div>
             <label for="agent-name" class="mb-[7px] block text-sm">{{
               t('referral.multi.register.fullName')
-            }}</label
-            ><input
+            }}</label><input
               id="agent-name"
               v-model.trim="form.fullName"
               class="agent-input"
@@ -224,42 +224,7 @@
       </template>
     </main>
   </div>
-  <div
-    v-if="showSharePopup && isMobile"
-    class="fixed inset-0 z-[110] flex items-end bg-black/70 sm:items-center sm:justify-center"
-    @click.self="showSharePopup = false"
-  >
-    <div
-      role="dialog"
-      aria-modal="true"
-      class="w-full rounded-t-[16px] bg-bg-1 px-[14px] pb-[42px] pt-4 text-center sm:max-w-[440px] sm:rounded-[16px]"
-    >
-      <div class="relative text-base font-bold">
-        {{ t('referral.multi.register.share')
-        }}<button
-          type="button"
-          class="absolute right-0 top-0 flex size-[30px] items-center justify-center rounded-[7px] bg-bg-3"
-          @click="showSharePopup = false"
-        >
-          <img :src="closeIcon" alt="" class="size-[12px]" />
-        </button>
-      </div>
-      <img :src="successIcon" alt="" class="mx-auto mt-9 size-[64px]" />
-      <h2 class="mt-4 text-base font-bold text-theme-primary">
-        {{ t('referral.multi.register.linkCopied') }}
-      </h2>
-      <p class="mx-auto mt-2 max-w-[330px] text-sm leading-5 text-text-2">
-        {{ t('referral.multi.register.shareHint') }}
-      </p>
-      <button
-        type="button"
-        class="mt-7 h-[42px] w-[210px] rounded-[8px] bg-theme-primary font-bold text-text-4"
-        @click="showSharePopup = false"
-      >
-        {{ t('referral.multi.register.confirm') }}
-      </button>
-    </div>
-  </div>
+  <H5ShareSuccessPopup v-if="isMobile" v-model:visible="showSharePopup" />
   <PcShareSuccessPopup
     :visible="showSharePopup && !isMobile"
     :channel-name="selectedShareChannel"
@@ -289,17 +254,15 @@ import type { LoginSetResult } from '@/api/interface/login_register'
 import H5Header from '@/components/common/H5Header.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
-import closeIcon from '@/static/img/referral/multi/register/close.svg?url'
 import copyIcon from '@/static/img/referral/multi/register/copy.svg?url'
-import successIcon from '@/static/img/referral/multi/register/success.svg?url'
 import eyeOffIcon from '@/static/svg/login/eye-off.svg?url'
 import eyeIcon from '@/static/svg/login/eye.svg?url'
 import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
 import { copyTextWithFallback } from '@/utils/clipboard'
-import { resolveGameImageUrl } from '@/utils/image'
 import { getCurrentCurrency, stripLocalePrefix, withLocalePrefix } from '@/utils/locale'
 import { isValidPassword } from '@/utils/phone-input'
+import { buildReferralLink } from '@/utils/referral-link'
 import { StringExtension } from '@/utils/string-extension'
 import { globalShowToast } from '@/utils/toast'
 import QRCode from 'qrcode'
@@ -310,6 +273,8 @@ import WalletMobileSegmentedTabs from '@/views/wallet/components/WalletMobileSeg
 import AccountCreatedPopup from './AccountCreatedPopup.vue'
 import PcLayout from './pc-layout.vue'
 import PcDirectAccountPopup from './PcDirectAccountPopup.vue'
+import { useMultiAgentShare } from '../useMultiAgentShare'
+import H5ShareSuccessPopup from './H5ShareSuccessPopup.vue'
 import PcShareSuccessPopup from './PcShareSuccessPopup.vue'
 
 const { t, locale } = useI18n()
@@ -323,10 +288,22 @@ const registerTabs = computed(() => [
   { value: 'share', label: t('referral.multi.register.shareLink') },
   { value: 'direct', label: t('referral.multi.register.directRegistration') }
 ])
-const showSharePopup = ref(false)
-const selectedShareChannel = ref('')
 const showDirectPopup = ref(false)
 const showAccountCreatedPopup = ref(false)
+const inviteCode = computed(() =>
+  String(userStore.userInfo?.rowId ?? userStore.acctInfo?.memberRowId ?? '')
+)
+const promotionLink = computed(() => {
+  const base = String(
+    siteConfigStore.config?.baseSiteConfig?.agent_share_url ??
+      siteConfigStore.config?.baseSiteConfig?.agentShareUrl ??
+      ''
+  ).trim()
+  return buildReferralLink(base, inviteCode.value)
+})
+const { socialItems, showSharePopup, selectedShareChannel, loadShareChannels, shareWithChannel } =
+  useMultiAgentShare(promotionLink, currentAgentChannelId)
+
 usePageScrollLock(
   () => showSharePopup.value || showDirectPopup.value || showAccountCreatedPopup.value,
   { preventTouchMove: true }
@@ -342,7 +319,6 @@ const loginSettingLoaded = ref(false)
 const waitingForSetting = ref(false)
 let loginSettingRequest: Promise<boolean> | null = null
 const parentAccount = ref('')
-const socialItems = ref<{ name: string; icon: string }[]>([])
 const form = reactive({
   account: '',
   password: '',
@@ -357,25 +333,7 @@ function togglePassword(key: 'password' | 'confirmPassword') {
   if (key === 'password') showPassword.value = !showPassword.value
   else showConfirmPassword.value = !showConfirmPassword.value
 }
-const inviteCode = computed(() =>
-  String(userStore.userInfo?.rowId ?? userStore.acctInfo?.memberRowId ?? '')
-)
 const showCaptcha = computed(() => Number(loginSetting.value?.imageCaptchaEnabled) === 1)
-const promotionLink = computed(() => {
-  const base = String(
-    siteConfigStore.config?.baseSiteConfig?.agent_share_url ??
-      siteConfigStore.config?.baseSiteConfig?.agentShareUrl ??
-      ''
-  ).trim()
-  if (!base || !inviteCode.value) return ''
-  try {
-    const url = new URL(base)
-    url.searchParams.set('id', inviteCode.value)
-    return url.toString()
-  } catch {
-    return `${base}${base.includes('?') ? '&' : '?'}id=${inviteCode.value}`
-  }
-})
 const rules = computed(() => [1, 2, 3, 4].map(index => t(`referral.multi.register.rule${index}`)))
 watch(
   promotionLink,
@@ -425,27 +383,6 @@ async function loadLoginSetting(): Promise<boolean> {
   loginSettingRequest = null
   return loaded
 }
-async function loadShareChannels() {
-  try {
-    const response = await Api.agentMulti.queryShareChannels({
-      channelId: currentAgentChannelId.value
-    })
-    if (response.code !== 'C2') throw new Error(response.message)
-    socialItems.value = (response.result?.shareConfigList ?? [])
-      .map(item => ({
-        name: String(item.shareName ?? '').trim(),
-        icon: resolveGameImageUrl(item.shareDomainImage)
-      }))
-      .filter(item => item.name && item.icon)
-  } catch (error) {
-    console.error('[multi register] share channels failed:', error)
-    globalShowToast({
-      message:
-        error instanceof Error ? error.message : t('referral.multi.register.shareChannelsFailed'),
-      type: 'fail'
-    })
-  }
-}
 async function loadBaseInfo() {
   try {
     const response = await Api.agentMulti.queryBaseInfo({
@@ -477,14 +414,6 @@ async function copyLink() {
     return
   }
   globalShowToast({ message: t('referral.copySuccess'), type: 'success' })
-}
-async function shareWithChannel(channelName = '') {
-  if (!promotionLink.value || !(await copyTextWithFallback(promotionLink.value))) {
-    globalShowToast({ message: t('referral.copyFailed'), type: 'fail' })
-    return
-  }
-  selectedShareChannel.value = channelName
-  showSharePopup.value = true
 }
 async function copyCode() {
   const copied = inviteCode.value && (await copyTextWithFallback(inviteCode.value))

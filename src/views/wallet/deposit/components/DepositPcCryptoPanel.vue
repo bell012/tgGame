@@ -56,7 +56,7 @@
                 : 'bg-bg-9 text-text-1 lg:hover:bg-theme-3'
             ]"
             :aria-pressed="selectedSubColumn?.rowId === channel.rowId"
-            @click="selectChannel(channel.rowId)"
+            @click="handleChannelClick(channel.rowId)"
           >
             <DepositBonusBadge
               v-if="channel.bonusRatio > 0"
@@ -130,20 +130,27 @@
         <!-- 流水选项与提示区域 -->
         <div class="flex flex-col gap-2">
           <!-- 流水选项切换容器 -->
-          <div v-if="showWageringSection" class="border-b border-opacity-10 pb-2">
+          <div v-if="showWageringSection" class="border-b border-opacity-10">
             <!-- 流水选项列表 -->
-            <div class="flex items-center gap-6 pt-[10px]">
+            <div
+              :key="selectedSubColumn?.rowId"
+              ref="wageringViewport"
+              class="scrollbar-none -mb-px flex select-none items-center gap-6 overflow-x-auto pb-[9px] pr-4 pt-[10px]"
+            >
               <!-- 区块：template -->
               <template v-for="(item, index) in wageringOptions" :key="item.rowId">
                 <!-- 单个流水选项按钮 -->
                 <button
                   type="button"
-                  class="relative pb-1 text-sm leading-5 transition-colors"
-                  :class="
+                  data-scroll-center
+                  class="relative shrink-0 whitespace-nowrap pb-1 text-sm leading-5 transition-colors"
+                  :aria-pressed="selectedDiscountItem?.rowId === item.rowId"
+                  :class="[
+                    { 'scroll-mr-4': item.ratio > 0 },
                     selectedDiscountItem?.rowId === item.rowId
                       ? 'font-bold text-text-1'
                       : 'text-text-2 lg:hover:text-text-1'
-                  "
+                  ]"
                   @click="selectWagering(item.rowId)"
                 >
                   {{ item.label }}
@@ -161,7 +168,7 @@
                 <!-- 流水选项分隔线 -->
                 <div
                   v-if="index !== wageringOptions.length - 1"
-                  class="h-[14px] w-px bg-opacity-10"
+                  class="h-[14px] w-px shrink-0 bg-opacity-10"
                 ></div>
               </template>
             </div>
@@ -272,6 +279,7 @@ import DepositTokenIcon from '@/static/svg/deposit/deposit-token.svg?component'
 import ExpandDownDoubleIcon from '@/static/svg/deposit/expand-down-double.svg?component'
 import ExpandUpDoubleIcon from '@/static/svg/deposit/expand-up-double.svg?component'
 import { computed, ref } from 'vue'
+import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 import { useI18n } from 'vue-i18n'
 import { useDepositCryptoFlow } from '../shared'
 import DepositPcCryptoSkeleton from './DepositPcCryptoSkeleton.vue'
@@ -339,6 +347,17 @@ const { expanded, canExpand, isTablet } = useDesktopPresetGrid(
   presetAmounts,
   () => props.embedded
 )
+
+const { menu: wageringViewport } = useTabletMenuScroll({
+  horizontalOnDesktop: true,
+  observeDesktopWidth: true
+})
+
+const handleChannelClick = (rowId: number) => {
+  // 再次选择当前渠道也会重置为第一项流水。
+  selectChannel(rowId)
+  wageringViewport.value?.scrollTo({ left: 0, behavior: 'instant' })
+}
 
 const coinListRef = ref<HTMLDivElement | null>(null)
 

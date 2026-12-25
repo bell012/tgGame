@@ -151,19 +151,26 @@
       <div class="flex flex-col gap-2">
         <div
           v-if="showWageringSection"
-          class="border-b border-opacity-10 pb-3"
+          class="border-b border-opacity-10"
           :class="{ '-mt-2.5': isTablet }"
         >
-          <div class="flex items-center gap-6 overflow-x-auto scrollbar-hide pt-[10px]">
+          <div
+            :key="selectedMethod?.rowId"
+            ref="wageringViewport"
+            class="scrollbar-none flex select-none items-center gap-6 overflow-x-auto pb-3 pr-4 pt-[10px]"
+          >
             <template v-for="(item, index) in wageringOptions" :key="item.rowId">
               <button
                 type="button"
+                data-scroll-center
                 class="relative shrink-0 whitespace-nowrap text-sm leading-5 transition-colors"
-                :class="
+                :aria-pressed="selectedDiscountItem?.rowId === item.rowId"
+                :class="[
+                  { 'scroll-mr-4': item.ratio > 0 },
                   selectedDiscountItem?.rowId === item.rowId
                     ? 'font-bold text-text-1'
                     : 'text-text-2 lg:hover:text-text-1'
-                "
+                ]"
                 @click="selectWagering(item.rowId)"
               >
                 {{ item.label }}
@@ -274,6 +281,7 @@ import ExpandUpDoubleIcon from '@/static/svg/deposit/expand-up-double.svg?compon
 import { getCurrencySymbol } from '@/utils/locale'
 import { computed, ref, watchEffect } from 'vue'
 import { useHorizontalScroll } from '@/composables/useHorizontalScroll'
+import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 import { useI18n } from 'vue-i18n'
 import { useDepositFiatFlow } from '../shared'
 import DepositPcFiatSkeleton from './DepositPcFiatSkeleton.vue'
@@ -362,6 +370,10 @@ const categoriesRef = ref<HTMLElement | null>(null)
 const methodsRef = ref<HTMLElement | null>(null)
 const { viewport: categoriesViewport } = useHorizontalScroll({ centerOnClick: true })
 const { viewport: methodsViewport } = useHorizontalScroll({ centerOnClick: true })
+const { menu: wageringViewport } = useTabletMenuScroll({
+  horizontalOnDesktop: true,
+  observeDesktopWidth: true
+})
 watchEffect(() => {
   categoriesViewport.value = isTablet.value ? categoriesRef.value : null
   methodsViewport.value = isTablet.value ? methodsRef.value : null

@@ -12,8 +12,9 @@ const gitignore = fs.existsSync('.gitignore')
   ? fs.readFileSync('.gitignore', 'utf-8').split('\n').filter(Boolean)
   : []
 export default [
+  // 忽略文件
   {
-    ignores: [...gitignore, 'node_modules', 'dist', 'dev-dist']
+    ignores: [...gitignore, 'node_modules', 'dist', 'dev-dist', 'public/ops.js']
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
