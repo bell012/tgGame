@@ -85,7 +85,7 @@ import { useI18n } from 'vue-i18n'
 import { openGameFromCard } from '@/utils/gameCardTransition'
 import { useGameStore } from '@/stores/game'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import { PC_FIXED_GAME_GRID_CLASS, usePcGameCardLayout } from '@/composables/usePcGameCardLayout'
+import { PC_EIGHT_COL_GRID_CLASS, usePcGameCardLayout } from '@/composables/usePcGameCardLayout'
 import type { GameDataItem } from '@/api/interface/game'
 import type { GameQueryOptions } from '@/stores/game'
 import LeftArrow from '@/static/svg/explore/left-arrow.svg?component'
@@ -109,7 +109,8 @@ const isMobile = useIsMobile()
 const { gridClass } = usePcGameCardLayout()
 const cardGridClass = computed(() => {
   if (isMobile.value) return 'grid-cols-3 page-style2-grid sm:grid-cols-[repeat(8,160px)]'
-  return props.fixedPcCards ? PC_FIXED_GAME_GRID_CLASS : gridClass.value
+  // fixedPcCards 用完整 8 列类（含 grid/gap）；娱乐城内嵌 Tab 仅用响应式列数。
+  return props.fixedPcCards ? PC_EIGHT_COL_GRID_CLASS : gridClass.value
 })
 const cardItemClass = computed(() => {
   if (isMobile.value) return 'aspect-[330/438] sm:aspect-auto sm:h-[213px] sm:w-[160px]'
