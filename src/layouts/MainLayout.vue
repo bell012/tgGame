@@ -56,6 +56,11 @@
       <div :class="isFullscreenRoute ? 'min-h-full' : 'flex min-h-full items-start gap-4'">
         <!-- 路由内容区域 -->
         <section class="min-w-0 flex-1" :class="{ 'mobile-tab-stage': isMobile }">
+          <HomeFloatingContacts
+            :active="showHomeFloatingContacts"
+            :download-logo-url="homeDownloadConfig?.logoUrl"
+            :download-site-name="homeDownloadConfig?.siteName"
+          />
           <!-- 主内容区：滑动路由场景下优先渲染背景页，避免 keep-alive 在双 router-view 间切换失效 -->
           <router-view
             v-if="mainAreaRoute"
@@ -94,13 +99,6 @@
             </template>
           </router-view>
         </section>
-
-        <HomeFloatingContacts
-          :active="showHomeFloatingContacts"
-          :notification-open="showNotificationPanel"
-          :download-logo-url="homeDownloadConfig?.logoUrl"
-          :download-site-name="homeDownloadConfig?.siteName"
-        />
 
         <!-- PC 端通知面板占位列 -->
         <div
@@ -1353,12 +1351,6 @@ watch(
 </script>
 
 <style scoped>
-/* 首页页脚背景延伸到联系按钮列及其间距，正文仍与上方内容对齐。 */
-section:has(+ .contact-column) :deep(.home-footer) {
-  width: calc(100% + 80px);
-  padding-right: calc(14px + 80px);
-}
-
 /* 文档抽屉入场横移时只裁横向溢出，保留 Safari 工具栏下方的纵向绘制。 */
 :global(html:has([data-document-scroll-background])) {
   overflow-x: clip;

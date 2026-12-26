@@ -1,16 +1,12 @@
 <template>
-  <!-- 仅桌面端预留联系列，平板和手机直接悬浮在首页内容上。 -->
+  <!-- 固定按钮沿用居中容器的水平位置，与首页游戏卡片右边缘对齐。 -->
   <div
     v-if="active && items.length"
-    :class="[
-      overlay ? 'contents' : 'contact-column w-16 shrink-0',
-      { 'with-notification-panel': notificationOpen }
-    ]"
+    class="contents sm:mx-auto sm:flex sm:max-w-[1248px] sm:justify-end sm:pr-3.5"
   >
     <Teleport to="body" :disabled="!isMobile">
       <div
         class="pointer-events-none fixed z-50 flex flex-col gap-2 sm:gap-3"
-        :class="{ 'contact-overlay': overlay && !isMobile }"
         :style="floatingPositionStyle"
       >
         <button
@@ -45,7 +41,7 @@
 <script setup lang="ts">
 import AppInstallSheet from '@/components/AppInstallSheet.vue'
 import { useHomeFloatingContacts } from '@/composables/useHomeFloatingContacts'
-import { useIsMobile, useMediaQuery } from '@/composables/useMediaQuery'
+import { useIsMobile } from '@/composables/useMediaQuery'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import type { HomeFloatingContactView } from '@/composables/useHomeFloatingContacts'
 import { handleHomeFloatingJump } from '@/utils/homeFloatingJump'
@@ -53,14 +49,11 @@ import { computed, ref, toRef } from 'vue'
 
 const props = defineProps<{
   active: boolean
-  notificationOpen: boolean
   downloadLogoUrl?: string
   downloadSiteName?: string
 }>()
 
 const isMobile = useIsMobile()
-// 横屏 iPad 会超过 PC 断点，仍需覆盖游戏卡片。
-const overlay = useMediaQuery('(max-width: 1023px), (any-pointer: coarse) and (max-width: 1400px)')
 const installVisible = ref(false)
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 
@@ -95,21 +88,3 @@ const handleClick = (item: HomeFloatingContactView) => {
   })
 }
 </script>
-
-<style scoped>
-.contact-overlay {
-  right: calc(14px + var(--panel-space, 0%));
-}
-
-.contact-column {
-  /* 将居中主体右侧的留白移到按钮外侧，保留原有列宽和主体位置。 */
-  /* 0% 避免构建时被转成无单位的 0。另扣除首页卡片容器的 14px 内边距。 */
-  --content-gutter: calc(14px + max(0%, (100% - 1248px - 80px - var(--panel-space, 0%)) / 2));
-  margin-left: calc(-1 * var(--content-gutter));
-  margin-right: var(--content-gutter);
-}
-
-.with-notification-panel {
-  --panel-space: 328px;
-}
-</style>

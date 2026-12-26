@@ -318,7 +318,7 @@
     </div>
 
     <H5HomePop v-if="shouldShowH5HomePop" :key="homePopupScope" @close="closeH5HomePop" />
-    <CommonFooter class="home-footer hidden sm:block" />
+    <CommonFooter class="hidden sm:block" />
   </div>
 </template>
 
