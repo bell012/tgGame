@@ -141,7 +141,6 @@
                   <template v-if="activeTab === 'signin'">
                     <div
                       v-if="loginMethodTabs.length > 0"
-                      ref="methodTabsRef"
                       class="auth-method-tabs auth-method-tabs-mobile flex"
                     >
                       <button
@@ -156,10 +155,6 @@
                       >
                         <span>{{ method.label }}</span>
                       </button>
-                      <div
-                        ref="methodIndicatorRef"
-                        class="auth-method-indicator auth-method-indicator-mobile"
-                      ></div>
                     </div>
                     <!-- 账号 -->
                     <div class="auth-mobile-field-label text-sm font-[700] text-text-1 mb-2">
@@ -378,7 +373,6 @@
                   <template v-else-if="activeTab === 'signup'">
                     <div
                       v-if="signupMethodTabs.length > 0"
-                      ref="methodTabsRef"
                       class="auth-method-tabs auth-method-tabs-mobile flex"
                     >
                       <button
@@ -395,10 +389,6 @@
                       >
                         <span>{{ method.label }}</span>
                       </button>
-                      <div
-                        ref="methodIndicatorRef"
-                        class="auth-method-indicator auth-method-indicator-mobile"
-                      ></div>
                     </div>
 
                     <!-- 账号 -->
@@ -459,6 +449,62 @@
                         />
                       </div>
                     </div>
+
+                    <template v-if="showSignupPassword">
+                      <!-- 密码 -->
+                      <!-- <div class="text-sm font-[700] text-text-1 mb-2">
+                        {{ t('common.password') }}
+                      </div> -->
+                      <div class="mb-3">
+                        <div class="relative">
+                          <PasswordIcon class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5" />
+                          <!-- 请输入密码 -->
+                          <input
+                            :value="formData.signup.password"
+                            :type="showPassword.signup ? 'text' : 'password'"
+                            :placeholder="t('common.enter_password')"
+                            class="auth-input-placeholder w-full h-[42px] pl-[44px] pr-11 bg-input-3 border border-input-2 rounded-lg text-text-1 text-sm font-[700] focus:outline-none focus:border-theme-primary placeholder:text-text-3 placeholder:text-sm placeholder:font-[400]"
+                            :class="showPassword.signup ? '' : 'auth-password-mask'"
+                            @input="handleSignupPasswordInput"
+                          />
+                          <button
+                            type="button"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
+                            @click="togglePassword('signup')"
+                          >
+                            <EyeIcon v-if="showPassword.signup" class="w-5 h-5 text-text-2" />
+                            <EyeOffIcon v-else class="w-5 h-5 text-text-2" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- 确认密码 -->
+                      <!-- <div class="text-sm font-[700] text-text-1 mb-2">
+                        {{ t('common.confirm_password') }}
+                      </div> -->
+                      <div class="mb-3">
+                        <div class="relative">
+                          <PasswordIcon class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5" />
+                          <!-- 请输入确认密码 -->
+                          <input
+                            :value="formData.signup.confirmPassword"
+                            :type="showConfirmPassword ? 'text' : 'password'"
+                            :placeholder="t('common.enter_confirm_password')"
+                            class="auth-input-placeholder w-full h-[42px] pl-[44px] pr-11 bg-input-3 border border-input-2 rounded-lg text-text-1 text-sm font-[700] focus:outline-none focus:border-theme-primary placeholder:text-text-3 placeholder:text-sm placeholder:font-[400]"
+                            :class="showConfirmPassword ? '' : 'auth-password-mask'"
+                            @input="handleSignupConfirmPasswordInput"
+                          />
+                          <button
+                            type="button"
+                            class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
+                            @click="toggleConfirmPassword"
+                          >
+                            <EyeIcon v-if="showConfirmPassword" class="w-5 h-5 text-text-2" />
+                            <EyeOffIcon v-else class="w-5 h-5 text-text-2" />
+                          </button>
+                        </div>
+                      </div>
+                    </template>
 
                     <template v-if="showSignupSmsCode">
                       <!-- 验证码 -->
@@ -523,62 +569,6 @@
                             <span v-else>{{
                               isCaptchaLoading ? t('common.loading') : t('common.captcha')
                             }}</span>
-                          </button>
-                        </div>
-                      </div>
-                    </template>
-
-                    <template v-if="showSignupPassword">
-                      <!-- 密码 -->
-                      <!-- <div class="text-sm font-[700] text-text-1 mb-2">
-                        {{ t('common.password') }}
-                      </div> -->
-                      <div class="mb-3">
-                        <div class="relative">
-                          <PasswordIcon class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5" />
-                          <!-- 请输入密码 -->
-                          <input
-                            :value="formData.signup.password"
-                            :type="showPassword.signup ? 'text' : 'password'"
-                            :placeholder="t('common.enter_password')"
-                            class="auth-input-placeholder w-full h-[42px] pl-[44px] pr-11 bg-input-3 border border-input-2 rounded-lg text-text-1 text-sm font-[700] focus:outline-none focus:border-theme-primary placeholder:text-text-3 placeholder:text-sm placeholder:font-[400]"
-                            :class="showPassword.signup ? '' : 'auth-password-mask'"
-                            @input="handleSignupPasswordInput"
-                          />
-                          <button
-                            type="button"
-                            class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
-                            @click="togglePassword('signup')"
-                          >
-                            <EyeIcon v-if="showPassword.signup" class="w-5 h-5 text-text-2" />
-                            <EyeOffIcon v-else class="w-5 h-5 text-text-2" />
-                          </button>
-                        </div>
-                      </div>
-
-                      <!-- 确认密码 -->
-                      <!-- <div class="text-sm font-[700] text-text-1 mb-2">
-                        {{ t('common.confirm_password') }}
-                      </div> -->
-                      <div class="mb-3">
-                        <div class="relative">
-                          <PasswordIcon class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5" />
-                          <!-- 请输入确认密码 -->
-                          <input
-                            :value="formData.signup.confirmPassword"
-                            :type="showConfirmPassword ? 'text' : 'password'"
-                            :placeholder="t('common.enter_confirm_password')"
-                            class="auth-input-placeholder w-full h-[42px] pl-[44px] pr-11 bg-input-3 border border-input-2 rounded-lg text-text-1 text-sm font-[700] focus:outline-none focus:border-theme-primary placeholder:text-text-3 placeholder:text-sm placeholder:font-[400]"
-                            :class="showConfirmPassword ? '' : 'auth-password-mask'"
-                            @input="handleSignupConfirmPasswordInput"
-                          />
-                          <button
-                            type="button"
-                            class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
-                            @click="toggleConfirmPassword"
-                          >
-                            <EyeIcon v-if="showConfirmPassword" class="w-5 h-5 text-text-2" />
-                            <EyeOffIcon v-else class="w-5 h-5 text-text-2" />
                           </button>
                         </div>
                       </div>
@@ -695,7 +685,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUpdated, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import EyeIcon from '@/static/svg/login/eye.svg?component'
 import EyeOffIcon from '@/static/svg/login/eye-off.svg?component'
@@ -715,7 +705,7 @@ import BrowseArrowIcon from '@/static/svg/login/browse-arrow.svg?component'
 import LottiePlayer from '@/components/LottiePlayer.vue'
 import type { LoginSetResult } from '@/api/interface/login_register'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 interface Props {
   visible: boolean
   defaultTab?: 'signin' | 'signup'
@@ -743,28 +733,12 @@ const emit = defineEmits<{
 
 const showDrawer = ref(false)
 const loginFormRef = ref<InstanceType<typeof LoginRegisterFormCore> | null>(null)
-const methodTabsRef = ref<HTMLElement | null>(null)
-const methodIndicatorRef = ref<HTMLElement | null>(null)
 const isH5BackgroundLoaded = ref(false)
 const isSigninAreaCodeDropdownOpen = ref(false)
 const isSignupAreaCodeDropdownOpen = ref(false)
 const signinAreaCodeAnchorRef = ref<HTMLElement | null>(null)
 const signupAreaCodeAnchorRef = ref<HTMLElement | null>(null)
 const showPolicySheet = ref(false)
-
-const updateMethodIndicatorPosition = () => {
-  const tabs = methodTabsRef.value
-  const indicator = methodIndicatorRef.value
-  const activeButton = tabs?.querySelector<HTMLElement>('.tab-button-new.is-active')
-  if (!tabs || !indicator || !activeButton) return
-
-  indicator.style.width = `${activeButton.offsetWidth}px`
-  indicator.style.transform = `translateX(${activeButton.offsetLeft}px)`
-}
-
-onMounted(updateMethodIndicatorPosition)
-onUpdated(updateMethodIndicatorPosition)
-watch(locale, () => nextTick(updateMethodIndicatorPosition))
 
 // 区号和协议层仍锁住认证页，关闭后由公共锁恢复当前表单位置。
 usePageScrollLock(
@@ -902,7 +876,6 @@ const handleSigninMethodClick = (
 ) => {
   setActiveLoginMethod(method)
   closeSigninAreaCodeDropdown()
-  nextTick(updateMethodIndicatorPosition)
 }
 
 /**
@@ -914,7 +887,6 @@ const handleSignupMethodClick = (
 ) => {
   setActiveSignupMethod(method)
   closeSignupAreaCodeDropdown()
-  nextTick(updateMethodIndicatorPosition)
 }
 
 /**
@@ -1039,12 +1011,6 @@ const openPolicySheet = () => {
   padding-bottom: 6px;
   font-size: 16px;
   line-height: 1.2;
-}
-
-.auth-mobile-form :deep(.auth-method-indicator-mobile) {
-  width: 80px;
-  height: 3px;
-  border-radius: 999px;
 }
 
 .auth-mobile-form :deep(input.auth-input-placeholder) {
