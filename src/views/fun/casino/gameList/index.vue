@@ -114,8 +114,8 @@ const normalizedProviderCodes = computed(() => {
     .filter(Boolean)
 })
 const currentPageProps = computed(() => {
-  if (currentPageMode.value === 'hash') {
-    return { fixedPcCards: true }
+  if (currentPageMode.value === 'hash' || currentPageMode.value === 'pageStyle4') {
+    return {}
   }
   const queryOptions = getCasinoQueryOptions(currentTabCode.value, {
     isMobile: isMobile.value
@@ -127,22 +127,16 @@ const currentPageProps = computed(() => {
         pageSize: isMobile.value ? 27 : 32
       }
 
-  if (currentPageMode.value === 'pageStyle4') {
-    return {}
-  }
-
   if (currentPageMode.value === 'pageStyle3') {
     return {
       queryOptions: mergedQueryOptions || undefined,
       sortValue: normalizedSort.value,
-      providerCodes: normalizedProviderCodes.value,
-      fixedPcCards: true
+      providerCodes: normalizedProviderCodes.value
     }
   }
 
   return {
-    queryOptions: mergedQueryOptions || undefined,
-    fixedPcCards: true
+    queryOptions: mergedQueryOptions || undefined
   }
 })
 const pageTitle = computed(() => {

@@ -41,6 +41,7 @@
         >
           <!-- 左箭头 -->
           <div
+            ref="leftArrowRef"
             class="casino-tab-arrow absolute left-0 top-0 z-10 hidden h-[38px] items-center justify-center bg-bg-1 pr-2 sm:flex"
             :class="[
               canScrollLeft ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0',
@@ -113,6 +114,7 @@
 
           <!-- 右箭头 -->
           <div
+            ref="rightArrowRef"
             class="casino-tab-arrow absolute right-0 top-0 z-10 hidden h-[38px] items-center justify-center bg-bg-1 pl-2 sm:flex"
             :class="[
               canScrollRight ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0',
@@ -277,6 +279,7 @@ import { useGameStore } from '@/stores/game'
 import { useLayoutStore } from '@/stores/layout'
 import { useUserStore } from '@/stores/user'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useActiveTabVisibility } from '@/composables/useActiveTabVisibility'
 import CommonFooter from '@/components/commonFooter.vue'
 import { navigateTo } from '@/utils/router'
 import { getStorageLanguageCode } from '@/utils/locale'
@@ -841,6 +844,15 @@ watch(
   { immediate: true }
 )
 
+const { leftArrowRef, rightArrowRef, ensureActiveTabVisible } = useActiveTabVisibility({
+  container: tabScrollRef,
+  tabRefs,
+  isMobile,
+  getActiveIndex: () =>
+    tabButtons.value.findIndex(item => item.sysGameTypeCode === currentTabCode.value),
+  scrollTabIntoView
+})
+
 let resizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
@@ -856,6 +868,7 @@ onMounted(() => {
   if (tabScrollRef.value) {
     resizeObserver = new ResizeObserver(() => {
       updateScrollState()
+      ensureActiveTabVisible()
       updateStickyTop()
     })
 

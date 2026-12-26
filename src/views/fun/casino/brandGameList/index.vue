@@ -25,7 +25,7 @@
           </h1>
         </div>
 
-        <pageStyle2 fixed-pc-cards :query-options="queryOptions" />
+        <pageStyle2 :query-options="queryOptions" />
       </div>
       <CommonFooter class="mt-[40px]" />
     </div>

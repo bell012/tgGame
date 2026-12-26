@@ -11,17 +11,7 @@
       </div>
       <div
         class="grid grid-flow-col overflow-hidden pt-3"
-        :class="
-          mobileLobbyProviders
-            ? providerRailClasses
-            : [
-                'gap-2',
-                isCasinoProviderModule
-                  ? 'auto-cols-[31.2%] sm:auto-cols-[11.82%]'
-                  : desktopGameColumns,
-                isCasinoProviderModule ? 'provider-rail' : ''
-              ]
-        "
+        :class="mobileLobbyProviders ? providerRailClasses : ['gap-2', desktopGameColumns]"
       >
         <div
           v-for="cardIndex in mobileLobbyProviders
@@ -29,13 +19,7 @@
             : skeletonCardCount"
           :key="cardIndex"
           class="rounded-lg bg-bg-2 animate-pulse"
-          :class="
-            mobileLobbyProviders
-              ? 'aspect-square'
-              : isCasinoProviderModule
-                ? 'provider-tile h-16'
-                : 'aspect-[330/438]'
-          "
+          :class="isCasinoProviderModule ? 'aspect-square' : 'aspect-[330/438]'"
         />
       </div>
     </template>
@@ -101,36 +85,35 @@
           :class="
             mobileLobbyProviders
               ? providerRailClasses
-              : [
-                  '-mx-[14px] auto-cols-[31.2%] gap-2 px-[14px] [scroll-padding-inline:14px] sm:mx-0 sm:auto-cols-[11.82%] sm:px-0 sm:[scroll-padding-inline:0]',
-                  props.viewAllMode === 'casino' ? 'provider-rail' : ''
-                ]
+              : isCasinoProviderModule
+                ? ['gap-2', railClass]
+                : '-mx-[14px] auto-cols-[31.2%] gap-2 px-[14px] [scroll-padding-inline:14px] sm:mx-0 sm:auto-cols-[11.82%] sm:px-0 sm:[scroll-padding-inline:0]'
           "
         >
           <div
             v-for="(brand, i) in getDisplayBrandList(props.module.brandItems)"
             :key="brand.rowId ?? i"
             class="flex shrink-0 snap-start items-center justify-center rounded-lg bg-bg-2"
-            :class="[
-              mobileLobbyProviders ? 'aspect-square' : 'h-16',
-              props.viewAllMode === 'casino' ? 'provider-tile' : ''
-            ]"
+            :class="isCasinoProviderModule ? 'aspect-square' : 'h-16'"
             @click="handleBrandClick(brand)"
           >
             <div
               :class="
                 mobileLobbyProviders
                   ? 'h-6 w-[35px]'
-                  : [
-                      'h-6 w-4/5 sm:h-11',
-                      props.viewAllMode === 'casino' ? 'provider-logo-wrap' : ''
-                    ]
+                  : isCasinoProviderModule
+                    ? 'size-[62.5%]'
+                    : 'h-6 w-4/5 sm:h-11'
               "
             >
               <gameRemoteImg
                 :img="getBrandImg(brand)"
                 :alt="brand.brandName"
-                :class="{ '!rounded-none': mobileLobbyProviders }"
+                :class="{
+                  '!rounded-none': mobileLobbyProviders,
+                  'sm:!rounded-lg sm:!bg-transparent sm:[&>img.object-contain]:size-full':
+                    isCasinoProviderModule
+                }"
               />
             </div>
           </div>
@@ -336,7 +319,10 @@ const updateRailLayout = () => {
   resizeFrame = requestAnimationFrame(() => {
     const el = scrollRef.value
     if (!el) return
-    if (!isMobile.value && props.module?.sysGameTypeCode !== 'providers') {
+    if (
+      !isMobile.value &&
+      (props.viewAllMode === 'casino' || props.module?.sysGameTypeCode !== 'providers')
+    ) {
       const first = el.firstElementChild
       if (first instanceof HTMLElement) {
         const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0
@@ -395,28 +381,3 @@ onUnmounted(() => {
   resizeObserver?.disconnect()
 })
 </script>
-
-<style scoped lang="scss">
-@media (min-width: 641px) {
-  .provider-rail {
-    grid-auto-columns: 64px;
-    gap: 8px;
-  }
-
-  .provider-tile {
-    width: 64px;
-    height: 64px;
-    aspect-ratio: 1;
-  }
-
-  .provider-logo-wrap {
-    width: 40px;
-    height: 40px;
-  }
-
-  .provider-tile :deep(.game-remote-root) {
-    border-radius: 8px;
-    background-color: transparent;
-  }
-}
-</style>
