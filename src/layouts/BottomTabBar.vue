@@ -55,11 +55,12 @@ import { navigateMainTab } from '@/composables/useMainTabNavigation'
 import { navigateBottomTab, preloadBottomTabRoute } from '@/utils/bottomTabTransition'
 import { stripLocalePrefix } from '@/utils/locale'
 
+const props = defineProps<{ previewPath?: string }>()
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 // 图标与文字共用同一份路由选中态，避免各自计算和切换颜色。
-const currentPath = computed(() => stripLocalePrefix(route.path))
+const currentPath = computed(() => stripLocalePrefix(props.previewPath ?? route.path))
 
 // 空闲时逐个预取 Tab 页的代码，减少首次点击时等待路由模块下载的时间。
 // 这里只加载模块，不挂载页面，也不主动请求页面业务数据。
