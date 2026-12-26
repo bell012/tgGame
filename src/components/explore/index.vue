@@ -8,7 +8,7 @@
       <top-input :data-list="typeList" @change-type="changeTypeHandler" @search="topInputSearch" />
     </div>
     <template v-if="currentType === 'casino'">
-      <div :class="[contentWrapClass, 'explore-casino-content-wrap']">
+      <div class="explore-casino-content-wrap sm:mt-2.5" :class="contentWrapClass">
         <div
           class="explore-tab-scroll-fade explore-tab-scroll-fade--left absolute left-0 top-0 z-10 hidden h-[38px] items-center justify-center bg-bg-1 pr-2 sm:flex"
           :class="[
@@ -88,7 +88,7 @@
         </div>
 
         <div
-          class="explore-tabs-content tabs-content flex min-h-48 flex-1 flex-col overflow-y-auto sm:min-h-0"
+          class="tabs-content flex min-h-48 flex-1 flex-col overflow-y-auto sm:mt-2.5 sm:min-h-0"
         >
           <component :is="currentPageStyle" v-bind="currentPageProps" />
         </div>
@@ -578,14 +578,6 @@ onDeactivated(() => {
   color: var(--color-icon-level-4);
 }
 
-.explore-casino-content-wrap {
-  margin-top: 10px;
-}
-
-.explore-tabs-content {
-  margin-top: 10px;
-}
-
 @media (min-width: 768px) {
   .explore-casino-content-wrap {
     display: flex;
@@ -612,14 +604,6 @@ onDeactivated(() => {
 }
 
 @media (max-width: 767px) {
-  .explore-casino-content-wrap {
-    margin-top: 0;
-  }
-
-  .explore-tabs-content {
-    margin-top: 0;
-  }
-
   .search-filter-panel {
     background: var(--color-background-level-1);
     margin-left: -12px;

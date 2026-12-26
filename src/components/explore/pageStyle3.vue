@@ -1,6 +1,6 @@
 <template>
   <div ref="pageRootRef" class="flex w-full min-h-0 flex-1 flex-col">
-    <div :class="filterSheetWrapClass">
+    <div class="sm:max-md:mt-0" :class="filterSheetWrapClass">
       <filterSheet
         :sortOptions="sortOptions"
         :providerOptions="providerOptions"

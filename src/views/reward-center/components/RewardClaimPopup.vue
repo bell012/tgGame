@@ -62,6 +62,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   'update:visible': [value: boolean]
   deposit: []
+  navigate: []
 }>()
 
 const { t } = useI18n()
@@ -115,6 +116,7 @@ const { claimItem, claimAll } = useRewardCenterClaim({
 
 const handleEnterRewardCenter = () => {
   close()
+  emit('navigate')
   navigateTo('/reward-center')
 }
 
