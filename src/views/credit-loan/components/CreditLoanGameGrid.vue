@@ -16,7 +16,7 @@
       :class="{ 'opacity-60': isLoading && !isMobile }"
     >
       <div v-for="(game, index) in games" :key="game.rowId ?? index" class="aspect-[330/438]">
-        <CasinoGameCard :game="game" @click="handleClick(game)" />
+        <CasinoGameCard :game="game" @click="handleClick(game, $event)" />
       </div>
     </div>
     <ThemedEmptyState
@@ -150,9 +150,9 @@ const setupLoadMoreObserver = () => {
   loadMoreObserver.observe(loadMoreRef.value)
 }
 
-const handleClick = (game: GameDataItem) => {
+const handleClick = (game: GameDataItem, event: MouseEvent) => {
   if (!game.rowId) return
-  void openGameFromCard(game)
+  void openGameFromCard(game, event)
 }
 
 const reload = () => {

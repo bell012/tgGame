@@ -2,6 +2,7 @@ import type { GameDataItem } from '@/api/interface/game'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useGameStore } from '@/stores/game'
 import { navigateTo, navigateToName } from '@/utils/router'
+import { openGameFromCard, type GameCardAnchor } from '@/utils/gameCardTransition'
 import type { TaskInfoPopupData, TaskViewItem } from './shared'
 
 /** 后台约定中需要跳转法币充值页的支付方式编码。 */
@@ -10,6 +11,7 @@ const TASK_CENTER_FIAT_DEPOSIT_METHOD_CODES = new Set(['5', '64', '65', '66'])
 /** 任务中心跳转执行时需要的当前设备信息。 */
 interface TaskCenterNavigationOptions {
   isMobile: boolean
+  gameCardAnchor?: GameCardAnchor
 }
 
 /** 任务卡片与任务说明弹窗共用的最小跳转数据结构。 */
@@ -87,7 +89,11 @@ const isTaskGameCodeMatched = (source: unknown, target: string) =>
     .includes(target)
 
 /** 按后台首个游戏编码的层级，跳转分类、平台筛选页或具体游戏详情。 */
-const navigateToTaskGame = async (task: TaskCenterNavigationTask, isMobile: boolean) => {
+const navigateToTaskGame = async (
+  task: TaskCenterNavigationTask,
+  isMobile: boolean,
+  gameCardAnchor?: GameCardAnchor
+) => {
   const sourceCode = getFirstPlatformGameCode(task)
   const target = parseTaskGameNavigationTarget(sourceCode)
   // 后台未下发有效游戏目标时，安全回退至娱乐城首页。
@@ -144,7 +150,7 @@ const navigateToTaskGame = async (task: TaskCenterNavigationTask, isMobile: bool
       return false
     }
 
-    return navigateFromTaskCenter(navigateTo(`/game/${gameRowId}`), isMobile)
+    return navigateFromTaskCenter(openGameFromCard({ rowId: gameRowId }, gameCardAnchor), isMobile)
   } catch (error) {
     console.warn('task center game navigation failed', { error, target, task })
     return false
@@ -237,7 +243,7 @@ export const executeTaskCenterGoToTask = async (
       return navigateFromTaskCenter(navigateTo('/app-download'), options.isMobile)
     case 'GAME':
     case 'FIRSTBET':
-      return navigateToTaskGame(task, options.isMobile)
+      return navigateToTaskGame(task, options.isMobile, options.gameCardAnchor)
     case 'XYZ':
     case 'TG':
       console.warn('task center taskType navigation is not configured', { taskType, task })

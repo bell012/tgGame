@@ -3,7 +3,7 @@
     <div
       v-if="isLoading && brandList.length === 0"
       data-casino-content-loading
-      class="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-7"
+      :class="PROVIDER_GRID_CLASS"
     >
       <div
         v-for="index in resolvedPageSize"
@@ -12,7 +12,7 @@
       />
     </div>
 
-    <div v-else-if="brandList.length > 0" class="grid w-full grid-cols-2 gap-2.5 sm:grid-cols-7">
+    <div v-else-if="brandList.length > 0" :class="PROVIDER_GRID_CLASS">
       <a
         v-for="item in brandList"
         :key="item.rowId"
@@ -88,6 +88,7 @@ import { useI18n } from 'vue-i18n'
 import { navigateToName } from '@/utils/router'
 import { useGameStore } from '@/stores/game'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { PROVIDER_GRID_CLASS } from '@/composables/usePcGameCardLayout'
 import type { GameBrandItem } from '@/api/interface/game'
 import type { GameQueryOptions } from '@/stores/game'
 import LeftArrow from '@/static/svg/explore/left-arrow.svg?component'
