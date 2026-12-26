@@ -252,6 +252,34 @@ export interface QueryRechargeActivityForm {
 
 export interface QueryRechargeActivityResponse extends ActivityApiResponse<unknown> {}
 
+export interface QueryExchangeActivityResult {
+  currency?: string
+  promoCode?: string
+  /** 奖励金额区间，依次为最低和最高金额。 */
+  amountInterval?: Array<number | string | null>
+  eventNumber?: number | string
+  /** 所有会员已领取的人数，用于计算剩余名额。 */
+  redeemedCount?: number | string
+  startDate?: number | string
+  endDate?: number | string
+  codeStartDate?: number | string
+  codeEndDate?: number | string
+  verifyRequired?: boolean
+}
+
+export interface ExchangeCodeForm {
+  activityId: number
+  promoCode: string
+}
+
+export interface ExchangeCodeRecord {
+  rowId: number
+  promoCode?: string
+  currency: string
+  amount: number
+  createTime: number
+}
+
 export interface QueryActivityPageForm {
   site: string
   columnCode?: string

@@ -9,7 +9,14 @@
       :right-icon="CustomerServiceIcon"
       @sort="handleCustomerServiceClick"
     />
+    <ExchangeActivityDetail
+      v-if="activeActivity && isExchangePromotion(activeActivity)"
+      :key="activeActivity.rowId"
+      :activity="activeActivity"
+      :is-desktop="false"
+    />
     <PromotionDetailContent
+      v-else
       :activity="activeActivity"
       :recharge-activity="rechargeActivityDetail"
       :recharge-kind="rechargeKind"
@@ -26,11 +33,19 @@
       rechargeKind === 'singleDeposit' ||
       isRegistrationPromotion(activeActivity) ||
       isLoginPromotion(activeActivity) ||
-      isDownloadPromotion(activeActivity)
+      isDownloadPromotion(activeActivity) ||
+      isExchangePromotion(activeActivity)
     "
   >
     <div class="min-h-[520px]">
+      <ExchangeActivityDetail
+        v-if="activeActivity && isExchangePromotion(activeActivity)"
+        :key="activeActivity.rowId"
+        :activity="activeActivity"
+        :is-desktop="true"
+      />
       <PromotionDetailContent
+        v-else
         :activity="activeActivity"
         :recharge-activity="rechargeActivityDetail"
         :recharge-kind="rechargeKind"
@@ -53,9 +68,11 @@ import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { usePromotionsStore } from '@/stores/promotions'
 import { navigateTo } from '@/utils/router'
+import ExchangeActivityDetail from '../components/ExchangeActivityDetail.vue'
 import PromotionDetailContent from '../components/PromotionDetailContent.vue'
 import {
   isDownloadPromotion,
+  isExchangePromotion,
   isLoginPromotion,
   isRegistrationPromotion,
   isTypedRechargeActivity,
@@ -147,10 +164,7 @@ const reloadRechargeActivity = () => {
   loadRechargeActivity(activeActivity.value, true)
 }
 
-watch(activeActivity, activity => {
-  console.log('活动详情', activity)
-  loadRechargeActivity(activity)
-})
+watch(activeActivity, activity => loadRechargeActivity(activity))
 
 usePageScrollLock(() => isMobile.value)
 
@@ -217,7 +231,15 @@ watch(activityId, () => {
 })
 
 onMounted(async () => {
-  await promotionsStore.loadGroups()
+  const groupsReady = promotionsStore.loadGroups()
+  const cached = promotionsStore.getActivityItem(activityId.value)
+  if (routeGroupCode.value && cached && isExchangePromotion(cached)) {
+    activeActivity.value = cached
+    isReady.value = true
+    return
+  }
+
+  await groupsReady
 
   const codeFromRoute = groupCode.value
 

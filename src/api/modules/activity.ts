@@ -3,6 +3,8 @@ import type {
   ActivityReceivedListResult,
   DownloadActivityProgressForm,
   DownloadActivityProgressResult,
+  ExchangeCodeForm,
+  ExchangeCodeRecord,
   MbTicketListForm,
   MbTicketListResponse,
   QueryActivityGroupPageForm,
@@ -11,6 +13,7 @@ import type {
   QueryActivityListResponse,
   QueryActivityPageForm,
   QueryActivityPageResponse,
+  QueryExchangeActivityResult,
   QueryRechargeActivityForm,
   QueryRechargeActivityResponse,
   QueryCheckInStatusForm,
@@ -72,6 +75,40 @@ export const queryActivityPage = (
     showErrorToast: options?.showErrorToast ?? false
   })
 }
+
+export const queryExchangeActivity = (data: {
+  rowId: number
+}): Promise<ActivityApiResponse<QueryExchangeActivityResult>> =>
+  request({
+    url: '/ac/queryActivity',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: false
+  })
+
+export const queryPromoCode = (
+  data: ExchangeCodeForm,
+  options?: ApiResponseToastOptions
+): Promise<ActivityApiResponse<ExchangeCodeRecord | null>> =>
+  request({
+    url: '/promo/queryPromoCode',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: options?.showErrorToast ?? true
+  })
+
+export const obtainPromoCode = (
+  data: ExchangeCodeForm & { verifyCode?: string }
+): Promise<ActivityApiResponse<number>> =>
+  request({
+    url: '/promo/obtainPromoCode',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: false
+  })
 
 // 旧版充值活动详情，只在老接口的充值活动详情里请求
 export const queryRechargeActivity = (
