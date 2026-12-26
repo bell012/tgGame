@@ -13,6 +13,7 @@ import { useTradeMessageSyncStore } from './stores/tradeMessageSync'
 import { initGlobalDicCache } from './utils/global-dic'
 import { initAppShellSafeArea } from './utils/app-shell'
 import { startMobileMaskStatusBar } from './utils/sheetStatusBar'
+import { installIOSPullToRefreshGuard } from './utils/iosPullToRefresh'
 import './styles/fonts.css'
 import './styles/colors.css'
 import './styles/liquid-glass-tokens.css'
@@ -21,6 +22,11 @@ import './style.css'
 import 'vant/lib/index.css'
 
 initAppShellSafeArea()
+const removeIOSPullToRefreshGuard = installIOSPullToRefreshGuard()
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(removeIOSPullToRefreshGuard)
+}
 
 const app = createApp(App)
 const pinia = createPinia()
