@@ -12,7 +12,9 @@
 .drawer-slide-enter-active,
 .drawer-slide-leave-active,
 .drawer-slide-left-enter-active,
-.drawer-slide-left-leave-active {
+.drawer-slide-left-leave-active,
+body:has(> [data-menu-drawer]:is(.drawer-slide-left-enter-active, .drawer-slide-left-leave-active))
+  .menu-home-background {
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   /* 只在进出期间提升合成层，结束后自动释放。 */
   will-change: transform;
@@ -33,6 +35,16 @@
 .drawer-slide-left-enter-to,
 .drawer-slide-left-leave-from {
   transform: translateX(0);
+}
+
+/* 菜单和首页使用同一帧的过渡状态，保持两页的边缘相接。 */
+body:has(> [data-menu-drawer]) #app:has(.menu-home-background) {
+  overflow-x: clip;
+}
+
+body:has(> [data-menu-drawer]:not(.drawer-slide-left-enter-from, .drawer-slide-left-leave-to))
+  .menu-home-background {
+  transform: translateX(100%);
 }
 /* H5中首页和娱乐城点击游戏卡片进入游戏详情放大和缩小动画 */
 /* 由触发元素的坐标和尺寸确定页面展开与收缩的位置。 */
@@ -240,6 +252,10 @@ html.main-tab-swipe-locked body {
   .drawer-slide-leave-active,
   .drawer-slide-left-enter-active,
   .drawer-slide-left-leave-active,
+  body:has(
+      > [data-menu-drawer]:is(.drawer-slide-left-enter-active, .drawer-slide-left-leave-active)
+    )
+    .menu-home-background,
   .page-scale-leave-active,
   .fade-accordion-enter-active,
   .fade-accordion-leave-active,
