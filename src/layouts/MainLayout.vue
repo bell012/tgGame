@@ -407,13 +407,19 @@ const backgroundRouteSnapshot = shallowRef<RouteLocationNormalizedLoaded | null>
 
 const isGameListBackground = (currentRoute: RouteLocationNormalizedLoaded | null) => {
   const name = String(currentRoute?.name || '').replace(/^Locale/, '')
-  return name === 'Home' || name === 'casino' || name === 'casinoTabKey'
+  return (
+    name === 'Home' ||
+    name === 'casino' ||
+    name === 'casinoTabKey' ||
+    name === 'gameList' ||
+    name === 'brandGameList'
+  )
 }
 
 const getDrawerTransition = (currentRoute: RouteLocationNormalizedLoaded) => {
   const mobile = currentRoute.meta?.mobile as MobileRouteMeta | undefined
   if (mobile?.transition === 'drawer-slide-left') return mobile.transition
-  if (mobile?.transition === 'page-scale' && isGameListBackground(backgroundRouteSnapshot.value)) {
+  if (mobile?.transition === 'page-scale') {
     return mobile.transition
   }
   return currentRoute.meta?.slideTransition === true ? 'drawer-slide' : undefined
