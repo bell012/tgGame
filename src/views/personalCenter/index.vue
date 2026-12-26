@@ -22,7 +22,7 @@
               </h2>
               <div class="flex items-center">
                 <span class="text-text-2 text-xs font-[500]">ID: {{ displayLinkCode }}</span>
-                <button class="p-1" @click.stop="copyMemberId">
+                <button class="relative tap-area p-1" @click.stop="copyMemberId">
                   <CopyIcon class="w-4 h-4 text-text-2" />
                 </button>
               </div>

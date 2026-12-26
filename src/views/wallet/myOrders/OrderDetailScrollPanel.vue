@@ -184,7 +184,7 @@
               <!-- H5 详情复制按钮 -->
               <button
                 type="button"
-                class="flex items-center justify-center text-text-2"
+                class="relative tap-area flex items-center justify-center text-text-2"
                 :class="props.mode === 'pc' ? 'h-6 w-6' : 'h-4 w-4'"
                 @click="emit('copy-order-no', props.order.orderId)"
               >

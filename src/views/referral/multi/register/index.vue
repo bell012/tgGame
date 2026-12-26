@@ -78,14 +78,12 @@
             </p>
             <div class="mt-[10px] space-y-4 rounded-[10px] bg-bg-3 p-[14px] text-sm">
               <div class="flex justify-between">
-                <span class="text-text-2">{{ t('referral.multi.register.myId') }}</span><span>{{
-                  inviteCode || '-'
-                }}</span>
+                <span class="text-text-2">{{ t('referral.multi.register.myId') }}</span
+                ><span>{{ inviteCode || '-' }}</span>
               </div>
               <div class="flex justify-between">
-                <span class="text-text-2">{{ t('referral.multi.register.uplineId') }}</span><span>{{
-                  parentAccount || '--'
-                }}</span>
+                <span class="text-text-2">{{ t('referral.multi.register.uplineId') }}</span
+                ><span>{{ parentAccount || '--' }}</span>
               </div>
             </div>
           </div>
@@ -111,7 +109,8 @@
           <div>
             <label for="agent-account" class="mb-[7px] block text-sm">{{
               t('referral.multi.register.account')
-            }}</label><input
+            }}</label
+            ><input
               id="agent-account"
               v-model.trim="form.account"
               autocomplete="off"
@@ -136,7 +135,7 @@
                 :placeholder="t('referral.multi.register.passwordPlaceholder')"
               /><button
                 type="button"
-                class="absolute right-3 top-0 flex h-[47px] items-center justify-center"
+                class="tap-area absolute right-3 top-0 flex h-[47px] items-center justify-center"
                 :aria-label="t('referral.multi.register.togglePassword')"
                 @click="showPassword = !showPassword"
               >
@@ -162,7 +161,7 @@
               />
               <button
                 type="button"
-                class="absolute right-3 top-0 flex h-[47px] items-center justify-center"
+                class="tap-area absolute right-3 top-0 flex h-[47px] items-center justify-center"
                 :aria-label="t('referral.multi.register.togglePassword')"
                 @click="showConfirmPassword = !showConfirmPassword"
               >
@@ -173,7 +172,8 @@
           <div>
             <label for="agent-name" class="mb-[7px] block text-sm">{{
               t('referral.multi.register.fullName')
-            }}</label><input
+            }}</label
+            ><input
               id="agent-name"
               v-model.trim="form.fullName"
               class="agent-input"

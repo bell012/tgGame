@@ -33,7 +33,7 @@
               <!-- 复制按钮 -->
               <button
                 type="button"
-                class="flex h-[16px] w-[16px] items-center justify-center"
+                class="relative tap-area flex h-[16px] w-[16px] items-center justify-center"
                 @click="$emit('copy-account')"
               >
                 <CopyIcon class="h-[14px] w-[14px]" />

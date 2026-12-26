@@ -51,7 +51,7 @@
                 <button
                   v-if="field.type === 'password'"
                   type="button"
-                  class="absolute right-4 top-0 flex h-[50px] items-center"
+                  class="tap-area absolute right-4 top-0 flex h-[50px] items-center"
                   :aria-label="t('referral.multi.register.togglePassword')"
                   @click="emit('toggle-password', field.key)"
                 >

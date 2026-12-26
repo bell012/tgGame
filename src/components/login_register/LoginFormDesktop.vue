@@ -170,7 +170,7 @@
                   />
                   <button
                     type="button"
-                    class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
+                    class="tap-area absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
                     @click="togglePassword('signin')"
                   >
                     <EyeIcon v-if="showPassword.signin" class="w-5 h-5 text-text-2" />
@@ -377,7 +377,7 @@
                   />
                   <button
                     type="button"
-                    class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
+                    class="tap-area absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
                     @click="togglePassword('signup')"
                   >
                     <EyeIcon v-if="showPassword.signup" class="w-5 h-5 text-text-2" />
@@ -402,7 +402,7 @@
                   />
                   <button
                     type="button"
-                    class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
+                    class="tap-area absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
                     @click="togglePassword('confirmPassword')"
                   >
                     <EyeIcon v-if="showPassword.confirmPassword" class="w-5 h-5 text-text-2" />

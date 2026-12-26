@@ -111,7 +111,7 @@
               />
               <button
                 type="button"
-                class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
+                class="tap-area absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
                 @click="togglePassword"
               >
                 <EyeIcon v-if="showPassword" class="w-5 h-5 text-text-2" />
@@ -138,7 +138,7 @@
               />
               <button
                 type="button"
-                class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
+                class="tap-area absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center"
                 @click="toggleConfirmPassword"
               >
                 <EyeIcon v-if="showConfirmPassword" class="w-5 h-5 text-text-2" />

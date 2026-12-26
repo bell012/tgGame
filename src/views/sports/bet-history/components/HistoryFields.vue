@@ -19,7 +19,7 @@
         <button
           v-if="!pc && row.key === 'order'"
           type="button"
-          class="ml-1 inline-flex align-middle"
+          class="relative tap-area ml-1 inline-flex align-middle"
           :aria-label="t('sportsHistory.copyOrder')"
           @click="copyOrder"
         >

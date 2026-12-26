@@ -48,7 +48,7 @@ withDefaults(
     rowClass: 'flex items-center justify-between',
     valueClass: 'text-text-1 text-sm sm:text-base flex items-center',
     iconClass: 'w-5 aspect-square mr-1',
-    copyClass: 'ml-3 w-[18px]',
+    copyClass: 'relative tap-area ml-3 w-[18px]',
     copyIconClass: 'w-6 h-6'
   }
 )
