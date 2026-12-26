@@ -49,7 +49,7 @@
         <template v-else>
           <!-- 通知分类导航 -->
           <nav
-            class="tab-bar flex min-h-[37px] shrink-0 items-stretch bg-bg-4"
+            class="tab-bar flex min-h-[37px] shrink-0 items-stretch bg-bg-8"
             :class="[
               isMobile ? 'rounded-[12px]' : 'rounded-lg',
               props.panelMode ? 'm-3' : 'w-full'
