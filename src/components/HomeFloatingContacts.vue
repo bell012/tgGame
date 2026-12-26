@@ -29,7 +29,6 @@
         <HomeFloatingPromotion
           v-if="promotions.length"
           :items="promotions"
-          :is-mobile="isMobile"
           @select="openPromotion"
           @close="closePromotion"
           @image-error="markImageFailed"
