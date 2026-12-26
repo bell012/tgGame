@@ -19,7 +19,7 @@
       :sidebar-collapsed="isSidebarCollapsed"
       :style="topNavStyle"
       :class="{
-        'invisible [&_*]:!invisible': isMainAreaCovered,
+        'invisible [&_*]:!invisible': isMainAreaVisuallyCovered,
         'top-nav-below-download mt-[59px]': showHomeDownloadBar
       }"
       :inert="isMainAreaCovered"
@@ -47,7 +47,7 @@
         'min-w-0': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
         'app-shell-content-offset': appShellContentNeedsOffset,
         'transition-all duration-300 ease-in-out': !isMobile,
-        'invisible [&_*]:!invisible': isMainAreaCovered
+        'invisible [&_*]:!invisible': isMainAreaVisuallyCovered
       }"
       :inert="isMainAreaCovered"
       :style="mainStyle"
@@ -160,11 +160,12 @@
           <div
             v-if="item.showDrawer"
             data-route-drawer
+            :data-route-drawer-path="item.path"
             class="bg-bg-1"
             :class="{
               'fixed inset-0 overflow-hidden': !isFlowDrawer(item),
               'relative min-h-screen w-full': isFlowDrawer(item),
-              'invisible [&_*]:!invisible': index < coveringDrawerIndex
+              'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex
             }"
             :inert="index < coveringDrawerIndex"
             :style="{ zIndex: 99 + index, ...getDocumentDrawerStyle(item) }"
@@ -210,7 +211,10 @@
 <script setup lang="ts">
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePageScrollLockState } from '@/composables/usePageScrollLock'
-import { useNativeHistoryTransition } from '@/composables/useNativeHistoryTransition'
+import {
+  useNativeHistoryTransition,
+  type InteractiveDrawerPreview
+} from '@/composables/useNativeHistoryTransition'
 import { useCheckInModalStore } from '@/stores/checkInModal'
 import { useLayoutStore } from '@/stores/layout'
 import { useLocaleStore } from '@/stores/locale'
@@ -353,6 +357,7 @@ watch(isHomeRoute, (isHome, wasHome) => {
 // 路由展示：主区域、背景页和抽屉层。
 // 滑动路由栈
 const slideRouteStack = ref<SlideRouteItem[]>([])
+const interactivePreviewIndex = ref<number | null>(null)
 
 // 入场完成后才隐藏下层；退场时 showDrawer 已关闭，先恢复目标层供动画展示。
 // 保留节点与文档占位，不改变缓存实例、内部滚动容器和页面高度。
@@ -365,6 +370,12 @@ const coveringDrawerIndex = computed(() => {
   return -1
 })
 const isMainAreaCovered = computed(() => coveringDrawerIndex.value >= 0)
+const visibleCoveringDrawerIndex = computed(() =>
+  interactivePreviewIndex.value === coveringDrawerIndex.value
+    ? coveringDrawerIndex.value - 1
+    : coveringDrawerIndex.value
+)
+const isMainAreaVisuallyCovered = computed(() => visibleCoveringDrawerIndex.value >= 0)
 
 const prepareDrawerEnter = (element: Element, item: SlideRouteItem) => {
   item.entered = false
@@ -1137,10 +1148,116 @@ onBeforeUnmount(() => {
   removeNavigationErrorHandler()
 })
 
+const canPreviewDrawerBack = (path: string, previousPath: string, drawer: HTMLElement) => {
+  const index = coveringDrawerIndex.value
+  const current = slideRouteStack.value[index]
+  if (
+    index < 0 ||
+    !current?.showDrawer ||
+    !current.entered ||
+    current.path !== path ||
+    current.transition !== 'drawer-slide' ||
+    drawer.dataset.routeDrawerPath !== path
+  )
+    return false
+
+  const previous = index > 0 ? slideRouteStack.value[index - 1] : undefined
+  return previous
+    ? previous.showDrawer && previous.path === previousPath
+    : backgroundRouteSnapshot.value?.fullPath === previousPath
+}
+
+const beginDrawerBackPreview = (
+  path: string,
+  previousPath: string,
+  drawer: HTMLElement
+): InteractiveDrawerPreview | null => {
+  if (!canPreviewDrawerBack(path, previousPath, drawer)) return null
+  const index = coveringDrawerIndex.value
+  const item = slideRouteStack.value[index]
+  const original = {
+    transform: drawer.style.transform,
+    transition: drawer.style.transition,
+    willChange: drawer.style.willChange,
+    position: drawer.style.position,
+    inset: drawer.style.inset,
+    overflow: drawer.style.overflow,
+    minHeight: drawer.style.minHeight
+  }
+  const content = drawer.querySelector<HTMLElement>('[data-document-scroll-content]')
+  const originalMarginTop = content?.style.marginTop ?? ''
+  if (isDocumentScrollRoute(item.route)) {
+    // 文档滚动页先固定当前视口，避免拖动时把整张长页面一起移位。
+    const scrollTop = readDocumentScrollTop()
+    Object.assign(drawer.style, {
+      position: 'fixed',
+      inset: '0',
+      overflow: 'hidden',
+      minHeight: '0'
+    })
+    if (content) content.style.marginTop = `-${scrollTop}px`
+  }
+  interactivePreviewIndex.value = index
+  drawer.style.transition = 'none'
+  drawer.style.willChange = 'transform'
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let frame = 0
+  let disposed = false
+  let onTransitionEnd: ((event: TransitionEvent) => void) | undefined
+
+  const clearSettle = () => {
+    if (timer !== undefined) clearTimeout(timer)
+    timer = undefined
+    if (frame) cancelAnimationFrame(frame)
+    frame = 0
+    if (onTransitionEnd) drawer.removeEventListener('transitionend', onTransitionEnd)
+    onTransitionEnd = undefined
+  }
+
+  return {
+    move(distance) {
+      if (!disposed) drawer.style.transform = `translate3d(${distance}px, 0, 0)`
+    },
+    settle(commit, done) {
+      if (disposed) return
+      clearSettle()
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const finish = () => {
+        clearSettle()
+        if (!disposed) done()
+      }
+      if (reduced) {
+        drawer.style.transform = `translate3d(${commit ? window.innerWidth : 0}px, 0, 0)`
+        finish()
+        return
+      }
+      drawer.style.transition = 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)'
+      onTransitionEnd = event => {
+        if (event.target === drawer && event.propertyName === 'transform') finish()
+      }
+      drawer.addEventListener('transitionend', onTransitionEnd)
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        drawer.style.transform = `translate3d(${commit ? window.innerWidth : 0}px, 0, 0)`
+      })
+      timer = setTimeout(finish, 320)
+    },
+    dispose() {
+      if (disposed) return
+      disposed = true
+      clearSettle()
+      Object.assign(drawer.style, original)
+      if (content) content.style.marginTop = originalMarginTop
+      if (interactivePreviewIndex.value === index) interactivePreviewIndex.value = null
+    }
+  }
+}
+
 const consumeNativeHistoryTransition = useNativeHistoryTransition(
   router,
   () => isMobile.value && route.meta?.slideTransition === true,
-  () => isMobile.value && mainTabPaths.has(getMainTabPath(route))
+  () => isMobile.value && mainTabPaths.has(getMainTabPath(route)),
+  { canStart: canPreviewDrawerBack, begin: beginDrawerBackPreview }
 )
 
 useCheckInAutoPopup()
