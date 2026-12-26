@@ -1,6 +1,6 @@
 <template>
   <div class="flex h-full min-h-0 flex-col">
-    <div class="w-full shrink-0 flex flex-col bg-bg-2 pt-[18px]">
+    <div class="w-full shrink-0 flex flex-col bg-bg-2 pt-[18px]" data-pull-bounce-anchor="primary">
       <div class="flex bg-bg-2 dark:bg-bg-8">
         <button
           v-for="tab in withdrawTabs"

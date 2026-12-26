@@ -313,21 +313,21 @@ const baseRoutes: RouteRecordRaw[] = [
       }
     }
   },
-  {
-    path: 'test',
-    name: 'test',
-    component: () => import('@/views/test/index.vue'),
-    meta: {
-      title: '测试',
-      mobileOnly: true, //pc中路由不可见 H5中路由可见
-      slideTransition: true, // 启用滑动动画
-      mobile: {
-        documentScroll: true,
-        hideBottomBar: true,
-        hideTopNav: true
-      }
-    }
-  },
+  // {
+  //   path: 'test',
+  //   name: 'test',
+  //   component: () => import('@/views/test/index.vue'),
+  //   meta: {
+  //     title: '测试',
+  //     mobileOnly: true, //pc中路由不可见 H5中路由可见
+  //     slideTransition: true, // 启用滑动动画
+  //     mobile: {
+  //       documentScroll: true,
+  //       hideBottomBar: true,
+  //       hideTopNav: true
+  //     }
+  //   }
+  // },
   {
     path: 'legal',
     name: 'legal',
@@ -686,7 +686,6 @@ const baseRoutes: RouteRecordRaw[] = [
       title: '聊天',
       // PC 端作为右侧聊天抽屉展示，保留进入聊天前的页面作为背景。
       desktopOverlay: true,
-      slideTransition: true, // 启用滑动动画
       mobile: {
         documentScroll: true,
         hideTopNav: true

@@ -63,7 +63,7 @@
       }"
     >
       <div class="flex w-full flex-col">
-        <div ref="methodTabsRef" class="auth-method-tabs auth-method-tabs-desktop mb-6 flex gap-6">
+        <div class="auth-method-tabs auth-method-tabs-desktop mb-6 flex gap-6">
           <button
             v-for="method in activeTab === 'signin' ? loginMethodTabs : signupMethodTabs"
             :key="method.key"
@@ -82,11 +82,6 @@
           >
             <span>{{ method.label }}</span>
           </button>
-          <div
-            v-if="(activeTab === 'signin' ? loginMethodTabs : signupMethodTabs).length"
-            ref="methodIndicatorRef"
-            class="auth-method-indicator auth-method-indicator-desktop min-[1366px]:hidden"
-          ></div>
         </div>
 
         <!-- 登录 -->
@@ -526,7 +521,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, onUpdated, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import type { LoginSetResult } from '@/api/interface/login_register'
@@ -561,7 +556,7 @@ const emit = defineEmits<{
   'switch-tab': [tab: AuthTab]
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const router = useRouter()
 
 const inputClass =
@@ -570,28 +565,11 @@ const captchaButtonClass =
   'absolute right-[5px] top-1/2 flex h-10 w-[119px] -translate-y-1/2 items-center justify-center overflow-hidden rounded-lg bg-bg-2 text-xs text-text-2'
 
 const loginFormRef = ref<InstanceType<typeof LoginRegisterFormCore> | null>(null)
-const methodTabsRef = ref<HTMLElement | null>(null)
-const methodIndicatorRef = ref<HTMLElement | null>(null)
 const isSigninAreaCodeDropdownOpen = ref(false)
 const isSignupAreaCodeDropdownOpen = ref(false)
 const signinAreaCodeAnchorRef = ref<HTMLElement | null>(null)
 const signupAreaCodeAnchorRef = ref<HTMLElement | null>(null)
 const showPolicySheet = ref(false)
-
-const updateMethodIndicatorPosition = () => {
-  const tabs = methodTabsRef.value
-  const indicator = methodIndicatorRef.value
-  const activeButton = tabs?.querySelector<HTMLElement>('.tab-button-new.is-active')
-  if (!tabs || !indicator || !activeButton) return
-
-  const centerOffset =
-    activeButton.offsetLeft + activeButton.offsetWidth / 2 - indicator.offsetWidth / 2
-  indicator.style.transform = `translateX(${centerOffset}px)`
-}
-
-onMounted(updateMethodIndicatorPosition)
-onUpdated(updateMethodIndicatorPosition)
-watch(locale, () => nextTick(updateMethodIndicatorPosition))
 
 const getSelectedPhoneAreaCode = (areaCode?: string) => getPhoneAreaCodeOption(areaCode)
 
@@ -630,7 +608,6 @@ const handleSigninMethodClick = (
 ) => {
   setActiveLoginMethod(method)
   closeAreaCodeDropdowns()
-  nextTick(updateMethodIndicatorPosition)
 }
 
 const handleSignupMethodClick = (
@@ -639,7 +616,6 @@ const handleSignupMethodClick = (
 ) => {
   setActiveSignupMethod(method)
   closeAreaCodeDropdowns()
-  nextTick(updateMethodIndicatorPosition)
 }
 
 watch(
@@ -671,12 +647,6 @@ const handleAuthTabSwitch = (tab: AuthTab, setActiveTab: (tab: AuthTab) => void)
 </script>
 
 <style scoped>
-@media (min-width: 1366px) {
-  .tab-button-new.is-active {
-    box-shadow: inset 0 -4px var(--color-theme-level-1);
-  }
-}
-
 .tab-button-new:active {
   transform: scale(0.98);
 }

@@ -36,7 +36,9 @@
             "
           >
             {{ t('referral.multi.rewards.accumulated') }}
-            <strong :class="isMobile ? 'text-base text-text-1' : 'text-[40px] leading-tight'">
+            <strong
+              :class="isMobile ? 'text-base text-text-1' : 'text-[40px] font-bold leading-tight'"
+            >
               {{ rewards ? formatMoney(rewards.totalAmount) : '—' }}
             </strong>
           </div>
@@ -208,9 +210,7 @@
       <section
         v-if="socialItems.length"
         class="bg-bg-2"
-        :class="
-          isMobile ? 'rounded-[10px] border border-opacity-10 p-[14px]' : 'rounded-[30px] p-6'
-        "
+        :class="isMobile ? 'rounded-[10px] border border-opacity-10 p-[14px]' : 'rounded-2xl p-6'"
       >
         <h2 class="font-bold" :class="isMobile ? 'text-base' : 'text-sm'">
           {{ t('referral.multi.rewards.shareMethod') }}
@@ -293,7 +293,7 @@
         >
           <div class="min-w-0">
             <p class="text-text-2" :class="isMobile ? 'text-xs' : 'text-base'">
-              <strong class="mr-1 text-text-1" :class="isMobile ? 'text-base' : 'text-xl'">{{
+              <strong class="text-text-1" :class="isMobile ? '-mr-px text-base' : 'mr-1 text-xl'">{{
                 record.people
               }}</strong>
               {{ t('referral.multi.rewards.recordPeople', record.people) }}
@@ -309,12 +309,13 @@
       </ul>
       <div
         v-else
-        class="space-y-3 leading-relaxed text-text-2"
-        :class="isMobile ? 'text-sm' : 'text-base'"
+        class="space-y-3 text-text-2"
+        :class="isMobile ? 'text-sm leading-relaxed' : 'text-base leading-5'"
       >
         <div
           v-if="ruleHtml"
-          class="whitespace-pre-wrap break-words [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:pl-5 [&_ul]:pl-5"
+          class="break-words [&_ol]:list-decimal [&_ul]:list-disc [&_ol]:pl-5 [&_ul]:pl-5"
+          :class="isMobile ? 'whitespace-pre-wrap' : 'reward-rules'"
           v-html="ruleHtml"
         ></div>
         <img v-if="ruleImage" :src="ruleImage" alt="" class="mx-auto max-w-full rounded-lg" />
@@ -481,7 +482,14 @@ const rows = computed(() => {
 const visibleRecords = computed(() =>
   records.value.filter(record => record.currency?.trim().toUpperCase() === currency.value)
 )
-const ruleHtml = computed(() => rewards.value?.missionIntroduction?.trim() ?? '')
+const ruleHtml = computed(() => {
+  const html = rewards.value?.missionIntroduction?.trim() ?? ''
+  if (isMobile.value) return html
+  return html
+    .replace(/<p>\s*<br\s*\/?>\s*<\/p>/gi, '')
+    .replace(/(?:<br\s*\/?>\s*){2,}/gi, '<br>')
+    .replace(/\n(?:[ \t\r]*\n)+/g, '\n')
+})
 const ruleImage = computed(() => resolveGameImageUrl(rewards.value?.previewPic))
 const sheetLoading = computed(() =>
   sheet.value === 'records' ? recordsLoading.value : boxesLoading.value
@@ -678,3 +686,18 @@ watch(
   }
 )
 </script>
+
+<style scoped>
+.reward-rules {
+  white-space: pre-line;
+}
+
+/* 富文本块已有分段，忽略标签之间的排版换行。 */
+.reward-rules:has(p, div, ol, ul, h1, h2, h3, h4, h5, h6) {
+  white-space: normal;
+}
+
+.reward-rules :deep(> * + :is(p, div, ol, ul, h1, h2, h3, h4, h5, h6)) {
+  margin-top: 12px;
+}
+</style>

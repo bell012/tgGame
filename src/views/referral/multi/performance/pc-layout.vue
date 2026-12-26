@@ -60,7 +60,7 @@
           @click="emit('open-rank', category.code)"
         >
           <div
-            class="flex h-14 w-1/4 shrink-0 flex-col items-center justify-center gap-2 border-r border-opacity-10 lg:h-full lg:w-[234px] lg:border-r-2 [@container_performance_(width<660px)]:h-10 [@container_performance_(width<660px)]:w-[88px] [@container_performance_(width<660px)]:gap-1 [@container_performance_(width<660px)]:border-opacity-6"
+            class="flex h-14 w-1/4 shrink-0 flex-col items-center justify-center gap-2 border-r border-opacity-10 lg:h-20 lg:w-[234px] lg:border-r-2 [@container_performance_(width<660px)]:h-10 [@container_performance_(width<660px)]:w-[88px] [@container_performance_(width<660px)]:gap-1 [@container_performance_(width<660px)]:border-opacity-6"
           >
             <img
               :src="category.icon"

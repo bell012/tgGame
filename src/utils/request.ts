@@ -134,9 +134,9 @@ export function getLanguageCode(): string {
   return getLocaleLanguageCode()
 }
 
-export function getRequestChannelId(): '3' | '4' | '5' {
+export function getRequestChannelId(): '3' | '4' {
   if (isPwaAppViewport()) {
-    return '5'
+    return '4'
   }
 
   return isMobileViewport() ? '4' : '3'
@@ -175,7 +175,7 @@ export function buildCommonRequestHeaders(url = ''): Record<string, string> {
     sitetime: Date.now().toString(),
     bundleId: '1.0.0',
     languageCode: getLanguageCode(),
-    channelId: getRequestChannelId() // 注册终端：PC 传 3，H5 传 4，PWA/添加到桌面传 5
+    channelId: getRequestChannelId() // 默认请求头：PC 传 3，H5 和 PWA 传 4
   }
 
   if (!url.includes('/bd/getLoginAndRegisterSetting')) {

@@ -60,7 +60,7 @@
         </div>
       </div>
       <div class="h5-header-spacer h-[49px]" />
-      <div class="h-16" />
+      <div class="h-16" data-pull-bounce-anchor="primary" />
 
       <div ref="mobileScrollRef" class="bottom-tab-content filter-slide-stage">
         <PromotionsListSkeleton
@@ -200,6 +200,7 @@ import { navigateTo } from '@/utils/router'
 import PromotionsLayout from '../layout.vue'
 import PromotionGroupIcon from '../components/PromotionGroupIcon.vue'
 import {
+  isExchangePromotion,
   isLoginPromotion,
   isRegistrationPromotion,
   resolvePromotionDetailKind
@@ -529,6 +530,7 @@ watch(
 onBeforeUnmount(() => window.removeEventListener('scroll', onMobileScroll))
 
 const getActivityGroupBadge = (item: ActivityListItem) => {
+  if (isExchangePromotion(item)) return t('activityPromotions.exchange.badge')
   if (isRegistrationPromotion(item)) return t('activityPromotions.registration.badge')
   if (isLoginPromotion(item)) return t('activityPromotions.login.badge')
 

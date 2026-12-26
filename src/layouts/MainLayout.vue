@@ -113,7 +113,8 @@
         <transition name="notification-panel">
           <aside
             v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
-            class="fixed z-40 w-[312px] overflow-hidden bg-bg-1"
+            class="fixed w-[312px] overflow-hidden bg-bg-1"
+            :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-40'"
             :style="notificationPanelStyle"
           >
             <NotificationDetailPage
@@ -1374,6 +1375,12 @@ watch(
 </script>
 
 <style scoped>
+/* 首页页脚背景延伸到联系按钮列及其间距，正文仍与上方内容对齐。 */
+section:has(+ .contact-column) :deep(.home-footer) {
+  width: calc(100% + 80px);
+  padding-right: calc(14px + 80px);
+}
+
 /* 文档抽屉入场横移时只裁横向溢出，保留 Safari 工具栏下方的纵向绘制。 */
 :global(html:has([data-document-scroll-background])) {
   overflow-x: clip;

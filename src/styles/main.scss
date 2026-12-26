@@ -202,29 +202,31 @@ html.main-tab-swipe-locked body {
   transform: translateY(0) scale(1);
 }
 
-/* 登录/注册的用户与手机 tab 滑动动画。 */
+/* 登录/注册标签的下划线随当前语言的文字宽度变化。 */
 .auth-method-tabs {
   position: relative;
 }
 
-.auth-method-indicator {
+.auth-method-tabs .tab-button-new::after {
+  content: '';
   position: absolute;
   bottom: 0;
-  left: 0;
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  border-radius: 10px;
   background: var(--color-theme-level-1);
-  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.2s ease;
   pointer-events: none;
 }
 
-.auth-method-indicator-desktop {
-  width: 4rem;
-  height: 4px;
-  border-radius: 10px;
+.auth-method-tabs .tab-button-new.is-active::after {
+  opacity: 1;
 }
 
-.auth-method-indicator-mobile {
-  width: 3.5rem;
+.auth-method-tabs-mobile .tab-button-new::after {
   height: 3px;
   border-radius: 4px;
 }
@@ -251,7 +253,7 @@ html.main-tab-swipe-locked body {
   .filter-slide-right-leave-active,
   .records-menu-enter-active,
   .records-menu-leave-active,
-  .auth-method-indicator {
+  .auth-method-tabs .tab-button-new::after {
     transition-duration: 0.01ms;
   }
 }

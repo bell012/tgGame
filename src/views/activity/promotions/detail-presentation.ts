@@ -32,6 +32,9 @@ export const isLoginPromotion = (activity?: ActivityListItem | null) =>
 export const isDownloadPromotion = (activity?: ActivityListItem | null) =>
   activity?.activitySource !== 'legacy' && Number(activity?.type) === 17
 
+export const isExchangePromotion = (activity?: ActivityListItem | null) =>
+  activity?.activitySource === 'legacy' && Number(activity.type) === 3
+
 const ORDINARY_ACTIVITY_TYPE = 0
 const CURRENT_CHECK_IN_TYPE = 5
 const LEGACY_CHECK_IN_TYPE = 6
