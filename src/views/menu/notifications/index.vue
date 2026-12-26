@@ -90,7 +90,7 @@
 
           <div
             class="notice-slide-stage filter-slide-stage"
-            :class="{ 'shrink-0 grow bg-bg-4': props.panelMode }"
+            :class="{ 'shrink-0 grow': props.panelMode }"
           >
             <Transition :name="slideName">
               <div
@@ -1073,7 +1073,7 @@ const notificationMainClass = computed(() => {
   }
 
   return props.panelMode
-    ? 'page-body flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain'
+    ? 'page-body flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-bg-4'
     : 'page-body px-[14px] pb-[calc(env(safe-area-inset-bottom)+74px)] pt-[14px]'
 })
 

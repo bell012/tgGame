@@ -69,7 +69,7 @@
           >
             <ArrowLeftIcon class="h-3.5 w-3.5 text-text-1" />
           </button>
-          <h1 class="font-inter text-xl font-extrabold text-text-1">
+          <h1 class="font-inter text-xl font-bold text-text-1">
             {{ t('home.favorites_games') }}
           </h1>
         </div>
