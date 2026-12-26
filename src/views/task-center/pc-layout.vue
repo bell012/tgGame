@@ -58,7 +58,7 @@
             :activity-claiming-value="props.activityClaimingValue"
             @tab-click="$emit('tab-click', $event)"
             @open-task-info="$emit('open-task-info', $event)"
-            @go-task="$emit('go-task', $event)"
+            @go-task="(task, event) => $emit('go-task', task, event)"
             @claim="$emit('claim', $event)"
             @claim-all="$emit('claim-all')"
             @claim-activity-chest="$emit('claim-activity-chest', $event)"
@@ -134,7 +134,7 @@ const { menu } = useTabletMenuScroll()
 defineEmits<{
   'tab-click': [value: TaskTabKey]
   'open-task-info': [task: TaskViewItem]
-  'go-task': [task: TaskViewItem]
+  'go-task': [task: TaskViewItem, event: MouseEvent]
   claim: [task: TaskViewItem]
   'claim-all': []
   'claim-activity-chest': [node: TaskActivityNode]

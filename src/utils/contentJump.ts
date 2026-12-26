@@ -1,6 +1,11 @@
 import { navigateTo, navigateToName } from '@/utils/router'
 import { PROMOTION_COMPREHENSIVE_GROUP_CODE } from '@/views/activity/promotions/shared'
 import { NavigationFailureType, isNavigationFailure } from 'vue-router'
+import {
+  navigateWithGameCardAnchor,
+  openGameFromCard,
+  type GameCardAnchor
+} from './gameCardTransition'
 
 interface GameListForAppNode {
   gameTypeCode?: string
@@ -26,6 +31,8 @@ export interface ContentJumpSource {
 }
 
 interface ContentJumpOptions {
+  /** 游戏入口的点击位置，用于 H5 转场。 */
+  gameCardAnchor?: GameCardAnchor
   /** 真正跳转前执行的前置副作用 */
   beforeNavigate?: () => void
   /** 对完整 http/https 地址执行额外连通性校验 */
@@ -202,7 +209,7 @@ const openConfiguredInternalUrl = async (linkUrl: string, options: ContentJumpOp
   }
 
   runBeforeNavigate(options)
-  const navigationResult = await navigateTo(linkUrl)
+  const navigationResult = await navigateWithGameCardAnchor(linkUrl, options.gameCardAnchor)
 
   if (
     navigationResult &&
@@ -320,7 +327,7 @@ const handleGameJump = async (item: ContentJumpSource, options: ContentJumpOptio
       return false
     }
 
-    await navigateTo(`/game/${targetRowId}`)
+    await openGameFromCard({ rowId: targetRowId }, options.gameCardAnchor)
     return true
   } catch (error) {
     console.error('executeConfiguredJump game jump failed', error)

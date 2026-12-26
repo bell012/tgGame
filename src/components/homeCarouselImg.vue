@@ -38,7 +38,7 @@
                   :alt="`slide-${index + 1}`"
                   class="absolute inset-0 block h-full w-full select-none rounded-xl object-contain"
                   draggable="false"
-                  @click="handleCarouselClick(item)"
+                  @click="handleCarouselClick(item, $event)"
                   @load="relayoutSwipe"
                   @dragstart.prevent
                 />
@@ -89,6 +89,12 @@ import { findGameRowIdByCodes, getNormalizedLinkType } from '@/utils/contentJump
 import { resolveGameImageUrl } from '@/utils/image'
 import { navigateTo, navigateToName } from '@/utils/router'
 import { openLuckySpin } from '@/utils/openLuckySpin'
+import {
+  captureGameCardAnchor,
+  navigateWithGameCardAnchor,
+  openGameFromCard,
+  type GameCardAnchor
+} from '@/utils/gameCardTransition'
 import { PROMOTION_COMPREHENSIVE_GROUP_CODE } from '@/views/activity/promotions/shared'
 import { storeToRefs } from 'pinia'
 import type { SwipeInstance } from 'vant'
@@ -139,23 +145,23 @@ const progressStyle = computed(() => ({
 const getSlideImage = (slide: QuerySlideshowItem): string => {
   return resolveGameImageUrl(slide?.url)
 }
-const handleCarouselClick = (slide: QuerySlideshowItem) => {
+const handleCarouselClick = (slide: QuerySlideshowItem, event: MouseEvent) => {
   switch (Number(slide.jumpType)) {
     case 1:
-      handleUrlJump(slide)
+      handleUrlJump(slide, captureGameCardAnchor(event))
       return
     case 2:
       handleInternalJump(slide)
       return
     case 3:
-      void handleGameJump(slide)
+      void handleGameJump(slide, captureGameCardAnchor(event))
       return
     default:
       return
   }
 }
 // jumpType=1：linkType 0 不跳转，1 站内路由，2 外部网页
-const handleUrlJump = (slide: QuerySlideshowItem) => {
+const handleUrlJump = (slide: QuerySlideshowItem, anchor?: GameCardAnchor) => {
   const linkUrl = String(slide.linkUrl ?? '').trim()
   if (!linkUrl) {
     return
@@ -168,7 +174,7 @@ const handleUrlJump = (slide: QuerySlideshowItem) => {
     window.open(linkUrl, '_blank', 'noopener,noreferrer')
     return
   }
-  navigateTo(linkUrl)
+  void navigateWithGameCardAnchor(linkUrl, anchor)
 }
 
 const handleInternalJump = (slide: QuerySlideshowItem) => {
@@ -205,7 +211,7 @@ const handleInternalJump = (slide: QuerySlideshowItem) => {
   }
 }
 
-const handleGameJump = async (slide: QuerySlideshowItem) => {
+const handleGameJump = async (slide: QuerySlideshowItem, anchor?: GameCardAnchor) => {
   if (getNormalizedLinkType(slide.linkType ?? slide.platformType) === 2) {
     // 兼容平台编码|游戏编码和游戏类型|平台编码|游戏编码。
     const link = String(slide.linkUrl ?? '').trim() || String(slide.linkId ?? '')
@@ -219,7 +225,7 @@ const handleGameJump = async (slide: QuerySlideshowItem) => {
       const games = await gameStore.ensureGameData()
       const rowId = findGameRowIdByCodes(games, platformCode, gameCode)
       if (rowId) {
-        await navigateToName('gameDetail', { params: { rowId } })
+        await openGameFromCard({ rowId }, anchor)
       }
     } catch (error) {
       console.error('首页轮播厂商游戏跳转失败', error)
@@ -233,7 +239,7 @@ const handleGameJump = async (slide: QuerySlideshowItem) => {
   if (!gameRowId) {
     return
   }
-  navigateToName('gameDetail', { params: { rowId: gameRowId } })
+  await openGameFromCard({ rowId: gameRowId }, anchor)
 }
 const handleChange = (index: number) => {
   currentIndex.value = index

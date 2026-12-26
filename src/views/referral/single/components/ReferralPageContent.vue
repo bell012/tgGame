@@ -65,7 +65,11 @@
               <!-- 横幅轮播项 -->
               <SwipeItem v-for="slide in props.bannerSlides" :key="slide.rowId">
                 <!-- 横幅点击按钮 -->
-                <button type="button" class="block w-full" @click="$emit('banner-click', slide)">
+                <button
+                  type="button"
+                  class="block w-full"
+                  @click="$emit('banner-click', slide, $event)"
+                >
                   <!-- 横幅图片 -->
                   <img
                     :src="slide.url"
@@ -1143,7 +1147,7 @@ defineEmits<{
   'copy-message': []
   claim: []
   'task-details': []
-  'banner-click': [value: ReferralBannerSlide]
+  'banner-click': [value: ReferralBannerSlide, event: MouseEvent]
   'change-commission-boost-period-tab': [value: ReferralCommissionBoostPeriodTabKey]
   'open-rules': []
 }>()

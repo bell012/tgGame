@@ -194,7 +194,7 @@
 
                     <template v-else>
                       <!-- 普通通知点击区域 -->
-                      <div class="cursor-pointer" @click="openNotificationDetail(item)">
+                      <div class="cursor-pointer" @click="openNotificationDetail(item, $event)">
                         <!-- 普通通知标题区域 -->
                         <div class="notice-title-row flex items-center gap-[7px]">
                           <h2
@@ -249,7 +249,7 @@
                       >
                         <time
                           class="notice-time cursor-pointer text-[12px] font-[400] leading-[1.2] text-text-2"
-                          @click="openNotificationDetail(item)"
+                          @click="openNotificationDetail(item, $event)"
                         >
                           {{ getNoticeTime(item) }}
                         </time>
@@ -592,6 +592,7 @@ import {
   isAbsoluteHttpUrl,
   isConfiguredJumpItem
 } from '@/utils/contentJump'
+import { captureGameCardAnchor } from '@/utils/gameCardTransition'
 import { formatDisplayTime } from '@/utils/date'
 import { resolveGameImageUrl } from '@/utils/image'
 import { getLanguageCode } from '@/utils/locale'
@@ -1757,7 +1758,8 @@ const verifyNotificationInternalUrl = async (linkUrl: string) => {
 const isJumpNotification = (item: NotificationItem) => isConfiguredJumpItem(item)
 
 // 点击通知：跳转型直接执行跳转，其余进入详情。
-const openNotificationDetail = async (item: NotificationItem) => {
+const openNotificationDetail = async (item: NotificationItem, event: MouseEvent) => {
+  const gameCardAnchor = captureGameCardAnchor(event)
   markNotificationAsReadInState(item)
 
   if (!isJumpNotification(item)) {
@@ -1779,6 +1781,7 @@ const openNotificationDetail = async (item: NotificationItem) => {
 
       if (
         await executeConfiguredJump(item, {
+          gameCardAnchor,
           beforeNavigate: prepareNotificationListRestore,
           verifyInternalHttpUrl: verifyNotificationInternalUrl,
           openLoginModal: () => authModalStore.openLoginModal(),
@@ -1803,6 +1806,7 @@ const openNotificationDetail = async (item: NotificationItem) => {
 
   if (
     await executeConfiguredJump(item, {
+      gameCardAnchor,
       beforeNavigate: prepareNotificationListRestore,
       verifyInternalHttpUrl: verifyNotificationInternalUrl,
       openLoginModal: () => authModalStore.openLoginModal(),

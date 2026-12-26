@@ -544,7 +544,7 @@
               getTaskActionButtonClass(task.action, props.claimRestricted)
             ]"
             :disabled="isTaskActionDisabled(task)"
-            @click="handleTaskAction(task)"
+            @click="handleTaskAction(task, $event)"
           >
             <span
               v-if="isTaskClaimLoading(task)"
@@ -678,7 +678,7 @@ const activityChestActionText = computed<Record<TaskActivityNode['action'], stri
 const emit = defineEmits<{
   'tab-click': [value: TaskTabKey]
   'open-task-info': [task: TaskViewItem]
-  'go-task': [task: TaskViewItem]
+  'go-task': [task: TaskViewItem, event: MouseEvent]
   claim: [task: TaskViewItem]
   'claim-all': []
   'claim-activity-chest': [node: TaskActivityNode]
@@ -700,9 +700,9 @@ const isActivityChestClaimLoading = (node: TaskActivityNode) =>
 const isActivityChestClaimDisabled = computed(() => Boolean(props.activityClaimingValue))
 
 /** 按当前任务操作状态分别上抛跳转或领取事件。 */
-const handleTaskAction = (task: TaskViewItem) => {
+const handleTaskAction = (task: TaskViewItem, event: MouseEvent) => {
   if (task.action === 'go-to-task') {
-    emit('go-task', task)
+    emit('go-task', task, event)
     return
   }
 
