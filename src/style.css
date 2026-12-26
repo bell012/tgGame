@@ -65,6 +65,14 @@
     overscroll-behavior-y: none;
   }
 
+  /* 促进 iOS WebView 把 H5 画布纳入多任务快照，减轻仅切后台时卡片全白。 */
+  html.ios-app-shell #app {
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
   /* 套壳顶部安全区域跟随导航栏主题色。 */
   html.android-app-shell::before {
     content: '';

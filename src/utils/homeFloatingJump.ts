@@ -1,4 +1,10 @@
 import type { HomeFloatingItem } from '@/api/interface/home.interface'
+import { isAppShell } from '@/utils/app-shell'
+import {
+  isIosDevice,
+  openExternalAppWithWebFallback,
+  resolveExternalAppUrl
+} from '@/utils/externalAppLink'
 import { navigateTo } from '@/utils/router'
 
 export type HomeFloatingJumpContext = {
@@ -30,6 +36,17 @@ export const normalizeHomeFloatingExternalUrl = (raw: string): string => {
   return ''
 }
 
+/** iOS 套壳内优先用 scheme 唤起三方 App，避免 _blank 空白页导致切后台白屏。 */
+const tryOpenExternalInIosShell = (externalUrl: string): boolean => {
+  if (!isAppShell() || !isIosDevice()) return false
+
+  const appUrl = resolveExternalAppUrl(externalUrl)
+  if (!appUrl) return false
+
+  openExternalAppWithWebFallback(appUrl, externalUrl)
+  return true
+}
+
 /** 处理首页浮窗点击跳转。 */
 export function handleHomeFloatingJump(item: HomeFloatingItem, context: HomeFloatingJumpContext) {
   const jumpType = Number(item.jumpType)
@@ -43,7 +60,9 @@ export function handleHomeFloatingJump(item: HomeFloatingItem, context: HomeFloa
       }
       return
     }
-    window.open(externalUrl, '_blank', 'noopener,noreferrer')
+    if (!tryOpenExternalInIosShell(externalUrl)) {
+      window.open(externalUrl, '_blank', 'noopener,noreferrer')
+    }
     return
   }
 

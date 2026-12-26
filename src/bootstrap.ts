@@ -12,6 +12,7 @@ import { useSiteConfigStore } from './stores/siteConfig'
 import { useTradeMessageSyncStore } from './stores/tradeMessageSync'
 import { initGlobalDicCache } from './utils/global-dic'
 import { initAppShellSafeArea } from './utils/app-shell'
+import { initIosAppShellForegroundRecovery } from './utils/app-shell-ios-resume'
 import { startMobileMaskStatusBar } from './utils/sheetStatusBar'
 import './styles/fonts.css'
 import './styles/colors.css'
@@ -21,6 +22,7 @@ import './style.css'
 import 'vant/lib/index.css'
 
 initAppShellSafeArea()
+initIosAppShellForegroundRecovery()
 
 const app = createApp(App)
 const pinia = createPinia()
