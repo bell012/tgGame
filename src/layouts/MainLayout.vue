@@ -417,7 +417,7 @@ const isGameListBackground = (currentRoute: RouteLocationNormalizedLoaded | null
 
 const getDrawerTransition = (currentRoute: RouteLocationNormalizedLoaded) => {
   const mobile = currentRoute.meta?.mobile as MobileRouteMeta | undefined
-  if (mobile?.transition === 'page-scale' && isGameListBackground(backgroundRouteSnapshot.value)) {
+  if (mobile?.transition === 'page-scale') {
     return mobile.transition
   }
   return currentRoute.meta?.slideTransition === true ? 'drawer-slide' : undefined
@@ -868,7 +868,10 @@ const showMainRoute = (currentRoute: RouteLocationNormalizedLoaded, animate: boo
   }
 
   for (const item of slideRouteStack.value) {
-    item.animate = item.transition !== 'page-scale' || isGameListBackground(currentRoute)
+    item.animate =
+      item.transition !== 'page-scale' ||
+      item.gameCard?.fromPath === currentRoute.fullPath ||
+      isGameListBackground(currentRoute)
     item.showDrawer = false
   }
 }

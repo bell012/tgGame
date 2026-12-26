@@ -19,7 +19,7 @@
             :key="game.rowId ?? index"
             class="aspect-[330/438]"
           >
-            <CasinoGameCard :game="game" show-favorite-badge @click="handleClick(game)" />
+            <CasinoGameCard :game="game" show-favorite-badge @click="handleClick(game, $event)" />
           </div>
         </div>
         <ThemedEmptyState
@@ -52,7 +52,7 @@
               :key="`rec-${game.rowId ?? index}`"
               class="aspect-[330/438]"
             >
-              <CasinoGameCard :game="game" @click="handleClick(game)" />
+              <CasinoGameCard :game="game" @click="handleClick(game, $event)" />
             </div>
           </div>
         </template>
@@ -90,7 +90,7 @@
               responsive-pc
               :game="game"
               show-favorite-badge
-              @click="handleClick(game)"
+              @click="handleClick(game, $event)"
             />
           </div>
         </div>
@@ -125,7 +125,7 @@
             :class="PC_EIGHT_COL_GRID_CLASS"
           >
             <div v-for="(game, index) in recommendedGames" :key="`rec-pc-${game.rowId ?? index}`">
-              <CasinoGameCard responsive-pc :game="game" @click="handleClick(game)" />
+              <CasinoGameCard responsive-pc :game="game" @click="handleClick(game, $event)" />
             </div>
           </div>
         </template>
@@ -137,10 +137,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { routerViewLocationKey, useRouter } from 'vue-router'
 import type { GameDataItem } from '@/api/interface/game'
 import H5Header from '@/components/common/H5Header.vue'
 import CommonFooter from '@/components/commonFooter.vue'
@@ -160,8 +160,8 @@ import CasinoGameCard from '@/components/common/CasinoGameCard.vue'
 import { getCasinoQueryOptions } from '../casinoPageConfig'
 
 const { t } = useI18n()
-const route = useRoute()
 const router = useRouter()
+const route = inject(routerViewLocationKey, router.currentRoute)
 const isMobile = useIsMobile()
 
 const gameStore = useGameStore()
@@ -199,9 +199,9 @@ const fetchFavoritesData = async () => {
   await gameStore.fetchCollectionsListData(memberRowId)
 }
 
-const handleClick = (game: GameDataItem) => {
+const handleClick = (game: GameDataItem, event: MouseEvent) => {
   if (!game.rowId) return
-  void openGameFromCard(game)
+  void openGameFromCard(game, event)
 }
 
 const handleBack = () => {
@@ -223,7 +223,7 @@ onMounted(async () => {
 })
 
 watch(
-  () => route.fullPath,
+  () => route.value.fullPath,
   () => {
     scrollPageToTop()
   }

@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { stripLocalePrefix } from '@/utils/locale'
 
 const DEFAULT_GAME_SELECTION_PATH = '/casino'
 const EXPLORE_CASINO_TAB_QUERY_KEY = 'casinoTab'
@@ -62,6 +63,11 @@ export const recordGameSelectionPath = (path: string) => {
   }
 
   lastGameSelectionPath.value = pathname === '/explore' ? buildExploreReturnPath(params) : pathname
+}
+
+/** 卡片跳转时保留精确的来源路径和筛选参数，供退出游戏时返回。 */
+export const recordGameSelectionOrigin = (path: string) => {
+  lastGameSelectionPath.value = stripLocalePrefix(path)
 }
 
 export const resolveGameSelectionPath = () => {

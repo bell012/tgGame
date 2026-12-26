@@ -18,7 +18,7 @@
               fade-caption-on-hover
               class="size-full text-left"
               :game="toCasinoCardGame(item)"
-              @click="handleGameClick(item)"
+              @click="handleGameClick(item, $event)"
             />
           </div>
         </template>
@@ -67,7 +67,7 @@
                 fade-caption-on-hover
                 class="size-full text-left"
                 :game="toCasinoCardGame(item)"
-                @click="handleGameClick(item)"
+                @click="handleGameClick(item, $event)"
               />
             </div>
           </template>
@@ -106,9 +106,9 @@ import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 import { navigateTo } from '@/utils/router'
 import { navigateToName } from '@/utils/router'
 import { openGameFromCard } from '@/utils/gameCardTransition'
-import { computed, nextTick, onActivated, onMounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onActivated, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { routerViewLocationKey, useRouter } from 'vue-router'
 import type { GameDataItem as CasinoCardGameDataItem } from '@/api/interface/game'
 import CasinoGameCard from '@/components/common/CasinoGameCard.vue'
 import {
@@ -149,8 +149,8 @@ const MOBILE_SKELETON_COUNT = 12
 const PC_SKELETON_COUNT = 24
 const isMobile = useIsMobile()
 const { gridClass } = usePcGameCardLayout()
-const route = useRoute()
 const router = useRouter()
+const route = inject(routerViewLocationKey, router.currentRoute)
 const gameStore = useGameStore()
 const { t } = useI18n()
 
@@ -162,10 +162,10 @@ const defaultPageTitle = computed(() => t('home.RelatedGames'))
 const pageTitle = computed(() => defaultPageTitle.value)
 
 const totalPages = computed(() => Math.max(1, Math.ceil(gameList.value.length / PAGE_SIZE)))
-const sourceRowId = computed(() => normalizeGameDetailValue(route.query.rowId))
-const sourcePlatformCode = computed(() => normalizeGameDetailValue(route.query.platformCode))
+const sourceRowId = computed(() => normalizeGameDetailValue(route.value.query.rowId))
+const sourcePlatformCode = computed(() => normalizeGameDetailValue(route.value.query.platformCode))
 const sourceBrandCode = computed(() => {
-  const queryBrandCode = normalizeGameDetailValue(route.query.brandCode)
+  const queryBrandCode = normalizeGameDetailValue(route.value.query.brandCode)
   if (queryBrandCode) {
     return queryBrandCode
   }
@@ -288,8 +288,8 @@ const initPageData = async () => {
   }
 }
 
-const handleGameClick = (item: GameDataItem) => {
-  void openGameFromCard(item)
+const handleGameClick = (item: GameDataItem, event: MouseEvent) => {
+  void openGameFromCard(item, event)
 }
 
 const handleBack = () => {

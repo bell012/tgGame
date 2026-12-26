@@ -33,9 +33,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { routerViewLocationKey, useRouter } from 'vue-router'
 import H5Header from '@/components/common/H5Header.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
@@ -51,8 +51,8 @@ interface Props {
 const props = defineProps<Props>()
 
 const { t } = useI18n()
-const route = useRoute()
 const router = useRouter()
+const route = inject(routerViewLocationKey, router.currentRoute)
 const isMobile = useIsMobile()
 const mobileScrollRef = ref<HTMLElement | null>(null)
 
@@ -95,7 +95,7 @@ onMounted(() => {
 })
 
 watch(
-  () => route.fullPath,
+  () => route.value.fullPath,
   () => {
     scrollPageToTop()
   }
