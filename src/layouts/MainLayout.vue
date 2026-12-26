@@ -4,8 +4,8 @@
     :data-document-scroll-background="documentScrollDrawer ? '' : undefined"
     :style="documentBackgroundStyle"
   >
-    <!-- 菜单打开时，下载栏和顶部导航保持在抽屉上方。 -->
-    <Teleport to="body" :disabled="!isMenuDrawerOnTop">
+    <!-- H5 顶栏固定挂载在 body，避免抽屉进出时移动节点打断按钮旋转。 -->
+    <Teleport to="body" :disabled="!isMobile">
       <HomeDownloadBar
         v-if="showHomeDownloadBar && homeDownloadConfig"
         :logo-url="homeDownloadConfig.logoUrl"
@@ -352,7 +352,7 @@ const coveringDrawerIndex = computed(() => {
   return -1
 })
 const isMainAreaCovered = computed(() => coveringDrawerIndex.value >= 0)
-// 菜单进出场时将顶部导航移到同一层级，供用户再次点击关闭菜单。
+// 菜单进出场时将顶部导航保持在抽屉上方，供用户再次点击关闭菜单。
 const isMenuDrawerOnTop = computed(
   () =>
     isMobile.value &&
