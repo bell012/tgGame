@@ -4,29 +4,30 @@
     :data-document-scroll-background="documentScrollDrawer ? '' : undefined"
     :style="documentBackgroundStyle"
   >
-    <!-- APP 下载弹窗 -->
-    <HomeDownloadBar
-      v-if="showHomeDownloadBar && homeDownloadConfig"
-      :logo-url="homeDownloadConfig.logoUrl"
-      :site-name="homeDownloadConfig.siteName"
-      @close="homeDownloadDismissed = true"
-    />
-
-    <!-- 顶部导航 -->
-    <TopNav
-      v-if="showTopNav"
-      ref="topNavRef"
-      :sidebar-collapsed="isSidebarCollapsed"
-      :style="topNavStyle"
-      :class="{
-        'invisible [&_*]:!invisible': isMainAreaCovered,
-        'top-nav-below-download mt-[59px]': showHomeDownloadBar
-      }"
-      :inert="isMainAreaCovered"
-      @toggle-sidebar="toggleSidebar"
-      @notification-click="handleNotificationClick"
-      @return-home="handleReturnHome"
-    />
+    <!-- 菜单打开时，下载栏和顶部导航保持在抽屉上方。 -->
+    <Teleport to="body" :disabled="!isMenuDrawerOnTop">
+      <HomeDownloadBar
+        v-if="showHomeDownloadBar && homeDownloadConfig"
+        :logo-url="homeDownloadConfig.logoUrl"
+        :site-name="homeDownloadConfig.siteName"
+        :style="{ zIndex: menuDrawerHeaderZIndex }"
+        @close="homeDownloadDismissed = true"
+      />
+      <TopNav
+        v-if="showTopNav"
+        ref="topNavRef"
+        :sidebar-collapsed="isSidebarCollapsed"
+        :style="topNavStyle"
+        :class="{
+          'invisible [&_*]:!invisible': isTopNavCovered,
+          'top-nav-below-download mt-[var(--home-download-bar-height)]': showHomeDownloadBar
+        }"
+        :inert="isTopNavCovered"
+        @toggle-sidebar="toggleSidebar"
+        @notification-click="handleNotificationClick"
+        @return-home="handleReturnHome"
+      />
+    </Teleport>
 
     <!-- 侧边栏 -->
     <Sidebar
@@ -274,7 +275,7 @@ interface SlideRouteItem {
   showDrawer: boolean
   entered: boolean
   animate: boolean
-  transition: 'drawer-slide' | 'page-scale'
+  transition: 'drawer-slide' | 'drawer-slide-left' | 'page-scale'
   gameCard?: GameCardAnchor
 }
 
@@ -292,7 +293,7 @@ interface MobileRouteMeta {
   documentScroll?: boolean
   hideBottomBar?: boolean
   hideTopNav?: boolean
-  transition?: 'page-scale'
+  transition?: 'drawer-slide-left' | 'page-scale'
 }
 
 // 布局依赖与组件引用。
@@ -335,20 +336,6 @@ const homeDownloadConfig = computed(() => {
   const logo = language?.siteLogoUrl?.trim() || ''
   return siteName && logo ? { siteName, logoUrl: resolveGameImageUrl(logo) } : null
 })
-const showHomeDownloadBar = computed(
-  () =>
-    isMobile.value &&
-    isHomeRoute.value &&
-    !isShellEnvironment.value &&
-    !homeDownloadDismissed.value &&
-    !!homeDownloadConfig.value
-)
-
-// 关闭状态只保留在本次首页访问中，重新进入首页或刷新后重新展示。
-watch(isHomeRoute, (isHome, wasHome) => {
-  if (isHome && !wasHome) homeDownloadDismissed.value = false
-})
-
 // 路由展示：主区域、背景页和抽屉层。
 // 滑动路由栈
 const slideRouteStack = ref<SlideRouteItem[]>([])
@@ -364,6 +351,16 @@ const coveringDrawerIndex = computed(() => {
   return -1
 })
 const isMainAreaCovered = computed(() => coveringDrawerIndex.value >= 0)
+// 菜单进出场时将顶部导航移到同一层级，供用户再次点击关闭菜单。
+const isMenuDrawerOnTop = computed(
+  () =>
+    isMobile.value &&
+    slideRouteStack.value[slideRouteStack.value.length - 1]?.transition === 'drawer-slide-left'
+)
+const menuDrawerHeaderZIndex = computed(() =>
+  isMenuDrawerOnTop.value ? 100 + slideRouteStack.value.length : undefined
+)
+const isTopNavCovered = computed(() => isMainAreaCovered.value && !isMenuDrawerOnTop.value)
 
 const prepareDrawerEnter = (element: Element, item: SlideRouteItem) => {
   item.entered = false
@@ -405,6 +402,7 @@ const isGameListBackground = (currentRoute: RouteLocationNormalizedLoaded | null
 
 const getDrawerTransition = (currentRoute: RouteLocationNormalizedLoaded) => {
   const mobile = currentRoute.meta?.mobile as MobileRouteMeta | undefined
+  if (mobile?.transition === 'drawer-slide-left') return mobile.transition
   if (mobile?.transition === 'page-scale' && isGameListBackground(backgroundRouteSnapshot.value)) {
     return mobile.transition
   }
@@ -525,6 +523,25 @@ const isMobileCasino = (currentRoute: RouteLocationNormalizedLoaded | null) => {
 const isMobileMenu = (currentRoute: RouteLocationNormalizedLoaded | null) =>
   isMobile.value && String(currentRoute?.name || '').replace(/^Locale/, '') === 'menu'
 
+const isHomeDownloadContext = computed(
+  () =>
+    isHomeRoute.value ||
+    (isMobileMenu(route) && stripLocalePrefix(mainAreaRoute.value?.path ?? '') === '/')
+)
+const showHomeDownloadBar = computed(
+  () =>
+    isMobile.value &&
+    isHomeDownloadContext.value &&
+    !isShellEnvironment.value &&
+    !homeDownloadDismissed.value &&
+    !!homeDownloadConfig.value
+)
+
+// 首页和覆盖在首页上的菜单共享本次访问的关闭状态。
+watch(isHomeDownloadContext, (isHomeContext, wasHomeContext) => {
+  if (isHomeContext && !wasHomeContext) homeDownloadDismissed.value = false
+})
+
 // 仅全局导航栏外置且页面本身未计入安全区时，由主内容区补足顶部偏移。
 const appShellContentNeedsOffset = computed(() => {
   if (!isMobile.value || !mainAreaRoute.value || isMobileMenu(mainAreaRoute.value)) return false
@@ -604,6 +621,10 @@ const getDocumentDrawerStyle = (item: SlideRouteItem): CSSProperties | undefined
   if (!isDocumentScrollRoute(item.route)) return undefined
   const mobile = item.route.meta.mobile as MobileRouteMeta | undefined
   return {
+    marginTop:
+      showHomeDownloadBar.value && isMobileMenu(item.route)
+        ? 'var(--home-download-bar-height)'
+        : undefined,
     paddingBottom:
       item.route.meta.fullScreen || mobile?.hideBottomBar
         ? undefined
@@ -1006,12 +1027,12 @@ const mainStyle = computed(() => {
   if (isMobile.value) {
     if (isDocumentScrollRoute(mainAreaRoute.value)) {
       return {
-        marginTop: showHomeDownloadBar.value ? '59px' : undefined,
+        marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
         marginBottom: hideBottomBar.value ? '0px' : 'var(--mobile-bottom-tab-space)'
       }
     }
     return {
-      marginTop: showHomeDownloadBar.value ? '59px' : undefined,
+      marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
       marginBottom: hideBottomBar.value
         ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
         : 'var(--mobile-bottom-tab-space)'
@@ -1029,7 +1050,8 @@ const mainStyle = computed(() => {
 
 /** PC 打开客服时，顶部导航仅占据左侧页面区域。 */
 const topNavStyle = computed(() => ({
-  right: isDesktopOverlayRoute.value ? '380px' : undefined
+  right: isDesktopOverlayRoute.value ? '380px' : undefined,
+  zIndex: menuDrawerHeaderZIndex.value
 }))
 
 const notificationPanelStyle = computed(() => ({

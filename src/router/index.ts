@@ -277,7 +277,12 @@ const baseRoutes: RouteRecordRaw[] = [
     name: 'menu',
     component: () => import('@/components/Menu.vue'),
     meta: {
-      title: '选单'
+      title: '选单',
+      slideTransition: true,
+      mobile: {
+        transition: 'drawer-slide-left',
+        documentScroll: true
+      }
     }
   },
   {

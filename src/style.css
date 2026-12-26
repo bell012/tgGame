@@ -10,6 +10,7 @@
 
 @layer base {
   :root {
+    --home-download-bar-height: 60px;
     --app-shell-header-height: 49px;
     --app-shell-top-safe-offset: 0px;
     --app-shell-auth-top-safe-offset: 0px;
