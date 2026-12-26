@@ -28,7 +28,7 @@
               <h2 class="mt-2 text-base font-bold text-text-1">{{ displayName }}</h2>
               <div class="mt-1 inline-flex items-center gap-0.5 text-xs font-[500] text-text-2">
                 <span>{{ t('personalCenter.myProfile.profileId') }}: {{ profileId }}</span>
-                <button type="button" class="rounded p-0.5" @click="copyMemberId">
+                <button type="button" class="relative tap-area rounded p-0.5" @click="copyMemberId">
                   <CopyIcon class="h-4 w-4 text-text-2" />
                 </button>
               </div>
@@ -36,7 +36,7 @@
 
             <button
               type="button"
-              class="flex h-7 w-7 items-center justify-center rounded-lg bg-bg-4"
+              class="relative tap-area flex h-7 w-7 items-center justify-center rounded-lg bg-bg-4"
               :aria-label="t('personalCenter.myProfile.edit')"
               @click="goToEditProfile"
             >
