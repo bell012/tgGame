@@ -47,6 +47,7 @@
         'overflow-visible': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
         'min-w-0': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
         'app-shell-content-offset': appShellContentNeedsOffset,
+        'menu-home-background': isMobile && isHomeAreaActive,
         'transition-all duration-300 ease-in-out': !isMobile,
         'invisible [&_*]:!invisible': isMainAreaCovered
       }"
@@ -161,6 +162,7 @@
           <div
             v-if="item.showDrawer"
             data-route-drawer
+            :data-menu-drawer="isMobileMenu(item.route) ? '' : undefined"
             class="bg-bg-1"
             :class="{
               'fixed inset-0 overflow-hidden': !isFlowDrawer(item),
@@ -524,7 +526,7 @@ const isMobileCasino = (currentRoute: RouteLocationNormalizedLoaded | null) => {
 const isMobileMenu = (currentRoute: RouteLocationNormalizedLoaded | null) =>
   isMobile.value && String(currentRoute?.name || '').replace(/^Locale/, '') === 'menu'
 
-const isHomeDownloadContext = computed(
+const isHomeAreaActive = computed(
   () =>
     isHomeRoute.value ||
     (isMobileMenu(route) && stripLocalePrefix(mainAreaRoute.value?.path ?? '') === '/')
@@ -532,14 +534,14 @@ const isHomeDownloadContext = computed(
 const showHomeDownloadBar = computed(
   () =>
     isMobile.value &&
-    isHomeDownloadContext.value &&
+    isHomeAreaActive.value &&
     !isShellEnvironment.value &&
     !homeDownloadDismissed.value &&
     !!homeDownloadConfig.value
 )
 
 // 首页和覆盖在首页上的菜单共享本次访问的关闭状态。
-watch(isHomeDownloadContext, (isHomeContext, wasHomeContext) => {
+watch(isHomeAreaActive, (isHomeContext, wasHomeContext) => {
   if (isHomeContext && !wasHomeContext) homeDownloadDismissed.value = false
 })
 
