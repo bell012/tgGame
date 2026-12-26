@@ -1047,7 +1047,7 @@
         "rules": "Rules",
         "ruleTitle": "Reward rules",
         "onePerson": "{count} person",
-        "people": "{count} people",
+        "people": "{count} person",
         "boxLabel": "Chest requires {people}, {state}",
         "claimed": "Claimed",
         "claimable": "Ready to claim",
