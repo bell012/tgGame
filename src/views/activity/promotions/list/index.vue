@@ -1,6 +1,6 @@
 <template>
   <div :class="{ 'bottom-tab-fixed-header': isMobile }">
-    <div v-if="isMobile" class="min-h-svh bg-bg-1 sm:hidden">
+    <div v-if="isMobile" class="flex min-h-svh flex-col bg-bg-1 sm:hidden">
       <div class="fixed inset-x-0 top-0 z-[99] bg-bg-1">
         <H5Header
           :fixed-top="false"
@@ -59,10 +59,16 @@
           </div>
         </div>
       </div>
-      <div class="h5-header-spacer h-[49px]" />
-      <div class="h-16" data-pull-bounce-anchor="primary" />
+      <div class="h5-header-spacer h-[49px] shrink-0" />
+      <div class="h-16 shrink-0" data-pull-bounce-anchor="primary" />
 
-      <div ref="mobileScrollRef" class="bottom-tab-content filter-slide-stage">
+      <div
+        ref="mobileScrollRef"
+        class="bottom-tab-content filter-slide-stage min-h-48 flex-1 touch-pan-y touch-pinch-zoom"
+        v-on="groupSwipeHandlers"
+        @click.capture="guardGroupSwipeClick"
+        @dragstart.prevent
+      >
         <PromotionsListSkeleton
           v-if="!hasFinishedFirstLoad"
           variant="mobile"
@@ -70,7 +76,8 @@
         />
         <Transition v-else :name="listSlideName">
           <div :key="activeGroupCode" class="filter-slide-pane bg-bg-1 px-[14px] pb-4">
-            <div v-if="list.length > 0" class="flex flex-col gap-2.5">
+            <PromotionsListSkeleton v-if="loading && !list.length" variant="mobile" />
+            <div v-else-if="list.length > 0" class="flex flex-col gap-2.5">
               <button
                 v-for="item in list"
                 :key="item.rowId"
@@ -230,6 +237,10 @@ import {
 } from '../shared'
 
 const ACTIVITY_LIST_PAGE_SIZE = 15
+const GROUP_SWIPE_LOCK_DISTANCE = 8
+const GROUP_SWIPE_DISTANCE = 30
+const GROUP_SWIPE_VERTICAL_CANCEL_DISTANCE = 16
+const GROUP_SWIPE_DIRECTION_RATIO = 1.15
 
 const route = useRoute()
 const router = useRouter()
@@ -305,6 +316,14 @@ let requestId = 0
 let activityOpenRequestId = 0
 let skipNextRouteReload = false
 let lastMobileListGroupCode = ''
+let groupSwipe: {
+  pointerId: number
+  startX: number
+  startY: number
+  groupCode: string
+  horizontal: boolean
+} | null = null
+let suppressGroupSwipeClick = false
 
 const getPromotionCover = (item: ActivityListItem) =>
   toPromotionImageUrl(resolvePromotionCoverSource(item, isMobile.value ? 'h5' : 'pc', locale.value))
@@ -495,6 +514,85 @@ const switchGroup = (groupCode?: string) => {
   navigateTo(`/promotions/${groupCode}`)
 }
 
+const startGroupSwipe = (event: PointerEvent) => {
+  if (!event.isPrimary || event.button !== 0) return
+  groupSwipe = null
+  suppressGroupSwipeClick = false
+  if (
+    !isMobile.value ||
+    !isReady.value ||
+    !isPromotionsListRoute() ||
+    promotionGroupOrder.value.length < 2
+  )
+    return
+
+  groupSwipe = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    groupCode: activeGroupCode.value,
+    horizontal: false
+  }
+}
+
+const moveGroupSwipe = (event: PointerEvent) => {
+  const swipe = groupSwipe
+  if (!swipe || swipe.pointerId !== event.pointerId || swipe.horizontal) return
+  const dx = Math.abs(event.clientX - swipe.startX)
+  const dy = Math.abs(event.clientY - swipe.startY)
+  if (dy >= GROUP_SWIPE_VERTICAL_CANCEL_DISTANCE && dy >= dx * GROUP_SWIPE_DIRECTION_RATIO) {
+    groupSwipe = null
+    return
+  }
+  if (dx < GROUP_SWIPE_LOCK_DISTANCE || dx < dy * GROUP_SWIPE_DIRECTION_RATIO) return
+
+  swipe.horizontal = true
+  suppressGroupSwipeClick = true
+  // 确认是横滑后才捕获，普通点击仍由原活动卡片处理。
+  const surface = event.currentTarget as HTMLElement
+  surface.setPointerCapture(event.pointerId)
+}
+
+const finishGroupSwipe = (event: PointerEvent) => {
+  const swipe = groupSwipe
+  if (!swipe || swipe.pointerId !== event.pointerId) return
+  groupSwipe = null
+  const dx = event.clientX - swipe.startX
+  const dy = Math.abs(event.clientY - swipe.startY)
+  if (Math.abs(dx) < GROUP_SWIPE_DISTANCE || Math.abs(dx) < dy * GROUP_SWIPE_DIRECTION_RATIO) return
+
+  suppressGroupSwipeClick = true
+  if (!isPromotionsListRoute() || swipe.groupCode !== activeGroupCode.value) return
+  const order = promotionGroupOrder.value
+  const index = order.indexOf(swipe.groupCode)
+  if (index >= 0) switchGroup(order[index + (dx < 0 ? 1 : -1)])
+}
+
+const cancelGroupSwipe = (event: PointerEvent) => {
+  if (groupSwipe?.pointerId === event.pointerId) groupSwipe = null
+}
+
+const guardGroupSwipeClick = (event: MouseEvent) => {
+  if (!suppressGroupSwipeClick || event.detail === 0) return
+  suppressGroupSwipeClick = false
+  event.preventDefault()
+  event.stopPropagation()
+}
+
+const groupSwipeHandlers = {
+  pointerdown: startGroupSwipe,
+  pointermove: moveGroupSwipe,
+  pointerup: finishGroupSwipe,
+  pointercancel: cancelGroupSwipe,
+  lostpointercapture: (event: PointerEvent) => {
+    // 触屏把捕获从卡片转交给列表时，忽略卡片冒泡上来的丢失事件。
+    if (event.target === event.currentTarget) cancelGroupSwipe(event)
+  },
+  pointerleave: (event: PointerEvent) => {
+    if (!groupSwipe?.horizontal) cancelGroupSwipe(event)
+  }
+}
+
 const onPageChange = (page: number) => {
   loadList(page, false)
   window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -627,6 +725,7 @@ const getNormalizedRouteName = () => String(route.name || '').replace(/^Locale/,
 watch(
   () => getNormalizedRouteName(),
   routeName => {
+    groupSwipe = null
     if (routeName === 'promotionsDetail') {
       wasOnPromotionsDetail.value = true
       return

@@ -265,7 +265,20 @@ export const startMobileMaskStatusBar = () => {
     return
   }
 
-  observer = new MutationObserver(scheduleMaskScan)
+  observer = new MutationObserver(records => {
+    // 路由跟手只更新页面 transform，不影响蒙层，避免每帧扫描整个页面。
+    if (
+      records.some(
+        record =>
+          record.type !== 'attributes' ||
+          record.attributeName !== 'style' ||
+          !(record.target instanceof HTMLElement) ||
+          !record.target.hasAttribute('data-interactive-swipe-moving')
+      )
+    ) {
+      scheduleMaskScan()
+    }
+  })
   observer.observe(document.body, {
     subtree: true,
     childList: true,

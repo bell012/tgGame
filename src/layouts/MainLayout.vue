@@ -1,209 +1,235 @@
 <template>
   <div
-    class="flex min-h-screen"
-    :data-document-scroll-background="documentScrollDrawer ? '' : undefined"
-    :style="documentBackgroundStyle"
+    ref="backgroundStageRef"
+    :class="{ 'interactive-back-background': interactivePreviewIndex === 0 }"
   >
-    <!-- H5 顶栏固定挂载在 body，避免抽屉进出时移动节点打断按钮旋转。 -->
-    <Teleport to="body" :disabled="!isMobile">
-      <HomeDownloadBar
-        v-if="showHomeDownloadBar && homeDownloadConfig"
-        :logo-url="homeDownloadConfig.logoUrl"
-        :site-name="homeDownloadConfig.siteName"
-        :style="{ zIndex: menuDrawerHeaderZIndex }"
-        @close="homeDownloadDismissed = true"
-      />
-      <TopNav
-        v-if="showTopNav"
-        ref="topNavRef"
-        :sidebar-collapsed="isSidebarCollapsed"
-        :style="topNavStyle"
-        :class="{
-          'invisible [&_*]:!invisible': isMainAreaVisuallyCovered && !isMenuDrawerOnTop,
-          'top-nav-below-download mt-[var(--home-download-bar-height)]': showHomeDownloadBar
-        }"
-        :inert="isTopNavCovered"
-        @toggle-sidebar="toggleSidebar"
-        @notification-click="handleNotificationClick"
-        @return-home="handleReturnHome"
-      />
-    </Teleport>
-
-    <!-- 侧边栏 -->
-    <Sidebar
-      v-if="!isMobile && !isFullscreenRoute"
-      class="hidden sm:flex"
-      ref="sidebarRef"
-      @open-language-modal="openLanguageModal"
-      @collapse-change="handleCollapseChange"
-    />
-
-    <!-- 主内容区 -->
-    <main
-      ref="mainContentRef"
-      class="main-layout-content flex-1 bg-bg-1 sm:bg-bg-1"
-      :class="{
-        'overflow-y-auto': !isDocumentScrollRoute(mainAreaRoute) && !isMobileCasino(mainAreaRoute),
-        'overflow-visible': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
-        'min-w-0': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
-        'app-shell-content-offset': appShellContentNeedsOffset,
-        'transition-all duration-300 ease-in-out': !isMobile,
-        'invisible [&_*]:!invisible': isMainAreaVisuallyCovered
-      }"
-      :inert="isMainAreaCovered"
-      :style="mainStyle"
+    <div
+      class="flex min-h-screen"
+      :data-document-scroll-background="documentScrollDrawer ? '' : undefined"
+      :style="documentBackgroundStyle"
     >
-      <!-- 主内容容器 -->
-      <div :class="isFullscreenRoute ? 'min-h-full' : 'flex min-h-full items-start gap-4'">
-        <!-- 路由内容区域 -->
-        <section class="min-w-0 flex-1" :class="{ 'mobile-tab-stage': isMobile }">
-          <HomeFloatingContacts
-            :active="showHomeFloatingContacts"
-            :download-logo-url="homeDownloadConfig?.logoUrl"
-            :download-site-name="homeDownloadConfig?.siteName"
-          />
-          <!-- 主内容区：滑动路由场景下优先渲染背景页，避免 keep-alive 在双 router-view 间切换失效 -->
-          <router-view
-            v-if="mainAreaRoute"
-            :route="mainAreaRoute"
-            v-slot="{ Component, route: viewRoute }"
-          >
-            <template v-if="isMobile">
-              <!-- 缓存容器保持稳定，Tab 切换只激活页面，不重建整棵组件树。 -->
-              <!-- 登录身份变化时清理缓存，避免复用上一账号的页面数据。 -->
-              <KeepAlive :key="layoutCacheScope" :max="12">
-                <component
-                  :is="Component"
-                  v-if="shouldCacheMobileRoute(viewRoute)"
-                  :key="getMainRouteViewKey(viewRoute)"
-                />
-              </KeepAlive>
-              <component
-                :is="Component"
-                v-if="!shouldCacheMobileRoute(viewRoute)"
-                :key="getMainRouteViewKey(viewRoute)"
-              />
-            </template>
-            <template v-else>
-              <KeepAlive :key="layoutCacheScope">
-                <component
-                  :is="Component"
-                  v-if="viewRoute.meta?.keepAlive"
-                  :key="getMainRouteViewKey(viewRoute)"
-                />
-              </KeepAlive>
-              <component
-                :is="Component"
-                v-if="!viewRoute.meta?.keepAlive"
-                :key="getMainRouteViewKey(viewRoute)"
-              />
-            </template>
-          </router-view>
-        </section>
+      <!-- H5 顶栏固定挂载在 body，避免抽屉进出时移动节点打断按钮旋转。 -->
+      <Teleport to="body" :disabled="!isMobile">
+        <HomeDownloadBar
+          v-if="showHomeDownloadBar && homeDownloadConfig"
+          ref="homeDownloadBarRef"
+          :logo-url="homeDownloadConfig.logoUrl"
+          :site-name="homeDownloadConfig.siteName"
+          :style="{ zIndex: menuDrawerHeaderZIndex }"
+          @close="homeDownloadDismissed = true"
+        />
+        <TopNav
+          v-if="showTopNav"
+          ref="topNavRef"
+          :sidebar-collapsed="isSidebarCollapsed"
+          :style="topNavStyle"
+          :class="{
+            'invisible [&_*]:!invisible': isMainAreaVisuallyCovered && !isMenuDrawerOnTop,
+            'top-nav-below-download mt-[var(--home-download-bar-height)]': showHomeDownloadBar
+          }"
+          :inert="isTopNavCovered"
+          @toggle-sidebar="toggleSidebar"
+          @notification-click="handleNotificationClick"
+          @return-home="handleReturnHome"
+        />
+      </Teleport>
 
-        <!-- PC 端通知面板占位列 -->
-        <div
-          v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
-          class="w-[312px] shrink-0"
-        ></div>
+      <!-- 侧边栏 -->
+      <Sidebar
+        v-if="!isMobile && !isFullscreenRoute"
+        class="hidden sm:flex"
+        ref="sidebarRef"
+        @open-language-modal="openLanguageModal"
+        @collapse-change="handleCollapseChange"
+      />
 
-        <!-- PC 端通知侧边面板 -->
-        <transition name="notification-panel">
-          <aside
-            v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
-            class="fixed w-[312px] overflow-hidden bg-bg-1"
-            :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-40'"
-            :style="notificationPanelStyle"
-          >
-            <NotificationDetailPage
-              v-if="activeNotificationDetail"
-              panel-mode
-              :detail-data="activeNotificationDetail"
-              @back="handleNotificationDetailBack"
-              @close="handleNotificationPanelClose"
-            />
-            <NotificationListPage
-              v-else
-              panel-mode
-              @open-detail="handleNotificationDetailOpen"
-              @close="handleNotificationPanelClose"
-            />
-          </aside>
-        </transition>
-      </div>
-    </main>
-
-    <!-- PC 客服独立占据页面最右侧，不参与主内容区的文档流。 -->
-    <transition name="notification-panel">
-      <aside
-        v-if="isDesktopOverlayRoute && !isFullscreenRoute"
-        class="fixed right-0 top-0 z-40 h-screen w-[380px] overflow-hidden"
+      <!-- 主内容区 -->
+      <main
+        ref="mainContentRef"
+        class="main-layout-content flex-1 bg-bg-1 sm:bg-bg-1"
+        :class="{
+          'overflow-y-auto':
+            !isDocumentScrollRoute(mainAreaRoute) && !isMobileCasino(mainAreaRoute),
+          'overflow-visible': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
+          'min-w-0': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
+          'app-shell-content-offset': appShellContentNeedsOffset,
+          'menu-home-background': isMobile && isHomeAreaActive,
+          'transition-all duration-300 ease-in-out': !isMobile,
+          'invisible [&_*]:!invisible': isMainAreaVisuallyCovered
+        }"
+        :inert="isMainAreaCovered"
+        :style="mainStyle"
       >
-        <router-view :route="route" />
-      </aside>
-    </transition>
+        <!-- 主内容容器 -->
+        <div :class="isFullscreenRoute ? 'min-h-full' : 'flex min-h-full items-start gap-4'">
+          <!-- 路由内容区域 -->
+          <section class="min-w-0 flex-1" :class="{ 'mobile-tab-stage': isMobile }">
+            <HomeFloatingContacts
+              :active="showHomeFloatingContacts"
+              :download-logo-url="homeDownloadConfig?.logoUrl"
+              :download-site-name="homeDownloadConfig?.siteName"
+            />
+            <!-- 主内容区：滑动路由场景下优先渲染背景页，避免 keep-alive 在双 router-view 间切换失效 -->
+            <router-view
+              v-if="mainAreaRoute"
+              :route="mainAreaRoute"
+              v-slot="{ Component, route: viewRoute }"
+            >
+              <template v-if="isMobile">
+                <!-- 缓存容器保持稳定，Tab 切换只激活页面，不重建整棵组件树。 -->
+                <!-- 登录身份变化时清理缓存，避免复用上一账号的页面数据。 -->
+                <KeepAlive :key="layoutCacheScope" :max="12">
+                  <component
+                    :is="Component"
+                    v-if="shouldCacheMobileRoute(viewRoute)"
+                    :key="getMainRouteViewKey(viewRoute)"
+                  />
+                </KeepAlive>
+                <component
+                  :is="Component"
+                  v-if="!shouldCacheMobileRoute(viewRoute)"
+                  :key="getMainRouteViewKey(viewRoute)"
+                />
+              </template>
+              <template v-else>
+                <KeepAlive :key="layoutCacheScope">
+                  <component
+                    :is="Component"
+                    v-if="viewRoute.meta?.keepAlive"
+                    :key="getMainRouteViewKey(viewRoute)"
+                  />
+                </KeepAlive>
+                <component
+                  :is="Component"
+                  v-if="!viewRoute.meta?.keepAlive"
+                  :key="getMainRouteViewKey(viewRoute)"
+                />
+              </template>
+            </router-view>
+          </section>
 
-    <!-- 滑动路由层  -->
-    <teleport to="body" v-if="isMobile && slideRouteStack.length > 0">
-      <!-- 渲染所有滑动路由栈 -->
-      <template v-for="(item, index) in slideRouteStack" :key="item.path">
-        <transition
-          :name="item.transition"
-          :css="item.animate"
-          :appear="item.animate && item.transition === 'page-scale'"
-          @before-enter="prepareDrawerEnter($event, item)"
-          @after-enter="finishDrawerEnter(item)"
-          @before-leave="prepareDrawerLeave($event, item)"
-          @after-leave="removeClosedDrawer(item.path)"
-        >
+          <!-- PC 端通知面板占位列 -->
           <div
-            v-if="item.showDrawer"
-            data-route-drawer
-            :data-route-drawer-path="item.path"
-            class="bg-bg-1"
-            :class="{
-              'fixed inset-0 overflow-hidden': !isFlowDrawer(item),
-              'relative min-h-screen w-full': isFlowDrawer(item),
-              'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex
-            }"
-            :inert="index < coveringDrawerIndex"
-            :style="{ zIndex: 99 + index, ...getDocumentDrawerStyle(item) }"
+            v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
+            class="w-[312px] shrink-0"
+          ></div>
+
+          <!-- PC 端通知侧边面板 -->
+          <transition name="notification-panel">
+            <aside
+              v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
+              class="fixed w-[312px] overflow-hidden bg-bg-1"
+              :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-40'"
+              :style="notificationPanelStyle"
+            >
+              <NotificationDetailPage
+                v-if="activeNotificationDetail"
+                panel-mode
+                :detail-data="activeNotificationDetail"
+                @back="handleNotificationDetailBack"
+                @close="handleNotificationPanelClose"
+              />
+              <NotificationListPage
+                v-else
+                panel-mode
+                @open-detail="handleNotificationDetailOpen"
+                @close="handleNotificationPanelClose"
+              />
+            </aside>
+          </transition>
+        </div>
+      </main>
+
+      <!-- PC 客服独立占据页面最右侧，不参与主内容区的文档流。 -->
+      <transition name="notification-panel">
+        <aside
+          v-if="isDesktopOverlayRoute && !isFullscreenRoute"
+          class="fixed right-0 top-0 z-40 h-screen w-[380px] overflow-hidden"
+        >
+          <router-view :route="route" />
+        </aside>
+      </transition>
+
+      <!-- 滑动路由层  -->
+      <teleport to="body" v-if="isMobile && slideRouteStack.length > 0">
+        <!-- 渲染所有滑动路由栈 -->
+        <template v-for="(item, index) in slideRouteStack" :key="item.renderKey">
+          <transition
+            :name="item.transition"
+            :css="item.animate"
+            :appear="item.animate && item.transition === 'page-scale'"
+            @before-enter="prepareDrawerEnter($event, item)"
+            @after-enter="finishDrawerEnter(item)"
+            @before-leave="prepareDrawerLeave($event, item)"
+            @after-leave="removeClosedDrawer(item.path)"
           >
             <div
-              v-if="isDocumentScrollRoute(item.route)"
-              data-document-scroll-content
-              class="flow-root"
-              :style="getDocumentContentStyle(item)"
+              v-if="item.showDrawer"
+              data-route-drawer
+              :data-route-drawer-path="item.path"
+              :data-menu-drawer="isMobileMenu(item.route) ? '' : undefined"
+              class="bg-bg-1"
+              :class="{
+                'fixed inset-0 overflow-hidden': !isFlowDrawer(item),
+                'relative min-h-screen w-full': isFlowDrawer(item),
+                'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex
+              }"
+              :inert="index < coveringDrawerIndex"
+              :style="{ zIndex: 99 + index, ...getDocumentDrawerStyle(item) }"
             >
-              <router-view :route="item.route" :key="item.path" />
+              <!-- 娱乐城在抽屉中滚动时，导航栏随该页一起移动并受后续页面遮挡。 -->
+              <TopNav
+                v-if="isMobileCasino(item.route)"
+                :sidebar-collapsed="isSidebarCollapsed"
+                @toggle-sidebar="toggleSidebar"
+                @notification-click="handleNotificationClick"
+                @return-home="handleReturnHome"
+              />
+              <div
+                v-if="isDocumentScrollRoute(item.route)"
+                data-document-scroll-content
+                class="flow-root"
+                :style="getDocumentContentStyle(item)"
+              >
+                <router-view :route="item.route" :key="item.renderKey" />
+              </div>
+              <router-view v-else :route="item.route" :key="item.renderKey" />
             </div>
-            <router-view v-else :route="item.route" :key="item.path" />
-          </div>
-        </transition>
-      </template>
-    </teleport>
+          </transition>
+        </template>
+      </teleport>
 
-    <!-- 底部Tab栏 -->
-    <Teleport to="body" :disabled="!isMobile || slideRouteStack.length === 0">
-      <BottomTabBar
-        v-if="isMobile && !hideBottomBar"
-        class="sm:hidden"
-        :style="slideRouteStack.length > 0 ? { zIndex: 100 + slideRouteStack.length } : undefined"
-      />
-    </Teleport>
+      <!-- 底部Tab栏 -->
+      <Teleport to="body" :disabled="!isMobile || slideRouteStack.length === 0">
+        <BottomTabBar
+          v-if="isMobile && (!hideBottomBar || previewBottomPath)"
+          ref="bottomTabBarRef"
+          :preview-path="previewBottomPath"
+          :inert="!!previewBottomPath"
+          class="sm:hidden"
+          :style="
+            previewBottomPath
+              ? { zIndex: 98 }
+              : slideRouteStack.length > 0
+                ? { zIndex: 100 + slideRouteStack.length }
+                : undefined
+          "
+        />
+      </Teleport>
 
-    <CheckInPopup v-model="checkInVisible" auto-popup-only />
+      <CheckInPopup v-model="checkInVisible" auto-popup-only />
 
-    <!-- PC 右下角红包面板 -->
-    <transition name="notification-panel">
-      <RedPacketPanel
-        v-if="redPacketPanelVisible && !isMobile"
-        display-mode="pc"
-        class="fixed bottom-[16px] right-[16px] z-40"
-        :style="redPacketPanelStyle"
-        @close="redPacketPanelStore.close()"
-      />
-    </transition>
+      <!-- PC 右下角红包面板 -->
+      <transition name="notification-panel">
+        <RedPacketPanel
+          v-if="redPacketPanelVisible && !isMobile"
+          display-mode="pc"
+          class="fixed bottom-[16px] right-[16px] z-40"
+          :style="redPacketPanelStyle"
+          @close="redPacketPanelStore.close()"
+        />
+      </transition>
+    </div>
   </div>
 </template>
 
@@ -273,6 +299,7 @@ import { globalTicketToastState } from '@/views/activity/ticket/shell/ticketToas
 // 布局类型。
 interface SlideRouteItem {
   path: string
+  renderKey: string
   route: RouteLocationNormalizedLoaded
   // true 的栈顶是当前层，其下为被覆盖层；false 的项等待退场结束后移除。
   showDrawer: boolean
@@ -296,7 +323,7 @@ interface MobileRouteMeta {
   documentScroll?: boolean
   hideBottomBar?: boolean
   hideTopNav?: boolean
-  transition?: 'drawer-slide-left' | 'page-scale'
+  transition?: 'drawer-slide' | 'drawer-slide-left' | 'page-scale'
 }
 
 // 布局依赖与组件引用。
@@ -310,6 +337,9 @@ const userStore = useUserStore()
 const { visible: checkInVisible } = storeToRefs(checkInModalStore)
 
 const topNavRef = ref<InstanceType<typeof TopNav> | null>(null)
+const homeDownloadBarRef = ref<InstanceType<typeof HomeDownloadBar> | null>(null)
+const bottomTabBarRef = ref<InstanceType<typeof BottomTabBar> | null>(null)
+const backgroundStageRef = ref<HTMLElement | null>(null)
 const mainContentRef = ref<HTMLElement | null>(null)
 const sidebarRef = ref<InstanceType<typeof Sidebar> | null>(null)
 
@@ -418,7 +448,9 @@ const isGameListBackground = (currentRoute: RouteLocationNormalizedLoaded | null
 
 const getDrawerTransition = (currentRoute: RouteLocationNormalizedLoaded) => {
   const mobile = currentRoute.meta?.mobile as MobileRouteMeta | undefined
-  if (mobile?.transition === 'drawer-slide-left') return mobile.transition
+  if (mobile?.transition === 'drawer-slide-left' || mobile?.transition === 'drawer-slide') {
+    return mobile.transition
+  }
   if (mobile?.transition === 'page-scale') {
     return mobile.transition
   }
@@ -475,6 +507,18 @@ const mainTabPaths = new Set([
 
 const getMainTabPath = (currentRoute: RouteLocationNormalizedLoaded) =>
   stripLocalePrefix(currentRoute.path).replace(/\/+$/, '') || '/'
+
+const previewBottomPath = computed(() => {
+  const background = backgroundRouteSnapshot.value
+  if (
+    interactivePreviewIndex.value !== 0 ||
+    !background ||
+    !mainTabPaths.has(getMainTabPath(background)) ||
+    globalTicketToastState.visible
+  )
+    return undefined
+  return background.path
+})
 
 const getBottomTabIndex = (
   currentRoute: RouteLocationNormalizedLoaded,
@@ -539,23 +583,27 @@ const isMobileCasino = (currentRoute: RouteLocationNormalizedLoaded | null) => {
 const isMobileMenu = (currentRoute: RouteLocationNormalizedLoaded | null) =>
   isMobile.value && String(currentRoute?.name || '').replace(/^Locale/, '') === 'menu'
 
-const isHomeDownloadContext = computed(
+const isHomeAreaActive = computed(
   () =>
     isHomeRoute.value ||
+    (interactivePreviewIndex.value === 0 &&
+      stripLocalePrefix(backgroundRouteSnapshot.value?.path ?? '') === '/') ||
     (isMobileMenu(route) && stripLocalePrefix(mainAreaRoute.value?.path ?? '') === '/')
 )
 const showHomeDownloadBar = computed(
   () =>
     isMobile.value &&
-    isHomeDownloadContext.value &&
+    isHomeAreaActive.value &&
     !isShellEnvironment.value &&
     !homeDownloadDismissed.value &&
     !!homeDownloadConfig.value
 )
 
 // 首页和覆盖在首页上的菜单共享本次访问的关闭状态。
-watch(isHomeDownloadContext, (isHomeContext, wasHomeContext) => {
-  if (isHomeContext && !wasHomeContext) homeDownloadDismissed.value = false
+watch(isHomeAreaActive, (isHomeContext, wasHomeContext) => {
+  if (isHomeContext && !wasHomeContext && interactivePreviewIndex.value !== 0) {
+    homeDownloadDismissed.value = false
+  }
 })
 
 // 仅全局导航栏外置且页面本身未计入安全区时，由主内容区补足顶部偏移。
@@ -610,15 +658,26 @@ const isFlowDrawer = (item: SlideRouteItem) =>
 const getDocumentPositionStore = (currentRoute: RouteLocationNormalizedLoaded) =>
   isDocumentScrollRoute(currentRoute) ? documentScrollPositions.value : mobileScrollPositions
 
+// 娱乐城的不同分类现在是独立抽屉，需要分别恢复各自的文档滚动位置。
+const getDocumentPositionKey = (currentRoute: RouteLocationNormalizedLoaded) =>
+  isMobileCasino(currentRoute)
+    ? `${getMainRouteViewKey(currentRoute)}:${String(currentRoute.params.tabKey ?? '')}`
+    : getMainRouteViewKey(currentRoute)
+
 const getDocumentPosition = (currentRoute: RouteLocationNormalizedLoaded) =>
-  getDocumentPositionStore(currentRoute).get(getMainRouteViewKey(currentRoute)) ?? {
+  getDocumentPositionStore(currentRoute).get(getDocumentPositionKey(currentRoute)) ?? {
     windowTop: 0,
     mainTop: 0
   }
 
 const pageScrollLock = usePageScrollLockState()
+let interactiveFrozenDocumentScroll: { path: string; top: number } | undefined
 const readDocumentScrollTop = () =>
-  pageScrollLock.isLocked.value ? Math.max(0, pageScrollLock.scrollTop.value) : window.scrollY
+  pageScrollLock.isLocked.value
+    ? Math.max(0, pageScrollLock.scrollTop.value)
+    : interactiveFrozenDocumentScroll?.path === route.fullPath
+      ? interactiveFrozenDocumentScroll.top
+      : window.scrollY
 
 const documentBackgroundStyle = computed<CSSProperties | undefined>(() => {
   if (!documentScrollDrawer.value || !mainAreaRoute.value) return undefined
@@ -663,7 +722,7 @@ const recordDocumentScroll: NavigationGuard = (to, from) => {
   manageDocumentHistoryScroll()
 
   const owner = documentScrollDrawer.value?.route ?? mainAreaRoute.value
-  const ownerKey = owner ? getMainRouteViewKey(owner) : undefined
+  const ownerKey = owner ? getDocumentPositionKey(owner) : undefined
   // 等待解锁或转场的页面尚未接管根滚动，不能把上一层的位置写入它。
   const canRecordPosition =
     documentScrollOwnerKey === undefined || documentScrollOwnerKey === ownerKey
@@ -680,7 +739,7 @@ const recordDocumentScroll: NavigationGuard = (to, from) => {
   }
 
   const target = to as RouteLocationNormalizedLoaded
-  const targetKey = getMainRouteViewKey(target)
+  const targetKey = getDocumentPositionKey(target)
   if (isLocaleOnlyRouteChange(from as RouteLocationNormalizedLoaded, target)) {
     getDocumentPositionStore(target).set(targetKey, position)
   } else if (
@@ -924,6 +983,7 @@ const updateLocaleRoute = (
   slideRouteStack.value[index] = {
     ...targetItem,
     path: currentRoute.fullPath,
+    renderKey: currentRoute.fullPath,
     route: currentRoute,
     showDrawer: true,
     // 语言切换会重新挂载；仅 page-scale 的 appear 动画需要等待入场完成。
@@ -941,6 +1001,7 @@ const restoreNativeDrawer = (
     slideRouteStack.value = [
       {
         path: currentRoute.fullPath,
+        renderKey: currentRoute.fullPath,
         route: currentRoute,
         showDrawer: true,
         entered: true,
@@ -978,6 +1039,7 @@ const openAnimatedDrawer = async (
 
   slideRouteStack.value.push({
     path,
+    renderKey: path,
     route: currentRoute,
     showDrawer: false,
     entered: false,
@@ -1021,7 +1083,7 @@ const hideTopNav = computed(() => {
 })
 
 const showTopNav = computed(() => {
-  if (isFullscreenRoute.value) {
+  if (isFullscreenRoute.value && interactivePreviewIndex.value !== 0) {
     return false
   }
 
@@ -1185,7 +1247,7 @@ const canPreviewDrawerBack = (path: string, previousPath: string, drawer: HTMLEl
     !current?.showDrawer ||
     !current.entered ||
     current.path !== path ||
-    current.transition !== 'drawer-slide' ||
+    (current.transition !== 'drawer-slide' && current.transition !== 'page-scale') ||
     drawer.dataset.routeDrawerPath !== path
   )
     return false
@@ -1215,9 +1277,38 @@ const beginDrawerBackPreview = (
   }
   const content = drawer.querySelector<HTMLElement>('[data-document-scroll-content]')
   const originalMarginTop = content?.style.marginTop ?? ''
+  let frozenScrollTop: number | undefined
+  const backgroundStyles = new Map<
+    HTMLElement,
+    { transform: string; transition: string; willChange: string }
+  >()
+  const addBackground = (element: unknown) => {
+    if (!(element instanceof HTMLElement) || backgroundStyles.has(element)) return
+    backgroundStyles.set(element, {
+      transform: element.style.transform,
+      transition: element.style.transition,
+      willChange: element.style.willChange
+    })
+    element.setAttribute('data-interactive-swipe-moving', '')
+    element.style.transition = 'none'
+    element.style.willChange = 'transform'
+  }
+  if (index === 0) {
+    addBackground(backgroundStageRef.value)
+    addBackground(topNavRef.value?.$el)
+    addBackground(homeDownloadBarRef.value?.$el)
+    addBackground(bottomTabBarRef.value?.$el)
+  } else {
+    const previousDrawer = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-route-drawer-path]')
+    ).find(element => element.dataset.routeDrawerPath === previousPath)
+    addBackground(previousDrawer)
+  }
   if (isDocumentScrollRoute(item.route)) {
     // 文档滚动页先固定当前视口，避免拖动时把整张长页面一起移位。
     const scrollTop = readDocumentScrollTop()
+    frozenScrollTop = scrollTop
+    interactiveFrozenDocumentScroll = { path, top: scrollTop }
     Object.assign(drawer.style, {
       position: 'fixed',
       inset: '0',
@@ -1227,12 +1318,33 @@ const beginDrawerBackPreview = (
     if (content) content.style.marginTop = `-${scrollTop}px`
   }
   interactivePreviewIndex.value = index
+  drawer.setAttribute('data-interactive-swipe-moving', '')
   drawer.style.transition = 'none'
   drawer.style.willChange = 'transform'
+  let distance = 0
   let timer: ReturnType<typeof setTimeout> | undefined
   let frame = 0
   let disposed = false
   let onTransitionEnd: ((event: TransitionEvent) => void) | undefined
+
+  const updatePositions = (nextDistance: number) => {
+    distance = nextDistance
+    drawer.style.transform = `translate3d(${distance}px, 0, 0)`
+    const backgroundX = (distance - window.innerWidth) * 0.25
+    for (const element of backgroundStyles.keys()) {
+      element.style.transform = `translate3d(${backgroundX}px, 0, 0)`
+    }
+  }
+
+  updatePositions(0)
+  // 底栏和首页下载栏会在预览开始后挂载，等 Vue 更新后同步到当前手势位置。
+  void nextTick(() => {
+    if (disposed || index !== 0) return
+    addBackground(topNavRef.value?.$el)
+    addBackground(homeDownloadBarRef.value?.$el)
+    addBackground(bottomTabBarRef.value?.$el)
+    updatePositions(distance)
+  })
 
   const clearSettle = () => {
     if (timer !== undefined) clearTimeout(timer)
@@ -1245,7 +1357,7 @@ const beginDrawerBackPreview = (
 
   return {
     move(distance) {
-      if (!disposed) drawer.style.transform = `translate3d(${distance}px, 0, 0)`
+      if (!disposed) updatePositions(distance)
     },
     settle(commit, done) {
       if (disposed) return
@@ -1256,18 +1368,21 @@ const beginDrawerBackPreview = (
         if (!disposed) done()
       }
       if (reduced) {
-        drawer.style.transform = `translate3d(${commit ? window.innerWidth : 0}px, 0, 0)`
+        updatePositions(commit ? window.innerWidth : 0)
         finish()
         return
       }
       drawer.style.transition = 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)'
+      for (const element of backgroundStyles.keys()) {
+        element.style.transition = drawer.style.transition
+      }
       onTransitionEnd = event => {
         if (event.target === drawer && event.propertyName === 'transform') finish()
       }
       drawer.addEventListener('transitionend', onTransitionEnd)
       frame = requestAnimationFrame(() => {
         frame = 0
-        drawer.style.transform = `translate3d(${commit ? window.innerWidth : 0}px, 0, 0)`
+        updatePositions(commit ? window.innerWidth : 0)
       })
       timer = setTimeout(finish, 320)
     },
@@ -1276,15 +1391,35 @@ const beginDrawerBackPreview = (
       disposed = true
       clearSettle()
       Object.assign(drawer.style, original)
+      drawer.removeAttribute('data-interactive-swipe-moving')
+      for (const [element, style] of backgroundStyles) {
+        Object.assign(element.style, style)
+        element.removeAttribute('data-interactive-swipe-moving')
+      }
       if (content) content.style.marginTop = originalMarginTop
       if (interactivePreviewIndex.value === index) interactivePreviewIndex.value = null
+      if (interactiveFrozenDocumentScroll?.path === path) {
+        interactiveFrozenDocumentScroll = undefined
+      }
+      if (frozenScrollTop !== undefined && route.fullPath === path && drawer.isConnected) {
+        const top = frozenScrollTop
+        window.scrollTo({ top, behavior: 'instant' })
+        void nextTick(() => {
+          if (route.fullPath === path && drawer.isConnected) {
+            window.scrollTo({ top, behavior: 'instant' })
+          }
+        })
+      }
     }
   }
 }
 
 const consumeNativeHistoryTransition = useNativeHistoryTransition(
   router,
-  () => isMobile.value && route.meta?.slideTransition === true,
+  () => {
+    const transition = getDrawerTransition(route)
+    return isMobile.value && (transition === 'drawer-slide' || transition === 'page-scale')
+  },
   () => isMobile.value && mainTabPaths.has(getMainTabPath(route)),
   { canStart: canPreviewDrawerBack, begin: beginDrawerBackPreview }
 )
@@ -1353,6 +1488,23 @@ watch(
     if (!transition || !isMobileDevice) {
       showMainRoute(currentRouteSnapshot, animateDrawer)
       return
+    }
+
+    // 筛选和搜索只更新当前页面的查询参数，不重新挂载或增加抽屉层。
+    if (
+      previousRouteSnapshot &&
+      previousRouteSnapshot.name === currentRouteSnapshot.name &&
+      previousRouteSnapshot.path === currentRouteSnapshot.path &&
+      previousRouteSnapshot.hash === currentRouteSnapshot.hash
+    ) {
+      const currentItem = slideRouteStack.value.find(
+        item => item.path === previousRouteSnapshot.fullPath && item.showDrawer
+      )
+      if (currentItem) {
+        currentItem.path = currentRouteSnapshot.fullPath
+        currentItem.route = currentRouteSnapshot
+        return
+      }
     }
 
     if (isLocaleOnlyRouteChange(previousRouteSnapshot, currentRouteSnapshot)) {
@@ -1430,7 +1582,7 @@ watch(
     if (!state.owner) return
     documentRestorePending = true
     manageDocumentHistoryScroll()
-    const ownerKey = getMainRouteViewKey(state.owner)
+    const ownerKey = getDocumentPositionKey(state.owner)
     const position =
       isMobileMenu(state.owner) && isMobileMenu(route)
         ? { windowTop: 0, mainTop: 0 }
@@ -1499,6 +1651,14 @@ watch(
 </script>
 
 <style scoped>
+.interactive-back-background {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+
 /* 文档抽屉入场横移时只裁横向溢出，保留 Safari 工具栏下方的纵向绘制。 */
 :global(html:has([data-document-scroll-background])) {
   overflow-x: clip;
