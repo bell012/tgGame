@@ -3,10 +3,8 @@ import { recordGameSelectionPath } from '@/composables/useGameSelectionReturn'
 import { syncSidebarMenuForRoute } from '@/composables/useSidebarMenuState'
 import i18n from '@/i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
-import { clearNotificationListState } from '@/utils/notification-cache'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
-import { showTrialAccountActivityToast } from '@/utils/trialAccountActivity'
 import { resolveInvitationCodeFromQuery, saveInvitationCode } from '@/utils/invitationAttribution'
 import {
   DEFAULT_LOCALE,
@@ -16,6 +14,8 @@ import {
   stripLocalePrefix,
   withLocalePrefix
 } from '@/utils/locale'
+import { clearNotificationListState } from '@/utils/notification-cache'
+import { showTrialAccountActivityToast } from '@/utils/trialAccountActivity'
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 
 const baseRoutes: RouteRecordRaw[] = [
@@ -280,6 +280,7 @@ const baseRoutes: RouteRecordRaw[] = [
       title: '选单',
       slideTransition: true,
       mobile: {
+        hideBottomBar: true,
         transition: 'drawer-slide-left',
         documentScroll: true
       }
