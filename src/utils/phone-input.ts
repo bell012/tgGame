@@ -252,17 +252,17 @@ export const handleVerificationCodeInput = (event: Event, callback: (value: stri
 }
 
 /**
- * 格式化邀请码输入：只保留数字，最多 6 位。
+ * 格式化邀请码输入：只保留数字，最多 16 位。
  */
 export const formatInvitationCode = (value: string): string => {
-  return value.replace(/\D/g, '').slice(0, 6)
+  return value.replace(/\D/g, '').slice(0, 16)
 }
 
 /**
- * 校验邀请码是否为 6 位数字。
+ * 校验邀请码是否为 6 至 16 位数字。
  */
 export const isValidInvitationCode = (value: string): boolean => {
-  return /^\d{6}$/.test(value)
+  return /^\d{6,16}$/.test(value)
 }
 
 /**
