@@ -6,10 +6,24 @@
   .bg-input-4 {
     background-color: var(--color-input-level-4);
   }
+
+  /* 透明点击区，不占布局；按钮需已有 relative / absolute。 */
+  .tap-area::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    transform: translate(-50%, -50%);
+  }
 }
 
 @layer base {
   :root {
+    --home-download-bar-height: 60px;
     --app-shell-header-height: 49px;
     --app-shell-top-safe-offset: 0px;
     --app-shell-auth-top-safe-offset: 0px;
@@ -17,7 +31,9 @@
     --app-shell-payment-tabs-gap: 0px;
     --mobile-bottom-tab-unit: calc(1rem / 16);
     --mobile-bottom-tab-height: calc(var(--mobile-bottom-tab-unit) * 184 / 3);
-    --mobile-bottom-tab-offset: max(calc(70px / 3), env(safe-area-inset-bottom, 0px));
+    /* 用 0rem 保留长度单位，避免 pxtorem 将 0px 转为无单位的 0。 */
+    --mobile-bottom-tab-gap: max(0rem, env(safe-area-inset-bottom, 0rem) - 30px);
+    --mobile-bottom-tab-offset: var(--mobile-bottom-tab-gap);
     --mobile-bottom-tab-space: calc(
       var(--mobile-bottom-tab-height) + var(--mobile-bottom-tab-offset)
     );
@@ -42,10 +58,8 @@
     --app-shell-auth-top-safe-offset: 8px;
     --app-shell-bottom-safe-offset: 12px;
     --app-shell-payment-tabs-gap: 8px;
-    /* 只在套壳下合并该偏移，避免普通浏览器的无单位 0 使 max() 失效。 */
     --mobile-bottom-tab-offset: max(
-      calc(70px / 3),
-      env(safe-area-inset-bottom, 0px),
+      var(--mobile-bottom-tab-gap),
       var(--app-shell-bottom-safe-offset)
     );
     --mobile-bottom-tab-space: calc(
@@ -62,6 +76,19 @@
   html.ios-app-shell,
   html.ios-app-shell body {
     background-color: var(--color-background-level-1) !important;
+    overscroll-behavior-y: none;
+  }
+
+  /* 促进 iOS WebView 把 H5 画布纳入多任务快照，减轻仅切后台时卡片全白。 */
+  html.ios-app-shell #app {
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  html.ios-prevent-pull-refresh,
+  html.ios-prevent-pull-refresh body {
     overscroll-behavior-y: none;
   }
 

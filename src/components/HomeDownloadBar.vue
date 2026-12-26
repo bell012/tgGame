@@ -1,7 +1,7 @@
 <template>
   <!-- app 下载弹窗 -->
   <div
-    class="fixed left-0 right-0 top-[var(--app-shell-top-safe-offset)] z-[51] flex h-[60px] items-center bg-bg-1 bg-[linear-gradient(var(--color-theme-level-3),var(--color-theme-level-3))] px-[14px]"
+    class="fixed left-0 right-0 top-[var(--app-shell-top-safe-offset)] z-[51] flex h-[var(--home-download-bar-height)] items-center bg-bg-1 bg-[linear-gradient(var(--color-theme-level-3),var(--color-theme-level-3))] px-[14px]"
   >
     <img :src="logoUrl" :alt="siteName" class="h-[40px] w-[40px] shrink-0 rounded-[12px]" />
     <div class="ml-[8px] min-w-0 flex-1">

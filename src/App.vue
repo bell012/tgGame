@@ -1,5 +1,10 @@
 <template>
   <div>
+    <div
+      class="ios-status-bar-tint"
+      style="--tint-color: var(--color-background-level-2)"
+      aria-hidden="true"
+    />
     <router-view />
     <OnlineCustomerService />
     <!-- 全局弹窗提示 -->

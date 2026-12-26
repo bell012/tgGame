@@ -4,29 +4,30 @@
     :data-document-scroll-background="documentScrollDrawer ? '' : undefined"
     :style="documentBackgroundStyle"
   >
-    <!-- APP 下载弹窗 -->
-    <HomeDownloadBar
-      v-if="showHomeDownloadBar && homeDownloadConfig"
-      :logo-url="homeDownloadConfig.logoUrl"
-      :site-name="homeDownloadConfig.siteName"
-      @close="homeDownloadDismissed = true"
-    />
-
-    <!-- 顶部导航 -->
-    <TopNav
-      v-if="showTopNav"
-      ref="topNavRef"
-      :sidebar-collapsed="isSidebarCollapsed"
-      :style="topNavStyle"
-      :class="{
-        'invisible [&_*]:!invisible': isMainAreaCovered,
-        'top-nav-below-download mt-[59px]': showHomeDownloadBar
-      }"
-      :inert="isMainAreaCovered"
-      @toggle-sidebar="toggleSidebar"
-      @notification-click="handleNotificationClick"
-      @return-home="handleReturnHome"
-    />
+    <!-- H5 顶栏固定挂载在 body，避免抽屉进出时移动节点打断按钮旋转。 -->
+    <Teleport to="body" :disabled="!isMobile">
+      <HomeDownloadBar
+        v-if="showHomeDownloadBar && homeDownloadConfig"
+        :logo-url="homeDownloadConfig.logoUrl"
+        :site-name="homeDownloadConfig.siteName"
+        :style="{ zIndex: menuDrawerHeaderZIndex }"
+        @close="homeDownloadDismissed = true"
+      />
+      <TopNav
+        v-if="showTopNav"
+        ref="topNavRef"
+        :sidebar-collapsed="isSidebarCollapsed"
+        :style="topNavStyle"
+        :class="{
+          'invisible [&_*]:!invisible': isMainAreaVisuallyCovered && !isMenuDrawerOnTop,
+          'top-nav-below-download mt-[var(--home-download-bar-height)]': showHomeDownloadBar
+        }"
+        :inert="isTopNavCovered"
+        @toggle-sidebar="toggleSidebar"
+        @notification-click="handleNotificationClick"
+        @return-home="handleReturnHome"
+      />
+    </Teleport>
 
     <!-- 侧边栏 -->
     <Sidebar
@@ -47,7 +48,7 @@
         'min-w-0': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
         'app-shell-content-offset': appShellContentNeedsOffset,
         'transition-all duration-300 ease-in-out': !isMobile,
-        'invisible [&_*]:!invisible': isMainAreaCovered
+        'invisible [&_*]:!invisible': isMainAreaVisuallyCovered
       }"
       :inert="isMainAreaCovered"
       :style="mainStyle"
@@ -56,6 +57,11 @@
       <div :class="isFullscreenRoute ? 'min-h-full' : 'flex min-h-full items-start gap-4'">
         <!-- 路由内容区域 -->
         <section class="min-w-0 flex-1" :class="{ 'mobile-tab-stage': isMobile }">
+          <HomeFloatingContacts
+            :active="showHomeFloatingContacts"
+            :download-logo-url="homeDownloadConfig?.logoUrl"
+            :download-site-name="homeDownloadConfig?.siteName"
+          />
           <!-- 主内容区：滑动路由场景下优先渲染背景页，避免 keep-alive 在双 router-view 间切换失效 -->
           <router-view
             v-if="mainAreaRoute"
@@ -94,13 +100,6 @@
             </template>
           </router-view>
         </section>
-
-        <HomeFloatingContacts
-          :active="showHomeFloatingContacts"
-          :notification-open="showNotificationPanel"
-          :download-logo-url="homeDownloadConfig?.logoUrl"
-          :download-site-name="homeDownloadConfig?.siteName"
-        />
 
         <!-- PC 端通知面板占位列 -->
         <div
@@ -160,11 +159,12 @@
           <div
             v-if="item.showDrawer"
             data-route-drawer
+            :data-route-drawer-path="item.path"
             class="bg-bg-1"
             :class="{
               'fixed inset-0 overflow-hidden': !isFlowDrawer(item),
               'relative min-h-screen w-full': isFlowDrawer(item),
-              'invisible [&_*]:!invisible': index < coveringDrawerIndex
+              'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex
             }"
             :inert="index < coveringDrawerIndex"
             :style="{ zIndex: 99 + index, ...getDocumentDrawerStyle(item) }"
@@ -210,7 +210,10 @@
 <script setup lang="ts">
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePageScrollLockState } from '@/composables/usePageScrollLock'
-import { useNativeHistoryTransition } from '@/composables/useNativeHistoryTransition'
+import {
+  useNativeHistoryTransition,
+  type InteractiveDrawerPreview
+} from '@/composables/useNativeHistoryTransition'
 import { useCheckInModalStore } from '@/stores/checkInModal'
 import { useLayoutStore } from '@/stores/layout'
 import { useLocaleStore } from '@/stores/locale'
@@ -275,7 +278,7 @@ interface SlideRouteItem {
   showDrawer: boolean
   entered: boolean
   animate: boolean
-  transition: 'drawer-slide' | 'page-scale'
+  transition: 'drawer-slide' | 'drawer-slide-left' | 'page-scale'
   gameCard?: GameCardAnchor
 }
 
@@ -293,7 +296,7 @@ interface MobileRouteMeta {
   documentScroll?: boolean
   hideBottomBar?: boolean
   hideTopNav?: boolean
-  transition?: 'page-scale'
+  transition?: 'drawer-slide-left' | 'page-scale'
 }
 
 // 布局依赖与组件引用。
@@ -336,23 +339,10 @@ const homeDownloadConfig = computed(() => {
   const logo = language?.siteLogoUrl?.trim() || ''
   return siteName && logo ? { siteName, logoUrl: resolveGameImageUrl(logo) } : null
 })
-const showHomeDownloadBar = computed(
-  () =>
-    isMobile.value &&
-    isHomeRoute.value &&
-    !isShellEnvironment.value &&
-    !homeDownloadDismissed.value &&
-    !!homeDownloadConfig.value
-)
-
-// 关闭状态只保留在本次首页访问中，重新进入首页或刷新后重新展示。
-watch(isHomeRoute, (isHome, wasHome) => {
-  if (isHome && !wasHome) homeDownloadDismissed.value = false
-})
-
 // 路由展示：主区域、背景页和抽屉层。
 // 滑动路由栈
 const slideRouteStack = ref<SlideRouteItem[]>([])
+const interactivePreviewIndex = ref<number | null>(null)
 
 // 入场完成后才隐藏下层；退场时 showDrawer 已关闭，先恢复目标层供动画展示。
 // 保留节点与文档占位，不改变缓存实例、内部滚动容器和页面高度。
@@ -365,6 +355,22 @@ const coveringDrawerIndex = computed(() => {
   return -1
 })
 const isMainAreaCovered = computed(() => coveringDrawerIndex.value >= 0)
+const visibleCoveringDrawerIndex = computed(() =>
+  interactivePreviewIndex.value === coveringDrawerIndex.value
+    ? coveringDrawerIndex.value - 1
+    : coveringDrawerIndex.value
+)
+const isMainAreaVisuallyCovered = computed(() => visibleCoveringDrawerIndex.value >= 0)
+// 菜单进出场时将顶部导航保持在抽屉上方，供用户再次点击关闭菜单。
+const isMenuDrawerOnTop = computed(
+  () =>
+    isMobile.value &&
+    slideRouteStack.value[slideRouteStack.value.length - 1]?.transition === 'drawer-slide-left'
+)
+const menuDrawerHeaderZIndex = computed(() =>
+  isMenuDrawerOnTop.value ? 100 + slideRouteStack.value.length : undefined
+)
+const isTopNavCovered = computed(() => isMainAreaCovered.value && !isMenuDrawerOnTop.value)
 
 const prepareDrawerEnter = (element: Element, item: SlideRouteItem) => {
   item.entered = false
@@ -406,6 +412,7 @@ const isGameListBackground = (currentRoute: RouteLocationNormalizedLoaded | null
 
 const getDrawerTransition = (currentRoute: RouteLocationNormalizedLoaded) => {
   const mobile = currentRoute.meta?.mobile as MobileRouteMeta | undefined
+  if (mobile?.transition === 'drawer-slide-left') return mobile.transition
   if (mobile?.transition === 'page-scale' && isGameListBackground(backgroundRouteSnapshot.value)) {
     return mobile.transition
   }
@@ -526,6 +533,25 @@ const isMobileCasino = (currentRoute: RouteLocationNormalizedLoaded | null) => {
 const isMobileMenu = (currentRoute: RouteLocationNormalizedLoaded | null) =>
   isMobile.value && String(currentRoute?.name || '').replace(/^Locale/, '') === 'menu'
 
+const isHomeDownloadContext = computed(
+  () =>
+    isHomeRoute.value ||
+    (isMobileMenu(route) && stripLocalePrefix(mainAreaRoute.value?.path ?? '') === '/')
+)
+const showHomeDownloadBar = computed(
+  () =>
+    isMobile.value &&
+    isHomeDownloadContext.value &&
+    !isShellEnvironment.value &&
+    !homeDownloadDismissed.value &&
+    !!homeDownloadConfig.value
+)
+
+// 首页和覆盖在首页上的菜单共享本次访问的关闭状态。
+watch(isHomeDownloadContext, (isHomeContext, wasHomeContext) => {
+  if (isHomeContext && !wasHomeContext) homeDownloadDismissed.value = false
+})
+
 // 仅全局导航栏外置且页面本身未计入安全区时，由主内容区补足顶部偏移。
 const appShellContentNeedsOffset = computed(() => {
   if (!isMobile.value || !mainAreaRoute.value || isMobileMenu(mainAreaRoute.value)) return false
@@ -605,6 +631,10 @@ const getDocumentDrawerStyle = (item: SlideRouteItem): CSSProperties | undefined
   if (!isDocumentScrollRoute(item.route)) return undefined
   const mobile = item.route.meta.mobile as MobileRouteMeta | undefined
   return {
+    marginTop:
+      showHomeDownloadBar.value && isMobileMenu(item.route)
+        ? 'var(--home-download-bar-height)'
+        : undefined,
     paddingBottom:
       item.route.meta.fullScreen || mobile?.hideBottomBar
         ? undefined
@@ -857,7 +887,10 @@ const showMainRoute = (currentRoute: RouteLocationNormalizedLoaded, animate: boo
   }
 
   for (const item of slideRouteStack.value) {
-    item.animate = item.transition !== 'page-scale' || isGameListBackground(currentRoute)
+    item.animate =
+      item.transition !== 'page-scale' ||
+      item.gameCard?.fromPath === currentRoute.fullPath ||
+      isGameListBackground(currentRoute)
     item.showDrawer = false
   }
 }
@@ -1007,12 +1040,12 @@ const mainStyle = computed(() => {
   if (isMobile.value) {
     if (isDocumentScrollRoute(mainAreaRoute.value)) {
       return {
-        marginTop: showHomeDownloadBar.value ? '59px' : undefined,
+        marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
         marginBottom: hideBottomBar.value ? '0px' : 'var(--mobile-bottom-tab-space)'
       }
     }
     return {
-      marginTop: showHomeDownloadBar.value ? '59px' : undefined,
+      marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
       marginBottom: hideBottomBar.value
         ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
         : 'var(--mobile-bottom-tab-space)'
@@ -1030,7 +1063,8 @@ const mainStyle = computed(() => {
 
 /** PC 打开客服时，顶部导航仅占据左侧页面区域。 */
 const topNavStyle = computed(() => ({
-  right: isDesktopOverlayRoute.value ? '380px' : undefined
+  right: isDesktopOverlayRoute.value ? '380px' : undefined,
+  zIndex: menuDrawerHeaderZIndex.value
 }))
 
 const notificationPanelStyle = computed(() => ({
@@ -1137,10 +1171,116 @@ onBeforeUnmount(() => {
   removeNavigationErrorHandler()
 })
 
+const canPreviewDrawerBack = (path: string, previousPath: string, drawer: HTMLElement) => {
+  const index = coveringDrawerIndex.value
+  const current = slideRouteStack.value[index]
+  if (
+    index < 0 ||
+    !current?.showDrawer ||
+    !current.entered ||
+    current.path !== path ||
+    current.transition !== 'drawer-slide' ||
+    drawer.dataset.routeDrawerPath !== path
+  )
+    return false
+
+  const previous = index > 0 ? slideRouteStack.value[index - 1] : undefined
+  return previous
+    ? previous.showDrawer && previous.path === previousPath
+    : backgroundRouteSnapshot.value?.fullPath === previousPath
+}
+
+const beginDrawerBackPreview = (
+  path: string,
+  previousPath: string,
+  drawer: HTMLElement
+): InteractiveDrawerPreview | null => {
+  if (!canPreviewDrawerBack(path, previousPath, drawer)) return null
+  const index = coveringDrawerIndex.value
+  const item = slideRouteStack.value[index]
+  const original = {
+    transform: drawer.style.transform,
+    transition: drawer.style.transition,
+    willChange: drawer.style.willChange,
+    position: drawer.style.position,
+    inset: drawer.style.inset,
+    overflow: drawer.style.overflow,
+    minHeight: drawer.style.minHeight
+  }
+  const content = drawer.querySelector<HTMLElement>('[data-document-scroll-content]')
+  const originalMarginTop = content?.style.marginTop ?? ''
+  if (isDocumentScrollRoute(item.route)) {
+    // 文档滚动页先固定当前视口，避免拖动时把整张长页面一起移位。
+    const scrollTop = readDocumentScrollTop()
+    Object.assign(drawer.style, {
+      position: 'fixed',
+      inset: '0',
+      overflow: 'hidden',
+      minHeight: '0'
+    })
+    if (content) content.style.marginTop = `-${scrollTop}px`
+  }
+  interactivePreviewIndex.value = index
+  drawer.style.transition = 'none'
+  drawer.style.willChange = 'transform'
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let frame = 0
+  let disposed = false
+  let onTransitionEnd: ((event: TransitionEvent) => void) | undefined
+
+  const clearSettle = () => {
+    if (timer !== undefined) clearTimeout(timer)
+    timer = undefined
+    if (frame) cancelAnimationFrame(frame)
+    frame = 0
+    if (onTransitionEnd) drawer.removeEventListener('transitionend', onTransitionEnd)
+    onTransitionEnd = undefined
+  }
+
+  return {
+    move(distance) {
+      if (!disposed) drawer.style.transform = `translate3d(${distance}px, 0, 0)`
+    },
+    settle(commit, done) {
+      if (disposed) return
+      clearSettle()
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const finish = () => {
+        clearSettle()
+        if (!disposed) done()
+      }
+      if (reduced) {
+        drawer.style.transform = `translate3d(${commit ? window.innerWidth : 0}px, 0, 0)`
+        finish()
+        return
+      }
+      drawer.style.transition = 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1)'
+      onTransitionEnd = event => {
+        if (event.target === drawer && event.propertyName === 'transform') finish()
+      }
+      drawer.addEventListener('transitionend', onTransitionEnd)
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        drawer.style.transform = `translate3d(${commit ? window.innerWidth : 0}px, 0, 0)`
+      })
+      timer = setTimeout(finish, 320)
+    },
+    dispose() {
+      if (disposed) return
+      disposed = true
+      clearSettle()
+      Object.assign(drawer.style, original)
+      if (content) content.style.marginTop = originalMarginTop
+      if (interactivePreviewIndex.value === index) interactivePreviewIndex.value = null
+    }
+  }
+}
+
 const consumeNativeHistoryTransition = useNativeHistoryTransition(
   router,
   () => isMobile.value && route.meta?.slideTransition === true,
-  () => isMobile.value && mainTabPaths.has(getMainTabPath(route))
+  () => isMobile.value && mainTabPaths.has(getMainTabPath(route)),
+  { canStart: canPreviewDrawerBack, begin: beginDrawerBackPreview }
 )
 
 useCheckInAutoPopup()
@@ -1353,12 +1493,6 @@ watch(
 </script>
 
 <style scoped>
-/* 首页页脚背景延伸到联系按钮列及其间距，正文仍与上方内容对齐。 */
-section:has(+ .contact-column) :deep(.home-footer) {
-  width: calc(100% + 80px);
-  padding-right: calc(14px + 80px);
-}
-
 /* 文档抽屉入场横移时只裁横向溢出，保留 Safari 工具栏下方的纵向绘制。 */
 :global(html:has([data-document-scroll-background])) {
   overflow-x: clip;

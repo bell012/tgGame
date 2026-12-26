@@ -50,7 +50,7 @@
                 <span class="text-text-3">{{ $t('betDetails.orderNo') }}</span>
                 <div class="flex items-center max-w-[75%]">
                   <span class="text-text-1 truncate">{{ detail.orderNo }}</span>
-                  <button class="p-1" @click="copyOrderNo">
+                  <button class="relative tap-area p-1" @click="copyOrderNo">
                     <CopyIcon class="w-6 h-6 text-text-2" />
                   </button>
                 </div>

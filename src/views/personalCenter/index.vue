@@ -1,6 +1,10 @@
 <template>
   <div class="personal-center-mobile-page w-full bg-bg-1">
-    <div aria-hidden="true" :style="{ height: `${headerHeight}px` }" />
+    <div
+      aria-hidden="true"
+      :style="{ height: `${headerHeight}px` }"
+      data-pull-bounce-anchor="primary"
+    />
     <div
       ref="headerRef"
       class="fixed inset-x-0 top-[var(--app-shell-top-safe-offset)] z-10 bg-bg-1 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-[var(--app-shell-top-safe-offset)] before:bg-bg-1 before:content-['']"
@@ -22,7 +26,7 @@
               </h2>
               <div class="flex items-center">
                 <span class="text-text-2 text-xs font-[500]">ID: {{ displayLinkCode }}</span>
-                <button class="p-1" @click.stop="copyMemberId">
+                <button class="relative tap-area p-1" @click.stop="copyMemberId">
                   <CopyIcon class="w-4 h-4 text-text-2" />
                 </button>
               </div>

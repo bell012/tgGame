@@ -76,7 +76,7 @@
         <button
           type="button"
           class="mt-4 flex w-full cursor-pointer items-center rounded-[14px] border-0 bg-opacity-6 p-[10px] text-left"
-          @click="playGame"
+          @click="playGame($event)"
         >
           <img
             :src="row?.src || placeholderImg"
@@ -107,7 +107,7 @@ import ellipseBg from '@/views/home/img/Ellipse.png'
 import { getCurrencyImageByCode } from '@/utils/locale'
 import { formatUsDateTime12h } from '@/utils/date'
 import { deriveBetAmountFromWinAndMultiplier } from '@/stores/deriveBetAmount'
-import { navigateToName } from '@/utils/router'
+import { openGameFromCard } from '@/utils/gameCardTransition'
 import RewardShareModal from './RewardShareModal.vue'
 import type { RewardDetailsRawItem } from './types'
 
@@ -187,12 +187,12 @@ const betAmountDisplay = computed(() => {
   }
   return String(fallback)
 })
-const playGame = () => {
+const playGame = (event: MouseEvent) => {
   const item = row.value
   if (!item) {
     return
   }
   const rowId = item.gameId
-  navigateToName('gameDetail', { params: { rowId } })
+  void openGameFromCard({ rowId }, event)
 }
 </script>

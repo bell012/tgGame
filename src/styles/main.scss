@@ -10,7 +10,9 @@
 
 /* 抽屉滑动动画 - 从右往左滑入，从左往右滑出 */
 .drawer-slide-enter-active,
-.drawer-slide-leave-active {
+.drawer-slide-leave-active,
+.drawer-slide-left-enter-active,
+.drawer-slide-left-leave-active {
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   /* 只在进出期间提升合成层，结束后自动释放。 */
   will-change: transform;
@@ -21,8 +23,15 @@
   transform: translateX(100%);
 }
 
+.drawer-slide-left-enter-from,
+.drawer-slide-left-leave-to {
+  transform: translateX(-100%);
+}
+
 .drawer-slide-enter-to,
-.drawer-slide-leave-from {
+.drawer-slide-leave-from,
+.drawer-slide-left-enter-to,
+.drawer-slide-left-leave-from {
   transform: translateX(0);
 }
 /* H5中首页和娱乐城点击游戏卡片进入游戏详情放大和缩小动画 */
@@ -193,29 +202,31 @@ html.main-tab-swipe-locked body {
   transform: translateY(0) scale(1);
 }
 
-/* 登录/注册的用户与手机 tab 滑动动画。 */
+/* 登录/注册标签的下划线随当前语言的文字宽度变化。 */
 .auth-method-tabs {
   position: relative;
 }
 
-.auth-method-indicator {
+.auth-method-tabs .tab-button-new::after {
+  content: '';
   position: absolute;
   bottom: 0;
-  left: 0;
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  border-radius: 10px;
   background: var(--color-theme-level-1);
-  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.2s ease;
   pointer-events: none;
 }
 
-.auth-method-indicator-desktop {
-  width: 4rem;
-  height: 4px;
-  border-radius: 10px;
+.auth-method-tabs .tab-button-new.is-active::after {
+  opacity: 1;
 }
 
-.auth-method-indicator-mobile {
-  width: 3.5rem;
+.auth-method-tabs-mobile .tab-button-new::after {
   height: 3px;
   border-radius: 4px;
 }
@@ -227,6 +238,8 @@ html.main-tab-swipe-locked body {
 
   .drawer-slide-enter-active,
   .drawer-slide-leave-active,
+  .drawer-slide-left-enter-active,
+  .drawer-slide-left-leave-active,
   .page-scale-leave-active,
   .fade-accordion-enter-active,
   .fade-accordion-leave-active,
@@ -240,7 +253,7 @@ html.main-tab-swipe-locked body {
   .filter-slide-right-leave-active,
   .records-menu-enter-active,
   .records-menu-leave-active,
-  .auth-method-indicator {
+  .auth-method-tabs .tab-button-new::after {
     transition-duration: 0.01ms;
   }
 }

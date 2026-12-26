@@ -1,9 +1,8 @@
 <template>
-  <!-- PC 在主内容旁占一列，fixed 沿用该列的水平位置。H5 仍挂到 body。 -->
+  <!-- 固定按钮沿用居中容器的水平位置，与首页游戏卡片右边缘对齐。 -->
   <div
     v-if="active && (items.length || promotions.length)"
-    class="contents sm:block sm:w-16 sm:shrink-0"
-    :class="{ 'contact-column': !isMobile, 'with-notification-panel': notificationOpen }"
+    class="contents sm:mx-auto sm:flex sm:max-w-[1248px] sm:justify-end sm:pr-3.5"
   >
     <Teleport to="body" :disabled="!isMobile">
       <div
@@ -66,7 +65,6 @@ import { computed, ref, toRef } from 'vue'
 
 const props = defineProps<{
   active: boolean
-  notificationOpen: boolean
   downloadLogoUrl?: string
   downloadSiteName?: string
 }>()
@@ -121,17 +119,3 @@ const handleClick = (item: HomeFloatingContactView) => {
   })
 }
 </script>
-
-<style scoped>
-.contact-column {
-  /* 将居中主体右侧的留白移到按钮外侧，保留原有列宽和主体位置。 */
-  /* 0% 避免构建时被转成无单位的 0。另扣除首页卡片容器的 14px 内边距。 */
-  --content-gutter: calc(14px + max(0%, (100% - 1248px - 80px - var(--panel-space, 0%)) / 2));
-  margin-left: calc(-1 * var(--content-gutter));
-  margin-right: var(--content-gutter);
-}
-
-.with-notification-panel {
-  --panel-space: 328px;
-}
-</style>

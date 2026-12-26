@@ -1,7 +1,7 @@
 <template>
   <div
     class="ios-status-bar-tint"
-    style="--tint-color: var(--color-background-level-1)"
+    style="--tint-color: var(--color-background-level-2)"
     aria-hidden="true"
   />
 </template>
@@ -23,8 +23,8 @@ const syncStatusBarColor = (variable: string) => {
 watch(
   theme,
   (_, __, onCleanup) => {
-    // 主题 Store 同步默认状态栏后，再应用认证页底色。
-    const timer = window.setTimeout(() => syncStatusBarColor('--color-background-level-1'), 0)
+    // 主题 Store 同步默认状态栏后，保持认证页状态栏颜色一致。
+    const timer = window.setTimeout(() => syncStatusBarColor('--color-background-level-2'), 0)
     onCleanup(() => window.clearTimeout(timer))
   },
   { immediate: true, flush: 'post' }

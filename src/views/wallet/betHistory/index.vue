@@ -84,7 +84,7 @@
                   {{ item.time }}
                 </p>
                 <div
-                  class="size-[20px] bg-opacity-10 rounded-md flex items-center justify-center cursor-pointer"
+                  class="relative tap-area size-[20px] bg-opacity-10 rounded-md flex items-center justify-center cursor-pointer"
                   @click.stop="handleBetClick(item)"
                 >
                   <ArrowRightIcon class="w-3.5 h-3.5 text-text-2" />

@@ -19,7 +19,7 @@
             :key="game.rowId ?? index"
             class="aspect-[330/438]"
           >
-            <CasinoGameCard :game="game" @click="handleClick(game)" />
+            <CasinoGameCard :game="game" @click="handleClick(game, $event)" />
           </div>
         </div>
         <ThemedEmptyState
@@ -49,16 +49,24 @@
           </h1>
         </div>
 
-        <div v-if="isPlayedLoading && playedGames.length === 0" :class="PC_EIGHT_COL_GRID_CLASS">
+        <div
+          v-if="isPlayedLoading && playedGames.length === 0"
+          class="grid w-full gap-2.5"
+          :class="gridClass"
+        >
           <div
             v-for="index in 32"
             :key="`recent-loading-pc-${index}`"
-            class="animate-pulse rounded-lg bg-bg-2"
+            class="aspect-[330/438] min-w-0 animate-pulse rounded-lg bg-bg-2"
           />
         </div>
-        <div v-else-if="playedGames.length > 0" :class="PC_EIGHT_COL_GRID_CLASS">
-          <div v-for="(game, index) in playedGames" :key="game.rowId ?? index">
-            <CasinoGameCard responsive-pc :game="game" @click="handleClick(game)" />
+        <div v-else-if="playedGames.length > 0" class="grid w-full gap-2.5" :class="gridClass">
+          <div
+            v-for="(game, index) in playedGames"
+            :key="game.rowId ?? index"
+            class="aspect-[330/438] min-w-0"
+          >
+            <CasinoGameCard responsive-pc :game="game" @click="handleClick(game, $event)" />
           </div>
         </div>
         <ThemedEmptyState
@@ -77,9 +85,9 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { inject, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { routerViewLocationKey, useRouter } from 'vue-router'
 import type { GameDataItem } from '@/api/interface/game'
 import H5Header from '@/components/common/H5Header.vue'
 import CommonFooter from '@/components/commonFooter.vue'
@@ -87,7 +95,7 @@ import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import {
   PC_EIGHT_COL_CENTERED_WRAP_CLASS,
-  PC_EIGHT_COL_GRID_CLASS
+  usePcGameCardLayout
 } from '@/composables/usePcGameCardLayout'
 import { useGameStore } from '@/stores/game'
 import { openGameFromCard } from '@/utils/gameCardTransition'
@@ -98,9 +106,10 @@ import defaultImgLight from '@/static/img/explore/default_white.png'
 import CasinoGameCard from '@/components/common/CasinoGameCard.vue'
 
 const { t } = useI18n()
-const route = useRoute()
 const router = useRouter()
+const route = inject(routerViewLocationKey, router.currentRoute)
 const isMobile = useIsMobile()
+const { gridClass } = usePcGameCardLayout()
 
 const gameStore = useGameStore()
 const playedGames = ref<GameDataItem[]>([])
@@ -118,9 +127,9 @@ const loadPlayedGames = async () => {
   }
 }
 
-const handleClick = (game: GameDataItem) => {
+const handleClick = (game: GameDataItem, event: MouseEvent) => {
   if (!game.rowId) return
-  void openGameFromCard(game)
+  void openGameFromCard(game, event)
 }
 
 const handleBack = () => {
@@ -142,7 +151,7 @@ onMounted(async () => {
 })
 
 watch(
-  () => route.fullPath,
+  () => route.value.fullPath,
   () => {
     void loadPlayedGames()
     scrollPageToTop()

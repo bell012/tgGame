@@ -20,13 +20,11 @@ export const useThemeStore = defineStore('theme', () => {
 
     if (resolvedSystemUiThemeColor) {
       syncIdleStatusBarColor(resolvedSystemUiThemeColor)
+      html.style.backgroundColor = resolvedSystemUiThemeColor
     }
 
-    if (resolvedBackgroundColor) {
-      html.style.backgroundColor = resolvedBackgroundColor
-      if (document.body) {
-        document.body.style.backgroundColor = resolvedBackgroundColor
-      }
+    if (resolvedBackgroundColor && document.body) {
+      document.body.style.backgroundColor = resolvedBackgroundColor
     }
   }
 

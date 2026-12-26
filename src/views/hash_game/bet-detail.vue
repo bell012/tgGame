@@ -163,7 +163,7 @@
                     <button
                       v-if="row.copy"
                       type="button"
-                      class="flex shrink-0 self-center"
+                      class="relative tap-area flex shrink-0 self-center"
                       :aria-label="`${t('common.copy')} ${row.label}`"
                       @click="copyValue(row.value)"
                     >

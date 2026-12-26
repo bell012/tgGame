@@ -12,7 +12,10 @@ import { useSiteConfigStore } from './stores/siteConfig'
 import { useTradeMessageSyncStore } from './stores/tradeMessageSync'
 import { initGlobalDicCache } from './utils/global-dic'
 import { initAppShellSafeArea } from './utils/app-shell'
+import { initIosAppShellForegroundRecovery } from './utils/app-shell-ios-resume'
 import { startMobileMaskStatusBar } from './utils/sheetStatusBar'
+import { installIOSPullToRefreshGuard } from './utils/iosPullToRefresh'
+import { installPullBounce } from './utils/pullBounce'
 import './styles/fonts.css'
 import './styles/colors.css'
 import './styles/liquid-glass-tokens.css'
@@ -21,12 +24,20 @@ import './style.css'
 import 'vant/lib/index.css'
 
 initAppShellSafeArea()
+initIosAppShellForegroundRecovery()
+const removeIOSPullToRefreshGuard = installIOSPullToRefreshGuard()
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(removeIOSPullToRefreshGuard)
+}
 
 const app = createApp(App)
 const pinia = createPinia()
 
 app.component('SmartImage', SmartImage)
 app.use(pinia)
+const removePullBounce = installPullBounce(router)
+if (import.meta.hot) import.meta.hot.dispose(removePullBounce)
 initHomePopupVisits(router)
 app.use(router)
 app.use(i18n)

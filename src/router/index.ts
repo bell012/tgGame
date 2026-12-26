@@ -277,7 +277,12 @@ const baseRoutes: RouteRecordRaw[] = [
     name: 'menu',
     component: () => import('@/components/Menu.vue'),
     meta: {
-      title: '选单'
+      title: '选单',
+      slideTransition: true,
+      mobile: {
+        transition: 'drawer-slide-left',
+        documentScroll: true
+      }
     }
   },
   {
@@ -681,7 +686,6 @@ const baseRoutes: RouteRecordRaw[] = [
       title: '聊天',
       // PC 端作为右侧聊天抽屉展示，保留进入聊天前的页面作为背景。
       desktopOverlay: true,
-      slideTransition: true, // 启用滑动动画
       mobile: {
         documentScroll: true,
         hideTopNav: true

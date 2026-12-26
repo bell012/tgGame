@@ -43,9 +43,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { routerViewLocationKey, useRouter } from 'vue-router'
 import type { SelectMemberResult } from '@/api/interface/user'
 import H5Header from '@/components/common/H5Header.vue'
 import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
@@ -71,8 +71,8 @@ interface Props {
 const props = defineProps<Props>()
 
 const { t } = useI18n()
-const route = useRoute()
 const router = useRouter()
+const route = inject(routerViewLocationKey, router.currentRoute)
 const isMobile = useIsMobile()
 const mobileScrollRef = ref<HTMLElement | null>(null)
 const userInfo = ref<SelectMemberResult | null>(null)
@@ -97,13 +97,13 @@ const currentPageComponent = computed(() => {
   }
 })
 const normalizedSort = computed(() => {
-  const sortValue = route.query.sort
+  const sortValue = route.value.query.sort
   return typeof sortValue === 'string' && sortValue.trim()
     ? sortValue.trim().toLowerCase()
     : 'default'
 })
 const normalizedProviderCodes = computed(() => {
-  const providerQueryValue = route.query.providerCode
+  const providerQueryValue = route.value.query.providerCode
   const rawProviderCodes = Array.isArray(providerQueryValue)
     ? providerQueryValue.join(' ')
     : String(providerQueryValue ?? '')
@@ -114,8 +114,8 @@ const normalizedProviderCodes = computed(() => {
     .filter(Boolean)
 })
 const currentPageProps = computed(() => {
-  if (currentPageMode.value === 'hash') {
-    return { fixedPcCards: true }
+  if (currentPageMode.value === 'hash' || currentPageMode.value === 'pageStyle4') {
+    return {}
   }
   const queryOptions = getCasinoQueryOptions(currentTabCode.value, {
     isMobile: isMobile.value
@@ -127,22 +127,16 @@ const currentPageProps = computed(() => {
         pageSize: isMobile.value ? 27 : 32
       }
 
-  if (currentPageMode.value === 'pageStyle4') {
-    return {}
-  }
-
   if (currentPageMode.value === 'pageStyle3') {
     return {
       queryOptions: mergedQueryOptions || undefined,
       sortValue: normalizedSort.value,
-      providerCodes: normalizedProviderCodes.value,
-      fixedPcCards: true
+      providerCodes: normalizedProviderCodes.value
     }
   }
 
   return {
-    queryOptions: mergedQueryOptions || undefined,
-    fixedPcCards: true
+    queryOptions: mergedQueryOptions || undefined
   }
 })
 const pageTitle = computed(() => {
@@ -168,7 +162,7 @@ const pageTitle = computed(() => {
 
 const updateRouteQuery = (nextQuery: Record<string, string | undefined>) => {
   const mergedQuery = {
-    ...route.query,
+    ...route.value.query,
     ...nextQuery
   }
   delete mergedQuery.type
@@ -234,10 +228,10 @@ const loadUserInfo = () => {
 }
 
 const stripLegacyTypeQuery = () => {
-  if (!('type' in route.query)) {
+  if (!('type' in route.value.query)) {
     return
   }
-  const nextQuery = { ...route.query }
+  const nextQuery = { ...route.value.query }
   delete nextQuery.type
   void router.replace({ query: nextQuery })
 }
@@ -250,7 +244,7 @@ onMounted(() => {
 })
 
 watch(
-  () => route.fullPath,
+  () => route.value.fullPath,
   () => {
     stripLegacyTypeQuery()
     scrollPageToTop()

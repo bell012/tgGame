@@ -50,7 +50,7 @@
             <button
               v-if="item.copyValue"
               type="button"
-              class="ml-3 w-[18px]"
+              class="relative tap-area ml-3 w-[18px]"
               @click="copyText(item.copyValue)"
             >
               <CopyIcon class="h-6 w-6" />
@@ -101,7 +101,7 @@
             <button
               v-if="item.copyValue"
               type="button"
-              class="ml-3 w-[18px]"
+              class="relative tap-area ml-3 w-[18px]"
               @click="copyText(item.copyValue)"
             >
               <CopyIcon class="h-6 w-6" />

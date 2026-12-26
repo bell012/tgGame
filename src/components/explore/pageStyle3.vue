@@ -29,7 +29,7 @@
           :responsive-pc="!isMobile"
           fade-caption-on-hover
           :game="game"
-          @click="handleClick(game)"
+          @click="handleClick(game, $event)"
         />
       </div>
     </div>
@@ -314,13 +314,13 @@ const closeDesktopModal = () => {
   }
 }
 
-const handleClick = (game: GameDataItem) => {
+const handleClick = (game: GameDataItem, event: MouseEvent) => {
   if (!game.rowId) {
     return
   }
 
   closeDesktopModal()
-  void openGameFromCard(game)
+  void openGameFromCard(game, event)
 }
 
 const getGameData = async () => {

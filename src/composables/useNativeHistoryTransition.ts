@@ -1,4 +1,4 @@
-import { onBeforeUnmount, watch } from 'vue'
+import { nextTick, onBeforeUnmount, watch } from 'vue'
 import type { Router } from 'vue-router'
 import { subscribeEarlyPopState } from './earlyPopState'
 import { recordBlockedMainTabHistory } from './useMainTabNavigation'
@@ -8,6 +8,21 @@ const MAIN_TAB_EDGE_WIDTH = 14
 const INTERACTIVE_SELECTOR =
   'button, a, input, textarea, select, label, [role="button"], [role="checkbox"], [role="switch"], [contenteditable]'
 
+export interface InteractiveDrawerPreview {
+  move: (distance: number) => void
+  settle: (commit: boolean, done: () => void) => void
+  dispose: () => void
+}
+
+interface InteractiveDrawerHooks {
+  canStart: (path: string, previousPath: string, drawer: HTMLElement) => boolean
+  begin: (
+    path: string,
+    previousPath: string,
+    drawer: HTMLElement
+  ) => InteractiveDrawerPreview | null
+}
+
 /**
  * 协调一级页面的返回拦截与 iOS 二级抽屉手势，并识别浏览器已有的历史切换动画。
  * 浏览器或系统接管触摸时，页面无法保证阻止所有原生手势动画。
@@ -15,7 +30,8 @@ const INTERACTIVE_SELECTOR =
 export function useNativeHistoryTransition(
   router: Router,
   canSwipeBack: () => boolean,
-  isMainTab: () => boolean
+  isMainTab: () => boolean,
+  interactiveDrawer: InteractiveDrawerHooks
 ) {
   let pendingNativePath: string | null = null
   let nativePath: string | null = null
@@ -47,7 +63,43 @@ export function useNativeHistoryTransition(
   )
 
   // 尽早处理左边缘触摸；等到 popstate 时，浏览器可能已经开始播放原生返回动画。
-  let swipe: { identifier: number; x: number; y: number; path: string } | null = null
+  let swipe: {
+    identifier: number
+    x: number
+    y: number
+    path: string
+    previousPath: string
+    drawer: HTMLElement
+    preview: InteractiveDrawerPreview | null
+    lastX: number
+    lastTime: number
+    velocity: number
+  } | null = null
+  let settlingPreview: InteractiveDrawerPreview | null = null
+  let interactiveCommit: { target: string; preview: InteractiveDrawerPreview } | null = null
+  let commitTimer: ReturnType<typeof setTimeout> | undefined
+
+  const clearInteractivePreview = () => {
+    if (commitTimer !== undefined) clearTimeout(commitTimer)
+    commitTimer = undefined
+    swipe?.preview?.dispose()
+    settlingPreview?.dispose()
+    interactiveCommit?.preview.dispose()
+    swipe = null
+    settlingPreview = null
+    interactiveCommit = null
+  }
+
+  const cancelSwipe = () => {
+    const preview = swipe?.preview
+    swipe = null
+    if (!preview) return
+    settlingPreview = preview
+    preview.settle(false, () => {
+      preview.dispose()
+      if (settlingPreview === preview) settlingPreview = null
+    })
+  }
   let mainTabTouch: {
     identifier: number
     x: number
@@ -56,6 +108,8 @@ export function useNativeHistoryTransition(
     blocking: boolean
   } | null = null
   const handleTouchStart = (event: TouchEvent) => {
+    if (settlingPreview || interactiveCommit) return
+    swipe?.preview?.dispose()
     swipe = null
     mainTabTouch = null
     if (
@@ -75,24 +129,37 @@ export function useNativeHistoryTransition(
       if (!target?.closest(INTERACTIVE_SELECTOR) && event.cancelable) event.preventDefault()
       return
     }
-    // 二级抽屉沿用 iOS 的边缘返回手势处理，其他页面保持原有行为。
-    if (!isIOS || !canSwipeBack() || !history.state.back || event.touches.length !== 1) return
+    // 仅在左边缘接管有真实下层页面的抽屉；保留页面内的横向手势。
+    if (!canSwipeBack() || typeof history.state.back !== 'string' || event.touches.length !== 1)
+      return
     const touch = event.touches[0]
     if (touch.clientX > 30 || !event.cancelable) return
     const target = event.target instanceof Element ? event.target : null
-    if (!target?.closest('[data-route-drawer]')) return
+    const drawer = target?.closest<HTMLElement>('[data-route-drawer]')
+    if (!drawer) return
     // 保留边缘按钮、链接和输入控件的正常点击与聚焦。
-    if (target.closest(INTERACTIVE_SELECTOR)) {
+    if (target?.closest(`${INTERACTIVE_SELECTOR}, [role="dialog"], .van-popup, .van-overlay`)) {
       return
     }
-
-    event.preventDefault()
-    if (!event.defaultPrevented) return
+    const path = router.currentRoute.value.fullPath
+    const previousPath = router.resolve(history.state.back).fullPath
+    if (!interactiveDrawer.canStart(path, previousPath, drawer)) return
+    // iOS 的原生边缘返回会提前接管手势，需要在触摸开始时阻止。
+    if (isIOS) {
+      event.preventDefault()
+      if (!event.defaultPrevented) return
+    }
     swipe = {
       identifier: touch.identifier,
       x: touch.clientX,
       y: touch.clientY,
-      path: router.currentRoute.value.fullPath
+      path,
+      previousPath,
+      drawer,
+      preview: null,
+      lastX: touch.clientX,
+      lastTime: event.timeStamp,
+      velocity: 0
     }
   }
   const handleTouchMove = (event: TouchEvent) => {
@@ -117,29 +184,75 @@ export function useNativeHistoryTransition(
       return
     }
     if (!swipe) return
-    if (event.touches.length !== 1) {
-      swipe = null
+    if (
+      event.touches.length !== 1 ||
+      router.currentRoute.value.fullPath !== swipe.path ||
+      !event.cancelable
+    ) {
+      cancelSwipe()
       return
     }
+    const touch = Array.from(event.touches).find(item => item.identifier === swipe?.identifier)
+    if (!touch) return
+    const dx = touch.clientX - swipe.x
+    const dy = Math.abs(touch.clientY - swipe.y)
+    if (!swipe.preview) {
+      if (dy > 8 && dy > Math.abs(dx)) {
+        swipe = null
+        return
+      }
+      if (dx <= 6 || dx <= dy * 1.2) return
+      swipe.preview = interactiveDrawer.begin(swipe.path, swipe.previousPath, swipe.drawer)
+      if (!swipe.preview) {
+        swipe = null
+        return
+      }
+    }
     if (event.cancelable) event.preventDefault()
+    const elapsed = event.timeStamp - swipe.lastTime
+    if (elapsed > 0) swipe.velocity = (touch.clientX - swipe.lastX) / elapsed
+    swipe.lastX = touch.clientX
+    swipe.lastTime = event.timeStamp
+    swipe.preview.move(Math.max(0, Math.min(window.innerWidth, dx)))
   }
   const handleTouchEnd = (event: TouchEvent) => {
     mainTabTouch = null
     const gesture = swipe
     swipe = null
-    if (!gesture || event.type === 'touchcancel') return
-    if (!canSwipeBack() || router.currentRoute.value.fullPath !== gesture.path) return
+    if (!gesture?.preview) return
+    const preview = gesture.preview
+    settlingPreview = preview
+    if (!canSwipeBack() || router.currentRoute.value.fullPath !== gesture.path) {
+      clearInteractivePreview()
+      return
+    }
     const touch = Array.from(event.changedTouches).find(
       touch => touch.identifier === gesture.identifier
     )
-    if (!touch) return
-    const dx = touch.clientX - gesture.x
-    const dy = Math.abs(touch.clientY - gesture.y)
-    if (dx < 50 || dx <= dy * 1.2) return
-
+    const dx = touch ? Math.max(0, touch.clientX - gesture.x) : 0
+    const elapsedSinceMove = event.timeStamp - gesture.lastTime
+    const quickSwipe = elapsedSinceMove < 100 && gesture.velocity > 0.5 && dx >= 45
+    const commit = event.type !== 'touchcancel' && (dx >= window.innerWidth / 3 || quickSwipe)
     if (event.cancelable) event.preventDefault()
-    // 复用按钮返回：一次手势只提交一次导航，由原有抽屉动画负责退场。
-    router.back()
+    preview.settle(commit, () => {
+      if (settlingPreview !== preview) return
+      if (!commit || router.currentRoute.value.fullPath !== gesture.path) {
+        preview.dispose()
+        settlingPreview = null
+        return
+      }
+      interactiveCommit = { target: gesture.previousPath, preview }
+      // history 返回失败时自动复位，避免页面一直停在屏幕外。
+      commitTimer = setTimeout(() => {
+        if (interactiveCommit?.preview !== preview) return
+        interactiveCommit = null
+        preview.settle(false, () => {
+          preview.dispose()
+          if (settlingPreview === preview) settlingPreview = null
+        })
+      }, 2000)
+      router.back()
+    })
   }
 
   // 提前记录一级页面需要拦截的历史目标，并识别是否已有浏览器原生动画。
@@ -155,7 +268,10 @@ export function useNativeHistoryTransition(
       blockedHistoryPaths.add(targetPath)
       recordBlockedMainTabHistory()
     }
-    const hasNativeTransition = event.hasUAVisualTransition === true || (isIOS && !isAppPop)
+    const hasNativeTransition =
+      interactiveCommit?.target === targetPath ||
+      event.hasUAVisualTransition === true ||
+      (isIOS && !isAppPop)
     pendingNativePath = hasNativeTransition ? targetPath : null
   }
 
@@ -172,6 +288,25 @@ export function useNativeHistoryTransition(
     }
   })
   const removeAfterEach = router.afterEach((to, _from, failure) => {
+    const pending = interactiveCommit
+    if (pending) {
+      if (commitTimer !== undefined) clearTimeout(commitTimer)
+      commitTimer = undefined
+      interactiveCommit = null
+      if (!failure) {
+        void nextTick(() => {
+          pending.preview.dispose()
+          if (settlingPreview === pending.preview) settlingPreview = null
+        })
+      } else {
+        pending.preview.settle(false, () => {
+          pending.preview.dispose()
+          if (settlingPreview === pending.preview) settlingPreview = null
+        })
+      }
+    } else if (swipe || settlingPreview) {
+      clearInteractivePreview()
+    }
     swipe = null
     mainTabTouch = null
     blockedHistoryPaths.delete(to.fullPath)
@@ -179,7 +314,7 @@ export function useNativeHistoryTransition(
     pendingNativePath = null
   })
   const removeErrorHandler = router.onError(() => {
-    swipe = null
+    clearInteractivePreview()
     mainTabTouch = null
     pendingNativePath = null
     nativePath = null
@@ -189,6 +324,7 @@ export function useNativeHistoryTransition(
   })
   // 页面卸载时恢复原始 history.go 并移除所有监听器和路由守卫。
   onBeforeUnmount(() => {
+    clearInteractivePreview()
     removePopStateListener()
     window.removeEventListener('touchstart', handleTouchStart, true)
     window.removeEventListener('touchmove', handleTouchMove, true)
