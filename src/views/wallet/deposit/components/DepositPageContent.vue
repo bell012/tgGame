@@ -1,6 +1,11 @@
 <template>
   <div class="flex flex-1 min-h-0 flex-col">
-    <div v-if="useDocumentScroll" class="shrink-0" aria-hidden="true">
+    <div
+      v-if="useDocumentScroll"
+      class="shrink-0"
+      aria-hidden="true"
+      data-pull-bounce-anchor="primary"
+    >
       <div class="h5-header-spacer h-[49px]" />
     </div>
     <div :class="useDocumentScroll ? 'fixed inset-x-0 top-0 z-[99] bg-bg-1' : 'contents'">
