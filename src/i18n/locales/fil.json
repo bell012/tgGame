@@ -650,7 +650,7 @@
     "pleaseEnterCorrectPhoneNumber": "Ilagay ang tamang phone number",
     "pleaseEnterCorrectPhone": "Ilagay ang valid phone number",
     "usernameRuleInvalid": "6-16 letra o numero ang username",
-    "invitationCodeRuleInvalid": "Dapat 6 na digit ang invite code",
+    "invitationCodeRuleInvalid": "Dapat 6 hanggang 16 na digit ang invite code",
     "passwordRuleInvalid": "6–16 letra at numero ang password",
     "passwordMismatch": "Hindi magkapareho ang password",
     "transactionPasswordRuleInvalid": "Dapat 6 digit ang transaction password",
