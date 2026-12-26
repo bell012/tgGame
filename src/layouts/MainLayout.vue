@@ -19,7 +19,7 @@
         :sidebar-collapsed="isSidebarCollapsed"
         :style="topNavStyle"
         :class="{
-          'invisible [&_*]:!invisible': isTopNavCovered,
+          'invisible [&_*]:!invisible': isMainAreaVisuallyCovered && !isMenuDrawerOnTop,
           'top-nav-below-download mt-[var(--home-download-bar-height)]': showHomeDownloadBar
         }"
         :inert="isTopNavCovered"
@@ -355,6 +355,12 @@ const coveringDrawerIndex = computed(() => {
   return -1
 })
 const isMainAreaCovered = computed(() => coveringDrawerIndex.value >= 0)
+const visibleCoveringDrawerIndex = computed(() =>
+  interactivePreviewIndex.value === coveringDrawerIndex.value
+    ? coveringDrawerIndex.value - 1
+    : coveringDrawerIndex.value
+)
+const isMainAreaVisuallyCovered = computed(() => visibleCoveringDrawerIndex.value >= 0)
 // 菜单进出场时将顶部导航保持在抽屉上方，供用户再次点击关闭菜单。
 const isMenuDrawerOnTop = computed(
   () =>
