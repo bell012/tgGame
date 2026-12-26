@@ -237,9 +237,10 @@ import {
 } from '../shared'
 
 const ACTIVITY_LIST_PAGE_SIZE = 15
-const GROUP_SWIPE_LOCK_DISTANCE = 12
-const GROUP_SWIPE_DISTANCE = 48
-const GROUP_SWIPE_DIRECTION_RATIO = 1.25
+const GROUP_SWIPE_LOCK_DISTANCE = 8
+const GROUP_SWIPE_DISTANCE = 30
+const GROUP_SWIPE_VERTICAL_CANCEL_DISTANCE = 16
+const GROUP_SWIPE_DIRECTION_RATIO = 1.15
 
 const route = useRoute()
 const router = useRouter()
@@ -539,7 +540,7 @@ const moveGroupSwipe = (event: PointerEvent) => {
   if (!swipe || swipe.pointerId !== event.pointerId || swipe.horizontal) return
   const dx = Math.abs(event.clientX - swipe.startX)
   const dy = Math.abs(event.clientY - swipe.startY)
-  if (dy >= GROUP_SWIPE_LOCK_DISTANCE && dy >= dx) {
+  if (dy >= GROUP_SWIPE_VERTICAL_CANCEL_DISTANCE && dy >= dx * GROUP_SWIPE_DIRECTION_RATIO) {
     groupSwipe = null
     return
   }
