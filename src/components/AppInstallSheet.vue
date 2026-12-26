@@ -77,7 +77,6 @@
                 <SupportIcon class="h-[20px] w-[20px] text-icon-1" aria-hidden="true" />
               </button>
             </div>
-
             <button
               type="button"
               class="mt-[14px] flex h-[40px] w-full items-center justify-center gap-[10px] rounded-[8px] bg-theme-primary text-[14px] font-[700] text-text-4 disabled:opacity-50"
@@ -181,6 +180,7 @@ import { useI18n } from 'vue-i18n'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useSiteConfigStore } from '@/stores/siteConfig'
+import { getInstallAttributionUrl } from '@/utils/installAttribution'
 import SmartImage from '@/components/common/SmartImage.vue'
 import CloseIcon from '@/static/svg/close.svg?component'
 import SupportIcon from '@/static/svg/app_download/download_icon2.svg?component'
@@ -280,8 +280,19 @@ const handleQuickInstall = () => {
 
     if (OpenShare) {
       try {
-        // ops.js 通过 getter 触发唤醒或安装
-        void new OpenShare({ appKey: openShareKey.value }).wakeupOrInstall
+        const currentUrl = window.location.href
+        const preparedUrl = getInstallAttributionUrl()
+        // ops.js 同步读取 location.href，读取后恢复地址栏及路由状态。
+        if (preparedUrl !== currentUrl) {
+          window.history.replaceState(window.history.state, '', preparedUrl)
+        }
+        try {
+          void new OpenShare({ appKey: openShareKey.value }).wakeupOrInstall
+        } finally {
+          if (preparedUrl !== currentUrl) {
+            window.history.replaceState(window.history.state, '', currentUrl)
+          }
+        }
         return
       } catch (error) {
         console.error(error)

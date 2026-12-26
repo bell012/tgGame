@@ -988,7 +988,7 @@ const validateUsername = (value: string) => {
 }
 
 /**
- * 校验邀请码为空或 6 位数字。
+ * 校验邀请码为空或 6 至 16 位数字。
  */
 const validateInvitationCode = (value: string) => {
   if (!showSignupInvitationCode.value) {

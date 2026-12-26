@@ -4,7 +4,7 @@
     <transition name="search-modal-fade">
       <div
         v-if="props.modelValue"
-        class="search-desktop-shell fixed inset-x-0 bottom-0 z-[9999] flex flex-col overflow-hidden"
+        class="search-desktop-shell fixed inset-x-0 bottom-0 z-[997] flex flex-col overflow-hidden"
         :style="shellStyle"
       >
         <div class="mx-auto flex h-full min-h-0 w-full max-w-[1336px] flex-col px-4 pb-6">

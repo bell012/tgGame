@@ -35,48 +35,42 @@
     </div>
 
     <div v-else class="w-full p-4">
-      <div class="mb-4 flex items-center gap-3">
-        <button
-          type="button"
-          class="flex size-[33px] items-center justify-center rounded-md bg-opacity-5"
-          @click="handleBack"
-        >
-          <ArrowLeftIcon class="h-3.5 w-3.5 text-text-1" />
-        </button>
-        <h1 class="font-inter text-xl font-extrabold text-text-1">
-          {{ t('menu.recently-played') }}
-        </h1>
-      </div>
+      <div :class="PC_EIGHT_COL_CENTERED_WRAP_CLASS">
+        <div class="mb-4 flex items-center gap-3">
+          <button
+            type="button"
+            class="flex size-[33px] items-center justify-center rounded-md bg-opacity-5"
+            @click="handleBack"
+          >
+            <ArrowLeftIcon class="h-3.5 w-3.5 text-text-1" />
+          </button>
+          <h1 class="font-inter text-xl font-extrabold text-text-1">
+            {{ t('menu.recently-played') }}
+          </h1>
+        </div>
 
-      <div
-        v-if="isPlayedLoading && playedGames.length === 0"
-        class="grid w-full gap-2.5"
-        :class="PC_FIXED_GAME_GRID_CLASS"
-      >
-        <div
-          v-for="index in 32"
-          :key="`recent-loading-pc-${index}`"
-          class="animate-pulse rounded-lg bg-bg-2"
+        <div v-if="isPlayedLoading && playedGames.length === 0" :class="PC_EIGHT_COL_GRID_CLASS">
+          <div
+            v-for="index in 32"
+            :key="`recent-loading-pc-${index}`"
+            class="animate-pulse rounded-lg bg-bg-2"
+          />
+        </div>
+        <div v-else-if="playedGames.length > 0" :class="PC_EIGHT_COL_GRID_CLASS">
+          <div v-for="(game, index) in playedGames" :key="game.rowId ?? index">
+            <CasinoGameCard responsive-pc :game="game" @click="handleClick(game)" />
+          </div>
+        </div>
+        <ThemedEmptyState
+          v-else
+          :dark-image="defaultImgDark"
+          :light-image="defaultImgLight"
+          :message="t('search.stay')"
+          container-class="mt-[17px]"
+          image-class="w-[220px] h-[200px] object-contain mb-2.5"
+          text-class="text-xs text-center text-text-1"
         />
       </div>
-      <div
-        v-else-if="playedGames.length > 0"
-        class="grid w-full gap-2.5"
-        :class="PC_FIXED_GAME_GRID_CLASS"
-      >
-        <div v-for="(game, index) in playedGames" :key="game.rowId ?? index">
-          <CasinoGameCard responsive-pc :game="game" @click="handleClick(game)" />
-        </div>
-      </div>
-      <ThemedEmptyState
-        v-else
-        :dark-image="defaultImgDark"
-        :light-image="defaultImgLight"
-        :message="t('search.stay')"
-        container-class="mt-[17px]"
-        image-class="w-[220px] h-[200px] object-contain mb-2.5"
-        text-class="text-xs text-center text-text-1"
-      />
       <CommonFooter class="mt-[40px]" />
     </div>
   </div>
@@ -91,7 +85,10 @@ import H5Header from '@/components/common/H5Header.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import { PC_FIXED_GAME_GRID_CLASS } from '@/composables/usePcGameCardLayout'
+import {
+  PC_EIGHT_COL_CENTERED_WRAP_CLASS,
+  PC_EIGHT_COL_GRID_CLASS
+} from '@/composables/usePcGameCardLayout'
 import { useGameStore } from '@/stores/game'
 import { openGameFromCard } from '@/utils/gameCardTransition'
 import { readPlayedRowIdsFromStorage } from '@/utils/played-games-cache'

@@ -440,7 +440,10 @@ const formatRequirement = (value?: number) => {
   return value == null ? t('referral.multi.rewards.notConfigured') : formatMoney(value, true)
 }
 const stats = computed(() => [
-  { label: t('referral.multi.rewards.validFriends'), value: validFriends.value ?? '—' },
+  {
+    label: t('referral.multi.rewards.validFriends'),
+    value: validFriends.value ?? '—'
+  },
   {
     label: t('referral.multi.rewards.validRecharge'),
     value: formatRequirement(requirements.value?.minRecharge)
@@ -451,7 +454,9 @@ const stats = computed(() => [
   }
 ])
 
-type RewardBox = MultiAgentRewardBox & { status: 'claimed' | 'claimable' | 'locked' }
+type RewardBox = MultiAgentRewardBox & {
+  status: 'claimed' | 'claimable' | 'locked'
+}
 
 // 完成列表优先于可领取列表。同一人数档在其他币种领过时也可能由后台标记完成。
 const rows = computed(() => {
@@ -596,7 +601,9 @@ async function claimBox(boxId: number) {
   const isCurrentClaim = () =>
     active && memberRowId.value === claimMember && currency.value === claimCurrency
   try {
-    const response = await Api.agentMulti.claimRewardBox(boxId, { channelId: channelId.value })
+    const response = await Api.agentMulti.claimRewardBox(boxId, {
+      channelId: channelId.value
+    })
     if (response.code === 'C2' && memberRowId.value === claimMember) {
       void userStore.refreshBalance({ force: true })
     }
@@ -609,7 +616,10 @@ async function claimBox(boxId: number) {
       if (sheet.value === 'records') void loadRecords()
       await loadBoxes()
     } else {
-      globalShowToast({ message: response.message || t('common.requestError'), type: 'fail' })
+      globalShowToast({
+        message: response.message || t('common.requestError'),
+        type: 'fail'
+      })
       if (response.code === 'D029') void loadMetrics()
       if (['E168', 'D028', 'D029', 'D030'].includes(response.code)) await loadBoxes()
     }

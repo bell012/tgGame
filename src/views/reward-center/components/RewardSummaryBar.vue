@@ -1,6 +1,14 @@
 <template>
-  <div class="py-4" :class="props.compact ? 'px-3.5 py-3.5' : 'rounded-2xl bg-bg-2 px-5'">
-    <div class="flex items-center justify-between gap-3">
+  <div
+    class="py-4"
+    :class="[
+      props.compact ? 'px-3.5 py-3.5' : 'rounded-2xl bg-bg-2 px-5',
+      { 'sm:max-lg:[container:reward-summary/inline-size]': props.showClaim && !props.compact }
+    ]"
+  >
+    <div
+      class="flex items-center justify-between gap-3 [@container_reward-summary_(width<440px)]:flex-col [@container_reward-summary_(width<440px)]:items-stretch"
+    >
       <div class="flex min-w-0 flex-1 items-center gap-2">
         <SummaryIcon
           v-if="!props.compact"

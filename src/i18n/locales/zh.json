@@ -648,7 +648,7 @@
     "pleaseEnterCorrectPhoneNumber": "请输入正确的手机号码",
     "pleaseEnterCorrectPhone": "请输入正确的手机号",
     "usernameRuleInvalid": "用户名需为6-16位字母或数字",
-    "invitationCodeRuleInvalid": "邀请码需为6位数字",
+    "invitationCodeRuleInvalid": "邀请码需为6至16位数字",
     "passwordRuleInvalid": "密码需为6–16位字母和数字组合",
     "passwordMismatch": "两次输入的密码不一致",
     "transactionPasswordRuleInvalid": "交易密码需为6位数字",

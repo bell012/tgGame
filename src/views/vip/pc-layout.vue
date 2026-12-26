@@ -193,7 +193,7 @@
                   ? 'bg-theme-primary text-text-4'
                   : 'border border-solid border-secondary-7 text-secondary-7'
             "
-            class="relative flex w-full max-w-full items-center justify-center overflow-hidden rounded-[8px] font-bold cursor-pointer disabled:cursor-not-allowed max-lg:mt-[calc(20*var(--card-unit))] max-lg:min-h-[max(34px,40*var(--card-unit))] max-lg:text-[length:max(12px,14*var(--card-unit))] max-lg:leading-[max(16px,16*var(--card-unit))] lg:mt-5 lg:h-10 lg:w-[300px] lg:text-sm"
+            class="relative flex h-[40px] w-full max-w-full shrink-0 items-center justify-center overflow-hidden rounded-[8px] font-bold cursor-pointer disabled:cursor-not-allowed max-lg:mt-[calc(20*var(--card-unit))] max-lg:text-[length:max(12px,14*var(--card-unit))] max-lg:leading-[max(16px,16*var(--card-unit))] lg:mt-5 lg:w-[300px] lg:text-sm"
           >
             <span
               v-if="card.status === 'claimed'"
