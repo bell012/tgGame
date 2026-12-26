@@ -196,8 +196,10 @@ export interface ActivityListItem {
   loginBeforePopWay?: number
   loginAfterPopWay?: number
   homePopUpUrl?: string
-  homeLogo?: string
-  homeLogoType?: number
+  homeLogo?: string | number
+  /** 首页浮标图片来源：0 图片地址，1 内置图片编号。 */
+  homeLogoType?: number | string
+  homeLodgoType?: number | string
   /** H5 活动预览图 */
   preImage?: string
   /** PC 活动预览图 */
@@ -322,7 +324,7 @@ export interface QueryActivityPageRecord {
   info?: QueryActivityPageLanguageInfo[] | QueryActivityPageLanguageInfo
   preImage?: string | ActivityLanguageTextItem[]
   homeDisplay?: number | string
-  homeLogo?: string | ActivityLanguageTextItem[]
+  homeLogo?: string | number | ActivityLanguageTextItem[]
   showImage?: string
   bgLogo?: string
   jumpType?: number

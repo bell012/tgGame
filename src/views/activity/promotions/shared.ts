@@ -545,6 +545,27 @@ export type HomePromotionEntry = {
   imageUrl: string
 }
 
+const homeFloatingImages = import.meta.glob<string>('/src/static/img/home/floating-window/*.png', {
+  eager: true,
+  import: 'default',
+  query: '?url'
+})
+
+const resolveHomePromotionImage = (activity: ActivityListItem) => {
+  const logo = readPromotionImageValue(activity.homeLogo)
+  if (!logo) return ''
+
+  const isLegacy = activity.activitySource === 'legacy'
+  const logoType = isLegacy
+    ? ''
+    : String(activity.homeLogoType ?? activity.homeLodgoType ?? '').trim()
+  const usesPreset = logoType === '1' || (logoType !== '0' && logo.length === 1)
+  if (!usesPreset) return toPromotionImageUrl(logo)
+
+  const prefix = isLegacy ? 'img' : 'new-img'
+  return homeFloatingImages[`/src/static/img/home/floating-window/${prefix}${logo}.png`] ?? ''
+}
+
 /** 从两个活动列表读取首页浮标，详情类型沿用活动中心的合并规则。 */
 export const fetchHomePromotionEntries = async (isCurrent: () => boolean) => {
   const currentPageSize = 100
@@ -576,7 +597,7 @@ export const fetchHomePromotionEntries = async (isCurrent: () => boolean) => {
       !isVisiblePromotionActivity(activity)
     )
       continue
-    const imageUrl = toPromotionImageUrl(readPromotionImageValue(activity.homeLogo))
+    const imageUrl = resolveHomePromotionImage(activity)
     if (imageUrl) images.set(String(activity.rowId), imageUrl)
   }
 
