@@ -507,6 +507,91 @@ const queryLegacyPromotionActivityPage = (current: number, groupCode: string) =>
     page: { records: [], total: 0, size: QUERY_ACTIVITY_PAGE_SIZE, current }
   })
 
+type HomePromotionPage<T> = {
+  records?: T[]
+  pages?: number
+  total?: number
+  size?: number
+}
+
+const readHomePromotionPages = async <T>(
+  fetchPage: (current: number) => Promise<{ result?: HomePromotionPage<T> }>,
+  pageSize: number,
+  isCurrent: () => boolean
+) => {
+  const activities: T[] = []
+  let pages = 1
+
+  for (let current = 1; current <= pages && isCurrent(); current += 1) {
+    try {
+      const { result } = await fetchPage(current)
+      if (!result?.records?.length || !isCurrent()) break
+
+      activities.push(...result.records)
+      const totalPages = Number(
+        result.pages ?? Math.ceil(Number(result.total) / (Number(result.size) || pageSize))
+      )
+      pages = Number.isSafeInteger(totalPages) ? totalPages : 1
+    } catch {
+      break
+    }
+  }
+
+  return activities
+}
+
+export type HomePromotionEntry = {
+  activity: ActivityListItem
+  imageUrl: string
+}
+
+/** 从两个活动列表读取首页浮标，详情类型沿用活动中心的合并规则。 */
+export const fetchHomePromotionEntries = async (isCurrent: () => boolean) => {
+  const currentPageSize = 100
+  const [currentRecords, legacyRecords] = await Promise.all([
+    readHomePromotionPages(
+      current => Api.activity.queryActivityList({ current, size: currentPageSize }),
+      currentPageSize,
+      isCurrent
+    ),
+    readHomePromotionPages(
+      current => queryLegacyPromotionActivityPage(current, ''),
+      QUERY_ACTIVITY_PAGE_SIZE,
+      isCurrent
+    )
+  ])
+  if (!isCurrent()) return []
+
+  const currentActivities = currentRecords.map(item => ({
+    ...item,
+    activitySource: 'current' as const
+  }))
+  const legacyActivities = legacyRecords.map(normalizeQueryActivityPageRecord)
+  const images = new Map<string, string>()
+
+  for (const activity of [...legacyActivities, ...currentActivities]) {
+    if (
+      activity.rowId == null ||
+      Number(activity.homeDisplay) !== 1 ||
+      !isVisiblePromotionActivity(activity)
+    )
+      continue
+    const imageUrl = toPromotionImageUrl(readPromotionImageValue(activity.homeLogo))
+    if (imageUrl) images.set(String(activity.rowId), imageUrl)
+  }
+
+  const activities = sortActivityList(mergeActivityRecords(currentActivities, legacyActivities))
+  const entries = new Map<string, HomePromotionEntry>()
+  for (const activity of activities) {
+    const id = String(activity.rowId)
+    const imageUrl = images.get(id)
+    if (imageUrl && !entries.has(id) && isVisiblePromotionActivity(activity)) {
+      entries.set(id, { activity, imageUrl })
+    }
+  }
+  return [...entries.values()]
+}
+
 /** 综合列表中的活动缺少可靠的分组信息时，按活动 ID 核对分组归属。 */
 export const findPromotionActivityGroupRouteKey = async (
   activity: ActivityListItem,

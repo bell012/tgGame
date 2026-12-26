@@ -321,6 +321,7 @@ export interface QueryActivityPageRecord {
   activityInfo?: QueryActivityPageLanguageInfo[] | QueryActivityPageLanguageInfo
   info?: QueryActivityPageLanguageInfo[] | QueryActivityPageLanguageInfo
   preImage?: string | ActivityLanguageTextItem[]
+  homeDisplay?: number | string
   homeLogo?: string | ActivityLanguageTextItem[]
   showImage?: string
   bgLogo?: string
