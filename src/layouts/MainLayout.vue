@@ -112,7 +112,8 @@
         <transition name="notification-panel">
           <aside
             v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
-            class="fixed z-40 w-[312px] overflow-hidden bg-bg-1"
+            class="fixed w-[312px] overflow-hidden bg-bg-1"
+            :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-40'"
             :style="notificationPanelStyle"
           >
             <NotificationDetailPage
