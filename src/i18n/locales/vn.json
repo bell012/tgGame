@@ -650,7 +650,7 @@
     "pleaseEnterCorrectPhoneNumber": "Nhập số điện thoại hợp lệ",
     "pleaseEnterCorrectPhone": "Nhập số điện thoại hợp lệ",
     "usernameRuleInvalid": "Tên người dùng phải có 6-16 chữ hoặc số",
-    "invitationCodeRuleInvalid": "Mã giới thiệu phải có 6 chữ số",
+    "invitationCodeRuleInvalid": "Mã giới thiệu phải có từ 6 đến 16 chữ số",
     "passwordRuleInvalid": "Mật khẩu phải có 6–16 ký tự gồm chữ và số",
     "passwordMismatch": "Mật khẩu nhập không khớp",
     "transactionPasswordRuleInvalid": "Mật khẩu giao dịch phải có 6 chữ số",
