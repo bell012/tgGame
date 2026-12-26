@@ -95,6 +95,13 @@
           </router-view>
         </section>
 
+        <HomeFloatingContacts
+          :active="showHomeFloatingContacts"
+          :notification-open="showNotificationPanel"
+          :download-logo-url="homeDownloadConfig?.logoUrl"
+          :download-site-name="homeDownloadConfig?.siteName"
+        />
+
         <!-- PC 端通知面板占位列 -->
         <div
           v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
@@ -196,12 +203,6 @@
         @close="redPacketPanelStore.close()"
       />
     </transition>
-
-    <HomeFloatingContacts
-      :active="showHomeFloatingContacts"
-      :download-logo-url="homeDownloadConfig?.logoUrl"
-      :download-site-name="homeDownloadConfig?.siteName"
-    />
   </div>
 </template>
 

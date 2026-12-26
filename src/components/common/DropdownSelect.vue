@@ -131,7 +131,8 @@
                       />
                     </div>
                     <span
-                      class="min-w-0 flex-1 truncate text-[13px] font-normal leading-none text-text-1 sm:text-xl"
+                      class="min-w-0 flex-1 truncate leading-none text-text-1"
+                      :class="optionLabelClass || 'text-[13px] font-normal sm:text-xl'"
                     >
                       {{ item.label }}
                     </span>
