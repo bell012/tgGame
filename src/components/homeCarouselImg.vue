@@ -83,6 +83,7 @@
 <script setup lang="ts">
 import type { QuerySlideshowItem } from '@/api/interface/home.interface'
 import { useGameStore } from '@/stores/game'
+import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { findGameRowIdByCodes, getNormalizedLinkType } from '@/utils/contentJump'
@@ -102,6 +103,7 @@ import { Swipe, SwipeItem } from 'vant'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const gameStore = useGameStore()
+const { config: siteConfig } = storeToRefs(useSiteConfigStore())
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 const isMobile = useIsMobile()
@@ -143,6 +145,8 @@ const progressStyle = computed(() => ({
   animationDuration: `${AUTO_PLAY_INTERVAL_MS}ms`
 }))
 const getSlideImage = (slide: QuerySlideshowItem): string => {
+  // CDN 前缀保存在站点配置缓存中，回包或更新后需要重新解析相对路径。
+  void siteConfig.value
   return resolveGameImageUrl(slide?.url)
 }
 const handleCarouselClick = (slide: QuerySlideshowItem, event: MouseEvent) => {
