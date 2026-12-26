@@ -12,7 +12,11 @@
         </h1>
         <span class="size-[33px] shrink-0" />
       </header>
-      <div class="h5-header-spacer h-[49px] shrink-0" aria-hidden="true" />
+      <div
+        class="h5-header-spacer h-[49px] shrink-0"
+        aria-hidden="true"
+        data-pull-bounce-anchor="primary"
+      />
       <ConversationList
         class="bottom-tab-content"
         document-scroll

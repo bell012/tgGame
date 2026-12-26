@@ -1,6 +1,10 @@
 <template>
   <!-- H5 公共头部 -->
-  <div class="h5-header-spacer" :class="[heightClass, { 'shrink-0': props.safeTop }]">
+  <div
+    class="h5-header-spacer"
+    data-pull-bounce-anchor
+    :class="[heightClass, { 'shrink-0': props.safeTop }]"
+  >
     <div
       class="h5-header-bar"
       :class="[

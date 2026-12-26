@@ -1,7 +1,7 @@
 ﻿<template>
   <div class="sm:contents">
     <div class="home mx-auto max-w-[1248px] bg-bg-1 py-2 sm:py-4">
-      <div style="height: 55px" class="mb-2.5 sm:hidden"></div>
+      <div style="height: 55px" class="mb-2.5 sm:hidden" data-pull-bounce-anchor="primary"></div>
 
       <HomeCarouselImg
         v-if="isSlideshowLoading || querySlideshowList.length"
