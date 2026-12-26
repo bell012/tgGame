@@ -1105,17 +1105,17 @@ const sidebarMenus = computed<SidebarMenuGroup[]>(() => {
           name: t('menu.about'),
           icon: newSideIcons.aboutIcon,
           handler: () => navigateTo('/about')
-        }
-        // ...(isMobile.value
-        //   ? [
-        //       {
-        //         id: 'test',
-        //         name: '测试',
-        //         icon: newSideIcons.aboutIcon,
-        //         handler: () => navigateTo('/test')
-        //       }
-        //     ]
-        //   : [])
+        },
+        ...(isMobile.value
+          ? [
+              {
+                id: 'test',
+                name: '测试',
+                icon: newSideIcons.aboutIcon,
+                handler: () => navigateTo('/test')
+              }
+            ]
+          : [])
       ]
     }
   ]

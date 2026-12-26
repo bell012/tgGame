@@ -8,7 +8,7 @@
       :label="t('casino.sort')"
       desktop-backdrop
       :z-index="60"
-      desktop-popup-class="text-xl"
+      option-label-class="text-[13px] font-normal"
       @update:selected="onSortChange"
     />
 
@@ -22,7 +22,8 @@
       desktop-backdrop
       :z-index="60"
       :clear-label="t('search.botClear')"
-      desktop-popup-class="text-xl [&_input]:!text-[13px] [&_input]:placeholder:!text-[13px]"
+      option-label-class="text-[13px] font-normal"
+      desktop-popup-class="[&_input]:!text-[13px] [&_input]:placeholder:!text-[13px]"
       @update:selected-list="onProvidersChange"
     />
   </div>
