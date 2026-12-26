@@ -4,16 +4,20 @@
     class="w-full"
     :data-casino-content-loading="!loaded && !failed ? '' : undefined"
   >
-    <div v-if="loading && !loaded" :class="pcGameGridClass" data-casino-content-loading>
+    <div
+      v-if="loading && !loaded"
+      class="grid w-full grid-cols-3 gap-2.5"
+      :class="gridClass"
+      data-casino-content-loading
+    >
       <div
         v-for="index in pageSize"
         :key="index"
-        class="animate-pulse rounded-lg bg-bg-2"
-        :class="pcGameItemClass"
+        class="aspect-[330/438] min-w-0 animate-pulse rounded-lg bg-bg-2"
       />
     </div>
-    <div v-else-if="visibleGames.length" :class="pcGameGridClass">
-      <div v-for="game in visibleGames" :key="game.gameCode" :class="pcGameItemClass">
+    <div v-else-if="visibleGames.length" class="grid w-full grid-cols-3 gap-2.5" :class="gridClass">
+      <div v-for="game in visibleGames" :key="game.gameCode" class="aspect-[330/438] min-w-0">
         <CasinoGameCard
           responsive-pc
           :game="{ itemName: game.gameName, icon2: game.imageUrl }"
@@ -90,7 +94,7 @@ import { useRoute } from 'vue-router'
 import type { HashGameLotteryGame } from '@/api/interface/hash_game.interface'
 import { HASH_CASINO_TAB_CODE, useHashGameCatalogStore } from '@/stores/hashGameCatalog'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import { PC_EIGHT_COL_GRID_CLASS, usePcGameCardLayout } from '@/composables/usePcGameCardLayout'
+import { usePcGameCardLayout } from '@/composables/usePcGameCardLayout'
 import { useIntersectionObserver } from '@/composables/useIntersectionObserver'
 import { navigateTo } from '@/utils/router'
 import CasinoGameCard from '@/components/common/CasinoGameCard.vue'
@@ -100,9 +104,8 @@ import defaultImgLight from '@/static/img/explore/default_white.png'
 import LeftArrow from '@/static/svg/explore/left-arrow.svg?component'
 import RightArrow from '@/static/svg/explore/right-arrow.svg?component'
 
-const props = withDefaults(defineProps<{ keyword?: string; fixedPcCards?: boolean }>(), {
-  keyword: '',
-  fixedPcCards: false
+const props = withDefaults(defineProps<{ keyword?: string }>(), {
+  keyword: ''
 })
 const { t } = useI18n()
 const route = useRoute()
@@ -110,14 +113,6 @@ const catalog = useHashGameCatalogStore()
 const { games, loaded, loading, failed, scope } = storeToRefs(catalog)
 const isMobile = useIsMobile()
 const { gridClass } = usePcGameCardLayout()
-const pcGameGridClass = computed(() => {
-  if (isMobile.value) return 'grid grid-cols-3 gap-2.5'
-  if (props.fixedPcCards) return PC_EIGHT_COL_GRID_CLASS
-  return `grid grid-cols-3 gap-2.5 ${gridClass.value}`
-})
-const pcGameItemClass = computed(() =>
-  props.fixedPcCards && !isMobile.value ? 'min-w-0' : 'aspect-[330/438] min-w-0'
-)
 const active = ref(false)
 const pageRootRef = ref<HTMLElement | null>(null)
 const page = ref(1)

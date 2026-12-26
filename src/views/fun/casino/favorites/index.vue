@@ -76,16 +76,21 @@
 
         <div
           v-if="isCollectionsListLoading && favoriteGames.length === 0"
-          :class="PC_EIGHT_COL_GRID_CLASS"
+          class="grid w-full gap-2.5"
+          :class="gridClass"
         >
           <div
             v-for="index in 32"
             :key="`favorite-loading-pc-${index}`"
-            class="animate-pulse rounded-lg bg-bg-2"
+            class="aspect-[330/438] min-w-0 animate-pulse rounded-lg bg-bg-2"
           />
         </div>
-        <div v-else-if="favoriteGames.length > 0" :class="PC_EIGHT_COL_GRID_CLASS">
-          <div v-for="(game, index) in favoriteGames" :key="game.rowId ?? index">
+        <div v-else-if="favoriteGames.length > 0" class="grid w-full gap-2.5" :class="gridClass">
+          <div
+            v-for="(game, index) in favoriteGames"
+            :key="game.rowId ?? index"
+            class="aspect-[330/438] min-w-0"
+          >
             <CasinoGameCard
               responsive-pc
               :game="game"
@@ -110,21 +115,25 @@
           </h2>
           <div
             v-if="isRecommendedLoading && recommendedGames.length === 0"
-            class="mt-2.5"
-            :class="PC_EIGHT_COL_GRID_CLASS"
+            class="mt-2.5 grid w-full gap-2.5"
+            :class="gridClass"
           >
             <div
               v-for="index in 32"
               :key="`recommended-loading-pc-${index}`"
-              class="animate-pulse rounded-lg bg-bg-2"
+              class="aspect-[330/438] min-w-0 animate-pulse rounded-lg bg-bg-2"
             />
           </div>
           <div
             v-else-if="recommendedGames.length > 0"
-            class="mt-2.5"
-            :class="PC_EIGHT_COL_GRID_CLASS"
+            class="mt-2.5 grid w-full gap-2.5"
+            :class="gridClass"
           >
-            <div v-for="(game, index) in recommendedGames" :key="`rec-pc-${game.rowId ?? index}`">
+            <div
+              v-for="(game, index) in recommendedGames"
+              :key="`rec-pc-${game.rowId ?? index}`"
+              class="aspect-[330/438] min-w-0"
+            >
               <CasinoGameCard responsive-pc :game="game" @click="handleClick(game, $event)" />
             </div>
           </div>
@@ -148,7 +157,7 @@ import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import {
   PC_EIGHT_COL_CENTERED_WRAP_CLASS,
-  PC_EIGHT_COL_GRID_CLASS
+  usePcGameCardLayout
 } from '@/composables/usePcGameCardLayout'
 import { useGameStore } from '@/stores/game'
 import { useUserStore } from '@/stores/user'
@@ -163,6 +172,7 @@ const { t } = useI18n()
 const router = useRouter()
 const route = inject(routerViewLocationKey, router.currentRoute)
 const isMobile = useIsMobile()
+const { gridClass } = usePcGameCardLayout()
 
 const gameStore = useGameStore()
 const userStore = useUserStore()
