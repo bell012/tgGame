@@ -5,6 +5,8 @@ import type {
   GetRecentBigWinsParams,
   QueryNoticeMsgRequest,
   QueryNoticeMsgResponse,
+  QueryHomeFloatingRequest,
+  QueryHomeFloatingResponse,
   QuerySlideshowRequest,
   QuerySlideshowResponse,
   RecentBigWinsResponse
@@ -75,6 +77,19 @@ export function dlicgh(data: DlicghRequest): Promise<DlicghResponse> {
 export function queryNoticeMsg(data: QueryNoticeMsgRequest): Promise<QueryNoticeMsgResponse> {
   return request({
     url: '/ac/queryNoticeMsg',
+    method: 'post',
+    data,
+    showSuccessToast: false,
+    showErrorToast: false
+  })
+}
+
+/** 首页浮窗联系入口 */
+export function queryHomeFloating(
+  data: QueryHomeFloatingRequest = {}
+): Promise<QueryHomeFloatingResponse> {
+  return request({
+    url: '/hf/queryHomeFloating',
     method: 'post',
     data,
     showSuccessToast: false,

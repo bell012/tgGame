@@ -196,6 +196,12 @@
         @close="redPacketPanelStore.close()"
       />
     </transition>
+
+    <HomeFloatingContacts
+      :active="showHomeFloatingContacts"
+      :download-logo-url="homeDownloadConfig?.logoUrl"
+      :download-site-name="homeDownloadConfig?.siteName"
+    />
   </div>
 </template>
 
@@ -225,6 +231,7 @@ import {
 import { navigateTo } from '@/utils/router'
 import { resolveGameImageUrl } from '@/utils/image'
 import HomeDownloadBar from '@/components/HomeDownloadBar.vue'
+import HomeFloatingContacts from '@/components/HomeFloatingContacts.vue'
 import NotificationDetailPage from '@/views/menu/notifications/detail/index.vue'
 import NotificationListPage from '@/views/menu/notifications/index.vue'
 import { clearNotificationListState } from '@/utils/notification-cache'
@@ -951,6 +958,14 @@ const openAnimatedDrawer = async (
 
 // 导航显隐与布局尺寸。
 const isFullscreenRoute = computed(() => route.meta?.fullScreen === true)
+
+const showHomeFloatingContacts = computed(
+  () =>
+    isHomeRoute.value &&
+    !isFullscreenRoute.value &&
+    !isMainAreaCovered.value &&
+    !(isDesktopOverlayRoute.value && !isMobile.value)
+)
 
 const hideBottomBar = computed(() => {
   if (globalTicketToastState.visible && isMobile.value) {

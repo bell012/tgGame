@@ -8,6 +8,10 @@ export const PC_GAME_GRID_CLASS_WITHOUT_SIDEBAR =
 
 export const PC_FIXED_GAME_GRID_CLASS = 'grid-cols-[repeat(auto-fill,160px)] auto-rows-[213px]'
 
+/** 收藏 / 最近游玩 PC：8 列居中（8×160 + 7×gap-2.5 = 1350px） */
+export const PC_EIGHT_COL_CENTERED_WRAP_CLASS = 'mx-auto w-full max-w-[1350px]'
+export const PC_EIGHT_COL_GRID_CLASS = 'grid w-full grid-cols-8 gap-2.5 auto-rows-[213px]'
+
 const gridClasses = {
   expanded: 'sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 2xl:grid-cols-8',
   collapsed: PC_GAME_GRID_CLASS_WITHOUT_SIDEBAR

@@ -16,25 +16,27 @@
     </div>
 
     <div v-else class="w-full p-4">
-      <div class="mb-4 flex items-center gap-3">
-        <button
-          type="button"
-          class="flex size-[33px] items-center justify-center rounded-md bg-opacity-5"
-          @click="handleBack"
-        >
-          <ArrowLeftIcon class="h-3.5 w-3.5 text-text-1" />
-        </button>
-        <h1 class="font-inter text-2xl font-extrabold text-text-1">
-          {{ pageTitle }}
-        </h1>
-      </div>
+      <div :class="pcListWrapClass">
+        <div class="mb-4 flex items-center gap-3">
+          <button
+            type="button"
+            class="flex size-[33px] items-center justify-center rounded-md bg-opacity-5"
+            @click="handleBack"
+          >
+            <ArrowLeftIcon class="h-3.5 w-3.5 text-text-1" />
+          </button>
+          <h1 class="font-inter text-2xl font-extrabold text-text-1">
+            {{ pageTitle }}
+          </h1>
+        </div>
 
-      <component
-        :is="currentPageComponent"
-        v-bind="currentPageProps"
-        @update:sort="handleSortChange"
-        @update:providerFilter="handleProviderFilterChange"
-      />
+        <component
+          :is="currentPageComponent"
+          v-bind="currentPageProps"
+          @update:sort="handleSortChange"
+          @update:providerFilter="handleProviderFilterChange"
+        />
+      </div>
       <CommonFooter class="mt-[40px]" />
     </div>
   </div>
@@ -60,6 +62,7 @@ import pageStyle4 from '../components/pageStyle4.vue'
 import pageStyleHash from '../components/pageStyleHash.vue'
 import { HASH_CASINO_TAB_CODE } from '@/stores/hashGameCatalog'
 import CommonFooter from '@/components/commonFooter.vue'
+import { PC_EIGHT_COL_CENTERED_WRAP_CLASS } from '@/composables/usePcGameCardLayout'
 
 interface Props {
   tabKey: string
@@ -80,6 +83,7 @@ const { tabButtons, loadCasinoTabButtons } = useCasinoTabButtons({ isLoggedIn })
 
 const currentTabCode = computed(() => getGameListTabCodeFromSlug(props.tabKey))
 const currentPageMode = computed(() => getCasinoPageMode(currentTabCode.value))
+const pcListWrapClass = PC_EIGHT_COL_CENTERED_WRAP_CLASS
 const currentPageComponent = computed(() => {
   switch (currentPageMode.value) {
     case 'hash':
@@ -110,7 +114,9 @@ const normalizedProviderCodes = computed(() => {
     .filter(Boolean)
 })
 const currentPageProps = computed(() => {
-  if (currentPageMode.value === 'hash') return {}
+  if (currentPageMode.value === 'hash') {
+    return { fixedPcCards: true }
+  }
   const queryOptions = getCasinoQueryOptions(currentTabCode.value, {
     isMobile: isMobile.value
   })
@@ -129,12 +135,14 @@ const currentPageProps = computed(() => {
     return {
       queryOptions: mergedQueryOptions || undefined,
       sortValue: normalizedSort.value,
-      providerCodes: normalizedProviderCodes.value
+      providerCodes: normalizedProviderCodes.value,
+      fixedPcCards: true
     }
   }
 
   return {
-    queryOptions: mergedQueryOptions || undefined
+    queryOptions: mergedQueryOptions || undefined,
+    fixedPcCards: true
   }
 })
 const pageTitle = computed(() => {
