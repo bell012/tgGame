@@ -36,7 +36,9 @@
             "
           >
             {{ t('referral.multi.rewards.accumulated') }}
-            <strong :class="isMobile ? 'text-base text-text-1' : 'text-[40px] leading-tight'">
+            <strong
+              :class="isMobile ? 'text-base text-text-1' : 'text-[40px] font-bold leading-tight'"
+            >
               {{ rewards ? formatMoney(rewards.totalAmount) : '—' }}
             </strong>
           </div>
@@ -208,9 +210,7 @@
       <section
         v-if="socialItems.length"
         class="bg-bg-2"
-        :class="
-          isMobile ? 'rounded-[10px] border border-opacity-10 p-[14px]' : 'rounded-[30px] p-6'
-        "
+        :class="isMobile ? 'rounded-[10px] border border-opacity-10 p-[14px]' : 'rounded-2xl p-6'"
       >
         <h2 class="font-bold" :class="isMobile ? 'text-base' : 'text-sm'">
           {{ t('referral.multi.rewards.shareMethod') }}
@@ -293,7 +293,7 @@
         >
           <div class="min-w-0">
             <p class="text-text-2" :class="isMobile ? 'text-xs' : 'text-base'">
-              <strong class="mr-1 text-text-1" :class="isMobile ? 'text-base' : 'text-xl'">{{
+              <strong class="text-text-1" :class="isMobile ? '-mr-px text-base' : 'mr-1 text-xl'">{{
                 record.people
               }}</strong>
               {{ t('referral.multi.rewards.recordPeople', record.people) }}

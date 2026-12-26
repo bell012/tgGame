@@ -13,7 +13,7 @@ import lotteryEventIcon from '@/static/svg/side/newIcon/lottery-event.svg?compon
 import luckyRedEnvelopeIcon from '@/static/svg/side/newIcon/lucky-red-envelope.svg?component'
 import luckySpinIcon from '@/static/svg/side/newIcon/lucky-spin.svg?component'
 import luckyWheelIcon from '@/static/svg/side/newIcon/lucky-wheel.svg?component'
-import myOrdersIcon from '@/static/svg/side/newIcon/my-orders.svg?component'
+import myOrdersIcon from '@/static/svg/side/newIcon/my-orders-filled.svg?component'
 import mysteryBoxIcon from '@/static/svg/side/newIcon/mystery-box.svg?component'
 import paymentMethodsIcon from '@/static/svg/side/newIcon/payment-methods.svg?component'
 import promoCodeIcon from '@/static/svg/side/newIcon/promo-code.svg?component'
