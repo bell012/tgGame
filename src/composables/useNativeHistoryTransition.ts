@@ -7,6 +7,22 @@ import { recordBlockedMainTabHistory } from './useMainTabNavigation'
 const MAIN_TAB_EDGE_WIDTH = 14
 const INTERACTIVE_SELECTOR =
   'button, a, input, textarea, select, label, [role="button"], [role="checkbox"], [role="switch"], [contenteditable]'
+const SWIPE_EXCLUDED_SELECTOR =
+  'input, textarea, select, label, [role="checkbox"], [role="switch"], [role="slider"], [contenteditable], [role="dialog"], .van-popup, .van-overlay'
+
+const hasHorizontalGestureOwner = (target: Element | null, drawer: HTMLElement) => {
+  for (let element = target; element && element !== drawer; element = element.parentElement) {
+    if (!(element instanceof HTMLElement)) continue
+    const style = window.getComputedStyle(element)
+    if (
+      style.touchAction === 'pan-x' ||
+      (['auto', 'scroll', 'overlay'].includes(style.overflowX) &&
+        element.scrollWidth > element.clientWidth + 1)
+    )
+      return true
+  }
+  return false
+}
 
 export interface InteractiveDrawerPreview {
   move: (distance: number) => void
@@ -129,23 +145,23 @@ export function useNativeHistoryTransition(
       if (!target?.closest(INTERACTIVE_SELECTOR) && event.cancelable) event.preventDefault()
       return
     }
-    // 仅在左边缘接管有真实下层页面的抽屉；保留页面内的横向手势。
+    // 只接管有真实下层页面的抽屉；按钮可以开始滑动，输入和横向滚动组件保留原手势。
     if (!canSwipeBack() || typeof history.state.back !== 'string' || event.touches.length !== 1)
       return
     const touch = event.touches[0]
-    if (touch.clientX > 30 || !event.cancelable) return
+    if (!event.cancelable) return
     const target = event.target instanceof Element ? event.target : null
     const drawer = target?.closest<HTMLElement>('[data-route-drawer]')
     if (!drawer) return
-    // 保留边缘按钮、链接和输入控件的正常点击与聚焦。
-    if (target?.closest(`${INTERACTIVE_SELECTOR}, [role="dialog"], .van-popup, .van-overlay`)) {
+    if (target?.closest(SWIPE_EXCLUDED_SELECTOR)) {
       return
     }
+    if (hasHorizontalGestureOwner(target, drawer)) return
     const path = router.currentRoute.value.fullPath
     const previousPath = router.resolve(history.state.back).fullPath
     if (!interactiveDrawer.canStart(path, previousPath, drawer)) return
     // iOS 的原生边缘返回会提前接管手势，需要在触摸开始时阻止。
-    if (isIOS) {
+    if (isIOS && touch.clientX <= 30 && !target?.closest(INTERACTIVE_SELECTOR)) {
       event.preventDefault()
       if (!event.defaultPrevented) return
     }
