@@ -67,6 +67,7 @@ defineProps<Props>()
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
+  navigate: []
 }>()
 
 const showSignOutPopup = ref(false)
@@ -133,33 +134,30 @@ watch(isMobile, mobile => {
   }
 })
 
+const navigateFromMenu = (path: string) => {
+  emit('navigate')
+  navigateTo(path)
+  emit('update:modelValue', false)
+}
+
 const mainMenus = computed(() => [
   {
     id: 'wallet',
     name: t('userMenu.wallet'),
     icon: getIcon(1),
-    handler: () => {
-      navigateTo('/deposit')
-      emit('update:modelValue', false)
-    }
+    handler: () => navigateFromMenu('/deposit')
   },
   {
     id: 'withdraw',
     name: t('userMenu.withdraw'),
     icon: getIcon(2),
-    handler: () => {
-      navigateTo('/withdraw')
-      emit('update:modelValue', false)
-    }
+    handler: () => navigateFromMenu('/withdraw')
   },
   {
     id: 'myVouchers',
     name: t('personalCenter.myVouchers'),
     icon: getIcon(3),
-    handler: () => {
-      navigateTo('/myVouchers')
-      emit('update:modelValue', false)
-    }
+    handler: () => navigateFromMenu('/myVouchers')
   },
   // 隐藏购买加密货币
   // {
@@ -175,37 +173,25 @@ const mainMenus = computed(() => [
     id: 'transactions',
     name: t('userMenu.transactions'),
     icon: getIcon(4),
-    handler: () => {
-      navigateTo('/transaction')
-      emit('update:modelValue', false)
-    }
+    handler: () => navigateFromMenu('/transaction')
   },
   {
     id: 'bet-history',
     name: t('userMenu.betHistory'),
     icon: getIcon(6),
-    handler: () => {
-      navigateTo('/bet-history')
-      emit('update:modelValue', false)
-    }
+    handler: () => navigateFromMenu('/bet-history')
   },
   {
     id: 'rollover-overview',
     name: t('personalCenter.rollover'),
     icon: getIcon(7),
-    handler: () => {
-      navigateTo('/rollover')
-      emit('update:modelValue', false)
-    }
+    handler: () => navigateFromMenu('/rollover')
   },
   {
     id: 'vip-club',
     name: t('userMenu.vipClub'),
     icon: getIcon(8),
-    handler: () => {
-      navigateTo('/vip')
-      emit('update:modelValue', false)
-    }
+    handler: () => navigateFromMenu('/vip')
   },
   // {
   //   id: 'vault-pro',
@@ -228,10 +214,7 @@ const mainMenus = computed(() => [
     id: 'global-settings',
     name: t('userMenu.globalSettings'),
     icon: getIcon(13),
-    handler: () => {
-      navigateTo('/security')
-      emit('update:modelValue', false)
-    }
+    handler: () => navigateFromMenu('/security')
   },
   {
     id: 'log-out',

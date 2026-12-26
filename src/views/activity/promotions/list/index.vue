@@ -200,6 +200,7 @@ import { navigateTo } from '@/utils/router'
 import PromotionsLayout from '../layout.vue'
 import PromotionGroupIcon from '../components/PromotionGroupIcon.vue'
 import {
+  isExchangePromotion,
   isLoginPromotion,
   isRegistrationPromotion,
   resolvePromotionDetailKind
@@ -529,6 +530,7 @@ watch(
 onBeforeUnmount(() => window.removeEventListener('scroll', onMobileScroll))
 
 const getActivityGroupBadge = (item: ActivityListItem) => {
+  if (isExchangePromotion(item)) return t('activityPromotions.exchange.badge')
   if (isRegistrationPromotion(item)) return t('activityPromotions.registration.badge')
   if (isLoginPromotion(item)) return t('activityPromotions.login.badge')
 

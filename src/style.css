@@ -73,6 +73,11 @@
     backface-visibility: hidden;
   }
 
+  html.ios-prevent-pull-refresh,
+  html.ios-prevent-pull-refresh body {
+    overscroll-behavior-y: none;
+  }
+
   /* 套壳顶部安全区域跟随导航栏主题色。 */
   html.android-app-shell::before {
     content: '';
