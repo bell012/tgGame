@@ -60,7 +60,7 @@
         </div>
       </div>
       <div class="h5-header-spacer h-[49px]" />
-      <div class="h-16" />
+      <div class="h-16" data-pull-bounce-anchor="primary" />
 
       <div ref="mobileScrollRef" class="bottom-tab-content filter-slide-stage">
         <PromotionsListSkeleton
