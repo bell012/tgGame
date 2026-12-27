@@ -128,7 +128,6 @@
 
   html.android-app-shell .h5-header-spacer,
   html.android-app-shell .h5-header-bar,
-  html.android-app-shell .personal-center-mobile-header,
   html.android-app-shell .chat-public-h5-list-header,
   html.android-app-shell .chat-header-h5,
   html.android-app-shell .chat-search-header-h5 {
@@ -136,7 +135,6 @@
   }
 
   html.android-app-shell .h5-header-bar,
-  html.android-app-shell .personal-center-mobile-header,
   html.android-app-shell .chat-public-h5-list-header,
   html.android-app-shell .chat-header-h5,
   html.android-app-shell .chat-search-header-h5 {

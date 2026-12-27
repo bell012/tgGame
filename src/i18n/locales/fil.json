@@ -1895,6 +1895,7 @@
     }
   },
   "personalCenter": {
+    "title": "Sentro ng Account",
     "totalBalance": "Total Balance",
     "referralGet": "Refer at Kumita",
     "referralCardTitle": "Mag-Invite at Kumita",

@@ -1908,6 +1908,7 @@
     }
   },
   "personalCenter": {
+    "title": "Personal Center",
     "totalBalance": "Total Balance",
     "referralGet": "Referral & get",
     "referralCardTitle": "Invite Friends & Earn",

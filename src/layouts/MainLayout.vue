@@ -649,7 +649,6 @@ watch(isHomeAreaActive, (isHomeContext, wasHomeContext) => {
 const appShellContentNeedsOffset = computed(() => {
   if (!isMobile.value || !mainAreaRoute.value || isMobileMenu(mainAreaRoute.value)) return false
   const name = String(mainAreaRoute.value.name || '').replace(/^Locale/, '')
-  if (name === 'personal-center') return true
   if (name === 'sports') return false
   const mobile = mainAreaRoute.value.meta.mobile as MobileRouteMeta | undefined
   return mobile?.hideTopNav !== true
