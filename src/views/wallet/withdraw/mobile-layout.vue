@@ -1,6 +1,9 @@
 <template>
-  <div class="flex h-full min-h-0 flex-col">
-    <div class="w-full shrink-0 flex flex-col bg-bg-2 pt-[18px]" data-pull-bounce-anchor="primary">
+  <div class="w-full">
+    <div
+      class="sticky top-[var(--app-shell-header-height)] z-20 flex w-full flex-col bg-bg-2 pt-[18px] [.android-app-shell_&]:top-[calc(var(--app-shell-header-height)+var(--app-shell-top-safe-offset))]"
+      data-pull-bounce-anchor="primary"
+    >
       <div class="flex bg-bg-2 dark:bg-bg-8">
         <button
           v-for="tab in withdrawTabs"
@@ -20,7 +23,7 @@
         </button>
       </div>
     </div>
-    <div class="w-full flex-1 min-h-0 overflow-y-auto overscroll-contain bg-bg-1 p-3.5">
+    <div class="w-full bg-bg-1 p-3.5">
       <WithdrawMobileCryptoSkeleton v-if="isWithdrawPanelLoading && isCryptoWithdrawTab" />
       <WithdrawMobileFiatSkeleton v-else-if="isWithdrawPanelLoading" />
       <MobileCryptoPanel
@@ -142,6 +145,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import AddAccountPop from '@/components/paymentMethods/addAccountPop.vue'
 import KindReminderPop from '@/components/paymentMethods/kindReminderPop.vue'
 import AccountPaymentPasswordPop from '@/components/paymentMethods/paymentPasswordPop.vue'
@@ -227,6 +231,18 @@ const {
   beginSubmitWithdraw,
   fiatInitialization
 } = useWithdrawFlow()
+
+usePageScrollLock(
+  () =>
+    accountListPopVisible.value ||
+    kindReminderVisible.value ||
+    addAccountOptionVisible.value ||
+    smsVerificationVisible.value ||
+    paymentPasswordVisible.value ||
+    withdrawOrderVisible.value ||
+    withdrawPaymentPasswordVisible.value ||
+    withdrawSmsVerificationVisible.value
+)
 
 const isWithdrawPanelLoading = computed(() => !hasLoadedWithdraw.value)
 
