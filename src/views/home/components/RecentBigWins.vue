@@ -114,6 +114,7 @@ import { navigateTo } from '@/utils/router'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
 import { useGameStore } from '@/stores/game'
+import { useSiteConfigStore } from '@/stores/siteConfig'
 import { deriveBetAmountFromWinAndMultiplier } from '@/stores/deriveBetAmount'
 import { resolveGameImageUrl } from '@/utils/image'
 import gameRemoteImg from '@/components/common/gameRemoteImg.vue'
@@ -149,13 +150,23 @@ const isMobile = useIsMobile()
 const userStore = useUserStore()
 const authModalStore = useAuthModalStore()
 const gameStore = useGameStore()
+const siteConfigStore = useSiteConfigStore()
 
 const isLoggedIn = () => {
   const { userInfo } = userStore.syncStoredUserData()
   return Boolean(userInfo?.traceId)
 }
 const loading = ref(true)
-const list = ref<RecentBigWin[]>([])
+const sourceList = ref<(RecentBigWinsItem & { icon: string })[]>([])
+/** 图片域名来自站点配置，首次打开时大奖数据可能先到：配置到之前用占位图，到了再算出完整地址 */
+const list = computed<RecentBigWin[]>(() => {
+  const toImageUrl = siteConfigStore.config ? toGameImageUrl : () => placeholderImg
+  return sourceList.value.map(item => ({
+    ...item,
+    src: toImageUrl(String(item.coverImg ?? '')),
+    avatar: toImageUrl(String(item.avatar ?? ''))
+  }))
+})
 const skeletonCount = 12
 const MARQUEE_REPEAT = 4
 const duplicatedList = computed(() =>
@@ -175,7 +186,7 @@ const getPlatformLogo = (item: RecentBigWin) =>
   platformLogoByGameId.value[String(item.gameId ?? '').trim()] ?? ''
 
 /** 大奖数据只带 gameId，需按游戏节点回查 platformCode 才能拿到厂商 logo */
-const resolvePlatformLogos = async (items: RecentBigWin[]) => {
+const resolvePlatformLogos = async (items: RecentBigWinsItem[]) => {
   const gameIds = [...new Set(items.map(item => String(item.gameId ?? '').trim()).filter(Boolean))]
   if (gameIds.length === 0) {
     platformLogoByGameId.value = {}
@@ -303,22 +314,20 @@ const getRecentBigWinsData = async (silent = false) => {
   try {
     const res = await Api.home.getRecentBigWins({ currency: requestCurrency, type: 1 })
     if (isLatestRecentBigWinsRequest(requestId)) {
-      list.value =
+      sourceList.value =
         res.result?.map((item: RecentBigWinsItem) => {
           const derivedBet = deriveBetAmountFromWinAndMultiplier(item.winAmount, item.multiple)
           return {
             ...item,
             currency: requestCurrency,
-            src: toGameImageUrl(String(item.coverImg ?? '')),
             icon: getVipIconByVipId(item.vipId),
-            avatar: toGameImageUrl(String(item.avatar ?? '')),
             betAmount: derivedBet ?? item.betAmount ?? item.gameAmount
           }
         }) || []
     }
   } catch (error) {
     if (isLatestRecentBigWinsRequest(requestId)) {
-      if (!silent) list.value = []
+      if (!silent) sourceList.value = []
       console.error('getRecentBigWins failed', error)
     }
   } finally {
@@ -567,7 +576,7 @@ watch(
 )
 
 watch(
-  () => list.value,
+  () => sourceList.value,
   items => {
     if (items.length === 0) {
       return
