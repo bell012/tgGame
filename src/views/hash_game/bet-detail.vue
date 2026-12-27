@@ -146,6 +146,7 @@
                     <span
                       :class="row.copy ? 'min-w-0 truncate' : 'break-words'"
                       :title="row.copy ? row.value : undefined"
+                      @click="row.copy && copyValue(row.value)"
                     >
                       <template v-if="row.hashParts">
                         <span
@@ -178,7 +179,7 @@
                       :href="row.href"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="shrink-0 text-theme-primary"
+                      class="relative shrink-0 text-theme-primary"
                     >
                       {{ t('hashGame.verify') }}
                     </a>

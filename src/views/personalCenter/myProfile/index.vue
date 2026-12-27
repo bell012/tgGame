@@ -25,12 +25,19 @@
                   >VIP{{ userInfo?.vipId || 0 }}</span
                 >
               </div>
-              <h2 class="mt-2 text-base font-bold text-text-1">{{ displayName }}</h2>
-              <div class="mt-1 inline-flex items-center gap-0.5 text-xs font-[500] text-text-2">
+              <h2 class="relative z-[1] mt-2 text-base font-bold text-text-1" @click.stop>
+                {{ displayName }}
+              </h2>
+              <div
+                class="mt-1 inline-flex items-center gap-0.5 text-xs font-[500] text-text-2"
+                @click="copyMemberId"
+              >
                 <span>{{ t('personalCenter.myProfile.profileId') }}: {{ profileId }}</span>
-                <button type="button" class="relative tap-area rounded p-0.5" @click="copyMemberId">
-                  <CopyIcon class="h-4 w-4 text-text-2" />
-                </button>
+                <span class="relative tap-area flex cursor-pointer">
+                  <button type="button" class="pointer-events-none rounded p-0.5">
+                    <CopyIcon class="h-4 w-4 text-text-2" />
+                  </button>
+                </span>
               </div>
             </div>
 

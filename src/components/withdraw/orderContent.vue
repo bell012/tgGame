@@ -32,7 +32,10 @@
           class="flex items-center justify-between font-['Inter']"
         >
           <p class="text-sm text-text-3 sm:text-base">{{ item.label }}</p>
-          <div class="flex items-center text-sm text-text-1 sm:text-base">
+          <div
+            class="flex items-center text-sm text-text-1 sm:text-base"
+            @click="item.copyValue && copyText(item.copyValue)"
+          >
             <div
               v-if="item.type === 'method'"
               class="mr-1 flex aspect-square w-5 items-center justify-center rounded-full text-common-100"
@@ -47,12 +50,7 @@
             <span :class="item.type === 'orderNo' ? 'max-w-[180px] truncate' : ''">
               {{ item.value }}
             </span>
-            <button
-              v-if="item.copyValue"
-              type="button"
-              class="relative tap-area ml-3 w-[18px]"
-              @click="copyText(item.copyValue)"
-            >
+            <button v-if="item.copyValue" type="button" class="relative tap-area ml-3 w-[18px]">
               <CopyIcon class="h-6 w-6" />
             </button>
           </div>
@@ -83,7 +81,10 @@
           class="flex items-center justify-between font-['Inter']"
         >
           <p class="text-sm text-text-3 sm:text-base">{{ item.label }}</p>
-          <div class="flex items-center text-sm text-text-1 sm:text-base">
+          <div
+            class="flex items-center text-sm text-text-1 sm:text-base"
+            @click="item.copyValue && copyText(item.copyValue)"
+          >
             <div
               v-if="item.type === 'method'"
               class="mr-1 flex aspect-square w-5 items-center justify-center rounded-full text-common-100"
@@ -98,12 +99,7 @@
             <span :class="item.type === 'orderNo' ? 'max-w-[180px] truncate' : ''">
               {{ item.value }}
             </span>
-            <button
-              v-if="item.copyValue"
-              type="button"
-              class="relative tap-area ml-3 w-[18px]"
-              @click="copyText(item.copyValue)"
-            >
+            <button v-if="item.copyValue" type="button" class="relative tap-area ml-3 w-[18px]">
               <CopyIcon class="h-6 w-6" />
             </button>
           </div>

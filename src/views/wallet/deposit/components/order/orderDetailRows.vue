@@ -8,12 +8,17 @@
       class="min-w-0"
       :class="[valueClass, item.valueClass, `font-['Inter']`]"
       :style="[valueStyle, item.valueStyle]"
+      @click="item.copyValue && emit('copy', item.copyValue)"
     >
       <!-- 明细图标 -->
       <img v-if="item.icon" :class="iconClass" :src="item.icon" alt="" />
       <span :class="item.valueTextClass || 'min-w-0 flex-1 truncate'">{{ item.value }}</span>
       <!-- 复制按钮容器 -->
-      <div v-if="item.copyValue" :class="copyClass" @click.stop="emit('copy', item.copyValue)">
+      <div
+        v-if="item.copyValue"
+        :class="['relative tap-area', copyClass]"
+        @click.stop="emit('copy', item.copyValue)"
+      >
         <CopyIcon class="text-icon-2" :class="copyIconClass" />
       </div>
     </div>
@@ -48,7 +53,7 @@ withDefaults(
     rowClass: 'flex items-center justify-between',
     valueClass: 'text-text-1 text-sm sm:text-base flex items-center',
     iconClass: 'w-5 aspect-square mr-1',
-    copyClass: 'relative tap-area ml-3 w-[18px]',
+    copyClass: 'ml-3 w-[18px]',
     copyIconClass: 'w-6 h-6'
   }
 )

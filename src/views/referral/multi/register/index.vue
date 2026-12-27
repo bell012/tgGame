@@ -60,13 +60,10 @@
               <span class="shrink-0">{{ t('referral.multi.register.myInviteCode') }}</span>
               <div
                 class="flex h-[35px] min-w-0 flex-1 items-center justify-between rounded-[8px] bg-bg-3 px-[10px] text-base font-bold text-text-1"
+                @click="copyCode"
               >
                 <span class="truncate">{{ inviteCode || '-' }}</span>
-                <button
-                  type="button"
-                  :aria-label="t('referral.multi.copyInviteCode')"
-                  @click="copyCode"
-                >
+                <button type="button" :aria-label="t('referral.multi.copyInviteCode')">
                   <img :src="copyIcon" alt="" class="size-4" />
                 </button>
               </div>
