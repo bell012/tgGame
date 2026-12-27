@@ -1,7 +1,8 @@
 const STORAGE_KEY = 'ad-attribution-parameters'
-const PARAMETER_NAMES = ['ads_link', 'fbclid'] as const
+const PARAMETER_NAMES = ['ads_link', 'fbclid', 'cnl'] as const
 
 type AdAttribution = Partial<Record<(typeof PARAMETER_NAMES)[number], string>>
+type AdAttributionHeaders = Partial<Record<'ads_link' | 'fbclid' | 'x-ads-cnl', string>>
 
 let attribution: AdAttribution = {}
 
@@ -35,6 +36,7 @@ export function initAdAttribution() {
   }
 }
 
-export function getAdAttributionHeaders(): AdAttribution {
-  return { ...attribution }
+export function getAdAttributionHeaders(): AdAttributionHeaders {
+  const { cnl, ...headers } = attribution
+  return cnl ? { ...headers, 'x-ads-cnl': cnl } : headers
 }
