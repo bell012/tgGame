@@ -305,7 +305,7 @@ interface SlideRouteItem {
   showDrawer: boolean
   entered: boolean
   animate: boolean
-  transition: 'drawer-slide' | 'drawer-slide-left' | 'page-scale'
+  transition: 'drawer-slide' | 'drawer-slide-left' | 'drawer-slide-offset' | 'page-scale'
   gameCard?: GameCardAnchor
 }
 
@@ -323,7 +323,7 @@ interface MobileRouteMeta {
   documentScroll?: boolean
   hideBottomBar?: boolean
   hideTopNav?: boolean
-  transition?: 'drawer-slide' | 'drawer-slide-left' | 'page-scale'
+  transition?: SlideRouteItem['transition']
 }
 
 // 布局依赖与组件引用。
@@ -448,13 +448,9 @@ const isGameListBackground = (currentRoute: RouteLocationNormalizedLoaded | null
 
 const getDrawerTransition = (currentRoute: RouteLocationNormalizedLoaded) => {
   const mobile = currentRoute.meta?.mobile as MobileRouteMeta | undefined
-  if (mobile?.transition === 'drawer-slide-left' || mobile?.transition === 'drawer-slide') {
-    return mobile.transition
-  }
-  if (mobile?.transition === 'page-scale') {
-    return mobile.transition
-  }
-  return currentRoute.meta?.slideTransition === true ? 'drawer-slide' : undefined
+  return (
+    mobile?.transition ?? (currentRoute.meta?.slideTransition === true ? 'drawer-slide' : undefined)
+  )
 }
 
 const mainAreaRoute = computed(() => {
