@@ -158,10 +158,13 @@ const isLoggedIn = () => {
 }
 const loading = ref(true)
 const sourceList = ref<(RecentBigWinsItem & { icon: string })[]>([])
+const list = ref<RecentBigWin[]>([])
 /** 图片域名来自站点配置，首次打开时大奖数据可能先到：配置到之前用占位图，到了再算出完整地址 */
-const list = computed<RecentBigWin[]>(() => {
-  const toImageUrl = siteConfigStore.config ? toGameImageUrl : () => placeholderImg
-  return sourceList.value.map(item => ({
+watch([sourceList, () => siteConfigStore.config], ([items, config], [previousItems]) => {
+  // 配置接口失败会清空配置，已经算好的地址要保留
+  if (!config && items === previousItems) return
+  const toImageUrl = config ? toGameImageUrl : () => placeholderImg
+  list.value = items.map(item => ({
     ...item,
     src: toImageUrl(String(item.coverImg ?? '')),
     avatar: toImageUrl(String(item.avatar ?? ''))
