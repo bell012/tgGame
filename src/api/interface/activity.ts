@@ -264,8 +264,8 @@ export interface QueryExchangeActivityResult {
   redeemedCount?: number | string
   startDate?: number | string
   endDate?: number | string
-  codeStartDate?: number | string
-  codeEndDate?: number | string
+  promoCodeStartDate?: number | string
+  promoCodeEndDate?: number | string
   verifyRequired?: boolean
 }
 

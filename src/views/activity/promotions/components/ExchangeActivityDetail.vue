@@ -455,12 +455,8 @@ const activityEnd = computed(() =>
   formatDateTime(detail.value?.endDate ?? props.activity.endDate).slice(0, 10)
 )
 const validity = computed(() => {
-  const start = formatDateTime(
-    detail.value?.codeStartDate ?? detail.value?.startDate ?? props.activity.startDate
-  )
-  const end = formatDateTime(
-    detail.value?.codeEndDate ?? detail.value?.endDate ?? props.activity.endDate
-  )
+  const start = formatDateTime(detail.value?.promoCodeStartDate)
+  const end = formatDateTime(detail.value?.promoCodeEndDate)
   return start || end ? `${start || missing} ~ ${end || missing}` : missing
 })
 const hasActivityRules = computed(() => {
