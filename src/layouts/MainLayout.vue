@@ -1,7 +1,10 @@
 <template>
   <div
     ref="backgroundStageRef"
-    :class="{ 'interactive-back-background': interactivePreviewIndex === 0 }"
+    :class="{
+      'interactive-back-background': interactivePreviewIndex === 0 || isEnteringMainVisible,
+      'route-entry-underlay': isEnteringMainVisible
+    }"
   >
     <div
       class="flex min-h-screen"
@@ -16,6 +19,7 @@
           :logo-url="homeDownloadConfig.logoUrl"
           :site-name="homeDownloadConfig.siteName"
           :style="{ zIndex: menuDrawerHeaderZIndex }"
+          :class="{ 'route-entry-underlay': isEnteringMainVisible }"
           @close="homeDownloadDismissed = true"
         />
         <TopNav
@@ -25,6 +29,7 @@
           :style="topNavStyle"
           :class="{
             'invisible [&_*]:!invisible': isMainAreaVisuallyCovered && !isMenuDrawerOnTop,
+            'route-entry-underlay': isEnteringMainVisible,
             'top-nav-below-download mt-[var(--home-download-bar-height)]': showHomeDownloadBar
           }"
           :inert="isTopNavCovered"
@@ -160,6 +165,7 @@
             :appear="item.animate && item.transition === 'page-scale'"
             @before-enter="prepareDrawerEnter($event, item)"
             @after-enter="finishDrawerEnter(item)"
+            @enter-cancelled="cancelDrawerEnter(item)"
             @before-leave="prepareDrawerLeave($event, item)"
             @after-leave="removeClosedDrawer(item.path)"
           >
@@ -172,7 +178,8 @@
               :class="{
                 'fixed inset-0 overflow-hidden': !isFlowDrawer(item),
                 'relative min-h-screen w-full': isFlowDrawer(item),
-                'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex
+                'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex,
+                'route-entry-underlay': index === enteringBackgroundIndex && isEnteringDrawerVisible
               }"
               :inert="index < coveringDrawerIndex"
               :style="{ zIndex: 99 + index, ...getDocumentDrawerStyle(item) }"
@@ -207,6 +214,7 @@
           :preview-path="previewBottomPath"
           :inert="!!previewBottomPath"
           class="sm:hidden"
+          :class="{ 'route-entry-underlay': isEnteringMainVisible && !!previewBottomPath }"
           :style="
             previewBottomPath
               ? { zIndex: 98 }
@@ -304,6 +312,7 @@ interface SlideRouteItem {
   // true 的栈顶是当前层，其下为被覆盖层；false 的项等待退场结束后移除。
   showDrawer: boolean
   entered: boolean
+  entering?: boolean
   animate: boolean
   transition: 'drawer-slide' | 'drawer-slide-left' | 'page-scale'
   gameCard?: GameCardAnchor
@@ -373,6 +382,26 @@ const homeDownloadConfig = computed(() => {
 // 滑动路由栈
 const slideRouteStack = ref<SlideRouteItem[]>([])
 const interactivePreviewIndex = ref<number | null>(null)
+const enteringDrawerIndex = computed(() =>
+  slideRouteStack.value.findIndex(
+    item => item.entering && item.transition !== 'drawer-slide-left' && item.path === route.fullPath
+  )
+)
+// -1 表示主区域，-2 表示没有入场动画。
+const enteringBackgroundIndex = computed(() => {
+  const index = enteringDrawerIndex.value
+  if (index < 0) return -2
+  for (let previous = index - 1; previous >= 0; previous--) {
+    if (slideRouteStack.value[previous].showDrawer) return previous
+  }
+  return -1
+})
+const isEnteringDrawerVisible = computed(() => {
+  const index = enteringDrawerIndex.value
+  return index >= 0 && slideRouteStack.value[index].showDrawer
+})
+const isEnteringMain = computed(() => enteringBackgroundIndex.value === -1)
+const isEnteringMainVisible = computed(() => isEnteringMain.value && isEnteringDrawerVisible.value)
 
 // 入场完成后才隐藏下层；退场时 showDrawer 已关闭，先恢复目标层供动画展示。
 // 保留节点与文档占位，不改变缓存实例、内部滚动容器和页面高度。
@@ -414,10 +443,16 @@ const prepareDrawerEnter = (element: Element, item: SlideRouteItem) => {
 }
 
 const finishDrawerEnter = (item: SlideRouteItem) => {
+  item.entering = false
   if (item.showDrawer && slideRouteStack.value.includes(item)) item.entered = true
 }
 
+const cancelDrawerEnter = (item: SlideRouteItem) => {
+  item.entering = false
+}
+
 const prepareDrawerLeave = (element: Element, item: SlideRouteItem) => {
+  item.entering = false
   // v-if 退场保留旧节点，先固定当前画面，再让下层恢复自己的根文档位置。
   if (isDocumentScrollRoute(item.route) && element instanceof HTMLElement) {
     Object.assign(element.style, {
@@ -511,7 +546,7 @@ const getMainTabPath = (currentRoute: RouteLocationNormalizedLoaded) =>
 const previewBottomPath = computed(() => {
   const background = backgroundRouteSnapshot.value
   if (
-    interactivePreviewIndex.value !== 0 ||
+    (interactivePreviewIndex.value !== 0 && !isEnteringMain.value) ||
     !background ||
     !mainTabPaths.has(getMainTabPath(background)) ||
     globalTicketToastState.visible
@@ -586,7 +621,7 @@ const isMobileMenu = (currentRoute: RouteLocationNormalizedLoaded | null) =>
 const isHomeAreaActive = computed(
   () =>
     isHomeRoute.value ||
-    (interactivePreviewIndex.value === 0 &&
+    ((interactivePreviewIndex.value === 0 || isEnteringMain.value) &&
       stripLocalePrefix(backgroundRouteSnapshot.value?.path ?? '') === '/') ||
     (isMobileMenu(route) && stripLocalePrefix(mainAreaRoute.value?.path ?? '') === '/')
 )
@@ -601,7 +636,12 @@ const showHomeDownloadBar = computed(
 
 // 首页和覆盖在首页上的菜单共享本次访问的关闭状态。
 watch(isHomeAreaActive, (isHomeContext, wasHomeContext) => {
-  if (isHomeContext && !wasHomeContext && interactivePreviewIndex.value !== 0) {
+  if (
+    isHomeContext &&
+    !wasHomeContext &&
+    interactivePreviewIndex.value !== 0 &&
+    !isEnteringMain.value
+  ) {
     homeDownloadDismissed.value = false
   }
 })
@@ -1043,6 +1083,7 @@ const openAnimatedDrawer = async (
     route: currentRoute,
     showDrawer: false,
     entered: false,
+    entering: transition !== 'drawer-slide-left',
     animate: true,
     transition,
     gameCard
@@ -1083,7 +1124,7 @@ const hideTopNav = computed(() => {
 })
 
 const showTopNav = computed(() => {
-  if (isFullscreenRoute.value && interactivePreviewIndex.value !== 0) {
+  if (isFullscreenRoute.value && interactivePreviewIndex.value !== 0 && !isEnteringMain.value) {
     return false
   }
 
@@ -1101,7 +1142,7 @@ const showTopNav = computed(() => {
 })
 
 const mainStyle = computed(() => {
-  if (isFullscreenRoute.value) {
+  if (isFullscreenRoute.value && !isEnteringMain.value) {
     return {}
   }
 
@@ -1109,14 +1150,16 @@ const mainStyle = computed(() => {
     if (isDocumentScrollRoute(mainAreaRoute.value)) {
       return {
         marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
-        marginBottom: hideBottomBar.value ? '0px' : 'var(--mobile-bottom-tab-space)'
+        marginBottom:
+          hideBottomBar.value && !isEnteringMain.value ? '0px' : 'var(--mobile-bottom-tab-space)'
       }
     }
     return {
       marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
-      marginBottom: hideBottomBar.value
-        ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
-        : 'var(--mobile-bottom-tab-space)'
+      marginBottom:
+        hideBottomBar.value && !isEnteringMain.value
+          ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
+          : 'var(--mobile-bottom-tab-space)'
     }
   }
 
