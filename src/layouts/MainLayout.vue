@@ -209,7 +209,7 @@
       <!-- 底部Tab栏 -->
       <Teleport to="body" :disabled="!isMobile || slideRouteStack.length === 0">
         <BottomTabBar
-          v-if="isMobile && (!hideBottomBar || previewBottomPath)"
+          v-if="showBottomTabBar"
           ref="bottomTabBarRef"
           :preview-path="previewBottomPath"
           :inert="!!previewBottomPath"
@@ -268,6 +268,7 @@ import {
   withLocalePrefix
 } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
+import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
 import { resolveGameImageUrl } from '@/utils/image'
 import HomeDownloadBar from '@/components/HomeDownloadBar.vue'
 import HomeFloatingContacts from '@/components/HomeFloatingContacts.vue'
@@ -984,7 +985,7 @@ const ensureDesktopOverlayBackground = async (
 const showMainRoute = (currentRoute: RouteLocationNormalizedLoaded, animate: boolean) => {
   backgroundRouteSnapshot.value = currentRoute
   if (!animate) {
-    // 原生返回直接移除过渡组件，不再播放一次退场动画。
+    // 直接移除过渡组件，让目标页在同一次渲染中接管文档和底部导航。
     slideRouteStack.value = []
     return
   }
@@ -1115,6 +1116,28 @@ const hideBottomBar = computed(() => {
   }
 
   return (route.meta?.mobile as MobileRouteMeta | undefined)?.hideBottomBar && isMobile.value
+})
+
+const showBottomTabBar = computed(() => {
+  if (!isMobile.value) return false
+  if (previewBottomPath.value) return true
+  if (hideBottomBar.value) return false
+  if (
+    !slideRouteStack.value.length ||
+    getWebRuntimeEnvironment() !== 'ios-web' ||
+    isShellEnvironment.value
+  ) {
+    return true
+  }
+
+  // Safari 需要在退场层移除后，才把底部导航挂回目标页，否则地址栏下方会保留纯色。
+  const target = getMainTabPath(route)
+  if (target !== '/' && target !== '/personal-center') return true
+  return !slideRouteStack.value.some(item => {
+    if (item.showDrawer) return false
+    const source = getMainTabPath(item.route)
+    return source === '/menu/notifications' || (source === '/menu' && target === '/')
+  })
 })
 
 const hideTopNav = computed(() => {
@@ -1509,7 +1532,7 @@ watch(
       cancelled = true
     })
     const newPath = String(fullPath)
-    // iOS 右滑已由浏览器完成动画，此次仅同步抽屉栈；按钮返回仍播放 CSS 动画。
+    // 浏览器已执行原生返回动画时，只同步抽屉栈。
     const animateDrawer = !consumeNativeHistoryTransition(newPath)
     const currentRouteSnapshot = resolveRouteSnapshot(newPath)
     const previousRouteSnapshot = previousValue?.fullPath
