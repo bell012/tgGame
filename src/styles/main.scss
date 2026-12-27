@@ -71,6 +71,34 @@ body:has(> :is(.drawer-slide-offset-enter-active, .drawer-slide-offset-leave-act
   overflow-x: clip;
 }
 
+/* 点击进入时，下层页面和底栏沿返回手势的反方向退出。 */
+.route-entry-underlay {
+  animation: route-entry-underlay 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+  will-change: transform;
+}
+
+/* Vue 在入场的下一帧启动抽屉过渡，下层也等待同一帧，避免抢跑。 */
+@supports selector(body:has(> [data-route-drawer])) {
+  body:has(> [data-route-drawer]:is(.drawer-slide-enter-active, .drawer-slide-offset-enter-active))
+    .route-entry-underlay {
+    animation-play-state: paused;
+  }
+
+  body:has(> [data-route-drawer]:is(.drawer-slide-enter-to, .drawer-slide-offset-enter-to))
+    .route-entry-underlay {
+    animation-play-state: running;
+  }
+}
+
+@keyframes route-entry-underlay {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-25vw, 0, 0);
+  }
+}
+
 /* 菜单和首页使用同一帧的过渡状态，保持两页的边缘相接。 */
 body:has(> [data-menu-drawer]) #app:has(.menu-home-background) {
   overflow-x: clip;
@@ -278,6 +306,10 @@ html.main-tab-swipe-locked body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .route-entry-underlay {
+    animation-duration: 0.01ms;
+  }
+
   .page-scale-enter-active {
     animation-duration: 0.01ms;
   }
