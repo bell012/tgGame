@@ -226,6 +226,14 @@
         />
       </Teleport>
 
+      <Teleport v-if="isMobile && toolbarRefreshTarget" to="body">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none fixed inset-x-0 bottom-0 h-[60px] translate-x-0 bg-black/[0.01] will-change-transform"
+          :class="toolbarRefreshTarget === 'referral' ? 'z-[199]' : 'z-[97]'"
+        />
+      </Teleport>
+
       <CheckInPopup v-model="checkInVisible" auto-popup-only />
 
       <!-- PC 右下角红包面板 -->
@@ -446,9 +454,29 @@ const prepareDrawerEnter = (element: Element, item: SlideRouteItem) => {
   setPageScaleTransform(element, item.gameCard?.bounds)
 }
 
+// Safari 可能沿用上一层的工具栏底色。让临时层参与一帧绘制，代理页入场时需高于抽屉。
+const toolbarRefreshTarget = ref<'referral' | 'main' | null>(null)
+let toolbarRefreshFrame: number | undefined
+const refreshIosToolbar = (target: 'referral' | 'main') => {
+  if (!isMobile.value || getWebRuntimeEnvironment() !== 'ios-web' || isShellEnvironment.value)
+    return
+  if (toolbarRefreshFrame !== undefined) cancelAnimationFrame(toolbarRefreshFrame)
+  toolbarRefreshTarget.value = target
+  toolbarRefreshFrame = requestAnimationFrame(() => {
+    toolbarRefreshFrame = requestAnimationFrame(() => {
+      toolbarRefreshTarget.value = null
+      toolbarRefreshFrame = undefined
+    })
+  })
+}
+
 const finishDrawerEnter = (item: SlideRouteItem) => {
   item.entering = false
-  if (item.showDrawer && slideRouteStack.value.includes(item)) item.entered = true
+  if (!item.showDrawer || !slideRouteStack.value.includes(item)) return
+  item.entered = true
+  if (item.path === route.fullPath && getMainTabPath(item.route) === '/referral') {
+    refreshIosToolbar('referral')
+  }
 }
 
 const cancelDrawerEnter = (item: SlideRouteItem) => {
@@ -994,6 +1022,9 @@ const ensureDesktopOverlayBackground = async (
 const showMainRoute = (currentRoute: RouteLocationNormalizedLoaded, animate: boolean) => {
   backgroundRouteSnapshot.value = currentRoute
   if (!animate) {
+    if (slideRouteStack.value.length && mainTabPaths.has(getMainTabPath(currentRoute))) {
+      refreshIosToolbar('main')
+    }
     // 直接移除过渡组件，让目标页在同一次渲染中接管文档和底部导航。
     slideRouteStack.value = []
     return
@@ -1305,6 +1336,7 @@ const removeNavigationErrorHandler = router.onError(() => {
 
 onBeforeUnmount(() => {
   layoutDisposed = true
+  if (toolbarRefreshFrame !== undefined) cancelAnimationFrame(toolbarRefreshFrame)
   releaseDocumentHistoryScroll()
   removeDocumentScrollGuard()
   removeBottomTabTransitionAfterEach()
