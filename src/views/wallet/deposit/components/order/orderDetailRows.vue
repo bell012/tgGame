@@ -8,6 +8,7 @@
       class="min-w-0"
       :class="[valueClass, item.valueClass, `font-['Inter']`]"
       :style="[valueStyle, item.valueStyle]"
+      @click="item.copyValue && emit('copy', item.copyValue)"
     >
       <!-- 明细图标 -->
       <img v-if="item.icon" :class="iconClass" :src="item.icon" alt="" />

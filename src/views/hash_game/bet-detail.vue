@@ -146,6 +146,7 @@
                     <span
                       :class="row.copy ? 'min-w-0 truncate' : 'break-words'"
                       :title="row.copy ? row.value : undefined"
+                      @click="row.copy && copyValue(row.value)"
                     >
                       <template v-if="row.hashParts">
                         <span
