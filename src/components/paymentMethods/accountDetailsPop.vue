@@ -60,7 +60,9 @@
                     <p
                       class="min-w-0 flex-1 break-all text-sm font-bold leading-normal text-text-1"
                     >
-                      {{ detailSecondaryValue }}
+                      <span @click="handleCopy(detailSecondaryValue)">{{
+                        detailSecondaryValue
+                      }}</span>
                     </p>
                     <button
                       type="button"

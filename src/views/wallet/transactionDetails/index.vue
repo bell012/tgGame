@@ -35,9 +35,9 @@
 
             <div class="flex items-center justify-between">
               <span class="text-text-3 text-sm">{{ $t('betDetails.orderNo') }}</span>
-              <div class="flex items-center gap-1 max-w-[75%]">
+              <div class="flex items-center gap-1 max-w-[75%]" @click="copyOrderNo">
                 <span class="text-text-1 text-sm truncate">{{ detail.orderNo }}</span>
-                <button class="relative tap-area p-1" @click="copyOrderNo">
+                <button class="relative tap-area p-1">
                   <CopyIcon class="w-4 h-4 text-text-2" />
                 </button>
               </div>

@@ -26,6 +26,7 @@
               <!-- 会员账号 -->
               <span
                 class="max-w-[110px] truncate text-[14px] font-[700] leading-[17px] text-text-1"
+                @click="$emit('copy-account')"
               >
                 {{ props.memberInfo.account }}
               </span>
