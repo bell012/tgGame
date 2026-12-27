@@ -9,6 +9,7 @@ import type {
   GameTypeItem
 } from '@/api/interface/game'
 import { useLocaleStore } from '@/stores/locale'
+import { useSiteConfigStore } from '@/stores/siteConfig'
 import { resolveGameImageUrl } from '@/utils/image'
 import { getStorageLanguageCode } from '@/utils/locale'
 
@@ -158,6 +159,7 @@ export const useGameStore = defineStore('game', () => {
   const searchHistory = ref<string[]>([])
   /** platformCode -> icon4(完整地址) 缓存，避免重复查询 */
   const platformLogoCache = ref<Record<string, string>>({})
+  const siteConfigStore = useSiteConfigStore()
   /** 首页收藏模块数据（收藏优先，热门补位） */
   const homeCollectionsData = ref<HomeCollectionDisplayItem[]>([])
   /** 收藏列表数据（仅接口返回） */
@@ -983,6 +985,9 @@ export const useGameStore = defineStore('game', () => {
     if (platformLogoCache.value[normalizedPlatformCode]) {
       return platformLogoCache.value[normalizedPlatformCode]
     }
+
+    // 图片域名来自站点配置，首次打开时要等配置到了再拼地址，否则错误地址会被缓存
+    if (!siteConfigStore.config) await siteConfigStore.initSiteConfig()
 
     const sourceNodes = await ensureGameData()
     if (platformLogoCache.value[normalizedPlatformCode]) {
