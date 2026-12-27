@@ -449,10 +449,16 @@ watch(
   { flush: 'post' }
 )
 
+// 侧滑预览会同时显示首页顶栏，优先测量娱乐城自己的顶栏。
+const getPageTopNav = () => {
+  const scope = pageRootRef.value?.closest('[data-route-drawer]') ?? document
+  return scope.querySelector<HTMLElement>('.top-nav')
+}
+
 // 依据实际顶部导航高度设置吸顶位置，兼容 App 安全区。
 const updateStickyTop = () => {
   if (!isMobile.value) return
-  const topNav = document.querySelector<HTMLElement>('.top-nav')
+  const topNav = getPageTopNav()
   stickyTop.value = Math.max(0, topNav?.getBoundingClientRect().bottom ?? layoutStore.TOPNAV_HEIGHT)
   stickyTabHeight.value = stickyTabRef.value?.offsetHeight ?? 0
   // 为短列表和空态留足标签下方的一屏，分类切换时不会因文档变短而失去吸顶。
@@ -874,7 +880,7 @@ onMounted(() => {
 
     resizeObserver.observe(tabScrollRef.value)
     if (stickyTabRef.value) resizeObserver.observe(stickyTabRef.value)
-    const topNav = document.querySelector<HTMLElement>('.top-nav')
+    const topNav = getPageTopNav()
     if (topNav) resizeObserver.observe(topNav)
   }
 })

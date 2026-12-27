@@ -2,7 +2,8 @@
   <div
     ref="backgroundStageRef"
     :class="{
-      'interactive-back-background': interactivePreviewIndex === 0 || isEnteringMainVisible,
+      'interactive-back-background':
+        isEnteringMainVisible || (interactivePreviewIndex === 0 && !previewDocumentBackground),
       'route-entry-underlay': isEnteringMainVisible,
       'route-exit-underlay': isLeavingMain
     }"
@@ -232,6 +233,14 @@
                 ? { zIndex: 100 + slideRouteStack.length }
                 : undefined
           "
+        />
+      </Teleport>
+
+      <Teleport v-if="isMobile && toolbarRefreshTarget" to="body">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none fixed inset-x-0 bottom-0 h-[60px] translate-x-0 bg-black/[0.01] will-change-transform"
+          :class="toolbarRefreshTarget === 'referral' ? 'z-[199]' : 'z-[97]'"
         />
       </Teleport>
 
@@ -477,9 +486,29 @@ const prepareDrawerEnter = (element: Element, item: SlideRouteItem) => {
   setPageScaleTransform(element, item.gameCard?.bounds)
 }
 
+// Safari 可能沿用上一层的工具栏底色。让临时层参与一帧绘制，代理页入场时需高于抽屉。
+const toolbarRefreshTarget = ref<'referral' | 'main' | null>(null)
+let toolbarRefreshFrame: number | undefined
+const refreshIosToolbar = (target: 'referral' | 'main') => {
+  if (!isMobile.value || getWebRuntimeEnvironment() !== 'ios-web' || isShellEnvironment.value)
+    return
+  if (toolbarRefreshFrame !== undefined) cancelAnimationFrame(toolbarRefreshFrame)
+  toolbarRefreshTarget.value = target
+  toolbarRefreshFrame = requestAnimationFrame(() => {
+    toolbarRefreshFrame = requestAnimationFrame(() => {
+      toolbarRefreshTarget.value = null
+      toolbarRefreshFrame = undefined
+    })
+  })
+}
+
 const finishDrawerEnter = (item: SlideRouteItem) => {
   item.entering = false
-  if (item.showDrawer && slideRouteStack.value.includes(item)) item.entered = true
+  if (!item.showDrawer || !slideRouteStack.value.includes(item)) return
+  item.entered = true
+  if (item.path === route.fullPath && getMainTabPath(item.route) === '/referral') {
+    refreshIosToolbar('referral')
+  }
 }
 
 const cancelDrawerEnter = (item: SlideRouteItem) => {
@@ -748,9 +777,17 @@ const readDocumentScrollTop = () =>
       ? interactiveFrozenDocumentScroll.top
       : window.scrollY
 
+// 普通抽屉滑回文档页时保留背景的自然高度，裁切到一屏会让 Safari 沿用抽屉底色。
+const previewDocumentBackground = computed(
+  () =>
+    interactivePreviewIndex.value === 0 &&
+    isDocumentScrollRoute(mainAreaRoute.value) &&
+    !isDocumentScrollRoute(slideRouteStack.value[0]?.route)
+)
 const documentBackgroundStyle = computed<CSSProperties | undefined>(() => {
   if (!documentScrollDrawer.value || !mainAreaRoute.value) return undefined
   const { windowTop } = getDocumentPosition(mainAreaRoute.value)
+  if (previewDocumentBackground.value) return { position: 'relative', top: `-${windowTop}px` }
   // 主区域保留实例和可见片段，但不再与 body 下的文档抽屉叠加高度。
   return {
     position: 'fixed',
@@ -1015,6 +1052,9 @@ const ensureDesktopOverlayBackground = async (
 const showMainRoute = (currentRoute: RouteLocationNormalizedLoaded, animate: boolean) => {
   backgroundRouteSnapshot.value = currentRoute
   if (!animate) {
+    if (slideRouteStack.value.length && isMainTabRoute(currentRoute)) {
+      refreshIosToolbar('main')
+    }
     // 直接移除过渡组件，让目标页在同一次渲染中接管文档和底部导航。
     slideRouteStack.value = []
     return
@@ -1326,6 +1366,7 @@ const removeNavigationErrorHandler = router.onError(() => {
 
 onBeforeUnmount(() => {
   layoutDisposed = true
+  if (toolbarRefreshFrame !== undefined) cancelAnimationFrame(toolbarRefreshFrame)
   releaseDocumentHistoryScroll()
   removeDocumentScrollGuard()
   removeBottomTabTransitionAfterEach()
@@ -1365,7 +1406,7 @@ const beginDrawerBackPreview = (
     transition: drawer.style.transition,
     willChange: drawer.style.willChange,
     position: drawer.style.position,
-    inset: drawer.style.inset,
+    height: drawer.style.height,
     overflow: drawer.style.overflow,
     minHeight: drawer.style.minHeight
   }
@@ -1374,15 +1415,18 @@ const beginDrawerBackPreview = (
   let frozenScrollTop: number | undefined
   const backgroundStyles = new Map<
     HTMLElement,
-    { transform: string; transition: string; willChange: string }
+    { transform: string; transition: string; willChange: string; position?: string }
   >()
-  const addBackground = (element: unknown) => {
+  const addBackground = (element: unknown, isDocumentBackground = false) => {
     if (!(element instanceof HTMLElement) || backgroundStyles.has(element)) return
     backgroundStyles.set(element, {
       transform: element.style.transform,
       transition: element.style.transition,
-      willChange: element.style.willChange
+      willChange: element.style.willChange,
+      ...(isDocumentBackground ? { position: element.style.position } : {})
     })
+    // Safari 可能保留全屏 fixed 层的工具栏取色，预览时让下层文档页脱离固定定位。
+    if (isDocumentBackground) element.style.position = 'absolute'
     element.setAttribute('data-interactive-swipe-moving', '')
     element.style.transition = 'none'
     element.style.willChange = 'transform'
@@ -1396,16 +1440,16 @@ const beginDrawerBackPreview = (
     const previousDrawer = Array.from(
       document.querySelectorAll<HTMLElement>('[data-route-drawer-path]')
     ).find(element => element.dataset.routeDrawerPath === previousPath)
-    addBackground(previousDrawer)
+    addBackground(previousDrawer, isDocumentScrollRoute(slideRouteStack.value[index - 1].route))
   }
   if (isDocumentScrollRoute(item.route)) {
-    // 文档滚动页先固定当前视口，避免拖动时把整张长页面一起移位。
+    // 当前抽屉留在文档流内，只移动当前视口的内容。
     const scrollTop = readDocumentScrollTop()
     frozenScrollTop = scrollTop
     interactiveFrozenDocumentScroll = { path, top: scrollTop }
     Object.assign(drawer.style, {
-      position: 'fixed',
-      inset: '0',
+      position: 'relative',
+      height: `${window.innerHeight}px`,
       overflow: 'hidden',
       minHeight: '0'
     })
