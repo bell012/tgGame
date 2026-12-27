@@ -986,10 +986,9 @@ export const useGameStore = defineStore('game', () => {
       return platformLogoCache.value[normalizedPlatformCode]
     }
 
+    const sourceNodes = await ensureGameData()
     // 图片域名来自站点配置，首次打开时要等配置到了再拼地址，否则错误地址会被缓存
     if (!siteConfigStore.config) await siteConfigStore.initSiteConfig()
-
-    const sourceNodes = await ensureGameData()
     if (platformLogoCache.value[normalizedPlatformCode]) {
       return platformLogoCache.value[normalizedPlatformCode]
     }
