@@ -1,7 +1,10 @@
 <template>
   <div
     ref="backgroundStageRef"
-    :class="{ 'interactive-back-background': interactivePreviewIndex === 0 }"
+    :class="{
+      'interactive-back-background': interactivePreviewIndex === 0 || isEnteringMainVisible,
+      'route-entry-underlay': isEnteringMainVisible
+    }"
   >
     <div
       class="flex min-h-screen"
@@ -16,6 +19,7 @@
           :logo-url="homeDownloadConfig.logoUrl"
           :site-name="homeDownloadConfig.siteName"
           :style="{ zIndex: menuDrawerHeaderZIndex }"
+          :class="{ 'route-entry-underlay': isEnteringMainVisible }"
           @close="homeDownloadDismissed = true"
         />
         <TopNav
@@ -25,6 +29,7 @@
           :style="topNavStyle"
           :class="{
             'invisible [&_*]:!invisible': isMainAreaVisuallyCovered && !isMenuDrawerOnTop,
+            'route-entry-underlay': isEnteringMainVisible,
             'top-nav-below-download mt-[var(--home-download-bar-height)]': showHomeDownloadBar
           }"
           :inert="isTopNavCovered"
@@ -160,6 +165,7 @@
             :appear="item.animate && item.transition === 'page-scale'"
             @before-enter="prepareDrawerEnter($event, item)"
             @after-enter="finishDrawerEnter(item)"
+            @enter-cancelled="cancelDrawerEnter(item)"
             @before-leave="prepareDrawerLeave($event, item)"
             @after-leave="removeClosedDrawer(item.path)"
           >
@@ -172,7 +178,8 @@
               :class="{
                 'fixed inset-0 overflow-hidden': !isFlowDrawer(item),
                 'relative min-h-screen w-full': isFlowDrawer(item),
-                'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex
+                'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex,
+                'route-entry-underlay': index === enteringBackgroundIndex && isEnteringDrawerVisible
               }"
               :inert="index < coveringDrawerIndex"
               :style="{ zIndex: 99 + index, ...getDocumentDrawerStyle(item) }"
@@ -202,11 +209,12 @@
       <!-- 底部Tab栏 -->
       <Teleport to="body" :disabled="!isMobile || slideRouteStack.length === 0">
         <BottomTabBar
-          v-if="isMobile && (!hideBottomBar || previewBottomPath)"
+          v-if="showBottomTabBar"
           ref="bottomTabBarRef"
           :preview-path="previewBottomPath"
           :inert="!!previewBottomPath"
           class="sm:hidden"
+          :class="{ 'route-entry-underlay': isEnteringMainVisible && !!previewBottomPath }"
           :style="
             previewBottomPath
               ? { zIndex: 98 }
@@ -234,7 +242,7 @@
 </template>
 
 <script setup lang="ts">
-import { useIsMobile } from '@/composables/useMediaQuery'
+import { isPwaAppViewport, useIsMobile, useMediaQuery } from '@/composables/useMediaQuery'
 import { usePageScrollLockState } from '@/composables/usePageScrollLock'
 import {
   useNativeHistoryTransition,
@@ -260,6 +268,7 @@ import {
   withLocalePrefix
 } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
+import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
 import { resolveGameImageUrl } from '@/utils/image'
 import HomeDownloadBar from '@/components/HomeDownloadBar.vue'
 import HomeFloatingContacts from '@/components/HomeFloatingContacts.vue'
@@ -304,8 +313,9 @@ interface SlideRouteItem {
   // true 的栈顶是当前层，其下为被覆盖层；false 的项等待退场结束后移除。
   showDrawer: boolean
   entered: boolean
+  entering?: boolean
   animate: boolean
-  transition: 'drawer-slide' | 'drawer-slide-left' | 'page-scale'
+  transition: 'drawer-slide' | 'drawer-slide-left' | 'drawer-slide-offset' | 'page-scale'
   gameCard?: GameCardAnchor
 }
 
@@ -323,7 +333,7 @@ interface MobileRouteMeta {
   documentScroll?: boolean
   hideBottomBar?: boolean
   hideTopNav?: boolean
-  transition?: 'drawer-slide' | 'drawer-slide-left' | 'page-scale'
+  transition?: SlideRouteItem['transition']
 }
 
 // 布局依赖与组件引用。
@@ -344,6 +354,8 @@ const mainContentRef = ref<HTMLElement | null>(null)
 const sidebarRef = ref<InstanceType<typeof Sidebar> | null>(null)
 
 const isMobile = useIsMobile()
+const isStandaloneDisplay = useMediaQuery('(display-mode: standalone)')
+const isPwaEnvironment = computed(() => isStandaloneDisplay.value || isPwaAppViewport())
 const lastResolvedDeviceMode = ref<boolean | null>(null)
 const hasViewportModeInitialized = ref(false)
 const route = useRoute()
@@ -373,6 +385,26 @@ const homeDownloadConfig = computed(() => {
 // 滑动路由栈
 const slideRouteStack = ref<SlideRouteItem[]>([])
 const interactivePreviewIndex = ref<number | null>(null)
+const enteringDrawerIndex = computed(() =>
+  slideRouteStack.value.findIndex(
+    item => item.entering && item.transition !== 'drawer-slide-left' && item.path === route.fullPath
+  )
+)
+// -1 表示主区域，-2 表示没有入场动画。
+const enteringBackgroundIndex = computed(() => {
+  const index = enteringDrawerIndex.value
+  if (index < 0) return -2
+  for (let previous = index - 1; previous >= 0; previous--) {
+    if (slideRouteStack.value[previous].showDrawer) return previous
+  }
+  return -1
+})
+const isEnteringDrawerVisible = computed(() => {
+  const index = enteringDrawerIndex.value
+  return index >= 0 && slideRouteStack.value[index].showDrawer
+})
+const isEnteringMain = computed(() => enteringBackgroundIndex.value === -1)
+const isEnteringMainVisible = computed(() => isEnteringMain.value && isEnteringDrawerVisible.value)
 
 // 入场完成后才隐藏下层；退场时 showDrawer 已关闭，先恢复目标层供动画展示。
 // 保留节点与文档占位，不改变缓存实例、内部滚动容器和页面高度。
@@ -414,10 +446,16 @@ const prepareDrawerEnter = (element: Element, item: SlideRouteItem) => {
 }
 
 const finishDrawerEnter = (item: SlideRouteItem) => {
+  item.entering = false
   if (item.showDrawer && slideRouteStack.value.includes(item)) item.entered = true
 }
 
+const cancelDrawerEnter = (item: SlideRouteItem) => {
+  item.entering = false
+}
+
 const prepareDrawerLeave = (element: Element, item: SlideRouteItem) => {
+  item.entering = false
   // v-if 退场保留旧节点，先固定当前画面，再让下层恢复自己的根文档位置。
   if (isDocumentScrollRoute(item.route) && element instanceof HTMLElement) {
     Object.assign(element.style, {
@@ -448,13 +486,9 @@ const isGameListBackground = (currentRoute: RouteLocationNormalizedLoaded | null
 
 const getDrawerTransition = (currentRoute: RouteLocationNormalizedLoaded) => {
   const mobile = currentRoute.meta?.mobile as MobileRouteMeta | undefined
-  if (mobile?.transition === 'drawer-slide-left' || mobile?.transition === 'drawer-slide') {
-    return mobile.transition
-  }
-  if (mobile?.transition === 'page-scale') {
-    return mobile.transition
-  }
-  return currentRoute.meta?.slideTransition === true ? 'drawer-slide' : undefined
+  return (
+    mobile?.transition ?? (currentRoute.meta?.slideTransition === true ? 'drawer-slide' : undefined)
+  )
 }
 
 const mainAreaRoute = computed(() => {
@@ -511,7 +545,7 @@ const getMainTabPath = (currentRoute: RouteLocationNormalizedLoaded) =>
 const previewBottomPath = computed(() => {
   const background = backgroundRouteSnapshot.value
   if (
-    interactivePreviewIndex.value !== 0 ||
+    (interactivePreviewIndex.value !== 0 && !isEnteringMain.value) ||
     !background ||
     !mainTabPaths.has(getMainTabPath(background)) ||
     globalTicketToastState.visible
@@ -586,7 +620,7 @@ const isMobileMenu = (currentRoute: RouteLocationNormalizedLoaded | null) =>
 const isHomeAreaActive = computed(
   () =>
     isHomeRoute.value ||
-    (interactivePreviewIndex.value === 0 &&
+    ((interactivePreviewIndex.value === 0 || isEnteringMain.value) &&
       stripLocalePrefix(backgroundRouteSnapshot.value?.path ?? '') === '/') ||
     (isMobileMenu(route) && stripLocalePrefix(mainAreaRoute.value?.path ?? '') === '/')
 )
@@ -595,13 +629,19 @@ const showHomeDownloadBar = computed(
     isMobile.value &&
     isHomeAreaActive.value &&
     !isShellEnvironment.value &&
+    !isPwaEnvironment.value &&
     !homeDownloadDismissed.value &&
     !!homeDownloadConfig.value
 )
 
 // 首页和覆盖在首页上的菜单共享本次访问的关闭状态。
 watch(isHomeAreaActive, (isHomeContext, wasHomeContext) => {
-  if (isHomeContext && !wasHomeContext && interactivePreviewIndex.value !== 0) {
+  if (
+    isHomeContext &&
+    !wasHomeContext &&
+    interactivePreviewIndex.value !== 0 &&
+    !isEnteringMain.value
+  ) {
     homeDownloadDismissed.value = false
   }
 })
@@ -610,7 +650,6 @@ watch(isHomeAreaActive, (isHomeContext, wasHomeContext) => {
 const appShellContentNeedsOffset = computed(() => {
   if (!isMobile.value || !mainAreaRoute.value || isMobileMenu(mainAreaRoute.value)) return false
   const name = String(mainAreaRoute.value.name || '').replace(/^Locale/, '')
-  if (name === 'personal-center') return true
   if (name === 'sports') return false
   const mobile = mainAreaRoute.value.meta.mobile as MobileRouteMeta | undefined
   return mobile?.hideTopNav !== true
@@ -946,7 +985,7 @@ const ensureDesktopOverlayBackground = async (
 const showMainRoute = (currentRoute: RouteLocationNormalizedLoaded, animate: boolean) => {
   backgroundRouteSnapshot.value = currentRoute
   if (!animate) {
-    // 原生返回直接移除过渡组件，不再播放一次退场动画。
+    // 直接移除过渡组件，让目标页在同一次渲染中接管文档和底部导航。
     slideRouteStack.value = []
     return
   }
@@ -1043,6 +1082,7 @@ const openAnimatedDrawer = async (
     route: currentRoute,
     showDrawer: false,
     entered: false,
+    entering: transition !== 'drawer-slide-left',
     animate: true,
     transition,
     gameCard
@@ -1078,12 +1118,34 @@ const hideBottomBar = computed(() => {
   return (route.meta?.mobile as MobileRouteMeta | undefined)?.hideBottomBar && isMobile.value
 })
 
+const showBottomTabBar = computed(() => {
+  if (!isMobile.value) return false
+  if (previewBottomPath.value) return true
+  if (hideBottomBar.value) return false
+  if (
+    !slideRouteStack.value.length ||
+    getWebRuntimeEnvironment() !== 'ios-web' ||
+    isShellEnvironment.value
+  ) {
+    return true
+  }
+
+  // Safari 需要在退场层移除后，才把底部导航挂回目标页，否则地址栏下方会保留纯色。
+  const target = getMainTabPath(route)
+  if (target !== '/' && target !== '/personal-center') return true
+  return !slideRouteStack.value.some(item => {
+    if (item.showDrawer) return false
+    const source = getMainTabPath(item.route)
+    return source === '/menu/notifications' || (source === '/menu' && target === '/')
+  })
+})
+
 const hideTopNav = computed(() => {
   return (route.meta?.mobile as MobileRouteMeta | undefined)?.hideTopNav && isMobile.value
 })
 
 const showTopNav = computed(() => {
-  if (isFullscreenRoute.value && interactivePreviewIndex.value !== 0) {
+  if (isFullscreenRoute.value && interactivePreviewIndex.value !== 0 && !isEnteringMain.value) {
     return false
   }
 
@@ -1101,7 +1163,7 @@ const showTopNav = computed(() => {
 })
 
 const mainStyle = computed(() => {
-  if (isFullscreenRoute.value) {
+  if (isFullscreenRoute.value && !isEnteringMain.value) {
     return {}
   }
 
@@ -1109,14 +1171,16 @@ const mainStyle = computed(() => {
     if (isDocumentScrollRoute(mainAreaRoute.value)) {
       return {
         marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
-        marginBottom: hideBottomBar.value ? '0px' : 'var(--mobile-bottom-tab-space)'
+        marginBottom:
+          hideBottomBar.value && !isEnteringMain.value ? '0px' : 'var(--mobile-bottom-tab-space)'
       }
     }
     return {
       marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
-      marginBottom: hideBottomBar.value
-        ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
-        : 'var(--mobile-bottom-tab-space)'
+      marginBottom:
+        hideBottomBar.value && !isEnteringMain.value
+          ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
+          : 'var(--mobile-bottom-tab-space)'
     }
   }
 
@@ -1468,7 +1532,7 @@ watch(
       cancelled = true
     })
     const newPath = String(fullPath)
-    // iOS 右滑已由浏览器完成动画，此次仅同步抽屉栈；按钮返回仍播放 CSS 动画。
+    // 浏览器已执行原生返回动画时，只同步抽屉栈。
     const animateDrawer = !consumeNativeHistoryTransition(newPath)
     const currentRouteSnapshot = resolveRouteSnapshot(newPath)
     const previousRouteSnapshot = previousValue?.fullPath

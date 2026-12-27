@@ -33,7 +33,10 @@
     --mobile-bottom-tab-height: calc(var(--mobile-bottom-tab-unit) * 184 / 3);
     /* 用 0rem 保留长度单位，避免 pxtorem 将 0px 转为无单位的 0。 */
     --mobile-bottom-tab-gap: max(0rem, env(safe-area-inset-bottom, 0rem) - 30px);
-    --mobile-bottom-tab-offset: var(--mobile-bottom-tab-gap);
+    /* 保持固定的 10px 上移距离，并同步更新页面底部预留空间。 */
+    /* prettier-ignore */
+    --mobile-bottom-tab-lift: 10PX;
+    --mobile-bottom-tab-offset: calc(var(--mobile-bottom-tab-gap) + var(--mobile-bottom-tab-lift));
     --mobile-bottom-tab-space: calc(
       var(--mobile-bottom-tab-height) + var(--mobile-bottom-tab-offset)
     );
@@ -58,9 +61,9 @@
     --app-shell-auth-top-safe-offset: 8px;
     --app-shell-bottom-safe-offset: 12px;
     --app-shell-payment-tabs-gap: 8px;
-    --mobile-bottom-tab-offset: max(
-      var(--mobile-bottom-tab-gap),
-      var(--app-shell-bottom-safe-offset)
+    --mobile-bottom-tab-offset: calc(
+      max(var(--mobile-bottom-tab-gap), var(--app-shell-bottom-safe-offset)) +
+        var(--mobile-bottom-tab-lift)
     );
     --mobile-bottom-tab-space: calc(
       var(--mobile-bottom-tab-height) + var(--mobile-bottom-tab-offset)
@@ -125,7 +128,6 @@
 
   html.android-app-shell .h5-header-spacer,
   html.android-app-shell .h5-header-bar,
-  html.android-app-shell .personal-center-mobile-header,
   html.android-app-shell .chat-public-h5-list-header,
   html.android-app-shell .chat-header-h5,
   html.android-app-shell .chat-search-header-h5 {
@@ -133,7 +135,6 @@
   }
 
   html.android-app-shell .h5-header-bar,
-  html.android-app-shell .personal-center-mobile-header,
   html.android-app-shell .chat-public-h5-list-header,
   html.android-app-shell .chat-header-h5,
   html.android-app-shell .chat-search-header-h5 {
