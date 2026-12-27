@@ -17,9 +17,9 @@
               <h2 class="text-text-1 text-base font-bold mb-1">
                 {{ userInfo?.nickName || '-' }}
               </h2>
-              <div class="flex items-center">
+              <div class="flex items-center self-start" @click.stop="copyMemberId">
                 <span class="text-text-2 text-xs font-[500]">ID: {{ displayLinkCode }}</span>
-                <button class="relative tap-area p-1" @click.stop="copyMemberId">
+                <button class="relative tap-area p-1">
                   <CopyIcon class="w-4 h-4 text-text-2" />
                 </button>
               </div>

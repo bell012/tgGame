@@ -61,7 +61,7 @@
               <div
                 class="flex h-[35px] min-w-0 flex-1 items-center justify-between rounded-[8px] bg-bg-3 px-[10px] text-base font-bold text-text-1"
               >
-                <span class="truncate">{{ inviteCode || '-' }}</span>
+                <span class="truncate" @click="copyCode">{{ inviteCode || '-' }}</span>
                 <button
                   type="button"
                   :aria-label="t('referral.multi.copyInviteCode')"
