@@ -70,11 +70,7 @@
         @click.capture="guardGroupSwipeClick"
         @dragstart.prevent
       >
-        <Transition
-          :name="listSlideName"
-          @after-enter="clearGroupSwipeSlideStart"
-          @enter-cancelled="clearGroupSwipeSlideStart"
-        >
+        <Transition :name="listSlideName" @after-enter="clearGroupSwipeSlideStart">
           <div
             :key="activeGroupCode"
             class="filter-slide-pane promotion-mobile-pane bg-bg-1 px-[14px] pb-4"
@@ -614,8 +610,7 @@ const startGroupSwipe = (event: PointerEvent) => {
     !isMobile.value ||
     !isReady.value ||
     !isPromotionsListRoute() ||
-    promotionGroupOrder.value.length < 2 ||
-    surface.querySelector('.filter-slide-left-enter-active, .filter-slide-right-enter-active')
+    promotionGroupOrder.value.length < 2
   )
     return
 
@@ -686,7 +681,13 @@ const finishGroupSwipe = (event: PointerEvent) => {
 
   suppressGroupSwipeClick = true
   // 从已经绘制的位置继续过渡，避免松手时列表先跳回原位。
-  swipe.surface.style.setProperty('--promotion-swipe-slide-start', `${groupSwipeOffset}px`)
+  const entering = swipe.surface.querySelector(
+    '.filter-slide-left-enter-active, .filter-slide-right-enter-active'
+  )
+  const offset = entering
+    ? entering.getBoundingClientRect().left - swipe.surface.getBoundingClientRect().left
+    : groupSwipeOffset
+  swipe.surface.style.setProperty('--promotion-swipe-slide-start', `${offset}px`)
   resetGroupSwipe()
   switchGroup(nextGroup)
 }
@@ -1046,7 +1047,7 @@ useTabRevalidation(0, () => {
 
 <style scoped>
 @media (prefers-reduced-motion: no-preference) {
-  .promotion-mobile-pane {
+  .promotion-mobile-pane:not(.filter-slide-left-leave-active, .filter-slide-right-leave-active) {
     translate: var(--promotion-swipe-offset, 0px) 0;
   }
   .promotion-swipe-settling .promotion-mobile-pane {
