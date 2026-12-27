@@ -1893,6 +1893,7 @@
     }
   },
   "personalCenter": {
+    "title": "个人中心",
     "totalBalance": "总余额",
     "referralGet": "推荐并获得",
     "referralCardTitle": "邀请好友，赚取佣金",
