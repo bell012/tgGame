@@ -55,11 +55,21 @@ import { openByOnlineCustomerMode } from '@/composables/useOnlineCustomerService
 import { navigateMainTab } from '@/composables/useMainTabNavigation'
 import { navigateBottomTab, preloadBottomTabRoute } from '@/utils/bottomTabTransition'
 import { stripLocalePrefix } from '@/utils/locale'
+import { usePromotionsStore } from '@/stores/promotions'
+import { PROMOTION_COMPREHENSIVE_GROUP_CODE } from '@/views/activity/promotions/shared'
 
 const props = defineProps<{ previewPath?: string }>()
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const promotionsStore = usePromotionsStore()
+const promotionsPath = computed(() => {
+  const groupCode = promotionsStore.h5ListGroupCode
+  const currentCode = promotionsStore.groupsLoaded
+    ? promotionsStore.resolveCurrentGroupRouteKey(groupCode)
+    : groupCode
+  return `/promotions/${currentCode || PROMOTION_COMPREHENSIVE_GROUP_CODE}`
+})
 // 图标与文字共用同一份路由选中态，避免各自计算和切换颜色。
 const currentPath = computed(() => stripLocalePrefix(props.previewPath ?? route.path))
 
@@ -73,7 +83,7 @@ let preloadResumeAt = 0
 const pendingPreloadPaths = [
   '/chat-public',
   '/',
-  '/promotions/comprehensive',
+  promotionsPath.value,
   '/deposit',
   '/personal-center'
 ].filter(path => path !== currentPath.value)
@@ -140,7 +150,7 @@ const menus = computed(() => [
     id: 'offers',
     name: t('bottom_tab_bar.offers'),
     icon: offersIcon,
-    route: '/promotions/comprehensive',
+    route: promotionsPath.value,
     active: isActive('/promotions')
   },
   {
