@@ -242,7 +242,7 @@
 </template>
 
 <script setup lang="ts">
-import { useIsMobile } from '@/composables/useMediaQuery'
+import { isPwaAppViewport, useIsMobile, useMediaQuery } from '@/composables/useMediaQuery'
 import { usePageScrollLockState } from '@/composables/usePageScrollLock'
 import {
   useNativeHistoryTransition,
@@ -353,6 +353,8 @@ const mainContentRef = ref<HTMLElement | null>(null)
 const sidebarRef = ref<InstanceType<typeof Sidebar> | null>(null)
 
 const isMobile = useIsMobile()
+const isStandaloneDisplay = useMediaQuery('(display-mode: standalone)')
+const isPwaEnvironment = computed(() => isStandaloneDisplay.value || isPwaAppViewport())
 const lastResolvedDeviceMode = ref<boolean | null>(null)
 const hasViewportModeInitialized = ref(false)
 const route = useRoute()
@@ -630,6 +632,7 @@ const showHomeDownloadBar = computed(
     isMobile.value &&
     isHomeAreaActive.value &&
     !isShellEnvironment.value &&
+    !isPwaEnvironment.value &&
     !homeDownloadDismissed.value &&
     !!homeDownloadConfig.value
 )
