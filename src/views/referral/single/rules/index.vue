@@ -2,15 +2,12 @@
   <!-- 规则页根容器 -->
   <div>
     <!-- H5 规则页容器 -->
-    <div
-      v-if="isReady && isMobile"
-      class="fixed inset-0 flex flex-col overflow-hidden bg-bg-1 sm:hidden"
-    >
+    <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
       <!-- H5 头部导航栏，直接复用公共 H5Header -->
       <H5Header :title="t('referral.rulesPage.title')" />
 
       <!-- H5 页面滚动内容区域 -->
-      <div class="flex-1 overflow-y-auto">
+      <div class="min-h-[calc(100svh-var(--app-shell-header-height))]">
         <!-- H5 规则页内容 -->
         <ReferralRulesPageContent
           mode="mobile"
@@ -68,6 +65,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import Api from '@/api'
 import type { QueryTaskRewardCommissionItem } from '@/api/interface/agent'
 import H5Header from '@/components/common/H5Header.vue'
@@ -104,6 +102,10 @@ const isReady = ref(false)
 const guideImage = getReferralRulesGuideImage()
 const showGuideVideoPopup = ref(false)
 const showInvitePosterPopup = ref(false)
+
+usePageScrollLock(
+  () => isMobile.value && (showGuideVideoPopup.value || showInvitePosterPopup.value)
+)
 const invitePosterImages = ref<string[]>([])
 const referralLink = getDefaultReferralLink()
 const commissionList = ref<QueryTaskRewardCommissionItem[]>([])

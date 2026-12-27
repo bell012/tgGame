@@ -1,6 +1,6 @@
 <template>
   <div>
-    <section v-if="isMobile" class="fixed inset-0 overflow-y-auto bg-bg-1">
+    <section v-if="isMobile" class="bg-bg-1">
       <div class="min-h-screen bg-bg-1">
         <H5Header :title="t('preferencesSettings.pageTitle')" />
 
@@ -247,6 +247,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
@@ -278,6 +279,8 @@ const hideGameData = ref(false)
 const hideUserName = ref(false)
 const showCurrencyPopup = ref(false)
 const showLanguagePopup = ref(false)
+
+usePageScrollLock(() => isMobile.value && (showCurrencyPopup.value || showLanguagePopup.value))
 const currencyPopupAnchor = ref<PopupAnchorRect | null>(null)
 const languagePopupAnchor = ref<PopupAnchorRect | null>(null)
 const desktopCurrencyAnchorRef = ref<HTMLElement | null>(null)

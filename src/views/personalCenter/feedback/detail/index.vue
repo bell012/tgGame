@@ -40,8 +40,11 @@
       </div>
 
       <main
-        class="feedback-detail-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain"
-        :class="isEmbeddedMode ? 'flex flex-col items-center px-0 pb-4 pt-4' : 'px-3.5 pb-6 pt-3'"
+        :class="
+          isEmbeddedMode
+            ? 'feedback-detail-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain flex flex-col items-center px-0 pb-4 pt-4'
+            : 'px-3.5 pb-6 pt-3'
+        "
       >
         <section
           class="rounded-[12px] bg-bg-2"
@@ -263,9 +266,7 @@ const feedbackCurrencyRequest = computed(() =>
 )
 const isEmbeddedMode = computed(() => Boolean(props.embedded))
 const feedbackDetailPageContainerClass = computed(() => {
-  return isEmbeddedMode.value
-    ? 'relative h-full overflow-hidden bg-bg-1'
-    : 'fixed inset-0 overflow-hidden bg-bg-1'
+  return isEmbeddedMode.value ? 'relative h-full overflow-hidden bg-bg-1' : 'min-h-svh bg-bg-1'
 })
 
 const feedbackApiItem = ref<QueryFeedbackItem | null>(null)

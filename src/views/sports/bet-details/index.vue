@@ -1,12 +1,12 @@
 <template>
-  <section class="fixed inset-0 flex min-h-0 flex-col overflow-hidden bg-bg-1 font-inter">
+  <section class="min-h-svh bg-bg-1 font-inter">
     <H5Header
       :title="t('betDetails.title')"
       :show-sort="true"
       :right-icon="KefuIcon"
       @sort="openOnlineCustomer"
     />
-    <main class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3.5">
+    <main class="p-3.5">
       <HistoryDetail v-if="betDetail" :key="betDetail.id" :item="betDetail" />
     </main>
   </section>
@@ -19,7 +19,6 @@ import { useI18n } from 'vue-i18n'
 import H5Header from '@/components/common/H5Header.vue'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
-import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { navigateTo } from '@/utils/router'
 import { useUserStore } from '@/stores/user'
 import type { SportsBetHistoryWager } from '@/api/interface/sport'
@@ -39,7 +38,6 @@ const detailOwner = computed(() =>
   ])
 )
 const { open: openOnlineCustomer } = useOnlineCustomerService()
-usePageScrollLock(() => true)
 
 // 详情只消费列表携带的当前订单，不将状态文字作为提前结算按钮。
 const source = computed(() => {

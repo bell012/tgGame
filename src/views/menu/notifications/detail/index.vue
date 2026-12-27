@@ -4,7 +4,7 @@
     :class="
       props.panelMode
         ? 'notification-detail-page h-full bg-bg-1'
-        : 'notification-detail-page fixed inset-0 z-[60] overflow-y-auto bg-bg-1'
+        : 'notification-detail-page min-h-svh bg-bg-1 sm:fixed sm:inset-0 sm:z-[60] sm:overflow-y-auto'
     "
   >
     <!-- 通知详情容器 -->
