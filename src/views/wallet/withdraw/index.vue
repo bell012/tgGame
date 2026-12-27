@@ -1,18 +1,13 @@
 <template>
   <div>
-    <section
-      v-if="isMobile"
-      class="fixed inset-0 z-[60] flex min-h-0 flex-col overflow-hidden bg-bg-1"
-    >
+    <section v-if="isMobile" class="min-h-svh bg-bg-1">
       <H5Header
         :title="t('withdraw.title')"
         showSort
         :rightIcon="DetailsIcon"
         @sort="openWithdrawOrder"
       />
-      <div class="flex-1 min-h-0">
-        <MobileLayout />
-      </div>
+      <MobileLayout />
     </section>
     <WalletLayout v-else current-tab="withdraw">
       <div class="overflow-hidden">

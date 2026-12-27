@@ -6,6 +6,7 @@
       aria-hidden="true"
     />
     <router-view />
+    <IosToolbarRefresh v-if="isMobile && stripLocalePrefix(route.path) === '/app-download'" />
     <OnlineCustomerService />
     <!-- 全局弹窗提示 -->
     <GlobalToast />
@@ -20,6 +21,7 @@ import { useRoute, useRouter } from 'vue-router'
 import OnlineCustomerService from '@/components/OnlineCustomerService.vue'
 import { storeToRefs } from 'pinia'
 import GlobalToast from '@/components/common/GlobalToast.vue'
+import IosToolbarRefresh from '@/components/common/IosToolbarRefresh.vue'
 import GlobalTicketToast from '@/views/activity/ticket/GlobalTicketToast.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useAuthModalStore } from '@/stores/authModal'

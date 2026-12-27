@@ -1,10 +1,7 @@
 <template>
   <div>
     <!-- H5 任务页容器 -->
-    <div
-      v-if="isReady && isMobile"
-      class="fixed inset-0 flex flex-col overflow-hidden bg-bg-1 sm:hidden"
-    >
+    <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
       <!-- H5 任务页头部 -->
       <H5Header
         :title="t('referral.taskPage.title')"
@@ -14,7 +11,7 @@
       />
 
       <!-- H5 任务页滚动区域 -->
-      <div class="flex-1 overflow-y-auto">
+      <div class="min-h-[calc(100svh-var(--app-shell-header-height))]">
         <!-- H5 任务页内容 -->
         <ReferralTaskPageContent
           mode="mobile"
@@ -104,6 +101,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import Api from '@/api'
 import type {
   QueryReferralSettlementRuleResult,
@@ -159,6 +157,10 @@ const claimedCommissionAmount = ref('0.00')
 const coinImage = getReferralTaskCoinImage()
 const showClaimConfirmPopup = ref(false)
 const showProgressReminderPopup = ref(false)
+
+usePageScrollLock(
+  () => isMobile.value && (showClaimConfirmPopup.value || showProgressReminderPopup.value)
+)
 const claimingCommission = ref(false)
 
 const currentAgentChannelId = computed(() => (isMobile.value ? '4' : '3'))

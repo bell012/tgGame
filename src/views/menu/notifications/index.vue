@@ -323,56 +323,59 @@
       </main>
 
       <!-- 页面底部操作栏 -->
-      <footer
+      <H5BottomAnchor
         v-if="!shouldShowMobileTransactionOrderDetail"
-        :data-drawer-fixed="props.panelMode ? undefined : ''"
-        :class="
-          props.panelMode
-            ? 'bottom-bar shrink-0 flex h-[49px] items-center justify-between gap-[14px] bg-bg-2 px-[14px]'
-            : 'bottom-bar fixed bottom-0 left-0 right-0 z-20 flex h-[calc(env(safe-area-inset-bottom)+49px)] items-center justify-between gap-[14px] bg-bg-2 px-[14px] pb-[calc(env(safe-area-inset-bottom)+10px)] pt-[10px]'
-        "
+        :inline="props.panelMode || !isMobile"
       >
-        <!-- 未读筛选按钮 -->
-        <button
-          type="button"
-          class="unread-control inline-flex min-w-0 items-center gap-[7px]"
-          @click="showUnreadOnly = !showUnreadOnly"
+        <footer
+          :class="
+            props.panelMode
+              ? 'bottom-bar shrink-0 flex h-[49px] items-center justify-between gap-[14px] bg-bg-2 px-[14px]'
+              : 'bottom-bar flex h-[calc(env(safe-area-inset-bottom)+49px)] items-center justify-between gap-[14px] bg-bg-2 px-[14px] pb-[calc(env(safe-area-inset-bottom)+10px)] pt-[10px] sm:fixed sm:inset-x-0 sm:bottom-0 sm:z-20'
+          "
         >
-          <span class="control-label text-[12px] font-[400] leading-[1.2] text-text-1">{{
-            $t('notifications.showUnread')
-          }}</span>
-          <span
-            class="toggle-track relative h-[21px] w-[40px] rounded-full transition-colors duration-200"
-            :class="showUnreadOnly ? 'toggle-track-active bg-secondary-3' : 'bg-opacity-5'"
+          <!-- 未读筛选按钮 -->
+          <button
+            type="button"
+            class="unread-control inline-flex min-w-0 items-center gap-[7px]"
+            @click="showUnreadOnly = !showUnreadOnly"
+          >
+            <span class="control-label text-[12px] font-[400] leading-[1.2] text-text-1">{{
+              $t('notifications.showUnread')
+            }}</span>
+            <span
+              class="toggle-track relative h-[21px] w-[40px] rounded-full transition-colors duration-200"
+              :class="showUnreadOnly ? 'toggle-track-active bg-secondary-3' : 'bg-opacity-5'"
+            >
+              <span
+                class="toggle-thumb absolute left-[3px] top-[3px] h-[15px] w-[15px] rounded-full bg-common-60 shadow-sm transition-[transform,background-color] duration-200"
+                :class="
+                  showUnreadOnly
+                    ? 'toggle-thumb-active translate-x-[18px] bg-theme-primary'
+                    : 'translate-x-0'
+                "
+              ></span>
+            </span>
+          </button>
+
+          <!-- 全部标已读按钮 -->
+          <button
+            v-if="hasVisibleNotifications"
+            type="button"
+            class="mark-read-button inline-flex items-center justify-end gap-[6px] text-right text-[12px] font-[400] leading-[1.2]"
+            :class="currentTabUnreadCount === 0 ? 'text-text-3' : 'text-theme-primary'"
+            :disabled="currentTabUnreadCount === 0"
+            @click="markCurrentTabAsRead"
           >
             <span
-              class="toggle-thumb absolute left-[3px] top-[3px] h-[15px] w-[15px] rounded-full bg-common-60 shadow-sm transition-[transform,background-color] duration-200"
-              :class="
-                showUnreadOnly
-                  ? 'toggle-thumb-active translate-x-[18px] bg-theme-primary'
-                  : 'translate-x-0'
-              "
-            ></span>
-          </span>
-        </button>
-
-        <!-- 全部标已读按钮 -->
-        <button
-          v-if="hasVisibleNotifications"
-          type="button"
-          class="mark-read-button inline-flex items-center justify-end gap-[6px] text-right text-[12px] font-[400] leading-[1.2]"
-          :class="currentTabUnreadCount === 0 ? 'text-text-3' : 'text-theme-primary'"
-          :disabled="currentTabUnreadCount === 0"
-          @click="markCurrentTabAsRead"
-        >
-          <span
-            class="mark-read-icon inline-flex h-[15px] w-[15px] shrink-0 items-center justify-center"
-          >
-            <component :is="markReadIcon" class="h-[24px] w-[24px]" />
-          </span>
-          <span>{{ $t('notifications.markAllAsRead') }}</span>
-        </button>
-      </footer>
+              class="mark-read-icon inline-flex h-[15px] w-[15px] shrink-0 items-center justify-center"
+            >
+              <component :is="markReadIcon" class="h-[24px] w-[24px]" />
+            </span>
+            <span>{{ $t('notifications.markAllAsRead') }}</span>
+          </button>
+        </footer>
+      </H5BottomAnchor>
 
       <!-- 删除确认弹窗遮罩 -->
       <Teleport to="body" :disabled="!props.panelMode">
@@ -559,6 +562,7 @@
 </template>
 
 <script setup lang="ts">
+import H5BottomAnchor from '@/components/common/H5BottomAnchor.vue'
 import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 
 import Api from '@/api'

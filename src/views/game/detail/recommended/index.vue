@@ -1,10 +1,7 @@
 <template>
-  <div v-if="isMobile" class="fixed inset-0 z-[60] flex min-h-0 flex-col overflow-hidden bg-bg-1">
+  <div v-if="isMobile" class="min-h-svh bg-bg-1">
     <H5Header :title="pageTitle" disable-default-back @back="handleBack" />
-    <div
-      ref="mobileScrollRef"
-      class="recommended-page-mobile__body flex-1 min-h-0 overflow-y-auto px-2.5 pt-2.5 pb-4 sm:px-4"
-    >
+    <div class="relative px-2.5 pt-2.5 pb-4 sm:px-4">
       <ResponsiveGridPager
         v-if="!isPageLoading"
         :items="pagedGameList"
@@ -157,7 +154,6 @@ const { t } = useI18n()
 const page = ref(1)
 const gameList = ref<GameDataItem[]>([])
 const isPageLoading = ref(true)
-const mobileScrollRef = ref<HTMLElement | null>(null)
 const defaultPageTitle = computed(() => t('home.RelatedGames'))
 const pageTitle = computed(() => defaultPageTitle.value)
 
@@ -313,8 +309,6 @@ const handleBack = () => {
 
 const resetPageScrollTop = async () => {
   await nextTick()
-  mobileScrollRef.value?.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-
   if (typeof window !== 'undefined') {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
     document.documentElement.scrollTop = 0
@@ -410,10 +404,6 @@ watch(
 
 .recommended-page-pc__pager :deep(.grid) {
   gap: 10px;
-}
-
-.recommended-page-mobile__body {
-  position: relative;
 }
 
 .recommended-page-loading-mask {
