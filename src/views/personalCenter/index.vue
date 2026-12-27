@@ -14,7 +14,7 @@
           </div>
           <div class="flex flex-1 items-center justify-between">
             <div class="flex flex-col">
-              <h2 class="text-text-1 text-base font-bold mb-1">
+              <h2 class="relative z-[1] text-text-1 text-base font-bold mb-1">
                 {{ userInfo?.nickName || '-' }}
               </h2>
               <div class="flex items-center self-start" @click.stop="copyMemberId">
