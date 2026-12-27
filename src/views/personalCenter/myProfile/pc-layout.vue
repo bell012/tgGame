@@ -34,7 +34,9 @@
                     >VIP{{ userInfo?.vipId || 0 }}</span
                   >
                 </div>
-                <h2 class="mt-4 text-xl font-[700] leading-none text-text-1">{{ displayName }}</h2>
+                <h2 class="relative z-[1] mt-4 text-xl font-[700] leading-none text-text-1">
+                  {{ displayName }}
+                </h2>
                 <div
                   class="mt-1 inline-flex items-center gap-0.5 text-sm font-[400] text-text-2"
                   @click="copyMemberId"
