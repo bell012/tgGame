@@ -609,6 +609,7 @@ const baseRoutes: RouteRecordRaw[] = [
       slideTransition: true,
       mobile: {
         documentScroll: true,
+        transition: 'drawer-slide-offset',
         hideBottomBar: true,
         hideTopNav: true
       }

@@ -325,6 +325,7 @@
       <!-- 页面底部操作栏 -->
       <footer
         v-if="!shouldShowMobileTransactionOrderDetail"
+        :data-drawer-fixed="props.panelMode ? undefined : ''"
         :class="
           props.panelMode
             ? 'bottom-bar shrink-0 flex h-[49px] items-center justify-between gap-[14px] bg-bg-2 px-[14px]'
@@ -377,6 +378,7 @@
       <Teleport to="body" :disabled="!props.panelMode">
         <div
           v-if="showDeleteConfirm"
+          :data-drawer-fixed="props.panelMode ? undefined : ''"
           class="fixed inset-0 z-30 flex items-center justify-center bg-mask-60-1 px-[14px] sm:z-[10010]"
           @click.self="closeDeleteConfirm"
         >
