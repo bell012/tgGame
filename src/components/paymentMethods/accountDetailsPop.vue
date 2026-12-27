@@ -56,18 +56,16 @@
                   </p>
                   <div
                     class="mt-2.5 flex items-center gap-3 rounded-lg border border-input-2 bg-input-3 p-3.5"
+                    @click="handleCopy(detailSecondaryValue)"
                   >
                     <p
                       class="min-w-0 flex-1 break-all text-sm font-bold leading-normal text-text-1"
                     >
-                      <span @click="handleCopy(detailSecondaryValue)">{{
-                        detailSecondaryValue
-                      }}</span>
+                      {{ detailSecondaryValue }}
                     </p>
                     <button
                       type="button"
                       class="flex p-1 shrink-0 items-center justify-center rounded-xl"
-                      @click="handleCopy(detailSecondaryValue)"
                     >
                       <CopyIcon class="h-4 w-4 text-text-2" />
                     </button>
