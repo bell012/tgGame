@@ -13,6 +13,7 @@
         <div
           ref="mobileTabScrollRef"
           class="w-full min-w-0 touch-pan-x overflow-x-auto px-[14px] py-3.5 no-scrollbar"
+          @scroll.passive="saveMobileTabScrollPosition"
         >
           <div class="flex w-max items-center gap-2">
             <button
@@ -69,14 +70,19 @@
         @click.capture="guardGroupSwipeClick"
         @dragstart.prevent
       >
-        <PromotionsListSkeleton
-          v-if="!hasFinishedFirstLoad"
-          variant="mobile"
-          class="px-[14px] pb-4"
-        />
-        <Transition v-else :name="listSlideName">
-          <div :key="activeGroupCode" class="filter-slide-pane bg-bg-1 px-[14px] pb-4">
-            <PromotionsListSkeleton v-if="loading && !list.length" variant="mobile" />
+        <Transition
+          :name="listSlideName"
+          @after-enter="clearGroupSwipeSlideStart"
+          @enter-cancelled="clearGroupSwipeSlideStart"
+        >
+          <div
+            :key="activeGroupCode"
+            class="filter-slide-pane promotion-mobile-pane bg-bg-1 px-[14px] pb-4"
+          >
+            <PromotionsListSkeleton
+              v-if="!hasFinishedFirstLoad || (loading && !list.length)"
+              variant="mobile"
+            />
             <div v-else-if="list.length > 0" class="flex flex-col gap-2.5">
               <button
                 v-for="item in list"
@@ -186,7 +192,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onActivated,
+  onBeforeUnmount,
+  onDeactivated,
+  onMounted,
+  ref,
+  watch
+} from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import type { RouteLocationNormalized } from 'vue-router'
@@ -237,10 +252,12 @@ import {
 } from '../shared'
 
 const ACTIVITY_LIST_PAGE_SIZE = 15
-const GROUP_SWIPE_LOCK_DISTANCE = 8
-const GROUP_SWIPE_DISTANCE = 30
+const MOBILE_LIST_CACHE_DURATION = 60_000
+const GROUP_SWIPE_LOCK_DISTANCE = 6
+const GROUP_SWIPE_DISTANCE = 24
 const GROUP_SWIPE_VERTICAL_CANCEL_DISTANCE = 16
 const GROUP_SWIPE_DIRECTION_RATIO = 1.15
+const GROUP_SWIPE_EDGE_LIMIT = 24
 
 const route = useRoute()
 const router = useRouter()
@@ -305,6 +322,7 @@ const failedPromotionImageUrls = ref<Record<string, true>>({})
 const loading = ref(false)
 const hasFinishedFirstLoad = ref(false)
 const loadingMore = ref(false)
+const revalidating = ref(false)
 const currentPage = ref(1)
 const totalPages = ref(1)
 const mobileScrollRef = ref<HTMLElement | null>(null)
@@ -312,17 +330,28 @@ const mobileTabScrollRef = ref<HTMLElement | null>(null)
 const wasOnPromotionsDetail = ref(false)
 const justRestoredFromDetail = ref(false)
 
+const mobileGroupCache = new Map<
+  string,
+  { records: ActivityListItem[]; page: number; pages: number; refreshedAt: number }
+>()
+
 let requestId = 0
 let activityOpenRequestId = 0
 let skipNextRouteReload = false
 let lastMobileListGroupCode = ''
+let mobileTabScrollLeft = 0
 let groupSwipe: {
+  surface: HTMLElement
   pointerId: number
   startX: number
   startY: number
   groupCode: string
+  maxOffset: number
   horizontal: boolean
 } | null = null
+let groupSwipeFrame = 0
+let groupSwipeOffset = 0
+let nextGroupSwipeOffset = 0
 let suppressGroupSwipeClick = false
 
 const getPromotionCover = (item: ActivityListItem) =>
@@ -362,7 +391,6 @@ const restoreMobileListGroupFromStore = () => {
   replacePromotionsListUrl(storeCode)
 
   void nextTick(() => {
-    scrollActiveTabIntoView(storeCode)
     justRestoredFromDetail.value = false
   })
 }
@@ -380,9 +408,10 @@ const loadList = async (page: number, append: boolean, revalidate = false) => {
       return
     }
 
+    revalidating.value = revalidate
     if (append) {
       loadingMore.value = true
-    } else {
+    } else if (!revalidate) {
       loading.value = true
     }
 
@@ -417,6 +446,14 @@ const loadList = async (page: number, append: boolean, revalidate = false) => {
     } else {
       list.value = records
     }
+    if (isMobile.value) {
+      mobileGroupCache.set(code, {
+        records: list.value,
+        page: currentPage.value,
+        pages: totalPages.value,
+        refreshedAt: append ? (mobileGroupCache.get(code)?.refreshedAt ?? 0) : Date.now()
+      })
+    }
     records.forEach(item => promotionsStore.saveActivityItem(item))
   } catch {
     if (currentRequestId === requestId && !append && !revalidate) {
@@ -427,6 +464,7 @@ const loadList = async (page: number, append: boolean, revalidate = false) => {
       hasFinishedFirstLoad.value = true
       loading.value = false
       loadingMore.value = false
+      revalidating.value = false
     }
   }
 }
@@ -455,7 +493,17 @@ const resetListForGroupSlide = () => {
   list.value = []
   loading.value = true
   loadingMore.value = false
+  revalidating.value = false
   currentPage.value = 1
+  totalPages.value = 1
+}
+
+const revalidateMobileGroup = () => {
+  if (loading.value || loadingMore.value || revalidating.value) return
+  const cached = mobileGroupCache.get(activeGroupCode.value)
+  if (!cached || Date.now() - cached.refreshedAt >= MOBILE_LIST_CACHE_DURATION) {
+    return loadList(currentPage.value, false, true)
+  }
 }
 
 const loadMobileGroupIfChanged = () => {
@@ -475,10 +523,28 @@ const loadMobileGroupIfChanged = () => {
     lastMobileListGroupCode = ''
     return
   }
-  void loadList(1, false)
+  const cached = mobileGroupCache.get(code)
+  if (!cached) {
+    void loadList(1, false)
+    return
+  }
+
+  // 命中缓存时可能不发新请求，也要取消上一分组在途响应的写入。
+  requestId++
+  lastMobileListGroupCode = code
+  list.value = cached.records
+  currentPage.value = cached.page
+  totalPages.value = cached.pages
+  loading.value = false
+  void revalidateMobileGroup()
 }
 
-const scrollActiveTabIntoView = (groupCode: string) => {
+const saveMobileTabScrollPosition = () => {
+  const container = mobileTabScrollRef.value
+  if (container?.isConnected) mobileTabScrollLeft = container.scrollLeft
+}
+
+const scrollActiveTabIntoView = (groupCode: string, behavior: 'smooth' | 'instant' = 'smooth') => {
   const container = mobileTabScrollRef.value
   if (!container || !groupCode) {
     return
@@ -493,7 +559,7 @@ const scrollActiveTabIntoView = (groupCode: string) => {
       tab.getBoundingClientRect().left -
       container.getBoundingClientRect().left -
       (container.clientWidth - tab.clientWidth) / 2,
-    behavior: 'smooth'
+    behavior
   })
 }
 
@@ -505,6 +571,8 @@ const switchGroup = (groupCode?: string) => {
   scrollActiveTabIntoView(groupCode)
 
   if (isMobile.value) {
+    resetGroupSwipe()
+    mobileScrollRef.value?.classList.remove('promotion-swipe-settling')
     promotionsStore.setH5ListGroupCode(groupCode)
     replacePromotionsListUrl(groupCode)
     loadMobileGroupIfChanged()
@@ -514,62 +582,117 @@ const switchGroup = (groupCode?: string) => {
   navigateTo(`/promotions/${groupCode}`)
 }
 
+const clearGroupSwipeSlideStart = () => {
+  mobileScrollRef.value?.style.removeProperty('--promotion-swipe-slide-start')
+}
+
+const resetGroupSwipe = (settle = false) => {
+  if (groupSwipeFrame) cancelAnimationFrame(groupSwipeFrame)
+  groupSwipeFrame = 0
+
+  const surface = groupSwipe?.surface
+  groupSwipe = null
+  if (surface) {
+    surface.classList.toggle('promotion-swipe-settling', settle && groupSwipeOffset !== 0)
+    surface.style.removeProperty('--promotion-swipe-offset')
+  }
+  groupSwipeOffset = 0
+}
+
+const getGroupInSwipeDirection = (groupCode: string, dx: number) => {
+  const order = promotionGroupOrder.value
+  const index = order.indexOf(groupCode)
+  return index < 0 ? undefined : order[index + (dx < 0 ? 1 : -1)]
+}
+
 const startGroupSwipe = (event: PointerEvent) => {
   if (!event.isPrimary || event.button !== 0) return
-  groupSwipe = null
+  resetGroupSwipe()
   suppressGroupSwipeClick = false
+  const surface = event.currentTarget as HTMLElement
   if (
     !isMobile.value ||
     !isReady.value ||
     !isPromotionsListRoute() ||
-    promotionGroupOrder.value.length < 2
+    promotionGroupOrder.value.length < 2 ||
+    surface.querySelector('.filter-slide-left-enter-active, .filter-slide-right-enter-active')
   )
     return
 
   groupSwipe = {
+    surface,
     pointerId: event.pointerId,
     startX: event.clientX,
     startY: event.clientY,
     groupCode: activeGroupCode.value,
+    maxOffset: surface.clientWidth / 2,
     horizontal: false
   }
 }
 
 const moveGroupSwipe = (event: PointerEvent) => {
   const swipe = groupSwipe
-  if (!swipe || swipe.pointerId !== event.pointerId || swipe.horizontal) return
-  const dx = Math.abs(event.clientX - swipe.startX)
-  const dy = Math.abs(event.clientY - swipe.startY)
-  if (dy >= GROUP_SWIPE_VERTICAL_CANCEL_DISTANCE && dy >= dx * GROUP_SWIPE_DIRECTION_RATIO) {
-    groupSwipe = null
-    return
-  }
-  if (dx < GROUP_SWIPE_LOCK_DISTANCE || dx < dy * GROUP_SWIPE_DIRECTION_RATIO) return
+  if (!swipe || swipe.pointerId !== event.pointerId) return
+  const dx = event.clientX - swipe.startX
+  if (!swipe.horizontal) {
+    const distance = Math.abs(dx)
+    const dy = Math.abs(event.clientY - swipe.startY)
+    if (
+      dy >= GROUP_SWIPE_VERTICAL_CANCEL_DISTANCE &&
+      dy >= distance * GROUP_SWIPE_DIRECTION_RATIO
+    ) {
+      resetGroupSwipe()
+      return
+    }
+    if (distance < GROUP_SWIPE_LOCK_DISTANCE || distance < dy * GROUP_SWIPE_DIRECTION_RATIO) return
 
-  swipe.horizontal = true
-  suppressGroupSwipeClick = true
-  // 确认是横滑后才捕获，普通点击仍由原活动卡片处理。
-  const surface = event.currentTarget as HTMLElement
-  surface.setPointerCapture(event.pointerId)
+    swipe.horizontal = true
+    suppressGroupSwipeClick = true
+    swipe.surface.classList.remove('promotion-swipe-settling')
+    // 确认是横滑后才捕获，普通点击仍由原活动卡片处理。
+    swipe.surface.setPointerCapture(event.pointerId)
+  }
+
+  const hasAdjacentGroup = Boolean(getGroupInSwipeDirection(swipe.groupCode, dx))
+  const offset = hasAdjacentGroup ? dx : dx / 4
+  const limit = hasAdjacentGroup ? swipe.maxOffset : GROUP_SWIPE_EDGE_LIMIT
+  nextGroupSwipeOffset = Math.max(-limit, Math.min(limit, offset))
+  if (!groupSwipeFrame) {
+    groupSwipeFrame = requestAnimationFrame(() => {
+      groupSwipeFrame = 0
+      groupSwipeOffset = nextGroupSwipeOffset
+      swipe.surface.style.setProperty('--promotion-swipe-offset', `${groupSwipeOffset}px`)
+    })
+  }
 }
 
 const finishGroupSwipe = (event: PointerEvent) => {
   const swipe = groupSwipe
   if (!swipe || swipe.pointerId !== event.pointerId) return
-  groupSwipe = null
   const dx = event.clientX - swipe.startX
   const dy = Math.abs(event.clientY - swipe.startY)
-  if (Math.abs(dx) < GROUP_SWIPE_DISTANCE || Math.abs(dx) < dy * GROUP_SWIPE_DIRECTION_RATIO) return
+  const nextGroup = getGroupInSwipeDirection(swipe.groupCode, dx)
+  if (
+    !nextGroup ||
+    Math.abs(dx) < GROUP_SWIPE_DISTANCE ||
+    (!swipe.horizontal && Math.abs(dx) < dy * GROUP_SWIPE_DIRECTION_RATIO) ||
+    !isReady.value ||
+    !isPromotionsListRoute() ||
+    swipe.groupCode !== activeGroupCode.value
+  ) {
+    resetGroupSwipe(true)
+    return
+  }
 
   suppressGroupSwipeClick = true
-  if (!isPromotionsListRoute() || swipe.groupCode !== activeGroupCode.value) return
-  const order = promotionGroupOrder.value
-  const index = order.indexOf(swipe.groupCode)
-  if (index >= 0) switchGroup(order[index + (dx < 0 ? 1 : -1)])
+  // 从已经绘制的位置继续过渡，避免松手时列表先跳回原位。
+  swipe.surface.style.setProperty('--promotion-swipe-slide-start', `${groupSwipeOffset}px`)
+  resetGroupSwipe()
+  switchGroup(nextGroup)
 }
 
 const cancelGroupSwipe = (event: PointerEvent) => {
-  if (groupSwipe?.pointerId === event.pointerId) groupSwipe = null
+  if (groupSwipe?.pointerId === event.pointerId) resetGroupSwipe(true)
 }
 
 const guardGroupSwipeClick = (event: MouseEvent) => {
@@ -599,7 +722,13 @@ const onPageChange = (page: number) => {
 }
 
 const onMobileScroll = () => {
-  if (!isMobile.value || !isPromotionsListRoute() || loading.value || loadingMore.value) {
+  if (
+    !isMobile.value ||
+    !isPromotionsListRoute() ||
+    loading.value ||
+    loadingMore.value ||
+    revalidating.value
+  ) {
     return
   }
   if (currentPage.value >= totalPages.value) {
@@ -625,7 +754,18 @@ watch(
   },
   { immediate: true }
 )
-onBeforeUnmount(() => window.removeEventListener('scroll', onMobileScroll))
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onMobileScroll)
+  resetGroupSwipe()
+})
+onActivated(() => {
+  // KeepAlive 复用元素，但重新插入文档时浏览器可能重置横向滚动位置。
+  mobileTabScrollRef.value?.scrollTo({ left: mobileTabScrollLeft, behavior: 'instant' })
+})
+onDeactivated(() => {
+  resetGroupSwipe()
+  clearGroupSwipeSlideStart()
+})
 
 const getActivityGroupBadge = (item: ActivityListItem) => {
   if (isExchangePromotion(item)) return t('activityPromotions.exchange.badge')
@@ -712,11 +852,12 @@ const handleMobileListRouteChange = () => {
 
   const routeCode = String(route.params.groupCode || '')
   const code = isReady.value ? resolveListGroupCode(routeCode) : routeCode
+  const groupChanged = code !== activeGroupCode.value
   promotionsStore.setH5ListGroupCode(code)
   loadMobileGroupIfChanged()
 
-  if (isReady.value) {
-    void nextTick(() => scrollActiveTabIntoView(code))
+  if (isReady.value && groupChanged) {
+    void nextTick(() => scrollActiveTabIntoView(code, 'instant'))
   }
 }
 
@@ -725,7 +866,8 @@ const getNormalizedRouteName = () => String(route.name || '').replace(/^Locale/,
 watch(
   () => getNormalizedRouteName(),
   routeName => {
-    groupSwipe = null
+    resetGroupSwipe()
+    clearGroupSwipeSlideStart()
     if (routeName === 'promotionsDetail') {
       wasOnPromotionsDetail.value = true
       return
@@ -789,6 +931,7 @@ watch(
 )
 
 watch(locale, () => {
+  mobileGroupCache.clear()
   promotionsStore.syncGroupsLanguage()
   if (isReady.value && isPromotionsListRoute()) {
     reloadList()
@@ -878,24 +1021,55 @@ onMounted(async () => {
   if (isMobile.value) {
     loadMobileGroupIfChanged()
     void nextTick(() => {
-      scrollActiveTabIntoView(activeGroupCode.value)
+      scrollActiveTabIntoView(activeGroupCode.value, 'instant')
     })
   } else {
     reloadList()
   }
 })
 
-useTabRevalidation(60_000, async () => {
+useTabRevalidation(MOBILE_LIST_CACHE_DURATION, async () => {
   if (!isMobile.value || !isPromotionsListRoute() || !isReady.value) return
   await Promise.all([
     promotionsStore.loadGroups(true),
-    ...(isLoggedIn() ? [rewardCenterStore.fetchPendingRewards({ silent: true })] : []),
-    loadList(currentPage.value, false, true)
+    ...(isLoggedIn() ? [rewardCenterStore.fetchPendingRewards({ silent: true })] : [])
   ])
+})
+
+// 每个分组按自己的列表更新时间判断是否过期。
+useTabRevalidation(0, () => {
+  if (isMobile.value && isPromotionsListRoute() && isReady.value) {
+    return revalidateMobileGroup()
+  }
 })
 </script>
 
 <style scoped>
+@media (prefers-reduced-motion: no-preference) {
+  .promotion-mobile-pane {
+    translate: var(--promotion-swipe-offset, 0px) 0;
+  }
+  .promotion-swipe-settling .promotion-mobile-pane {
+    transition: translate 160ms ease-out;
+  }
+  .promotion-mobile-pane.filter-slide-left-enter-active,
+  .promotion-mobile-pane.filter-slide-left-leave-active,
+  .promotion-mobile-pane.filter-slide-right-enter-active,
+  .promotion-mobile-pane.filter-slide-right-leave-active {
+    transition: transform 240ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  .promotion-mobile-pane.filter-slide-left-enter-from {
+    transform: translateX(calc(100% + var(--promotion-swipe-slide-start, 0px)));
+  }
+  .promotion-mobile-pane.filter-slide-right-enter-from {
+    transform: translateX(calc(-100% + var(--promotion-swipe-slide-start, 0px)));
+  }
+  .promotion-mobile-pane.filter-slide-left-leave-from,
+  .promotion-mobile-pane.filter-slide-right-leave-from {
+    transform: translateX(var(--promotion-swipe-slide-start, 0px));
+  }
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;

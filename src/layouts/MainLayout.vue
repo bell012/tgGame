@@ -563,23 +563,21 @@ const BOTTOM_TAB_ROUTE_NAMES = [
   'deposit',
   'personal-center'
 ]
-const mainTabPaths = new Set([
-  '/',
-  '/promotions/comprehensive',
-  '/deposit',
-  '/chat-public',
-  '/personal-center'
-])
+const mainTabPaths = new Set(['/', '/deposit', '/chat-public', '/personal-center'])
 
 const getMainTabPath = (currentRoute: RouteLocationNormalizedLoaded) =>
   stripLocalePrefix(currentRoute.path).replace(/\/+$/, '') || '/'
+
+const isMainTabRoute = (currentRoute: RouteLocationNormalizedLoaded) =>
+  mainTabPaths.has(getMainTabPath(currentRoute)) ||
+  String(currentRoute.name || '').replace(/^Locale/, '') === 'promotionsList'
 
 const previewBottomPath = computed(() => {
   const background = backgroundRouteSnapshot.value
   if (
     (interactivePreviewIndex.value !== 0 && !isEnteringMain.value && !isLeavingMain.value) ||
     !background ||
-    !mainTabPaths.has(getMainTabPath(background)) ||
+    !isMainTabRoute(background) ||
     globalTicketToastState.visible
   )
     return undefined
@@ -1516,7 +1514,7 @@ const consumeNativeHistoryTransition = useNativeHistoryTransition(
     const transition = getDrawerTransition(route)
     return isMobile.value && (transition === 'drawer-slide' || transition === 'page-scale')
   },
-  () => isMobile.value && mainTabPaths.has(getMainTabPath(route)),
+  () => isMobile.value && isMainTabRoute(route),
   { canStart: canPreviewDrawerBack, begin: beginDrawerBackPreview }
 )
 
