@@ -34,7 +34,10 @@
                     >VIP{{ userInfo?.vipId || 0 }}</span
                   >
                 </div>
-                <h2 class="relative z-[1] mt-4 text-xl font-[700] leading-none text-text-1">
+                <h2
+                  class="relative z-[1] mt-4 text-xl font-[700] leading-none text-text-1 [-webkit-tap-highlight-color:transparent]"
+                  @click.stop
+                >
                   {{ displayName }}
                 </h2>
                 <div
