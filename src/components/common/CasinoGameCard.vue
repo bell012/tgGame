@@ -117,7 +117,7 @@ import { useGameStore } from '@/stores/game'
 import { useUserStore } from '@/stores/user'
 import underMaintenanceIcon from '@/static/svg/game/under_maintenance.svg'
 import FavoritesGamesIcon from '@/static/svg/game/favorites_games.svg?component'
-import { resolveGameImageUrl } from '@/utils/image'
+import { resolveReactiveGameImageUrl } from '@/utils/image'
 
 const props = withDefaults(
   defineProps<{
@@ -173,7 +173,7 @@ const showDemoBadge = computed(
 
 const gameImage = computed(() => {
   const imagePath = props.game.icon2 || props.game.conUrl || props.game.icon1 || props.game.icon3
-  const src = resolveGameImageUrl(imagePath)
+  const src = resolveReactiveGameImageUrl(imagePath)
 
   return {
     maintain: false,

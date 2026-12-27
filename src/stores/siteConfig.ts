@@ -7,7 +7,7 @@ import type {
   DlicghSiteItem,
   DlicghSiteLanguage
 } from '@/api/interface/home.interface'
-import { resolveGameImageUrl } from '@/utils/image'
+import { resolveGameImageUrl, syncGameImageBaseUrl } from '@/utils/image'
 import { getLanguageCode } from '@/utils/locale'
 
 export const SITE_CONFIG_STORAGE_KEY = 'config'
@@ -108,6 +108,8 @@ export const useSiteConfigStore = defineStore('siteConfig', () => {
         localStorage.removeItem(SITE_CONFIG_STORAGE_KEY)
       }
     }
+
+    syncGameImageBaseUrl()
 
     return config.value
   }

@@ -125,7 +125,7 @@ import defaultImgDark from '@/static/img/explore/default.png'
 import defaultImgLight from '@/static/img/explore/default_white.png'
 import gameRemoteImg from '@/components/common/gameRemoteImg.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
-import { resolveGameImageUrl } from '@/utils/image'
+import { resolveReactiveGameImageUrl } from '@/utils/image'
 import { getCurrencyImageByCode, getCurrentCurrency } from '@/utils/locale'
 import { useLocaleStore } from '@/stores/locale'
 import { storeToRefs } from 'pinia'
@@ -204,14 +204,6 @@ const isVisibleBetRow = (item: LiveBetRow) =>
   Number.isFinite(item.profit) &&
   item.profit !== 0
 
-const toGameImageUrl = (value?: string) => {
-  if (!value) {
-    return ''
-  }
-
-  return resolveGameImageUrl(value)
-}
-
 const syncInitialDisplayRows = () => {
   if (rows.value.length === 0) {
     displayRows.value = []
@@ -245,7 +237,7 @@ const getLatestListData = async (options: { withSkeleton?: boolean } = {}) => {
       return {
         id: Number(item.rowId ?? index),
         game: String(item.gameName ?? '--'),
-        gameIcon: toGameImageUrl(item.coverImg ?? ''),
+        gameIcon: item.coverImg ?? '',
         player: String(item.nickName ?? '--'),
         multiplier: Number(item.multiple ?? 0),
         profit: Number(item.winAmount ?? 0),
@@ -294,7 +286,7 @@ const startLatestListRefresh = () => {
 const rows = computed<LiveBetRow[]>(() => {
   return sourceRows.value.filter(isVisibleBetRow).map(item => ({
     ...item,
-    gameIcon: item.gameIcon || placeholderImg
+    gameIcon: resolveReactiveGameImageUrl(item.gameIcon) || placeholderImg
   }))
 })
 
