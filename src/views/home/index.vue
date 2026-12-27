@@ -334,6 +334,7 @@ import { useIsMobile } from '@/composables/useMediaQuery'
 import { useLayoutStore } from '@/stores/layout'
 import { useCasinoTabsStore } from '@/stores/casinoTabs'
 import { useGameStore, type HomeCollectionDisplayItem } from '@/stores/game'
+import { useLocaleStore } from '@/stores/locale'
 import { useUserStore } from '@/stores/user'
 import { getStorageLanguageCode } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
@@ -341,7 +342,16 @@ import { maybeAutoOpenTicketActivity } from '@/utils/autoOpenTicketActivity'
 import { homePopVisitState } from '@/utils/homePopVisit'
 import { getPopupContext } from '@/utils/popupContext'
 import { storeToRefs } from 'pinia'
-import { computed, defineAsyncComponent, onActivated, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  onActivated,
+  onBeforeUnmount,
+  onDeactivated,
+  onMounted,
+  ref,
+  watch
+} from 'vue'
 import { useTabRevalidation } from '@/composables/useTabRevalidation'
 import { HASH_CASINO_TAB_CODE, useHashGameCatalogStore } from '@/stores/hashGameCatalog'
 import { useI18n } from 'vue-i18n'
@@ -435,6 +445,7 @@ const isLogin = computed(() => Boolean(userInfo.value?.traceId))
 const { homeCollectionsData, isHomeCollectionsLoading } = storeToRefs(gameStore)
 const { t, locale } = useI18n()
 const isMobile = useIsMobile()
+const { isSiteDefaultsReady } = storeToRefs(useLocaleStore())
 const { isSidebarCollapsed: sidebarCollapsed } = storeToRefs(useLayoutStore())
 const entryLgClasses = computed(() =>
   sidebarCollapsed.value
@@ -458,7 +469,16 @@ const shouldShowH5HomePop = computed(
 const gameData = ref<HomeGameSection[]>([])
 const querySlideshowList = ref<QuerySlideshowItem[]>([])
 const isGameDataLoading = ref(false)
-const isSlideshowLoading = ref(false)
+const isSlideshowLoading = ref(true)
+const isHomeActive = ref(false)
+const slideshowContext = computed(() => ({
+  languageCode: getStorageLanguageCode(String(locale.value)),
+  requireLogin: isLogin.value ? 1 : 0,
+  channelId: isMobile.value ? '4' : '3'
+}))
+let loadedSlideshowContext: typeof slideshowContext.value | undefined
+let pendingSlideshowContext: typeof slideshowContext.value | undefined
+let slideshowRequestVersion = 0
 
 const closeH5HomePop = () => {
   showH5HomePop.value = false
@@ -656,36 +676,67 @@ const fetchGameData = async (refresh = false) => {
 }
 
 const getQuerySlideshow = async (refresh = false) => {
-  if (!refresh) isSlideshowLoading.value = true
+  if (!isHomeActive.value || !isSiteDefaultsReady.value) return
+
+  const context = slideshowContext.value
+  if (pendingSlideshowContext === context || (!refresh && loadedSlideshowContext === context))
+    return
+
+  const version = ++slideshowRequestVersion
+  pendingSlideshowContext = context
+  if (loadedSlideshowContext !== context) {
+    loadedSlideshowContext = undefined
+    querySlideshowList.value = []
+    isSlideshowLoading.value = true
+  }
   try {
     const response = await Api.home.getQuerySlideshow({
-      languageCode: getStorageLanguageCode(String(locale.value)),
+      ...context,
       deploymentPath: 1,
-      requireLogin: isLogin.value ? 1 : 0,
-      channelId: isMobile.value ? '4' : '3',
       page: {
         current: 1,
         size: 30
       }
     })
-    const records = Array.isArray(response?.result?.records) ? response.result.records : []
-    querySlideshowList.value = records
+    if (version !== slideshowRequestVersion || context !== slideshowContext.value) return
+    if (response?.success === false && !response.result) {
+      throw new Error(response.message || 'Unable to load home slideshow')
+    }
+    querySlideshowList.value = Array.isArray(response?.result?.records)
+      ? response.result.records
+      : []
+    loadedSlideshowContext = context
   } catch (error) {
-    console.error('getQuerySlideshow failed', error)
-    if (!refresh) querySlideshowList.value = []
+    if (version === slideshowRequestVersion) console.error('getQuerySlideshow failed', error)
   } finally {
-    isSlideshowLoading.value = false
+    if (version === slideshowRequestVersion) {
+      pendingSlideshowContext = undefined
+      isSlideshowLoading.value = false
+    }
   }
 }
 
 onMounted(async () => {
+  isHomeActive.value = true
   void hashCatalog.load(true)
-  await Promise.allSettled([fetchGameData(), getQuerySlideshow(), fetchHomeFavoritesModule()])
+  await Promise.allSettled([fetchGameData(), fetchHomeFavoritesModule()])
 })
 
 onActivated(() => {
+  isHomeActive.value = true
   void hashCatalog.load()
 })
+
+onDeactivated(() => {
+  isHomeActive.value = false
+})
+
+onBeforeUnmount(() => {
+  slideshowRequestVersion += 1
+})
+
+// 首次打开时，站点配置和默认语言在首页挂载之后才完成初始化。
+watch([isHomeActive, isSiteDefaultsReady, slideshowContext], () => void getQuerySlideshow())
 
 useTabRevalidation(5 * 60_000, async () => {
   await Promise.allSettled([
