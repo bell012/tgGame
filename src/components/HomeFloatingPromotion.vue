@@ -3,7 +3,7 @@
     <div
       ref="floating"
       class="relative h-full w-full"
-      :class="{ 'promotion-return': !interacting }"
+      :class="{ 'promotion-snap': !interacting }"
       :style="dragStyle"
     >
       <button
@@ -92,12 +92,14 @@ type Gesture = {
   lastX: number
   lastY: number
   grab: { x: number; y: number }
+  moved?: boolean
   settle?: { x: number; y: number; startedAt?: number }
 }
 
 let gesture: Gesture | undefined
 let holdTimer: number | undefined
 let dragFrame: number | undefined
+let dockedTop: number | null = null
 let suppressClick = false
 
 const advance = (step: 1 | -1) => {
@@ -115,6 +117,24 @@ watch(
   },
   { immediate: true }
 )
+
+const getRightEdge = (width: number) => Math.max(4, window.innerWidth - 4 - width)
+const clampTop = (top: number, height: number) =>
+  Math.max(12, Math.min(window.innerHeight - 8 - height, top))
+
+const restoreDockedPosition = () => {
+  if (dockedTop === null) {
+    position.value = { x: 0, y: 0 }
+    return
+  }
+  const bounds = anchor.value?.getBoundingClientRect()
+  if (!bounds) return
+
+  position.value = {
+    x: getRightEdge(bounds.width) - bounds.left,
+    y: clampTop(dockedTop, bounds.height) - bounds.top
+  }
+}
 
 const updateDragPosition = (currentGesture: Gesture, frameTime: number) => {
   const grab = currentGesture.grab
@@ -134,8 +154,8 @@ const updateDragPosition = (currentGesture: Gesture, frameTime: number) => {
     if (remaining === 0) currentGesture.settle = undefined
   }
 
-  const left = Math.max(4, Math.min(window.innerWidth - 4 - bounds.width, targetLeft))
-  const top = Math.max(12, Math.min(window.innerHeight - 8 - bounds.height, targetTop))
+  const left = Math.max(4, Math.min(getRightEdge(bounds.width), targetLeft))
+  const top = clampTop(targetTop, bounds.height)
   position.value = {
     x: left - bounds.left,
     y: top - bounds.top
@@ -207,15 +227,18 @@ const moveGesture = (event: PointerEvent) => {
 
   gesture.lastX = event.clientX
   gesture.lastY = event.clientY
+  const distance = Math.max(
+    Math.abs(event.clientX - gesture.startX),
+    Math.abs(event.clientY - gesture.startY)
+  )
 
   if (dragReady.value) {
+    if (distance >= tapTolerance) gesture.moved = true
     scheduleDragPosition()
   } else if (event.timeStamp - gesture.startedAt >= dragHoldMs) {
     activateDrag()
-  } else {
-    const dx = event.clientX - gesture.startX
-    const dy = event.clientY - gesture.startY
-    if (Math.max(Math.abs(dx), Math.abs(dy)) >= tapTolerance) suppressClick = true
+  } else if (distance >= tapTolerance) {
+    suppressClick = true
   }
 }
 
@@ -226,7 +249,7 @@ const cancelGesture = (event: PointerEvent) => {
   gesture = undefined
   interacting.value = false
   dragReady.value = false
-  position.value = { x: 0, y: 0 }
+  restoreDockedPosition()
 }
 
 const endGesture = (event: PointerEvent) => {
@@ -234,7 +257,11 @@ const endGesture = (event: PointerEvent) => {
   if (!dragReady.value) moveGesture(event)
   const dx = event.clientX - gesture.startX
   const dy = event.clientY - gesture.startY
-  if (!dragReady.value && Math.abs(dx) >= swipeThreshold && Math.abs(dx) > Math.abs(dy)) {
+  if (dragReady.value) {
+    if (gesture.moved || Math.max(Math.abs(dx), Math.abs(dy)) >= tapTolerance) {
+      dockedTop = event.clientY - gesture.grab.y
+    }
+  } else if (Math.abs(dx) >= swipeThreshold && Math.abs(dx) > Math.abs(dy)) {
     advance(dx < 0 ? 1 : -1)
   }
   cancelGesture(event)
@@ -254,20 +281,26 @@ const handleVisibility = () => {
   pageVisible.value = !document.hidden
 }
 
+const handleResize = () => {
+  if (dockedTop !== null && !interacting.value) restoreDockedPosition()
+}
+
 onMounted(() => {
   handleVisibility()
   document.addEventListener('visibilitychange', handleVisibility)
+  window.addEventListener('resize', handleResize, { passive: true })
 })
 
 onUnmounted(() => {
   window.clearTimeout(holdTimer)
   cancelDragFrame()
   document.removeEventListener('visibilitychange', handleVisibility)
+  window.removeEventListener('resize', handleResize)
 })
 </script>
 
 <style scoped>
-.promotion-return {
+.promotion-snap {
   transition: transform 240ms ease-out;
 }
 
@@ -293,7 +326,7 @@ onUnmounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .promotion-return,
+  .promotion-snap,
   .promotion-next-enter-active,
   .promotion-next-leave-active,
   .promotion-previous-enter-active,
