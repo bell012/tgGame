@@ -3,7 +3,8 @@
     ref="backgroundStageRef"
     :class="{
       'interactive-back-background': interactivePreviewIndex === 0 || isEnteringMainVisible,
-      'route-entry-underlay': isEnteringMainVisible
+      'route-entry-underlay': isEnteringMainVisible,
+      'route-exit-underlay': isLeavingMain
     }"
   >
     <div
@@ -19,7 +20,10 @@
           :logo-url="homeDownloadConfig.logoUrl"
           :site-name="homeDownloadConfig.siteName"
           :style="{ zIndex: menuDrawerHeaderZIndex }"
-          :class="{ 'route-entry-underlay': isEnteringMainVisible }"
+          :class="{
+            'route-entry-underlay': isEnteringMainVisible,
+            'route-exit-underlay': isLeavingMain
+          }"
           @close="homeDownloadDismissed = true"
         />
         <TopNav
@@ -30,6 +34,7 @@
           :class="{
             'invisible [&_*]:!invisible': isMainAreaVisuallyCovered && !isMenuDrawerOnTop,
             'route-entry-underlay': isEnteringMainVisible,
+            'route-exit-underlay': isLeavingMain,
             'top-nav-below-download mt-[var(--home-download-bar-height)]': showHomeDownloadBar
           }"
           :inert="isTopNavCovered"
@@ -179,7 +184,9 @@
                 'fixed inset-0 overflow-hidden': !isFlowDrawer(item),
                 'relative min-h-screen w-full': isFlowDrawer(item),
                 'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex,
-                'route-entry-underlay': index === enteringBackgroundIndex && isEnteringDrawerVisible
+                'route-entry-underlay':
+                  index === enteringBackgroundIndex && isEnteringDrawerVisible,
+                'route-exit-underlay': index === leavingBackgroundIndex
               }"
               :inert="index < coveringDrawerIndex"
               :style="{ zIndex: 99 + index, ...getDocumentDrawerStyle(item) }"
@@ -214,7 +221,10 @@
           :preview-path="previewBottomPath"
           :inert="!!previewBottomPath"
           class="sm:hidden"
-          :class="{ 'route-entry-underlay': isEnteringMainVisible && !!previewBottomPath }"
+          :class="{
+            'route-entry-underlay': isEnteringMainVisible && !!previewBottomPath,
+            'route-exit-underlay': isLeavingMain && !!previewBottomPath
+          }"
           :style="
             previewBottomPath
               ? { zIndex: 98 }
@@ -406,6 +416,28 @@ const isEnteringDrawerVisible = computed(() => {
 const isEnteringMain = computed(() => enteringBackgroundIndex.value === -1)
 const isEnteringMainVisible = computed(() => isEnteringMain.value && isEnteringDrawerVisible.value)
 
+// 点击返回时，下层页面从入场时的偏移位置移回原位。
+const leavingBackgroundIndex = computed(() => {
+  if (!isMobile.value) return -2
+  let index = slideRouteStack.value.length - 1
+  for (; index >= 0; index--) {
+    const item = slideRouteStack.value[index]
+    if (
+      !item.showDrawer &&
+      item.entered &&
+      item.animate &&
+      (item.transition === 'drawer-slide' || item.transition === 'drawer-slide-offset')
+    )
+      break
+  }
+  if (index < 0) return -2
+  for (let previous = index - 1; previous >= 0; previous--) {
+    if (slideRouteStack.value[previous].showDrawer) return previous
+  }
+  return -1
+})
+const isLeavingMain = computed(() => leavingBackgroundIndex.value === -1)
+
 // 入场完成后才隐藏下层；退场时 showDrawer 已关闭，先恢复目标层供动画展示。
 // 保留节点与文档占位，不改变缓存实例、内部滚动容器和页面高度。
 const coveringDrawerIndex = computed(() => {
@@ -545,7 +577,7 @@ const getMainTabPath = (currentRoute: RouteLocationNormalizedLoaded) =>
 const previewBottomPath = computed(() => {
   const background = backgroundRouteSnapshot.value
   if (
-    (interactivePreviewIndex.value !== 0 && !isEnteringMain.value) ||
+    (interactivePreviewIndex.value !== 0 && !isEnteringMain.value && !isLeavingMain.value) ||
     !background ||
     !mainTabPaths.has(getMainTabPath(background)) ||
     globalTicketToastState.visible
