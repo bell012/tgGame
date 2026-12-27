@@ -35,7 +35,7 @@
                   >
                 </div>
                 <h2
-                  class="relative z-[1] mt-4 text-xl font-[700] leading-none text-text-1 [-webkit-tap-highlight-color:transparent]"
+                  class="relative z-[1] mt-4 text-xl font-[700] leading-none text-text-1"
                   @click.stop
                 >
                   {{ displayName }}
@@ -45,9 +45,11 @@
                   @click="copyMemberId"
                 >
                   <span>{{ t('personalCenter.myProfile.profileId') }}: {{ profileId }}</span>
-                  <button type="button" class="relative tap-area rounded p-0.5">
-                    <CopyIcon class="h-5 w-5 text-text-2" />
-                  </button>
+                  <span class="relative tap-area flex cursor-pointer">
+                    <button type="button" class="pointer-events-none rounded p-0.5">
+                      <CopyIcon class="h-5 w-5 text-text-2" />
+                    </button>
+                  </span>
                 </div>
               </div>
               <button

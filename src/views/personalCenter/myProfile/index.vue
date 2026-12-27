@@ -25,10 +25,7 @@
                   >VIP{{ userInfo?.vipId || 0 }}</span
                 >
               </div>
-              <h2
-                class="relative z-[1] mt-2 text-base font-bold text-text-1 [-webkit-tap-highlight-color:transparent]"
-                @click.stop
-              >
+              <h2 class="relative z-[1] mt-2 text-base font-bold text-text-1" @click.stop>
                 {{ displayName }}
               </h2>
               <div
@@ -36,9 +33,11 @@
                 @click="copyMemberId"
               >
                 <span>{{ t('personalCenter.myProfile.profileId') }}: {{ profileId }}</span>
-                <button type="button" class="relative tap-area rounded p-0.5">
-                  <CopyIcon class="h-4 w-4 text-text-2" />
-                </button>
+                <span class="relative tap-area flex cursor-pointer">
+                  <button type="button" class="pointer-events-none rounded p-0.5">
+                    <CopyIcon class="h-4 w-4 text-text-2" />
+                  </button>
+                </span>
               </div>
             </div>
 
