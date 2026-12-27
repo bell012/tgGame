@@ -179,7 +179,7 @@
                       :href="row.href"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="shrink-0 text-theme-primary"
+                      class="relative shrink-0 text-theme-primary"
                     >
                       {{ t('hashGame.verify') }}
                     </a>
