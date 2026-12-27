@@ -1,10 +1,11 @@
 <template>
+  <!-- 仅用窄锚点固定位置，避免 Safari 在页面返回时将整条底栏用于工具栏取色。 -->
   <div
-    class="bottom-tab-bar pointer-events-none fixed inset-x-[calc(var(--mobile-bottom-tab-unit)*12)] bottom-[var(--mobile-bottom-tab-offset)] z-50 h-[var(--mobile-bottom-tab-height)] rounded-full"
+    class="pointer-events-none fixed bottom-[var(--mobile-bottom-tab-offset)] left-[calc(var(--mobile-bottom-tab-unit)*12)] z-50 h-[var(--mobile-bottom-tab-height)] w-px"
   >
     <div
       ref="track"
-      class="tab-track pointer-events-auto relative h-full touch-pan-y touch-pinch-zoom select-none rounded-full"
+      class="bottom-tab-bar tab-track pointer-events-auto relative h-full w-[calc(100vw-var(--mobile-bottom-tab-unit)*24)] touch-pan-y touch-pinch-zoom select-none rounded-full"
       @pointerdown="startPointer"
       @pointermove="movePointer"
       @pointerup="endPointer"
