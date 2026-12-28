@@ -255,15 +255,3 @@
     color: inherit;
   }
 }
-
-@media (max-width: 639px) {
-  html,
-  #app {
-    background-color: var(--color-background-level-2);
-  }
-
-  /* 主题同步会写入 body 行内背景；H5 画布按当前主题的二级背景色显示。 */
-  body {
-    background-color: var(--color-background-level-2) !important;
-  }
-}
