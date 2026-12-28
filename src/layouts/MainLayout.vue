@@ -1226,13 +1226,13 @@ const mainStyle = computed(() => {
     if (isDocumentScrollRoute(mainAreaRoute.value)) {
       return {
         marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
-        marginBottom:
+        paddingBottom:
           hideBottomBar.value && !isEnteringMain.value ? '0px' : 'var(--mobile-bottom-tab-space)'
       }
     }
     return {
       marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
-      marginBottom:
+      paddingBottom:
         hideBottomBar.value && !isEnteringMain.value
           ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
           : 'var(--mobile-bottom-tab-space)'

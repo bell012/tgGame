@@ -1,5 +1,11 @@
 import type { Router } from 'vue-router'
 import { isMobileViewport } from '@/composables/useMediaQuery'
+import {
+  EDGE_MOMENTUM_EVENT,
+  getEdgeBoundaryTolerance,
+  getEdgeTouchOverflow,
+  type EdgeMomentumDetail
+} from './edgeTouchScroll'
 
 type Gesture = {
   identifier: number
@@ -14,6 +20,7 @@ type Gesture = {
 
 type BottomContext = {
   scope: HTMLElement
+  target: Element
   fixedBoundary?: HTMLElement
   scrollContainers: { element: HTMLElement; stopsChain: boolean }[]
 }
@@ -31,14 +38,19 @@ const EXCLUDED_TARGET =
 
 /** H5 到达页面底部后允许继续上拉，松手时回弹，不改变滚动位置。 */
 export function installBottomBounce(router: Router): () => void {
+  const edgeTolerance = getEdgeBoundaryTolerance()
   let gesture: Gesture | null = null
   let movingElements: MovingElement[] = []
   let releaseTimer: ReturnType<typeof setTimeout> | undefined
   let edgeCheckFrame = 0
+  let momentumFrame = 0
+  let momentumContext: BottomContext | null = null
 
   const restore = () => {
     if (releaseTimer !== undefined) clearTimeout(releaseTimer)
     releaseTimer = undefined
+    if (momentumFrame) cancelAnimationFrame(momentumFrame)
+    momentumFrame = 0
     for (const { element, position, top, transition } of movingElements) {
       element.style.position = position
       element.style.top = top
@@ -56,6 +68,8 @@ export function installBottomBounce(router: Router): () => void {
       restore()
       return
     }
+    // 保留快速松手前的位移，让回弹不会被浏览器合并掉。
+    movingElements[0].element.getBoundingClientRect()
     for (const { element, baseTop } of movingElements) {
       element.style.transition = 'top 280ms cubic-bezier(0.22, 1, 0.36, 1)'
       element.style.top = `${baseTop}px`
@@ -98,14 +112,13 @@ export function installBottomBounce(router: Router): () => void {
         return null
     }
 
-    return { scope, fixedBoundary, scrollContainers }
+    return { scope, target, fixedBoundary, scrollContainers }
   }
 
-  const findBottomContent = ({
-    scope,
-    fixedBoundary,
-    scrollContainers
-  }: BottomContext): HTMLElement[] => {
+  const findBottomContent = (
+    { scope, target, fixedBoundary, scrollContainers }: BottomContext,
+    edgeLead = 0
+  ): HTMLElement[] => {
     if (!scope.isConnected) return []
     let scrollContainer: HTMLElement | undefined
     let emptyScrollContainer: HTMLElement | undefined
@@ -113,7 +126,11 @@ export function installBottomBounce(router: Router): () => void {
     for (const { element, stopsChain } of scrollContainers) {
       const isScrollable = element.scrollHeight > element.clientHeight + 1
       if (isScrollable) {
-        if (element.scrollTop + element.clientHeight < element.scrollHeight - 1) return []
+        if (
+          element.scrollTop + element.clientHeight <
+          element.scrollHeight - edgeTolerance - edgeLead
+        )
+          return []
         if (!scrollContainer) scrollContainer = element
       } else if (
         !emptyScrollContainer &&
@@ -143,7 +160,7 @@ export function installBottomBounce(router: Router): () => void {
         ) {
           viewportBottom = Math.max(viewportBottom, viewport.pageTop + viewport.height)
         }
-        if (viewportBottom < documentScroller.scrollHeight - 1) return []
+        if (viewportBottom < documentScroller.scrollHeight - edgeTolerance - edgeLead) return []
       }
     }
 
@@ -151,11 +168,31 @@ export function installBottomBounce(router: Router): () => void {
     const candidate =
       scrollContainer ?? (fixedBoundary || scrollChainStopped ? emptyScrollContainer : undefined)
     const contentRoot = candidate && scope.contains(candidate) ? candidate : undefined
+    // 文档滚动的二级页保留抽屉外壳的背景，只移动其内容，避免露出根画布。
+    const documentContent = scope.hasAttribute('data-route-drawer')
+      ? Array.from(scope.children).find(element =>
+          element.hasAttribute('data-document-scroll-content')
+        )
+      : undefined
+    const authContent = scope.classList.contains('auth-document-surface')
+      ? (target.closest<HTMLElement>('.auth-mobile-overlay') ??
+        Array.from(scope.children).find(element =>
+          element.classList.contains('auth-mobile-overlay')
+        ))
+      : undefined
+    const pageSurface =
+      scope.id === 'app' ? target.closest<HTMLElement>('[data-bottom-bounce-surface]') : undefined
     const candidates = contentRoot
       ? Array.from(contentRoot.children)
-      : fixedBoundary && scope.contains(fixedBoundary)
-        ? Array.from(fixedBoundary.children)
-        : [scope]
+      : documentContent
+        ? [documentContent]
+        : authContent
+          ? [authContent]
+          : pageSurface
+            ? Array.from(pageSurface.children)
+            : fixedBoundary && scope.contains(fixedBoundary)
+              ? Array.from(fixedBoundary.children)
+              : [scope]
 
     return candidates.filter((element): element is HTMLElement => {
       if (!(element instanceof HTMLElement)) return false
@@ -168,9 +205,8 @@ export function installBottomBounce(router: Router): () => void {
     })
   }
 
-  const beginBounce = (elements: HTMLElement[]) => {
-    if (!gesture) return
-    movingElements = elements.map(element => {
+  const prepareMovingElements = (elements: HTMLElement[]) =>
+    elements.map(element => {
       const style = window.getComputedStyle(element)
       const state = {
         element,
@@ -183,6 +219,10 @@ export function installBottomBounce(router: Router): () => void {
       element.style.transition = 'none'
       return state
     })
+
+  const beginBounce = (elements: HTMLElement[]) => {
+    if (!gesture) return
+    movingElements = prepareMovingElements(elements)
     gesture.active = true
     gesture.pendingDistance = 0
   }
@@ -213,11 +253,13 @@ export function installBottomBounce(router: Router): () => void {
 
   const onTouchStart = (event: TouchEvent) => {
     release(false)
+    momentumContext = null
     if (!isMobileViewport() || event.touches.length !== 1 || !(event.target instanceof Element))
       return
     if (event.target.closest(EXCLUDED_TARGET)) return
     const context = resolveBottomContext(event, event.target)
     if (!context) return
+    momentumContext = context
     const touch = event.touches[0]
     gesture = {
       identifier: touch.identifier,
@@ -248,6 +290,12 @@ export function installBottomBounce(router: Router): () => void {
       gesture.pendingDistance = 0
       return
     }
+    const overflow = getEdgeTouchOverflow(event)
+    if (!gesture.active && overflow !== undefined && overflow <= 0) {
+      gesture.baselineY = touch.clientY
+      gesture.pendingDistance = 0
+      return
+    }
     if (!gesture.active) {
       const elements = findBottomContent(gesture.context)
       if (!elements.length) {
@@ -256,6 +304,7 @@ export function installBottomBounce(router: Router): () => void {
         gesture.pendingDistance = Math.min(16, moveDistance)
         return
       }
+      if (overflow !== undefined) gesture.baselineY = touch.clientY + overflow
       beginBounce(elements)
     }
     // 浏览器接管连续滚动后事件可能不可取消；到达底部仍要跟随同一次手势。
@@ -264,11 +313,46 @@ export function installBottomBounce(router: Router): () => void {
   }
 
   const onTouchEnd = () => release()
-  const removeRouteHook = router.afterEach(() => release(false))
+  const onMomentumEdge = (event: Event) => {
+    const detail = (event as CustomEvent<EdgeMomentumDetail>).detail
+    if (
+      !detail ||
+      detail.direction <= 0 ||
+      gesture ||
+      movingElements.length > 0 ||
+      !detail.target.isConnected ||
+      detail.target !== momentumContext?.scope
+    )
+      return
+    const elements = findBottomContent(momentumContext, detail.edgeLead)
+    if (!elements.length) return
+    release(false)
+    movingElements = prepareMovingElements(elements)
+    const distance = Math.min(64, Math.max(18, Math.abs(detail.velocity) * 32))
+    const impact = Math.min(distance / 2, Math.max(2, Math.abs(detail.velocity) * 8))
+    for (const { element, baseTop } of movingElements) {
+      element.style.top = `${baseTop - impact}px`
+    }
+    movingElements[0].element.getBoundingClientRect()
+    momentumFrame = requestAnimationFrame(() => {
+      momentumFrame = 0
+      if (!movingElements.length) return
+      for (const { element, baseTop } of movingElements) {
+        element.style.transition = 'top 120ms cubic-bezier(0.22, 1, 0.36, 1)'
+        element.style.top = `${baseTop - distance}px`
+      }
+      releaseTimer = setTimeout(() => release(), 120)
+    })
+  }
+  const removeRouteHook = router.afterEach(() => {
+    release(false)
+    momentumContext = null
+  })
   document.addEventListener('touchstart', onTouchStart, { passive: true, capture: true })
   document.addEventListener('touchmove', onTouchMove, { passive: false, capture: true })
   document.addEventListener('touchend', onTouchEnd, { passive: true, capture: true })
   document.addEventListener('touchcancel', onTouchEnd, { passive: true, capture: true })
+  document.addEventListener(EDGE_MOMENTUM_EVENT, onMomentumEdge)
   document.addEventListener('scroll', scheduleEdgeCheck, { passive: true, capture: true })
   window.addEventListener('scroll', scheduleEdgeCheck, { passive: true })
   window.visualViewport?.addEventListener('scroll', scheduleEdgeCheck, { passive: true })
@@ -281,6 +365,7 @@ export function installBottomBounce(router: Router): () => void {
     document.removeEventListener('touchmove', onTouchMove, true)
     document.removeEventListener('touchend', onTouchEnd, true)
     document.removeEventListener('touchcancel', onTouchEnd, true)
+    document.removeEventListener(EDGE_MOMENTUM_EVENT, onMomentumEdge)
     document.removeEventListener('scroll', scheduleEdgeCheck, true)
     window.removeEventListener('scroll', scheduleEdgeCheck)
     window.visualViewport?.removeEventListener('scroll', scheduleEdgeCheck)

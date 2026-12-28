@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-[#000]">
+  <div class="min-h-screen bg-[#000]" data-bottom-bounce-surface>
     <!-- PC端 - 大于640px显示 -->
     <div class="hidden sm:block sm:min-w-[1280px] pcBG">
       <header class="fixed top-0 left-0 right-0 z-50 h-14 bg-[#0d090699]">

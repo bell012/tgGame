@@ -15,6 +15,7 @@ import { initAppShellSafeArea } from './utils/app-shell'
 import { initIosAppShellForegroundRecovery } from './utils/app-shell-ios-resume'
 import { startMobileMaskStatusBar } from './utils/sheetStatusBar'
 import { installIOSPullToRefreshGuard } from './utils/iosPullToRefresh'
+import { installEdgeTouchScroll } from './utils/edgeTouchScroll'
 import { installPullBounce } from './utils/pullBounce'
 import { installBottomBounce } from './utils/bottomBounce'
 import './styles/fonts.css'
@@ -37,6 +38,8 @@ const pinia = createPinia()
 
 app.component('SmartImage', SmartImage)
 app.use(pinia)
+const removeEdgeTouchScroll = installEdgeTouchScroll(router)
+if (import.meta.hot) import.meta.hot.dispose(removeEdgeTouchScroll)
 const removePullBounce = installPullBounce(router)
 if (import.meta.hot) import.meta.hot.dispose(removePullBounce)
 const removeBottomBounce = installBottomBounce(router)
