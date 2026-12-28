@@ -2,7 +2,7 @@
   <Teleport v-if="visible" to="body">
     <div
       aria-hidden="true"
-      class="pointer-events-none fixed inset-x-0 bottom-0 h-[60px] translate-x-0 bg-black/[0.01] will-change-transform"
+      class="pointer-events-none fixed inset-x-0 bottom-0 h-[60px] translate-x-0 bg-black/[0.004] will-change-transform"
       :class="layer === 'auth' ? 'z-[10002]' : layer === 'drawer' ? 'z-[199]' : 'z-[97]'"
     />
   </Teleport>

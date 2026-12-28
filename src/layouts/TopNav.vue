@@ -57,7 +57,10 @@
           :class="isCompactNav ? 'size-8' : 'size-10'"
           @click="handleToggleSidebar"
         >
-          <span class="fold-icon-wrap" :class="{ 'fold-icon-wrap--open': !props.sidebarCollapsed }">
+          <span
+            class="fold-icon-wrap"
+            :class="{ 'fold-icon-wrap--open': !props.sidebarCollapsed }"
+          >
             <FoldIconH5
               class="fill-none fold-icon-inner"
               :class="[
@@ -137,10 +140,13 @@
           <div
             ref="desktopCurrencyAnchorRef"
             class="hidden sm:flex items-center justify-between bg-bg-3 h-[40px] w-[260px] p-1 rounded-lg mr-3 cursor-pointer"
-            :class="{ 'sm:max-md:w-[264px] sm:max-md:bg-input-3': !isChatOverlay }"
+            :class="{ 'sm:max-md:w-[264px]': !isChatOverlay }"
             @click="openLoggedInCurrencyPopup"
           >
-            <div class="ml-1 flex items-center justify-center" :class="{ 'min-w-0': isCompactNav }">
+            <div
+              class="ml-1 flex items-center justify-center"
+              :class="{ 'min-w-0': isCompactNav }"
+            >
               <div class="mr-1 h-6 w-6" :class="{ 'shrink-0': isCompactNav }">
                 <img
                   :src="currentCurrencyIcon"
@@ -161,11 +167,13 @@
               </span>
             </div>
             <!-- 充值 -->
-            <div class="flex items-center" :class="{ 'shrink-0 whitespace-nowrap': isCompactNav }">
+            <div
+              class="flex items-center"
+              :class="{ 'shrink-0 whitespace-nowrap': isCompactNav }"
+            >
               <button
                 type="button"
                 class="top-nav-currency-arrow-bg mr-1 cursor-pointer bg-opacity-10"
-                :class="{ 'sm:max-md:bg-opacity-6': !isChatOverlay }"
               >
                 <svg
                   class="top-nav-currency-arrow top-nav-currency-arrow-pc"
@@ -177,11 +185,11 @@
                 </svg>
               </button>
               <div
-                class="cursor-pointer h-8 px-2 flex items-center justify-center rounded-lg"
+                class="btn-primary cursor-pointer h-8 px-2 flex items-center justify-center rounded-lg"
                 :class="
                   isCompactNav
-                    ? 'min-w-[77px] bg-theme-primary text-sm font-bold leading-4 text-text-4'
-                    : 'btn-primary text-[14px] font-[600]'
+                    ? 'min-w-[77px] text-sm font-bold leading-4'
+                    : 'text-[14px] font-[600]'
                 "
                 @click.stop="openDeposit"
               >
@@ -211,7 +219,9 @@
             <div
               class="mr-1 flex h-6 min-w-0 flex-1 flex-wrap content-start items-center justify-between overflow-hidden"
             >
-              <span class="max-w-full truncate text-[14px] font-bold leading-6 text-text-1">
+              <span
+                class="max-w-full truncate text-[14px] font-bold leading-6 text-text-1"
+              >
                 {{ currentCompactBalanceText }}
               </span>
               <button
@@ -278,7 +288,11 @@
               class="cursor-pointer w-[33px] h-[33px] border-2 border-opacity-15 flex items-center justify-center bg-opacity-5 rounded-full overflow-hidden"
               @click="handleAvatarClick"
             >
-              <img :src="avatarUrl" alt="Avatar" class="w-[28px] h-[28px] object-cover" />
+              <img
+                :src="avatarUrl"
+                alt="Avatar"
+                class="w-[28px] h-[28px] object-cover"
+              />
             </div>
           </div>
 
@@ -343,7 +357,12 @@
                 alt=""
                 class="w-6 h-6"
               />
-              <SmartImage v-else :src="bellDefaultImage" alt="" class="w-6 h-6" />
+              <SmartImage
+                v-else
+                :src="bellDefaultImage"
+                alt=""
+                class="w-6 h-6"
+              />
             </div>
           </div>
 
@@ -354,13 +373,20 @@
               :class="{ 'mr-2': !isCompactNav }"
               @click="toggleUserMenu"
             >
-              <img :src="avatarUrl" alt="Avatar" class="w-[38px] h-[38px] object-cover" />
+              <img
+                :src="avatarUrl"
+                alt="Avatar"
+                class="w-[38px] h-[38px] object-cover"
+              />
             </div>
 
             <!-- PC 端下拉菜单 -->
             <Teleport v-if="!isMobile" to="body">
               <div ref="userMenuPanelRef" class="fixed z-[999] w-0">
-                <UserMenuDropdown v-model="showUserMenu" @navigate="closeExploreModal" />
+                <UserMenuDropdown
+                  v-model="showUserMenu"
+                  @navigate="closeExploreModal"
+                />
               </div>
             </Teleport>
           </div>
@@ -372,7 +398,9 @@
           class="hidden items-center justify-center cursor-pointer search w-[40px] h-[40px] rounded-lg mr-3 sm:mr-4"
           :class="isChatOverlay ? 'lg:flex' : 'sm:flex'"
         >
-          <ChatIcon class="w-5 h-5 fill-none translate-y-[2px] translate-x-[2px]" />
+          <ChatIcon
+            class="w-5 h-5 fill-none translate-y-[2px] translate-x-[2px]"
+          />
         </div>
 
         <!-- 语言和币种选择 (未登录时显示) -->
@@ -388,7 +416,10 @@
               :class="isCompactNav ? 'size-9' : 'size-10'"
               @click="toggleGuestLocalePopup"
             >
-              <LanguageIcon class="fill-none" :class="isCompactNav ? 'size-5' : 'size-6'" />
+              <LanguageIcon
+                class="fill-none"
+                :class="isCompactNav ? 'size-5' : 'size-6'"
+              />
             </div>
             <template v-if="localeStore.currentCurrency !== 'none'">
               <div
@@ -397,10 +428,16 @@
               ></div>
               <div
                 class="search hidden w-auto cursor-pointer items-center justify-center px-2 sm:flex"
-                :class="isCompactNav ? 'h-9 text-sm font-bold leading-4 text-text-2' : 'h-10'"
+                :class="
+                  isCompactNav
+                    ? 'h-9 text-sm font-bold leading-4 text-text-2'
+                    : 'h-10'
+                "
                 @click="toggleGuestLocalePopup"
               >
-                <span :class="{ text: !isCompactNav }">{{ localeStore.currentCurrency }}</span>
+                <span :class="{ text: !isCompactNav }">{{
+                  localeStore.currentCurrency
+                }}</span>
               </div>
             </template>
           </div>
@@ -475,7 +512,11 @@ import { useRewardCenterStore } from '@/stores/rewardCenter'
 import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useThemeStore } from '@/stores/theme'
 import { useUserStore } from '@/stores/user'
-import { stripLocalePrefix, withLocalePrefix, type Locale } from '@/utils/locale'
+import {
+  stripLocalePrefix,
+  withLocalePrefix,
+  type Locale
+} from '@/utils/locale'
 import { resolveProfileAvatarUrl } from '@/utils/profile-customization'
 import { getCurrentLocale, navigateTo } from '@/utils/router'
 import UserMenuDropdown from '@/views/personalCenter/components/UserMenuDropdown.vue'
@@ -508,7 +549,9 @@ const userStore = useUserStore()
 const isMobile = useIsMobile()
 const isChatOverlay = computed(() => route.meta.desktopOverlay === true)
 const isMdUp = useMediaQuery('(min-width: 768px)')
-const isCompactNav = computed(() => !isMobile.value && !isMdUp.value && !isChatOverlay.value)
+const isCompactNav = computed(
+  () => !isMobile.value && !isMdUp.value && !isChatOverlay.value
+)
 useUserBalancePolling()
 const { userInfo } = storeToRefs(userStore)
 const { visible: showLoginModal } = storeToRefs(authModalStore)
@@ -542,7 +585,8 @@ const showExplorehModal = ref(false)
 // const showDepositPop = ref(false)
 const showRewardClaimPopup = ref(false)
 const mobileGiftMenuRef = ref<HTMLElement | null>(null)
-const mobileRewardClaimPopupRef = ref<ComponentPublicInstance<RewardClaimPopupExpose> | null>(null)
+const mobileRewardClaimPopupRef =
+  ref<ComponentPublicInstance<RewardClaimPopupExpose> | null>(null)
 const desktopGiftMenuRef = ref<HTMLElement | null>(null)
 
 // 用户菜单下拉框
@@ -551,7 +595,10 @@ const topNavRef = ref<HTMLElement | null>(null)
 const userMenuRef = ref<HTMLElement | null>(null)
 
 // 保留各菜单原来的 right-0 和顶部偏移，定位容器跟随入口的右边缘和高度。
-function useDesktopMenuPanel(open: Ref<boolean>, anchorRef: Ref<HTMLElement | null>) {
+function useDesktopMenuPanel(
+  open: Ref<boolean>,
+  anchorRef: Ref<HTMLElement | null>
+) {
   const panelRef = ref<HTMLElement | null>(null)
   watch(
     [open, anchorRef, panelRef],
@@ -578,8 +625,14 @@ function useDesktopMenuPanel(open: Ref<boolean>, anchorRef: Ref<HTMLElement | nu
 }
 
 const userMenuPanelRef = useDesktopMenuPanel(showUserMenu, userMenuRef)
-const desktopGiftPanelRef = useDesktopMenuPanel(showRewardClaimPopup, desktopGiftMenuRef)
-const guestLocalePanelRef = useDesktopMenuPanel(showGuestLocalePopup, guestLocaleRef)
+const desktopGiftPanelRef = useDesktopMenuPanel(
+  showRewardClaimPopup,
+  desktopGiftMenuRef
+)
+const guestLocalePanelRef = useDesktopMenuPanel(
+  showGuestLocalePopup,
+  guestLocaleRef
+)
 
 const desktopCurrencyAnchorRef = ref<HTMLElement | null>(null)
 const mobileCurrencyAnchorRef = ref<HTMLElement | null>(null)
@@ -688,8 +741,12 @@ const shouldShowUnreadBell = computed(() => {
 })
 
 const { theme } = storeToRefs(useThemeStore())
-const giftIconSrc = computed(() => (theme.value === 'light' ? topNavGiftLight : topNavGift))
-const bellIconSrc = computed(() => (theme.value === 'light' ? topNavBellLight : topNavBell))
+const giftIconSrc = computed(() =>
+  theme.value === 'light' ? topNavGiftLight : topNavGift
+)
+const bellIconSrc = computed(() =>
+  theme.value === 'light' ? topNavBellLight : topNavBell
+)
 
 // 用户头像 URL
 const avatarUrl = computed(() => {
@@ -706,7 +763,8 @@ let sidebarFoldPulseTimer: ReturnType<typeof setTimeout> | undefined
 const runFoldIconScalePulse = (target: 'h5' | 'sidebar') => {
   const pulse = target === 'h5' ? h5FoldPulse : sidebarFoldPulse
   pulse.value = false
-  const existingTimer = target === 'h5' ? h5FoldPulseTimer : sidebarFoldPulseTimer
+  const existingTimer =
+    target === 'h5' ? h5FoldPulseTimer : sidebarFoldPulseTimer
   if (existingTimer) {
     clearTimeout(existingTimer)
   }
@@ -730,7 +788,13 @@ const {
   currentCompactBalanceText,
   currencyOptions,
   setDisplayCurrency
-} = useDisplayCurrency()
+} = useDisplayCurrency(
+  computed(() =>
+    stripLocalePrefix(route.path) === '/hash-game'
+      ? localeStore.selectedDisplayCurrency
+      : undefined
+  )
+)
 
 // 同步同账号在其他标签页更新后的本地用户信息。
 const handleStorageChange = () => {
@@ -748,7 +812,10 @@ const refreshVisibleNotificationIndicator = async () => {
 }
 
 // 登录成功后主动刷新普通通知未读态，便于首页首次展示正确铃铛状态。
-const handleLoginStateChange = (loggedIn: boolean, previousLoggedIn?: boolean) => {
+const handleLoginStateChange = (
+  loggedIn: boolean,
+  previousLoggedIn?: boolean
+) => {
   if (!loggedIn) {
     stopHomePendingPoll()
     rewardCenterStore.resetPendingRewards()
@@ -1048,10 +1115,14 @@ const toggleH5Menu = () => {
   if (isH5MenuActive.value) {
     const { back } = router.options.history.state
     const previousPath =
-      typeof back === 'string' && stripLocalePrefix(router.resolve(back).path) !== '/menu'
+      typeof back === 'string' &&
+      stripLocalePrefix(router.resolve(back).path) !== '/menu'
         ? back
         : null
-    const targetPath = withLocalePrefix(previousPath ?? '/', currentLanguage.value)
+    const targetPath = withLocalePrefix(
+      previousPath ?? '/',
+      currentLanguage.value
+    )
     const targetRoute = router.resolve(targetPath)
     if (stripLocalePrefix(targetRoute.path) === '/') {
       emit('return-home', targetRoute.fullPath)
