@@ -37,29 +37,50 @@
         <HashChatFormattedContent :content="message.content" />
       </p>
       <p
+        v-else-if="
+          message.kind === 'TEXT_NOTICE' &&
+          message.noticeKind === 'STREAK' &&
+          message.nickname &&
+          message.streak
+        "
+        :data-streak="Math.min(8, Math.max(3, message.streak))"
+        class="hash-chat-user-streak m-0 flex max-w-full items-center gap-[5px] rounded-full border px-[5px] py-1 text-[13px] font-semibold text-common-100"
+      >
+        <I18nT
+          tag="span"
+          keypath="hashGame.chatStreakBadge"
+          class="hash-chat-user-streak-badge inline-flex shrink-0 items-center justify-center gap-[3px] whitespace-nowrap rounded-full px-1.5 text-[11px] font-bold"
+          :class="[
+            locale === 'zh'
+              ? 'text-center font-inter not-italic leading-normal text-common-100'
+              : 'leading-none text-[color:var(--streak-badge-color)]',
+            locale === 'zh' && message.streak === 3 ? 'min-h-[19px]' : 'min-h-5'
+          ]"
+        >
+          <template #count>
+            <span class="text-[13px] font-semibold text-[color:var(--streak-badge-color)]">
+              {{ message.streak }}
+            </span>
+          </template>
+        </I18nT>
+        <span class="min-w-0 [overflow-wrap:anywhere]">
+          {{ message.nickname }} {{ t('hashGame.chatStreakPrefix') }}
+          <span class="hash-chat-user-streak-count">{{ message.streak }}</span>
+          {{ t('hashGame.chatStreakSuffix') }}
+          <span aria-hidden="true" class="ml-0.5 text-[16px] font-normal leading-none">🔥</span>
+        </span>
+      </p>
+      <p
         v-else-if="message.kind === 'TEXT_NOTICE'"
         class="m-0"
         :class="
           message.noticeKind === 'BIG_WIN'
             ? 'hash-chat-streak flex max-w-full flex-wrap items-center gap-x-[5px] gap-y-1 px-2 py-1 text-[13px] leading-[18px] text-text-1'
-            : message.noticeKind === 'STREAK' && message.nickname && message.streak
-              ? 'hash-chat-streak flex max-w-full flex-wrap items-center gap-x-[5px] gap-y-1 px-2 py-1 text-[13px] leading-[18px] text-text-1'
-              : ''
+            : ''
         "
       >
-        <template v-if="message.noticeKind === 'STREAK' && message.nickname && message.streak">
-          <span
-            class="hash-chat-streak-badge shrink-0 whitespace-nowrap px-1 py-0.5 font-bold text-common-100"
-            >{{ t('hashGame.chatStreakBadge', { count: message.streak }) }}</span
-          >
-          <span class="sm:max-lg:text-[14px]">{{ message.nickname }}</span>
-          <span class="sm:max-lg:text-[14px]">{{ t('hashGame.chatStreakPrefix') }}</span>
-          <span class="font-medium text-[#ff6620] sm:max-lg:text-[14px]">{{ message.streak }}</span>
-          <span class="sm:max-lg:text-[14px]">{{ t('hashGame.chatStreakSuffix') }}</span>
-          <span aria-hidden="true">🔥</span>
-        </template>
         <HashChatFormattedContent
-          v-else-if="message.noticeKind === 'BIG_WIN' && !bigWinParts(message)"
+          v-if="message.noticeKind === 'BIG_WIN' && !bigWinParts(message)"
           :content="message.content"
         />
         <template v-else-if="message.noticeKind === 'BIG_WIN' && bigWinParts(message)">
@@ -255,7 +276,7 @@ import { useThemeStore } from '@/stores/theme'
 import { resolveGameImageUrl } from '@/utils/image'
 import { getCurrencySymbol } from '@/utils/locale'
 import { onBeforeUnmount, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { I18nT, useI18n } from 'vue-i18n'
 import { chatOptionCode, chatOptionColor, chatOptionMarkKey } from '../betOptions'
 import type { HashChatMessage, HashHttpDraw } from '../chat/types'
 import HashChatBetAmount from './HashChatBetAmount.vue'
@@ -271,7 +292,7 @@ const props = defineProps<{
   variant?: 'pc' | 'h5'
   scrollRequest?: number
 }>()
-const { t } = useI18n()
+const { locale, t } = useI18n()
 const themeStore = useThemeStore()
 type JoinMessage = Extract<HashChatMessage, { kind: 'JOIN' | 'LEAVE' }>
 function resolveJoinAvatarUrl(message: JoinMessage) {
@@ -381,6 +402,50 @@ function optionShortLabel(option: string) {
 </script>
 
 <style>
+.hash-chat-user-streak {
+  --streak-border: #ab6e59;
+  --streak-background: linear-gradient(to left, #231009, #843b1c);
+  --streak-badge-background: linear-gradient(to left, #fa4a32, #fa8845);
+  --streak-badge-color: var(--color-common-100);
+  --streak-count-color: var(--color-secondary-level-10);
+  border-color: var(--streak-border);
+  background: var(--streak-background);
+}
+.hash-chat-user-streak[data-streak='4'] {
+  --streak-border: #a22927;
+  --streak-background: linear-gradient(to left, #230909, #84281c);
+  --streak-badge-background: linear-gradient(to left, #fa3232, #fa6645);
+}
+.hash-chat-user-streak[data-streak='5'] {
+  --streak-border: #8962ae;
+  --streak-background: linear-gradient(to left, #241333, #5a3391);
+  --streak-badge-background: linear-gradient(to left, #7a3ffc, #b462ff);
+  --streak-count-color: #d9b8ff;
+}
+.hash-chat-user-streak[data-streak='6'] {
+  --streak-border: #4756d9;
+  --streak-background: linear-gradient(to left, #151163, #2e43b9);
+  --streak-badge-background: linear-gradient(to left, #265cff, #3f72ff);
+  --streak-count-color: #789cff;
+}
+.hash-chat-user-streak[data-streak='7'] {
+  --streak-border: #339a80;
+  --streak-background: linear-gradient(to left, #0a2c22, #176d59);
+  --streak-badge-background: linear-gradient(-78.24deg, #009672 2.8462%, #04b287 97.581%);
+  --streak-count-color: var(--color-secondary-level-11);
+}
+.hash-chat-user-streak[data-streak='8'] {
+  --streak-border: #c7b65b;
+  --streak-background: linear-gradient(to left, #2f270c, #9a7528);
+  --streak-badge-background: linear-gradient(-77.98deg, #e8ad21 2.8462%, #ffdf79 97.581%);
+  --streak-badge-color: #391800;
+}
+.hash-chat-user-streak-badge {
+  background: var(--streak-badge-background);
+}
+.hash-chat-user-streak-count {
+  color: var(--streak-count-color);
+}
 .hash-chat-streak {
   border: 1px solid #ff3c00;
   border-radius: 5px;
