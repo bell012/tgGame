@@ -16,6 +16,7 @@ import { initIosAppShellForegroundRecovery } from './utils/app-shell-ios-resume'
 import { startMobileMaskStatusBar } from './utils/sheetStatusBar'
 import { installIOSPullToRefreshGuard } from './utils/iosPullToRefresh'
 import { installPullBounce } from './utils/pullBounce'
+import { installBottomBounce } from './utils/bottomBounce'
 import './styles/fonts.css'
 import './styles/colors.css'
 import './styles/liquid-glass-tokens.css'
@@ -38,6 +39,8 @@ app.component('SmartImage', SmartImage)
 app.use(pinia)
 const removePullBounce = installPullBounce(router)
 if (import.meta.hot) import.meta.hot.dispose(removePullBounce)
+const removeBottomBounce = installBottomBounce(router)
+if (import.meta.hot) import.meta.hot.dispose(removeBottomBounce)
 initHomePopupVisits(router)
 app.use(router)
 app.use(i18n)

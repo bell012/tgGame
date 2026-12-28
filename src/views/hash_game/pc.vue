@@ -49,7 +49,9 @@
               >{{ defaultOdds }} x</span
             >
           </div>
-          <div class="flex gap-2.5 max-lg:shrink-0 [@container_hash-layout_(width<30.5rem)]:gap-1">
+          <div
+            class="flex gap-2.5 max-lg:shrink-0 [@container_hash-layout_(width<30.5rem)]:gap-1"
+          >
             <button
               type="button"
               class="flex items-center gap-2.5 rounded-md bg-bg-3 px-2.5 py-1.5 text-[14px] text-text-2 max-lg:leading-5 [@container_hash-layout_(width<30.5rem)]:gap-0.5 [@container_hash-layout_(width<30.5rem)]:px-1 [@container_hash-layout_(width<30.5rem)]:text-[12px]"
@@ -122,7 +124,8 @@
           />
           <span
             class="text-[12px] font-[700] text-text-2 [@container_hash-layout_(width<30.5rem)]:text-[13px]"
-            >{{ hashParts.before }}<b class="text-theme-primary">{{ hashParts.digit }}</b
+            >{{ hashParts.before
+            }}<b class="text-theme-primary">{{ hashParts.digit }}</b
             >{{ hashParts.after }}</span
           >
           <span
@@ -151,7 +154,10 @@
           <div
             class="relative mb-5 grid grid-cols-[minmax(0,max-content)_minmax(4rem,1fr)_auto] items-center justify-between gap-1.5 lg:flex lg:h-[30px] lg:min-w-[150px] lg:gap-3 [@container_hash-game_(min-width:41rem)]:flex [@container_hash-game_(width<41rem)]:mb-2.5 [@container_hash-game_(width<41rem)]:gap-2"
           >
-            <div v-if="roadmapModes.length > 1" class="col-span-full flex gap-1.5">
+            <div
+              v-if="roadmapModes.length > 1"
+              class="col-span-full flex gap-1.5"
+            >
               <button
                 v-for="mode in roadmapModes"
                 :key="mode"
@@ -164,7 +170,11 @@
                 "
                 @click="roadmapMode = mode"
               >
-                {{ mode === 'size' ? t('hashGame.bigSmall') : t('hashGame.oddEven') }}
+                {{
+                  mode === 'size'
+                    ? t('hashGame.bigSmall')
+                    : t('hashGame.oddEven')
+                }}
               </button>
             </div>
             <div
@@ -203,10 +213,22 @@
                 type="button"
                 class="grid size-[30px] place-items-center rounded-[6px] bg-bg-3"
                 :aria-label="
-                  t(sound.type === 'background' ? 'hashGame.backgroundMusic' : 'hashGame.gameSound')
+                  t(
+                    sound.type === 'background'
+                      ? 'hashGame.backgroundMusic'
+                      : 'hashGame.gameSound'
+                  )
                 "
-                :aria-pressed="sound.type === 'background' ? backgroundMusicEnabled : musicEnabled"
-                @click="sound.type === 'background' ? toggleBackgroundMusic() : toggleMusic()"
+                :aria-pressed="
+                  sound.type === 'background'
+                    ? backgroundMusicEnabled
+                    : musicEnabled
+                "
+                @click="
+                  sound.type === 'background'
+                    ? toggleBackgroundMusic()
+                    : toggleMusic()
+                "
               >
                 <img
                   class="size-[18px] text-text-2"
@@ -284,38 +306,54 @@
             {{ roadmap.emptyMessage }}
           </p>
         </section>
-
+        <!-- 投注区 -->
         <section class="mt-[20px]">
           <div
-            class="mb-[10px] flex items-center gap-[6px] [@container_hash-game_(width<41rem)]:mb-1.5"
+            class="mb-[10px] flex items-center justify-between gap-x-2 gap-y-1 font-inter lg:flex-wrap [@container_hash-game_(width<41rem)]:mb-1.5"
           >
-            <h2
-              class="text-[16px] font-bold text-text-1 max-lg:leading-[19px] [@container_hash-game_(width<41rem)]:shrink-0 [@container_hash-game_(width<41rem)]:text-[15px]"
-            >
-              {{ t('hashGame.betting') }}
-            </h2>
+            <div class="flex items-center gap-1.5">
+              <h2
+                class="text-[16px] font-bold leading-[19px] text-text-1 [@container_hash-game_(width<41rem)]:shrink-0 [@container_hash-game_(width<41rem)]:text-[15px]"
+              >
+                {{ t('hashGame.betting') }}
+              </h2>
+              <span
+                class="rounded bg-gradient-to-r from-[#0090FF] to-[#6200FF] px-1 py-0.5 text-xs font-bold leading-[15px] text-white [@container_hash-game_(width<41rem)]:text-[10px]"
+                >{{ t('hashGame.fairness') }}</span
+              >
+            </div>
             <span
-              class="rounded-[4px] bg-gradient-to-r from-[#0090FF] to-[#6200FF] px-[4px] py-[2px] text-[12px] font-bold text-white max-lg:leading-[15px] [@container_hash-game_(width<41rem)]:text-[10px]"
-              >{{ t('hashGame.fairness') }}</span
+              class="ml-auto hidden items-center gap-2 text-right text-xs font-bold leading-[15px] text-text-1 lg:flex"
             >
+              <img :src="pcFairnessIcon" alt="" class="shrink-0" />
+              {{ t('hashGame.pcFairness') }}
+            </span>
           </div>
           <div
             ref="betGridRef"
             class="grid gap-[10px] [@container_hash-game_(width<41rem)]:gap-x-[5px]"
             :style="betGridStyle"
           >
-            <div
+            <button
               v-for="option in betOptions"
               :key="option.key"
               :data-bet-option="option.key"
               type="button"
-              class="group/bet relative cursor-pointer rounded-lg border border-input-1 bg-bg-3 pb-3 pt-4 text-left max-lg:[container:hash-option/inline-size] lg:px-3"
+              class="group/bet relative cursor-pointer rounded-lg border border-input-1 bg-bg-3 pb-3 pt-4 text-left max-lg:[container:hash-option/inline-size] lg:font-inter lg:[container:hash-option-pc/inline-size]"
               :class="{ 'border-theme-primary': hasBetAmount(option.key) }"
               :aria-pressed="hasBetAmount(option.key)"
               :disabled="!canAddBetChip"
               @click="selectBet(option.key)"
             >
-              <div
+              <span
+                class="absolute right-2 top-2 hidden size-9 place-items-center rounded-full border text-xs font-bold leading-none text-text-1 lg:grid"
+                :style="{
+                  borderColor: option.color,
+                  backgroundImage: `conic-gradient(color-mix(in srgb, ${option.color} 50%, transparent) ${option.progress}%, transparent 0)`
+                }"
+                >{{ option.progress }}%</span
+              >
+              <span
                 class="lg:contents"
                 :class="[
                   'max-lg:group-aria-pressed/bet:grid max-lg:group-aria-pressed/bet:items-start',
@@ -330,7 +368,7 @@
                   '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:pr-0.5'
                 ]"
               >
-                <div
+                <span
                   class="contents"
                   :class="[
                     '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:col-span-full',
@@ -342,7 +380,7 @@
                   ]"
                 >
                   <span
-                    class="absolute top-[3px] left-[7px] text-[12px] max-lg:leading-[15px]"
+                    class="absolute top-[3px] left-[7px] text-[12px] leading-[15px] lg:text-text-1"
                     :class="[
                       'max-lg:group-aria-pressed/bet:static max-lg:group-aria-pressed/bet:col-start-1',
                       'max-lg:group-aria-pressed/bet:row-start-1 max-lg:group-aria-pressed/bet:-mt-[9px]',
@@ -360,8 +398,7 @@
                     :class="[
                       'text-[10px] font-bold text-text-4 max-lg:relative max-lg:top-[13px] max-lg:col-start-3',
                       'max-lg:row-start-1 max-lg:block max-lg:max-w-[48cqw] max-lg:break-words max-lg:min-w-[35px]',
-                      'max-lg:py-0.5 max-lg:text-center max-lg:font-inter max-lg:leading-3 lg:absolute lg:right-[22px]',
-                      'lg:top-[calc(50%-2px)] lg:-translate-y-full lg:translate-x-1/2',
+                      'max-lg:py-0.5 max-lg:text-center max-lg:font-inter max-lg:leading-3 lg:absolute lg:left-[6px] lg:top-8 lg:py-0.5 lg:leading-3',
                       '[@container_hash-option_(width<9.5rem)]:static [@container_hash-option_(width<9.5rem)]:ml-auto',
                       '[@container_hash-option_(width<9.5rem)]:max-w-full',
                       '[@container_hash-option_(width<6rem)]:px-1'
@@ -369,9 +406,9 @@
                   >
                     {{ betTotals[option.key] }}
                   </span>
-                </div>
+                </span>
                 <span
-                  class="pointer-events-none absolute right-3 top-1/2 z-[1] h-[23px] w-6 lg:right-1 lg:size-9"
+                  class="pointer-events-none absolute right-3 top-1/2 z-[1] h-[23px] w-6 lg:left-[10px] lg:right-auto lg:top-[42px] lg:h-9"
                   :class="[
                     'max-lg:group-aria-pressed/bet:relative max-lg:group-aria-pressed/bet:inset-auto',
                     'max-lg:group-aria-pressed/bet:col-start-3 max-lg:group-aria-pressed/bet:row-start-2',
@@ -388,7 +425,11 @@
                     v-if="landedChips[option.key]?.length"
                     class="relative mx-auto block aspect-[2/3] h-full"
                   >
-                    <img :src="chipStackImage" alt="" class="block size-full object-contain" />
+                    <img
+                      :src="chipStackImage"
+                      alt=""
+                      class="block size-full object-contain"
+                    />
                     <!-- 素材印有固定面额，实际投注金额由上方徽标显示。 -->
                     <span
                       class="absolute left-1/2 top-[19%] h-[20%] w-[54%] -translate-x-1/2 rounded-full bg-[#cb5e0f]"
@@ -396,7 +437,7 @@
                   </span>
                 </span>
                 <strong
-                  class="mb-3 block text-center text-[24px] font-bold max-lg:leading-[29px] max-lg:[overflow-wrap:anywhere]"
+                  class="mb-3 block text-center text-[24px] font-bold leading-[29px] [overflow-wrap:anywhere] lg:px-10"
                   :class="[
                     'max-lg:group-aria-pressed/bet:col-start-2 max-lg:group-aria-pressed/bet:row-span-2',
                     'max-lg:group-aria-pressed/bet:row-start-1 max-lg:group-aria-pressed/bet:mt-1',
@@ -412,12 +453,12 @@
                   :style="{ color: option.color }"
                   >{{ option.label }}</strong
                 >
-              </div>
+              </span>
               <span
-                class="flex items-center justify-center gap-2.5 text-[12px] max-lg:flex-wrap max-lg:gap-y-1 max-lg:leading-[15px] max-lg:[overflow-wrap:anywhere] max-lg:[&>span]:max-w-full lg:group-aria-pressed/bet:flex-wrap lg:group-aria-pressed/bet:gap-y-1 lg:group-aria-pressed/bet:pr-6 [@container_hash-option_(width<9.5rem)]:gap-[3px] [@container_hash-option_(width<9.5rem)]:text-[10px]"
+                class="flex items-center justify-center gap-2.5 text-[12px] max-lg:flex-wrap max-lg:gap-y-1 max-lg:leading-[15px] max-lg:[overflow-wrap:anywhere] max-lg:[&>span]:max-w-full lg:mx-auto lg:max-w-max lg:flex-wrap lg:gap-y-1 lg:leading-[15px] [@container_hash-option-pc_(width<11rem)]:group-aria-pressed/bet:pl-9 [@container_hash-option_(width<9.5rem)]:gap-[3px] [@container_hash-option_(width<9.5rem)]:text-[10px]"
               >
                 <span
-                  class="flex items-center gap-[6px] rounded-[4px] bg-opacity-6 px-[6px] py-[4px]"
+                  class="flex items-center gap-[6px] rounded-[4px] bg-opacity-6 px-[6px] py-[4px] lg:text-text-1 [@container_hash-option-pc_(width<10rem)]:gap-1 [@container_hash-option-pc_(width<10rem)]:px-1"
                   :class="[
                     '[@container_hash-option_(width<9.5rem)]:gap-0.5 [@container_hash-option_(width<9.5rem)]:py-0.5',
                     '[@container_hash-option_(6rem<=width<9.5rem)]:px-0.5',
@@ -425,12 +466,14 @@
                     hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'
                   ]"
                   ><PeopleIcon
-                    class="size-[14px] [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
-                    :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
+                    class="size-[14px] lg:text-icon-1 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
+                    :class="
+                      hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'
+                    "
                   />{{ option.people }}</span
                 >
                 <span
-                  class="flex items-center gap-[6px] rounded-[4px] bg-opacity-6 px-[6px] py-[4px]"
+                  class="flex items-center gap-[6px] rounded-[4px] bg-opacity-6 px-[6px] py-[4px] lg:text-text-1 [@container_hash-option-pc_(width<10rem)]:gap-1 [@container_hash-option-pc_(width<10rem)]:px-1"
                   :class="[
                     '[@container_hash-option_(width<9.5rem)]:gap-0.5 [@container_hash-option_(width<9.5rem)]:py-0.5',
                     '[@container_hash-option_(6rem<=width<9.5rem)]:px-0.5',
@@ -438,20 +481,25 @@
                     hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'
                   ]"
                   ><AmountIcon
-                    class="size-[14px] [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
-                    :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
+                    class="size-[14px] lg:text-icon-1 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
+                    :class="
+                      hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'
+                    "
                   />{{ option.amount }}</span
                 >
               </span>
               <span
-                class="mt-[10px] block h-[4px] overflow-hidden rounded bg-opacity-6 max-lg:mx-[15px] [@container_hash-option_(width<9.5rem)]:mx-1.5 [@container_hash-option_(width<9.5rem)]:mt-[7px] [@container_hash-option_(width<9.5rem)]:h-[3px]"
+                class="mt-[10px] block h-[4px] overflow-hidden rounded bg-opacity-6 max-lg:mx-[15px] lg:mx-auto lg:w-[min(164px,calc(100%_-_24px))] [@container_hash-option_(width<9.5rem)]:mx-1.5 [@container_hash-option_(width<9.5rem)]:mt-[7px] [@container_hash-option_(width<9.5rem)]:h-[3px]"
               >
                 <i
                   class="block h-full rounded-[inherit]"
-                  :style="{ width: option.progress + '%', background: option.color }"
+                  :style="{
+                    width: option.progress + '%',
+                    background: option.color
+                  }"
                 />
               </span>
-            </div>
+            </button>
           </div>
         </section>
 
@@ -467,7 +515,11 @@
             :aria-label="t('hashGame.editChips')"
             @click="openChipEditor"
           >
-            <img :src="chipEditorImage" alt="" class="size-full object-contain" />
+            <img
+              :src="chipEditorImage"
+              alt=""
+              class="size-full object-contain"
+            />
             <span
               class="absolute inset-0 grid place-items-center text-[9px] font-bold text-[#eee] lg:text-[12px]"
             >
@@ -485,7 +537,11 @@
             :aria-pressed="selectedChip === chip.value"
             @click="chooseChip(chip.id)"
           >
-            <ChipFace :color="chip.color" :value="chip.value" class="size-full text-[18px]" />
+            <ChipFace
+              :color="chip.color"
+              :value="chip.value"
+              class="size-full text-[18px]"
+            />
           </button>
         </section>
 
@@ -499,7 +555,9 @@
             :disabled="!canCancelBet"
             @click="cancelBet"
           >
-            <CancelIcon class="size-[16px] text-icon-2" />{{ t('hashGame.cancel') }}
+            <CancelIcon class="size-[16px] text-icon-2" />{{
+              t('hashGame.cancel')
+            }}
           </button>
           <button
             type="button"
@@ -507,7 +565,9 @@
             :disabled="!canRepeatBet"
             @click="repeatBets"
           >
-            <RepeatIcon class="size-[16px] text-icon-2" />{{ t('hashGame.repeat') }}
+            <RepeatIcon class="size-[16px] text-icon-2" />{{
+              t('hashGame.repeat')
+            }}
           </button>
           <button
             v-if="!quickBetEnabled"
@@ -516,7 +576,9 @@
             class="flex h-[40px] items-center justify-center gap-[8px] rounded-[8px] bg-bg-3 text-[14px] font-[700] text-text-1 disabled:opacity-50"
             @click="confirmBets"
           >
-            <ConfirmIcon class="size-[16px] text-icon-2" />{{ t('hashGame.confirmBet') }}
+            <ConfirmIcon class="size-[16px] text-icon-2" />{{
+              t('hashGame.confirmBet')
+            }}
           </button>
         </footer>
         <HashSettlementPopup
@@ -529,9 +591,11 @@
 
       <!-- 聊天 -->
       <aside
-        class="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl bg-bg-2 px-2.5 pb-2.5 max-lg:min-h-[369px]"
+        class="grid min-h-[429px] min-w-0 grid-cols-[minmax(0,1fr)_44px] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl bg-bg-2 px-2.5 pb-2.5"
       >
-        <div class="min-h-0 flex-1 overflow-y-auto text-[14px] text-text-2 max-lg:min-h-40">
+        <div
+          class="col-start-1 row-start-1 min-h-0 min-w-0 text-[14px] text-text-2"
+        >
           <HashGameChat
             v-if="chatVisible"
             :key="selectedHashGameCode"
@@ -542,9 +606,12 @@
           />
         </div>
         <HashPcChatComposer
+          class="col-span-2 col-start-1 row-start-1 self-end"
           :game-code="selectedHashGameCode"
-          :config="props.page.chatConfig.value"
-          :error-message="props.page.chatConfigError.value"
+          :enabled="
+            !!props.page.chatConfig.value?.enabled &&
+            !props.page.chatConfigError.value
+          "
           @sent="chatScrollRequest++"
         />
       </aside>
@@ -574,7 +641,11 @@
       :order-no="selectedOrderNo"
     />
     <!-- 历史投注 -->
-    <HistoryPopup v-model:visible="historyPopupOpen" :records="historyRecords" variant="pc" />
+    <HistoryPopup
+      v-model:visible="historyPopupOpen"
+      :records="historyRecords"
+      variant="pc"
+    />
     <!-- 筹码设置 -->
     <ChipEditorPopup :page="props.page" variant="pc" />
     <!-- 规则弹窗 -->
@@ -607,8 +678,10 @@ import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 import backgroundMusicOffIcon from '@/static/svg/hash_game/beijing_guan.svg?url'
 import backgroundMusicOnIcon from '@/static/svg/hash_game/beijing_kai.svg?url'
 import CancelIcon from '@/static/svg/hash_game/cancel.svg?component'
+import chipStackImage from '@/static/svg/hash_game/chips.svg?url'
 import chipEditorImage from '@/static/svg/hash_game/chouma_bianji.svg?url'
 import ConfirmIcon from '@/static/svg/hash_game/confirm.svg?component'
+import pcFairnessIcon from '@/static/svg/hash_game/fairness-pc.svg?url'
 import HistoryArrowIcon from '@/static/svg/hash_game/jiantou_you.svg?component'
 import AmountIcon from '@/static/svg/hash_game/jine.svg?component'
 import RecentIcon from '@/static/svg/hash_game/recent.svg?component'
@@ -616,7 +689,6 @@ import PeopleIcon from '@/static/svg/hash_game/renshu.svg?component'
 import RepeatIcon from '@/static/svg/hash_game/repeat.svg?component'
 import RulesIcon from '@/static/svg/hash_game/rules.svg?component'
 import SettingsIcon from '@/static/svg/hash_game/shezhi.svg?component'
-import chipStackImage from '@/static/svg/hash_game/chips.svg?url'
 import musicOffIcon from '@/static/svg/hash_game/yinyue_guan.svg?url'
 import musicOnIcon from '@/static/svg/hash_game/yinyue_kai.svg?url'
 import ResultArrowIcon2 from '@/static/svg/hash_game/zhixiang2.svg?component'
@@ -717,12 +789,14 @@ const {
   centerCurrentPage: centerGameTab
 } = useTabletMenuScroll({ horizontalOnDesktop: true })
 watch(selectedHashGameCode, centerGameTab, { flush: 'post' })
-const { viewport: chipTrackRef, dragging: isDraggingChips } = useHorizontalScroll({
-  centerOnClick: true
-})
-const { viewport: roadmapViewport, dragging: isDraggingRoadmap } = useHorizontalScroll({
-  endOnChange: () => roadmap.value.columns
-})
+const { viewport: chipTrackRef, dragging: isDraggingChips } =
+  useHorizontalScroll({
+    centerOnClick: true
+  })
+const { viewport: roadmapViewport, dragging: isDraggingRoadmap } =
+  useHorizontalScroll({
+    endOnChange: () => roadmap.value.columns
+  })
 const betGridRef = ref<HTMLElement | null>(null)
 const { landedChips, chipFlights, finishChipFlight } = useBetChipAnimation({
   chips: betChips,
@@ -751,10 +825,17 @@ const handleQuickBetOutsidePointerDown = (event: PointerEvent) => {
 }
 
 // 页面挂载期间监听外部点击，卸载时移除监听，避免重复绑定。
-onMounted(() => document.addEventListener('pointerdown', handleQuickBetOutsidePointerDown))
-onBeforeUnmount(() => document.removeEventListener('pointerdown', handleQuickBetOutsidePointerDown))
+onMounted(() =>
+  document.addEventListener('pointerdown', handleQuickBetOutsidePointerDown)
+)
+onBeforeUnmount(() =>
+  document.removeEventListener('pointerdown', handleQuickBetOutsidePointerDown)
+)
 
-const soundButtons = [{ type: 'background' as const }, { type: 'music' as const }]
+const soundButtons = [
+  { type: 'background' as const },
+  { type: 'music' as const }
+]
 
 const openBetDetailPopup = (orderNo: string) => {
   selectedOrderNo.value = orderNo

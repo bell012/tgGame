@@ -1,0 +1,289 @@
+import type { Router } from 'vue-router'
+import { isMobileViewport } from '@/composables/useMediaQuery'
+
+type Gesture = {
+  identifier: number
+  startX: number
+  startY: number
+  previousY: number
+  baselineY: number
+  pendingDistance: number
+  context: BottomContext
+  active: boolean
+}
+
+type BottomContext = {
+  scope: HTMLElement
+  fixedBoundary?: HTMLElement
+  scrollContainers: { element: HTMLElement; stopsChain: boolean }[]
+}
+
+type MovingElement = {
+  element: HTMLElement
+  position: string
+  top: string
+  transition: string
+  baseTop: number
+}
+
+const EXCLUDED_TARGET =
+  'input, textarea, select, [contenteditable="true"], canvas, [inert], [role="dialog"], [aria-modal="true"], .van-popup, .van-overlay, [class*="popup"], [class*="Popup"], [class*="modal"], [class*="Modal"], [class*="sheet"], [class*="Sheet"], [class*="preview"], [class*="Preview"]'
+
+/** H5 到达页面底部后允许继续上拉，松手时回弹，不改变滚动位置。 */
+export function installBottomBounce(router: Router): () => void {
+  let gesture: Gesture | null = null
+  let movingElements: MovingElement[] = []
+  let releaseTimer: ReturnType<typeof setTimeout> | undefined
+  let edgeCheckFrame = 0
+
+  const restore = () => {
+    if (releaseTimer !== undefined) clearTimeout(releaseTimer)
+    releaseTimer = undefined
+    for (const { element, position, top, transition } of movingElements) {
+      element.style.position = position
+      element.style.top = top
+      element.style.transition = transition
+    }
+    movingElements = []
+  }
+
+  const release = (animate = true) => {
+    gesture = null
+    if (edgeCheckFrame) cancelAnimationFrame(edgeCheckFrame)
+    edgeCheckFrame = 0
+    if (!movingElements.length) return
+    if (!animate) {
+      restore()
+      return
+    }
+    for (const { element, baseTop } of movingElements) {
+      element.style.transition = 'top 280ms cubic-bezier(0.22, 1, 0.36, 1)'
+      element.style.top = `${baseTop}px`
+    }
+    releaseTimer = setTimeout(restore, 300)
+  }
+
+  const resolveBottomContext = (event: TouchEvent, target: Element): BottomContext | null => {
+    const scope = target.closest<HTMLElement>(
+      '[data-route-drawer], .mobile-tab-stage, .auth-document-surface, #app'
+    )
+    if (!scope || target.closest(EXCLUDED_TARGET)) return null
+
+    const scrollContainers: BottomContext['scrollContainers'] = []
+    let fixedBoundary: HTMLElement | undefined
+    for (const node of event.composedPath()) {
+      if (
+        !(node instanceof HTMLElement) ||
+        node === document.body ||
+        node === document.documentElement
+      )
+        continue
+      const style = window.getComputedStyle(node)
+      if (['auto', 'scroll', 'overlay'].includes(style.overflowY)) {
+        scrollContainers.push({
+          element: node,
+          stopsChain: ['contain', 'none'].includes(style.overscrollBehaviorY)
+        })
+      }
+      if (style.position === 'fixed') {
+        fixedBoundary = node
+        break
+      }
+    }
+
+    // 触摸固定导航和悬浮按钮时，不移动背后的页面。
+    if (fixedBoundary && !fixedBoundary.contains(scope)) {
+      const rect = fixedBoundary.getBoundingClientRect()
+      if (rect.width < window.innerWidth * 0.8 || rect.height < window.innerHeight * 0.5)
+        return null
+    }
+
+    return { scope, fixedBoundary, scrollContainers }
+  }
+
+  const findBottomContent = ({
+    scope,
+    fixedBoundary,
+    scrollContainers
+  }: BottomContext): HTMLElement[] => {
+    if (!scope.isConnected) return []
+    let scrollContainer: HTMLElement | undefined
+    let emptyScrollContainer: HTMLElement | undefined
+    let scrollChainStopped = false
+    for (const { element, stopsChain } of scrollContainers) {
+      const isScrollable = element.scrollHeight > element.clientHeight + 1
+      if (isScrollable) {
+        if (element.scrollTop + element.clientHeight < element.scrollHeight - 1) return []
+        if (!scrollContainer) scrollContainer = element
+      } else if (
+        !emptyScrollContainer &&
+        element.clientHeight >= 80 &&
+        element.scrollWidth <= element.clientWidth + 1
+      ) {
+        // 固定布局里的短列表没有滚动条，也应在列表区域回弹。
+        emptyScrollContainer = element
+      }
+      if (stopsChain && (isScrollable || element.scrollWidth <= element.clientWidth + 1)) {
+        scrollChainStopped = true
+        break
+      }
+    }
+
+    if (!fixedBoundary && !scrollChainStopped) {
+      const documentScroller = document.scrollingElement
+      if (documentScroller) {
+        let viewportBottom = documentScroller.scrollTop + documentScroller.clientHeight
+        const viewport = window.visualViewport
+        // 地址栏收缩时，可视视口可能先到达内容底部，不能只依赖布局视口。
+        if (
+          viewport &&
+          Math.abs(viewport.scale - 1) < 0.01 &&
+          Number.isFinite(viewport.pageTop) &&
+          Number.isFinite(viewport.height)
+        ) {
+          viewportBottom = Math.max(viewportBottom, viewport.pageTop + viewport.height)
+        }
+        if (viewportBottom < documentScroller.scrollHeight - 1) return []
+      }
+    }
+
+    // 独立滚动容器只移动内容，保持容器和固定导航原位。
+    const candidate =
+      scrollContainer ?? (fixedBoundary || scrollChainStopped ? emptyScrollContainer : undefined)
+    const contentRoot = candidate && scope.contains(candidate) ? candidate : undefined
+    const candidates = contentRoot
+      ? Array.from(contentRoot.children)
+      : fixedBoundary && scope.contains(fixedBoundary)
+        ? Array.from(fixedBoundary.children)
+        : [scope]
+
+    return candidates.filter((element): element is HTMLElement => {
+      if (!(element instanceof HTMLElement)) return false
+      const style = window.getComputedStyle(element)
+      return (
+        style.display !== 'none' &&
+        style.visibility !== 'hidden' &&
+        (style.position === 'static' || style.position === 'relative')
+      )
+    })
+  }
+
+  const beginBounce = (elements: HTMLElement[]) => {
+    if (!gesture) return
+    movingElements = elements.map(element => {
+      const style = window.getComputedStyle(element)
+      const state = {
+        element,
+        position: element.style.position,
+        top: element.style.top,
+        transition: element.style.transition,
+        baseTop: Number.parseFloat(style.top) || 0
+      }
+      if (style.position === 'static') element.style.position = 'relative'
+      element.style.transition = 'none'
+      return state
+    })
+    gesture.active = true
+    gesture.pendingDistance = 0
+  }
+
+  const moveBounce = (touchY: number) => {
+    if (!gesture) return
+    const distance = Math.max(0, gesture.baselineY - touchY)
+    const offset = 96 * (1 - Math.exp(-distance / 180))
+    for (const { element, baseTop } of movingElements) {
+      element.style.top = `${baseTop - offset}px`
+    }
+  }
+
+  // 滚动或地址栏动画可能在最后一个 touchmove 之后才到达底部。
+  const scheduleEdgeCheck = () => {
+    if (!gesture || gesture.active || !gesture.pendingDistance || edgeCheckFrame) return
+    edgeCheckFrame = requestAnimationFrame(() => {
+      edgeCheckFrame = 0
+      if (!gesture || gesture.active || !gesture.pendingDistance) return
+      const elements = findBottomContent(gesture.context)
+      if (!elements.length) return
+      gesture.baselineY = gesture.previousY + gesture.pendingDistance
+      const touchY = gesture.previousY
+      beginBounce(elements)
+      moveBounce(touchY)
+    })
+  }
+
+  const onTouchStart = (event: TouchEvent) => {
+    release(false)
+    if (!isMobileViewport() || event.touches.length !== 1 || !(event.target instanceof Element))
+      return
+    if (event.target.closest(EXCLUDED_TARGET)) return
+    const context = resolveBottomContext(event, event.target)
+    if (!context) return
+    const touch = event.touches[0]
+    gesture = {
+      identifier: touch.identifier,
+      startX: touch.clientX,
+      startY: touch.clientY,
+      previousY: touch.clientY,
+      baselineY: touch.clientY,
+      pendingDistance: 0,
+      context,
+      active: false
+    }
+  }
+
+  const onTouchMove = (event: TouchEvent) => {
+    if (!gesture || event.touches.length !== 1) {
+      release()
+      return
+    }
+    const touch = Array.from(event.touches).find(item => item.identifier === gesture?.identifier)
+    if (!touch) return
+    const dx = touch.clientX - gesture.startX
+    const dy = touch.clientY - gesture.startY
+    const moveDistance = gesture.previousY - touch.clientY
+    const movingUp = moveDistance > 0
+    gesture.previousY = touch.clientY
+    if (!gesture.active && (!movingUp || Math.abs(dx) >= Math.abs(dy))) {
+      gesture.baselineY = touch.clientY
+      gesture.pendingDistance = 0
+      return
+    }
+    if (!gesture.active) {
+      const elements = findBottomContent(gesture.context)
+      if (!elements.length) {
+        gesture.baselineY = touch.clientY
+        // 只保留最后一小段位移，避免视口变化时突然跳动。
+        gesture.pendingDistance = Math.min(16, moveDistance)
+        return
+      }
+      beginBounce(elements)
+    }
+    // 浏览器接管连续滚动后事件可能不可取消；到达底部仍要跟随同一次手势。
+    if (event.cancelable) event.preventDefault()
+    moveBounce(touch.clientY)
+  }
+
+  const onTouchEnd = () => release()
+  const removeRouteHook = router.afterEach(() => release(false))
+  document.addEventListener('touchstart', onTouchStart, { passive: true, capture: true })
+  document.addEventListener('touchmove', onTouchMove, { passive: false, capture: true })
+  document.addEventListener('touchend', onTouchEnd, { passive: true, capture: true })
+  document.addEventListener('touchcancel', onTouchEnd, { passive: true, capture: true })
+  document.addEventListener('scroll', scheduleEdgeCheck, { passive: true, capture: true })
+  window.addEventListener('scroll', scheduleEdgeCheck, { passive: true })
+  window.visualViewport?.addEventListener('scroll', scheduleEdgeCheck, { passive: true })
+  window.visualViewport?.addEventListener('resize', scheduleEdgeCheck, { passive: true })
+
+  return () => {
+    release(false)
+    removeRouteHook()
+    document.removeEventListener('touchstart', onTouchStart, true)
+    document.removeEventListener('touchmove', onTouchMove, true)
+    document.removeEventListener('touchend', onTouchEnd, true)
+    document.removeEventListener('touchcancel', onTouchEnd, true)
+    document.removeEventListener('scroll', scheduleEdgeCheck, true)
+    window.removeEventListener('scroll', scheduleEdgeCheck)
+    window.visualViewport?.removeEventListener('scroll', scheduleEdgeCheck)
+    window.visualViewport?.removeEventListener('resize', scheduleEdgeCheck)
+  }
+}
