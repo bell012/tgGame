@@ -315,32 +315,94 @@
 
         <!-- 哈希投注 -->
         <section class="mt-3 shrink-0" :aria-label="t('hashGame.betting')">
-          <div class="mb-1.5 flex items-center gap-[6px]">
-            <h1 class="shrink-0 text-[15px] font-bold text-text-1">{{ t('hashGame.betting') }}</h1>
-            <span
-              class="min-w-0 rounded-[3px] bg-[linear-gradient(90deg,#0090FF_0%,#6200FF_100%)] px-[4px] py-[2px] text-center text-[10px] font-bold text-text-1"
-              >{{ t('hashGame.fairness') }}</span
-            >
+          <div class="flex items-center gap-2" :class="expandedBetGrid ? 'mb-2.5' : 'mb-1.5'">
+            <h1 class="flex min-w-0 items-center gap-[5px] text-xs font-bold text-text-1">
+              <img :src="fairnessIcon" alt="" class="size-[14px] shrink-0" />
+              <span>{{ t('hashGame.fairness') }}</span>
+            </h1>
+            <div class="ml-auto flex shrink-0 items-center gap-2">
+              <button
+                v-for="sound in soundButtons"
+                :key="sound.type"
+                type="button"
+                class="grid size-[27px] place-items-center rounded-[8px] bg-bg-4"
+                :aria-label="
+                  t(sound.type === 'background' ? 'hashGame.backgroundMusic' : 'hashGame.gameSound')
+                "
+                :aria-pressed="sound.type === 'background' ? backgroundMusicEnabled : musicEnabled"
+                @click="sound.type === 'background' ? toggleBackgroundMusic() : toggleMusic()"
+              >
+                <img
+                  :src="
+                    sound.type === 'background'
+                      ? backgroundMusicEnabled
+                        ? backgroundMusicOnIcon
+                        : backgroundMusicOffIcon
+                      : musicEnabled
+                        ? musicOnIcon
+                        : musicOffIcon
+                  "
+                  alt=""
+                  class="size-[15px]"
+                />
+              </button>
+              <button
+                type="button"
+                class="grid size-[27px] place-items-center rounded-[8px] bg-bg-4"
+                :aria-label="t(chatVisible ? 'chatPublic.fullscreen' : 'hashGame.chat')"
+                :aria-expanded="chatVisible"
+                @click="chatVisible = !chatVisible"
+              >
+                <img
+                  :src="chatVisible ? expandBetsIcon : showChatIcon"
+                  :class="{ '-scale-x-100': chatVisible }"
+                  alt=""
+                  class="size-[15px]"
+                />
+              </button>
+            </div>
           </div>
-          <div ref="betGridRef" class="grid gap-x-[5px]" :style="betGridStyle">
-            <div
+          <div
+            ref="betGridRef"
+            class="grid"
+            :class="expandedBetGrid ? 'grid-cols-2 gap-2.5' : 'gap-[7px]'"
+            :style="expandedBetGrid ? undefined : betGridStyle"
+          >
+            <button
               v-for="option in betOptions"
               :key="option.key"
               :data-bet-option="option.key"
               type="button"
-              class="relative min-w-0 rounded-[8px] bg-bg-2 px-[6px] py-[10px]"
-              :class="
-                hasBetAmount(option.key) ? 'border border-theme-primary' : 'border border-input-1'
-              "
+              class="relative flex min-w-0 flex-col rounded-[8px] border bg-bg-2 px-1.5"
+              :class="[
+                hasBetAmount(option.key) ? 'border-theme-primary' : 'border-input-1',
+                expandedBetGrid
+                  ? 'min-h-[129px] items-center justify-center gap-[15px] py-2'
+                  : 'items-start justify-between gap-1.5 pb-2 pt-1.5'
+              ]"
               :style="{ '--bet-color': option.color }"
               :aria-pressed="hasBetAmount(option.key)"
               :disabled="!canAddBetChip"
               @click="selectBet(option.key)"
             >
               <span
+                class="absolute grid size-[21px] place-items-center rounded-full border bg-bg-3 text-[9px] font-semibold leading-none tracking-tight text-text-1"
+                :class="expandedBetGrid ? 'right-2 top-2' : 'right-[3px] top-[3px]'"
+                :style="{
+                  borderColor: 'color-mix(in srgb, var(--bet-color) 35%, transparent)',
+                  backgroundImage: `conic-gradient(
+                    color-mix(in srgb, var(--bet-color) 50%, transparent) ${option.progress}%,
+                    transparent 0
+                  )`
+                }"
+                >{{ option.progress }}%</span
+              >
+              <span
                 v-if="hasBetAmount(option.key)"
                 class="absolute right-[4px] z-[2] flex items-center justify-center rounded-[12px] bg-theme-primary px-[8px] text-[12px] font-[500] text-text-4"
-                :style="{ top: `calc(48% - 14px - ${getChipStackOffset(option.key)}px)` }"
+                :style="{
+                  top: `calc(48% - 14px - ${getChipStackOffset(option.key)}px)`
+                }"
               >
                 {{ betTotals[option.key] }}
               </span>
@@ -361,81 +423,65 @@
                   <BetChip :amount="chip.amount" :color="chip.color" />
                 </span>
               </span>
-              <span class="flex items-baseline justify-center gap-[5px] whitespace-nowrap">
-                <strong class="text-[15px] font-bold text-[color:var(--bet-color)]">{{
-                  option.label
-                }}</strong>
+              <span
+                class="flex w-full min-w-0 flex-col leading-tight"
+                :class="
+                  expandedBetGrid
+                    ? 'items-center gap-0.5 text-center'
+                    : 'items-start pr-[21px] text-left'
+                "
+              >
+                <strong
+                  class="max-w-full break-words font-bold text-[color:var(--bet-color)]"
+                  :class="expandedBetGrid ? 'text-[27px]' : 'text-base'"
+                  >{{ option.label }}</strong
+                >
                 <span
-                  class="text-xs font-[500]"
-                  :class="hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'"
+                  :class="[
+                    expandedBetGrid ? 'text-base font-bold' : 'text-[11px] font-medium',
+                    hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'
+                  ]"
                   >{{ option.odds }}</span
                 >
               </span>
-              <span class="mt-[4px] flex items-center justify-center gap-[3px]">
-                <span
-                  class="flex items-center gap-0.5 whitespace-nowrap text-[10px]"
-                  :class="hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'"
-                  ><PeopleIcon
-                    class="w-[10px] h-[10px]"
-                    :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
-                  />{{ option.people }}</span
-                >
-                <span
-                  class="flex items-center gap-0.5 whitespace-nowrap text-[10px]"
-                  :class="hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'"
-                  ><AmountIcon
-                    class="w-[10px] h-[10px]"
-                    :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
-                  />{{ option.amount }}</span
-                >
+              <span
+                class="flex max-w-full items-center"
+                :class="[
+                  expandedBetGrid ? 'gap-[15px] text-[14px]' : 'gap-1 text-[10px]',
+                  hasBetAmount(option.key) ? 'text-text-1' : 'text-text-3'
+                ]"
+              >
+                <span class="flex min-w-0 max-w-[45%] shrink-0 items-center gap-0.5">
+                  <img
+                    :src="expandedBetGrid ? expandedPeopleIcon : peopleIcon"
+                    :class="expandedBetGrid ? 'size-[14px]' : 'size-[10px]'"
+                    alt=""
+                    class="shrink-0"
+                  />
+                  <span class="truncate">{{ option.people }}</span>
+                </span>
+                <span class="flex min-w-0 items-center gap-0.5">
+                  <img
+                    :src="expandedBetGrid ? expandedAmountIcon : amountIcon"
+                    :class="expandedBetGrid ? 'size-[14px]' : 'size-[10px]'"
+                    alt=""
+                    class="shrink-0"
+                  />
+                  <span class="truncate">{{ option.amount }}</span>
+                </span>
               </span>
-              <span class="mt-[7px] block h-[3px] overflow-hidden rounded bg-bg-9">
-                <i
-                  class="block h-full rounded-[inherit] bg-[var(--bet-color)]"
-                  :style="{ width: option.progress + '%' }"
-                />
-              </span>
-            </div>
+            </button>
           </div>
         </section>
 
-        <!-- 聊天区域 -->
-        <div class="relative mt-[12px] min-h-[180px] flex-[1_0_180px]">
-          <!-- 当前游戏的聊天消息列表。 -->
+        <!-- 紧凑布局保留聊天区占位，切换时避免投注卡随滚动位置变化。 -->
+        <div v-if="!expandedBetGrid" class="relative mt-2 min-h-[180px] flex-[1_0_180px]">
           <div v-if="chatVisible" class="absolute inset-0">
             <HashGameChat
               :key="selectedHashGameCode"
               :messages="chatMessages"
               :scroll-request="chatScrollRequest"
             />
-          </div>
-          <!-- 游戏页的音乐和音效开关，不属于聊天室数据组件。 -->
-          <div class="absolute right-0 top-[6px] flex gap-[8px]">
-            <button
-              v-for="sound in soundButtons"
-              :key="sound.type"
-              type="button"
-              class="grid size-[34px] place-items-center rounded-full bg-bg-4"
-              :aria-label="
-                t(sound.type === 'background' ? 'hashGame.backgroundMusic' : 'hashGame.gameSound')
-              "
-              :aria-pressed="sound.type === 'background' ? backgroundMusicEnabled : musicEnabled"
-              @click="sound.type === 'background' ? toggleBackgroundMusic() : toggleMusic()"
-            >
-              <img
-                :src="
-                  sound.type === 'background'
-                    ? backgroundMusicEnabled
-                      ? backgroundMusicOnIcon
-                      : backgroundMusicOffIcon
-                    : musicEnabled
-                      ? musicOnIcon
-                      : musicOffIcon
-                "
-                alt=""
-                class="size-[18px]"
-              />
-            </button>
           </div>
         </div>
       </main>
@@ -609,39 +655,44 @@
 
 <script setup lang="ts">
 import { sendHashChatMessage } from '@/api/modules/hash-game-chat'
-import { globalShowToast } from '@/utils/toast'
 import { useHorizontalScroll } from '@/composables/useHorizontalScroll'
 import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
-import backgroundMusicOffIcon from '@/static/svg/hash_game/beijing_guan.svg?url'
+import backgroundMusicOffIcon from '@/static/svg/hash_game/background-off-h5.svg?url'
 import backgroundMusicOnIcon from '@/static/svg/hash_game/beijing_kai.svg?url'
+import amountIcon from '@/static/svg/hash_game/bet-amount-h5.svg?url'
+import expandedAmountIcon from '@/static/svg/hash_game/bet-amount-large-h5.svg?url'
+import peopleIcon from '@/static/svg/hash_game/bet-people-h5.svg?url'
+import expandedPeopleIcon from '@/static/svg/hash_game/bet-people-large-h5.svg?url'
 import CancelIcon from '@/static/svg/hash_game/cancel.svg?component'
 import chipEditorImage from '@/static/svg/hash_game/chouma_bianji.svg?url'
 import ConfirmIcon from '@/static/svg/hash_game/confirm.svg?component'
+import expandBetsIcon from '@/static/svg/hash_game/expand-bets-h5.svg?url'
+import fairnessIcon from '@/static/svg/hash_game/fairness-h5.svg?url'
 import HideArrowIcon from '@/static/svg/hash_game/jiantou_shang.svg?component'
 import CollapseIcon from '@/static/svg/hash_game/jiantou_shang2.svg?component'
 import ArrowDownIcon from '@/static/svg/hash_game/jiantou_xia.svg?component'
 import HistoryArrowIcon from '@/static/svg/hash_game/jiantou_you.svg?component'
-import AmountIcon from '@/static/svg/hash_game/jine.svg?component'
 import ChatIcon from '@/static/svg/hash_game/liaotian.svg?component'
 import RecentIcon from '@/static/svg/hash_game/recent.svg?component'
-import PeopleIcon from '@/static/svg/hash_game/renshu.svg?component'
 import RepeatIcon from '@/static/svg/hash_game/repeat.svg?component'
 import RulesIcon from '@/static/svg/hash_game/rules.svg?component'
 import RefreshIcon from '@/static/svg/hash_game/shauxin.svg?component'
 import SettingsIcon from '@/static/svg/hash_game/shezhi.svg?component'
-import musicOffIcon from '@/static/svg/hash_game/yinyue_guan.svg?url'
+import showChatIcon from '@/static/svg/hash_game/show-chat-h5.svg?url'
+import musicOffIcon from '@/static/svg/hash_game/sound-off-h5.svg?url'
 import musicOnIcon from '@/static/svg/hash_game/yinyue_kai.svg?url'
 import ResultArrowIcon from '@/static/svg/hash_game/zhixiang.svg?component'
 import RecordsIcon from '@/static/svg/sift.svg?component'
 import { navigateTo } from '@/utils/router'
+import { globalShowToast } from '@/utils/toast'
 import CurrencyPopup from '@/views/settings/preferences/currency-popup.vue'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import BetChip from './components/BetChip.vue'
 import ChipEditorPopup from './components/ChipEditorPopup.vue'
 import ChipFace from './components/ChipFace.vue'
 import FlyingChip from './components/FlyingChip.vue'
-import HashH5ChatComposerPopup from './components/HashH5ChatComposerPopup.vue'
 import HashGameChat from './components/HashGameChat.vue'
+import HashH5ChatComposerPopup from './components/HashH5ChatComposerPopup.vue'
 import HashSettlementPopup from './components/HashSettlementPopup.vue'
 import HistoryPopup from './components/HistoryPopup.vue'
 import QuickBetPopupContent from './components/QuickBetPopupContent.vue'
@@ -713,7 +764,6 @@ const {
   selectedChip,
   quickBetEnabled,
   quickBetPopupOpen,
-  chatVisible,
   chatMessages,
   chatConfig,
   chatConfigError,
@@ -793,6 +843,9 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', fitGameTitle)
   document.fonts?.removeEventListener('loadingdone', fitGameTitle)
 })
+
+const chatVisible = ref(true)
+const expandedBetGrid = computed(() => !chatVisible.value && betOptions.value.length === 4)
 
 const { viewport: chipTrackRef } = useHorizontalScroll({ centerOnClick: true })
 const { viewport: roadmapViewport } = useHorizontalScroll({

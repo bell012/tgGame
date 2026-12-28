@@ -1,6 +1,9 @@
 // Pill refraction adapted from mkj0kjay/vue-web-liquid-glass (MIT, Mohamed Khaled).
 // https://github.com/mkj0kjay/vue-web-liquid-glass
-export const pressedLensSize = { width: 83, height: 57 } as const
+export const barHeight = 184 / 3
+// 水滴上下各超出底栏 1.5，保持原定稿 83 × 57 的宽高比。
+const pressedHeight = barHeight + 3
+export const pressedLensSize = { width: pressedHeight * (83 / 57), height: pressedHeight } as const
 export const lensOffset = 9
 
 function sampleRays(bezel: number) {
