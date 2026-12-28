@@ -1,7 +1,8 @@
 import { onBeforeUnmount, ref } from 'vue'
 
 // 横向位置以 375px 设计稿为坐标，速度阈值以每秒经过的 Tab 格数计算。
-export const tabWidth = 67.8
+export const tabWidth = (351 - 6 * 2) / 5
+export const firstTabCenter = 6 + tabWidth / 2
 const maxStretch = 0.06
 const handoffMs = 72
 const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min(max, value))
