@@ -719,7 +719,11 @@ const groupSwipeHandlers = {
 
 const onPageChange = (page: number) => {
   loadList(page, false)
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (isMobile.value) window.scrollTo({ top: 0, behavior: 'smooth' })
+  else
+    document
+      .querySelector<HTMLElement>('.main-layout-content')
+      ?.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 const onMobileScroll = () => {

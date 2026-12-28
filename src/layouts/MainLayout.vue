@@ -10,6 +10,7 @@
   >
     <div
       class="flex min-h-screen"
+      :class="{ 'desktop-layout-viewport': !isMobile }"
       :data-document-scroll-background="documentScrollDrawer ? '' : undefined"
       :style="documentBackgroundStyle"
     >
@@ -1219,7 +1220,7 @@ const showTopNav = computed(() => {
 
 const mainStyle = computed(() => {
   if (isFullscreenRoute.value && !isEnteringMain.value) {
-    return {}
+    return isMobile.value ? {} : { height: '100dvh', minHeight: '0px' }
   }
 
   if (isMobile.value) {
@@ -1241,6 +1242,8 @@ const mainStyle = computed(() => {
 
   return {
     marginTop: `${layoutStore.TOPNAV_HEIGHT}px`,
+    height: `calc(100dvh - ${layoutStore.TOPNAV_HEIGHT}px)`,
+    minHeight: '0px',
     marginLeft: isSidebarCollapsed.value
       ? `${layoutStore.SIDEBAR_WIDTH_COLLAPSED}px`
       : `${layoutStore.SIDEBAR_WIDTH_EXPANDED}px`,
