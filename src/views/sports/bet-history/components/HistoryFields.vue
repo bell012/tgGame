@@ -9,7 +9,7 @@
     <div v-for="row in rows" :key="row.key" class="flex items-start justify-between gap-3">
       <dt class="shrink-0" :class="pc ? '' : 'text-text-3'">{{ row.label }}</dt>
       <dd class="min-w-0 break-words text-right" :class="pc ? '' : 'text-text-1'">
-        <span>{{ row.value }}</span>
+        <span @click="!pc && row.key === 'order' && copyOrder()">{{ row.value }}</span>
         <span
           v-if="pc && row.key === 'result' && item.settled"
           :class="item.pcResultClass"

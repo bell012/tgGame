@@ -1,3 +1,5 @@
+import { ref } from 'vue'
+
 const CONVERTIBLE_IMAGE_PATTERN = /\.(png|jpe?g)(\?.*)?(#.*)?$/i
 const REMOTE_URL_PATTERN = /^https?:\/\//i
 const ABSOLUTE_IMAGE_URL_PATTERN = /^(data:|blob:|https?:\/\/)/i
@@ -54,6 +56,27 @@ export const resolveGameImageUrl = (value: unknown) => {
   }
 
   return `${baseUrl}/${imagePath.replace(/^\/+/, '')}`
+}
+
+const gameImageBaseUrl = ref(getGameImageBaseUrl())
+
+/** 站点配置写入后同步图片域名；配置被清空时保留原来的域名，已显示的图片不受影响 */
+export const syncGameImageBaseUrl = () => {
+  const baseUrl = getGameImageBaseUrl()
+  if (baseUrl) {
+    gameImageBaseUrl.value = baseUrl
+  }
+}
+
+/** 与 resolveGameImageUrl 的区别：用在 computed 或模板里会随图片域名更新；域名未到时相对地址返回空串 */
+export const resolveReactiveGameImageUrl = (value: unknown) => {
+  const imagePath = String(value ?? '').trim()
+
+  if (!imagePath || ABSOLUTE_IMAGE_URL_PATTERN.test(imagePath)) {
+    return imagePath
+  }
+
+  return gameImageBaseUrl.value ? `${gameImageBaseUrl.value}/${imagePath.replace(/^\/+/, '')}` : ''
 }
 
 /** CDN / 外链不保证存在同名 .webp，禁止靠改扩展名猜测 */

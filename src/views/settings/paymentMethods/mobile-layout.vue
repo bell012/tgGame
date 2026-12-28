@@ -54,22 +54,24 @@
         text-class="mt-[10px] w-[200px] text-center text-[12px] font-[500] leading-[18px] text-text-1"
       />
     </div>
-    <div class="fixed bottom-0 left-0 z-20 w-full bg-bg-1 px-3.5 pb-7 pt-3.5">
-      <button
-        type="button"
-        class="flex h-10 w-full items-center justify-center rounded-lg bg-theme-primary text-sm font-bold text-text-4"
-        :class="canAddAccount ? 'bg-theme-primary' : 'bg-theme-2 cursor-not-allowed'"
-        :disabled="!canAddAccount"
-        @click="openAddAcountCard"
-      >
-        <AddPlusIcon class="mr-1 h-4 w-4 text-current" />
-        {{
-          selectPaymentMethodsOption && selectPaymentMethodsOption.kind == 'crypto'
-            ? t('withdraw.add_address', { currency: selectPaymentMethodsOption.label })
-            : t('withdraw.add_e_wallet')
-        }}
-      </button>
-    </div>
+    <H5BottomAnchor>
+      <div class="w-full bg-bg-1 px-3.5 pb-7 pt-3.5">
+        <button
+          type="button"
+          class="flex h-10 w-full items-center justify-center rounded-lg bg-theme-primary text-sm font-bold text-text-4"
+          :class="canAddAccount ? 'bg-theme-primary' : 'bg-theme-2 cursor-not-allowed'"
+          :disabled="!canAddAccount"
+          @click="openAddAcountCard"
+        >
+          <AddPlusIcon class="mr-1 h-4 w-4 text-current" />
+          {{
+            selectPaymentMethodsOption && selectPaymentMethodsOption.kind == 'crypto'
+              ? t('withdraw.add_address', { currency: selectPaymentMethodsOption.label })
+              : t('withdraw.add_e_wallet')
+          }}
+        </button>
+      </div>
+    </H5BottomAnchor>
     <DeleteNotificationPop
       v-model="deleteNotificationVisible"
       :label="selectPaymentMethodsOption?.label ?? ''"
@@ -114,6 +116,7 @@
 </template>
 
 <script setup lang="ts">
+import H5BottomAnchor from '@/components/common/H5BottomAnchor.vue'
 import { type ComponentPublicInstance, computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'

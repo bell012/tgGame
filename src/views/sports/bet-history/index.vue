@@ -1,12 +1,9 @@
 <template>
   <!-- 体育H5投注历史页面 -->
-  <section
-    v-if="isMobile"
-    class="sports-bet-history-mobile fixed inset-0 z-[60] flex flex-col overflow-hidden bg-bg-1 font-inter"
-  >
+  <section v-if="isMobile" class="min-h-svh bg-bg-1 font-inter">
     <H5Header :title="t('betHistory.title')" :show-sort="true" @sort="openMobileFilter" />
 
-    <main class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3.5">
+    <main class="p-3.5">
       <div v-if="mobileHistoryList.length > 0" class="flex flex-col gap-[7px]">
         <article
           v-for="item in mobileHistoryList"
@@ -323,9 +320,8 @@ const requestSportsBetHistoryWithCredentialRetry = async (
   return null
 }
 
-usePageScrollLock(() => isMobile.value)
-
 const showMobileFilterPopup = ref(false)
+usePageScrollLock(() => isMobile.value && showMobileFilterPopup.value)
 const sportsBetHistoryList = ref<SportsBetHistoryWager[]>([])
 const filterValues = ref<SportsBetHistoryFilterValues>({
   status: 'unsettled',
@@ -527,11 +523,3 @@ onScopeDispose(() => {
   historyRequestId += 1
 })
 </script>
-
-<style scoped>
-.sports-bet-history-mobile {
-  height: 100vh;
-  height: 100dvh;
-  overscroll-behavior: none;
-}
-</style>

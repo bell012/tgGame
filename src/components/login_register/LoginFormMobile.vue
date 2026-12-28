@@ -81,6 +81,7 @@
           >
             <transition
               name="drawer-slide"
+              @after-enter="emit('drawer-entered')"
               @before-enter="prepareDrawerEnter"
               @before-leave="freezeLeavingDrawer"
             >
@@ -724,6 +725,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<{
+  'drawer-entered': []
   dismiss: []
   'login-success': []
   'register-success': []

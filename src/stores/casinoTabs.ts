@@ -4,7 +4,7 @@ import i18n from '@/i18n'
 import type { GameBrandItem, GameDataItem, GameTypeItem } from '@/api/interface/game'
 import { useGameStore, type HomeCollectionDisplayItem } from '@/stores/game'
 import { casinoIcons } from '@/static/svg/casino'
-import { resolveGameImageUrl } from '@/utils/image'
+import { resolveReactiveGameImageUrl } from '@/utils/image'
 import { getStorageLanguageCode } from '@/utils/locale'
 import { HASH_CASINO_TAB_CODE, useHashGameCatalogStore } from '@/stores/hashGameCatalog'
 import newSideIcons from '@/static/svg/side/newIcon'
@@ -130,9 +130,9 @@ export const useCasinoTabsStore = defineStore('casinoTabs', () => {
       const unselectedImage =
         themeStore.theme === 'light' ? item.banner?.trim() || item.icon : item.icon
       const icon =
-        resolveGameImageUrl(unselectedImage) || (isTgSports ? newSideIcons.sportsIcon : '')
-      const iconSelect = resolveGameImageUrl(item.iconSelect) || icon
-      const logo = resolveGameImageUrl(item.logo)
+        resolveReactiveGameImageUrl(unselectedImage) || (isTgSports ? newSideIcons.sportsIcon : '')
+      const iconSelect = resolveReactiveGameImageUrl(item.iconSelect) || icon
+      const logo = resolveReactiveGameImageUrl(item.logo)
 
       buttons.push({
         sysGameTypeCode,

@@ -236,13 +236,11 @@
         />
       </Teleport>
 
-      <Teleport v-if="isMobile && toolbarRefreshTarget" to="body">
-        <div
-          aria-hidden="true"
-          class="pointer-events-none fixed inset-x-0 bottom-0 h-[60px] translate-x-0 bg-black/[0.01] will-change-transform"
-          :class="toolbarRefreshTarget === 'referral' ? 'z-[199]' : 'z-[97]'"
-        />
-      </Teleport>
+      <IosToolbarRefresh
+        v-if="toolbarPage"
+        :key="toolbarPage"
+        :layer="slideRouteStack.length ? 'drawer' : undefined"
+      />
 
       <CheckInPopup v-model="checkInVisible" auto-popup-only />
 
@@ -288,6 +286,7 @@ import {
 } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
 import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
+import IosToolbarRefresh from '@/components/common/IosToolbarRefresh.vue'
 import { resolveGameImageUrl } from '@/utils/image'
 import HomeDownloadBar from '@/components/HomeDownloadBar.vue'
 import HomeFloatingContacts from '@/components/HomeFloatingContacts.vue'
@@ -486,29 +485,18 @@ const prepareDrawerEnter = (element: Element, item: SlideRouteItem) => {
   setPageScaleTransform(element, item.gameCard?.bounds)
 }
 
-// Safari 可能沿用上一层的工具栏底色。让临时层参与一帧绘制，代理页入场时需高于抽屉。
-const toolbarRefreshTarget = ref<'referral' | 'main' | null>(null)
-let toolbarRefreshFrame: number | undefined
-const refreshIosToolbar = (target: 'referral' | 'main') => {
-  if (!isMobile.value || getWebRuntimeEnvironment() !== 'ios-web' || isShellEnvironment.value)
-    return
-  if (toolbarRefreshFrame !== undefined) cancelAnimationFrame(toolbarRefreshFrame)
-  toolbarRefreshTarget.value = target
-  toolbarRefreshFrame = requestAnimationFrame(() => {
-    toolbarRefreshFrame = requestAnimationFrame(() => {
-      toolbarRefreshTarget.value = null
-      toolbarRefreshFrame = undefined
-    })
-  })
-}
+// 等最上层入场或退场完成后再刷新。侧滑预览、取消和仅更新筛选参数不切换页面。
+const toolbarPage = computed(() => {
+  if (!isMobile.value) return
+  const top = slideRouteStack.value[slideRouteStack.value.length - 1]
+  if (top && (!top.showDrawer || !top.entered || top.path !== route.fullPath)) return
+  return route.path
+})
 
 const finishDrawerEnter = (item: SlideRouteItem) => {
   item.entering = false
   if (!item.showDrawer || !slideRouteStack.value.includes(item)) return
   item.entered = true
-  if (item.path === route.fullPath && getMainTabPath(item.route) === '/referral') {
-    refreshIosToolbar('referral')
-  }
 }
 
 const cancelDrawerEnter = (item: SlideRouteItem) => {
@@ -1052,9 +1040,6 @@ const ensureDesktopOverlayBackground = async (
 const showMainRoute = (currentRoute: RouteLocationNormalizedLoaded, animate: boolean) => {
   backgroundRouteSnapshot.value = currentRoute
   if (!animate) {
-    if (slideRouteStack.value.length && isMainTabRoute(currentRoute)) {
-      refreshIosToolbar('main')
-    }
     // 直接移除过渡组件，让目标页在同一次渲染中接管文档和底部导航。
     slideRouteStack.value = []
     return
@@ -1366,7 +1351,6 @@ const removeNavigationErrorHandler = router.onError(() => {
 
 onBeforeUnmount(() => {
   layoutDisposed = true
-  if (toolbarRefreshFrame !== undefined) cancelAnimationFrame(toolbarRefreshFrame)
   releaseDocumentHistoryScroll()
   removeDocumentScrollGuard()
   removeBottomTabTransitionAfterEach()

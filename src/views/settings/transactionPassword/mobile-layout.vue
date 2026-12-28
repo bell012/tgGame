@@ -206,6 +206,7 @@
 <script setup lang="ts">
 import ButtonLoadingSpinner from '@/components/common/ButtonLoadingSpinner.vue'
 import SmsCodeHelpPopup from '@/components/common/SmsCodeHelpPopup.vue'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import SetIcon from '@/static/svg/set.svg?component'
 import XiaIcon from '@/static/svg/login/xia.svg?skipsvgo'
 import { navigateToName } from '@/utils/router'
@@ -252,6 +253,8 @@ const {
     void navigateToName('security', { replace: true })
   }
 })
+
+usePageScrollLock(showSmsCodeHelpPopup, { preventTouchMove: true })
 </script>
 
 <style scoped lang="scss"></style>

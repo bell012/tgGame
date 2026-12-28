@@ -1,8 +1,8 @@
 <template>
-  <div class="edit-profile-mobile-page fixed inset-0 flex min-h-0 flex-col overflow-hidden bg-bg-1">
+  <div class="min-h-svh bg-bg-1">
     <H5Header :title="t('personalCenter.editProfile.title')" />
 
-    <div class="edit-profile-mobile-scroll flex-1 min-h-0 overflow-y-auto bg-bg-1">
+    <div class="bg-bg-1">
       <div class="px-3.5 pb-8 pt-[25px]">
         <section class="flex flex-col items-center">
           <div class="relative h-[120px] w-[120px] overflow-visible">
@@ -188,7 +188,6 @@ import H5Header from '@/components/common/H5Header.vue'
 import { useEditProfile } from './shared'
 
 const { t } = useI18n()
-usePageScrollLock(() => true)
 
 const {
   nickName,
@@ -218,25 +217,14 @@ const {
   confirmCroppedAvatar,
   handleSave
 } = useEditProfile()
+
+usePageScrollLock(() => showAvatarActionSheet.value || showAvatarCropper.value)
 </script>
 
 <style scoped lang="scss">
 @use '@/styles/mixins' as *;
 
 @include popup-transition;
-
-.edit-profile-mobile-page {
-  height: 100vh;
-  height: 100dvh;
-  overscroll-behavior: none;
-}
-
-.edit-profile-mobile-scroll {
-  overscroll-behavior: contain;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-}
 
 .crop-viewport {
   touch-action: none;

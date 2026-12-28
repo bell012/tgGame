@@ -1,5 +1,5 @@
 <template>
-  <div class="fixed inset-0 flex min-h-0 flex-col overflow-hidden bg-bg-1">
+  <div class="min-h-svh bg-bg-1">
     <H5Header
       :title="$t('personalCenter.transactionDetails')"
       :show-sort="true"
@@ -7,7 +7,7 @@
       @sort="openKefuPopup"
     />
 
-    <div class="transaction-details-mobile-scroll flex-1 min-h-0 overflow-y-auto bg-bg-1">
+    <div class="bg-bg-1">
       <div class="py-3.5 px-3.5">
         <div class="bg-bg-2 rounded-lg px-3.5 pb-3.5 pt-[30px] flex flex-col items-center">
           <p class="text-[25px] font-[700] mb-2.5 text-text-1 flex items-center">
@@ -35,9 +35,9 @@
 
             <div class="flex items-center justify-between">
               <span class="text-text-3 text-sm">{{ $t('betDetails.orderNo') }}</span>
-              <div class="flex items-center gap-1 max-w-[75%]">
+              <div class="flex items-center gap-1 max-w-[75%]" @click="copyOrderNo">
                 <span class="text-text-1 text-sm truncate">{{ detail.orderNo }}</span>
-                <button class="relative tap-area p-1" @click="copyOrderNo">
+                <button class="relative tap-area p-1">
                   <CopyIcon class="w-4 h-4 text-text-2" />
                 </button>
               </div>
@@ -105,10 +105,3 @@ const openKefuPopup = () => {
   openOnlineCustomer()
 }
 </script>
-
-<style scoped lang="scss">
-.transaction-details-mobile-scroll {
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-}
-</style>
