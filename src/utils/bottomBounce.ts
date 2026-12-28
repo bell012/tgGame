@@ -31,6 +31,7 @@ type MovingElement = {
   top: string
   transition: string
   baseTop: number
+  maxUpOffset: number
 }
 
 const EXCLUDED_TARGET =
@@ -45,6 +46,71 @@ export function installBottomBounce(router: Router): () => void {
   let edgeCheckFrame = 0
   let momentumFrame = 0
   let momentumContext: BottomContext | null = null
+  let shortPageLimits = new WeakMap<HTMLElement, number>()
+
+  // 短文档页只移动头部之后的内容，避免把导航一起推到视口外。
+  const getShortPageElements = (scope: HTMLElement, content: Element): HTMLElement[] => {
+    const scroller = document.scrollingElement
+    if (
+      !scroller ||
+      scroller.scrollTop > edgeTolerance ||
+      scroller.scrollHeight > scroller.clientHeight + edgeTolerance
+    )
+      return []
+    const anchors = Array.from(content.querySelectorAll<HTMLElement>('[data-pull-bounce-anchor]'))
+    const visibleAnchors = anchors.filter(element => {
+      const rect = element.getBoundingClientRect()
+      const style = window.getComputedStyle(element)
+      return rect.height > 0 && rect.width > 0 && style.visibility !== 'hidden'
+    })
+    const anchor =
+      visibleAnchors.find(element => element.dataset.pullBounceAnchor === 'primary') ??
+      visibleAnchors[0]
+    if (!anchor || !scope.contains(anchor)) return []
+    const anchorStyle = window.getComputedStyle(anchor)
+    const header = anchor.querySelector<HTMLElement>('.h5-header-bar')
+    if (
+      anchorStyle.position !== 'sticky' &&
+      anchorStyle.position !== 'fixed' &&
+      anchor.dataset.pullBounceAnchor !== 'primary' &&
+      (!header || window.getComputedStyle(header).position !== 'fixed')
+    )
+      return []
+    const boundary = anchor.getBoundingClientRect().bottom
+    const siblings = Array.from(anchor.parentElement?.children ?? [])
+    let elements = siblings.slice(siblings.indexOf(anchor) + 1)
+    // 有些页面在头部和列表之间有纯布局包装，找到实际需要回弹的内容。
+    while (elements.length === 1 && elements[0] instanceof HTMLElement) {
+      const wrapper = elements[0]
+      if (
+        !wrapper.children.length ||
+        wrapper.matches('button, a, section, [data-bottom-bounce-surface]')
+      )
+        break
+      const style = window.getComputedStyle(wrapper)
+      if (style.position !== 'static' && style.position !== 'relative') break
+      elements = Array.from(wrapper.children)
+    }
+    const movable = elements.filter((element): element is HTMLElement => {
+      if (!(element instanceof HTMLElement)) return false
+      const style = window.getComputedStyle(element)
+      const rect = element.getBoundingClientRect()
+      return (
+        style.display !== 'none' &&
+        style.visibility !== 'hidden' &&
+        (style.position === 'static' || style.position === 'relative') &&
+        rect.height > 0 &&
+        rect.width > 0
+      )
+    })
+    if (!movable.length) return []
+    const limit = Math.max(
+      0,
+      Math.min(...movable.map(element => element.getBoundingClientRect().top)) - boundary
+    )
+    for (const element of movable) shortPageLimits.set(element, limit)
+    return movable
+  }
 
   const restore = () => {
     if (releaseTimer !== undefined) clearTimeout(releaseTimer)
@@ -119,6 +185,7 @@ export function installBottomBounce(router: Router): () => void {
     { scope, target, fixedBoundary, scrollContainers }: BottomContext,
     edgeLead = 0
   ): HTMLElement[] => {
+    shortPageLimits = new WeakMap()
     if (!scope.isConnected) return []
     let scrollContainer: HTMLElement | undefined
     let emptyScrollContainer: HTMLElement | undefined
@@ -174,6 +241,9 @@ export function installBottomBounce(router: Router): () => void {
           element.hasAttribute('data-document-scroll-content')
         )
       : undefined
+    const shortPageElements = !contentRoot
+      ? getShortPageElements(scope, documentContent ?? scope)
+      : []
     const authContent = scope.classList.contains('auth-document-surface')
       ? (target.closest<HTMLElement>('.auth-mobile-overlay') ??
         Array.from(scope.children).find(element =>
@@ -182,17 +252,19 @@ export function installBottomBounce(router: Router): () => void {
       : undefined
     const pageSurface =
       scope.id === 'app' ? target.closest<HTMLElement>('[data-bottom-bounce-surface]') : undefined
-    const candidates = contentRoot
-      ? Array.from(contentRoot.children)
-      : documentContent
-        ? [documentContent]
-        : authContent
-          ? [authContent]
-          : pageSurface
-            ? Array.from(pageSurface.children)
-            : fixedBoundary && scope.contains(fixedBoundary)
-              ? Array.from(fixedBoundary.children)
-              : [scope]
+    const candidates = shortPageElements.length
+      ? shortPageElements
+      : contentRoot
+        ? Array.from(contentRoot.children)
+        : documentContent
+          ? [documentContent]
+          : authContent
+            ? [authContent]
+            : pageSurface
+              ? Array.from(pageSurface.children)
+              : fixedBoundary && scope.contains(fixedBoundary)
+                ? Array.from(fixedBoundary.children)
+                : [scope]
 
     return candidates.filter((element): element is HTMLElement => {
       if (!(element instanceof HTMLElement)) return false
@@ -213,8 +285,10 @@ export function installBottomBounce(router: Router): () => void {
         position: element.style.position,
         top: element.style.top,
         transition: element.style.transition,
-        baseTop: Number.parseFloat(style.top) || 0
+        baseTop: Number.parseFloat(style.top) || 0,
+        maxUpOffset: shortPageLimits.get(element) ?? Infinity
       }
+      shortPageLimits.delete(element)
       if (style.position === 'static') element.style.position = 'relative'
       element.style.transition = 'none'
       return state
@@ -231,8 +305,8 @@ export function installBottomBounce(router: Router): () => void {
     if (!gesture) return
     const distance = Math.max(0, gesture.baselineY - touchY)
     const offset = 96 * (1 - Math.exp(-distance / 180))
-    for (const { element, baseTop } of movingElements) {
-      element.style.top = `${baseTop - offset}px`
+    for (const { element, baseTop, maxUpOffset } of movingElements) {
+      element.style.top = `${baseTop - Math.min(offset, maxUpOffset)}px`
     }
   }
 
@@ -330,16 +404,16 @@ export function installBottomBounce(router: Router): () => void {
     movingElements = prepareMovingElements(elements)
     const distance = Math.min(64, Math.max(18, Math.abs(detail.velocity) * 32))
     const impact = Math.min(distance / 2, Math.max(2, Math.abs(detail.velocity) * 8))
-    for (const { element, baseTop } of movingElements) {
-      element.style.top = `${baseTop - impact}px`
+    for (const { element, baseTop, maxUpOffset } of movingElements) {
+      element.style.top = `${baseTop - Math.min(impact, maxUpOffset)}px`
     }
     movingElements[0].element.getBoundingClientRect()
     momentumFrame = requestAnimationFrame(() => {
       momentumFrame = 0
       if (!movingElements.length) return
-      for (const { element, baseTop } of movingElements) {
+      for (const { element, baseTop, maxUpOffset } of movingElements) {
         element.style.transition = 'top 120ms cubic-bezier(0.22, 1, 0.36, 1)'
-        element.style.top = `${baseTop - distance}px`
+        element.style.top = `${baseTop - Math.min(distance, maxUpOffset)}px`
       }
       releaseTimer = setTimeout(() => release(), 120)
     })

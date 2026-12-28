@@ -9,8 +9,8 @@
     }"
   >
     <div
-      class="flex min-h-screen"
-      :class="{ 'desktop-layout-viewport': !isMobile }"
+      class="flex"
+      :class="isMobile ? 'min-h-dvh' : 'min-h-screen desktop-layout-viewport'"
       :data-document-scroll-background="documentScrollDrawer ? '' : undefined"
       :style="documentBackgroundStyle"
     >
@@ -184,7 +184,7 @@
               class="bg-bg-1"
               :class="{
                 'fixed inset-0 overflow-hidden': !isFlowDrawer(item),
-                'relative min-h-screen w-full': isFlowDrawer(item),
+                'relative min-h-dvh w-full': isFlowDrawer(item),
                 'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex,
                 'route-entry-underlay':
                   index === enteringBackgroundIndex && isEnteringDrawerVisible,
