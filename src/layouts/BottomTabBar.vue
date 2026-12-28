@@ -50,7 +50,7 @@ import depositIcon from '@/static/svg/bottom_tab_bar/nav-deposit.svg?component'
 import inboxIcon from '@/static/svg/bottom_tab_bar/nav-inbox.svg?component'
 import meIcon from '@/static/svg/bottom_tab_bar/nav-me.svg?component'
 import BottomNavMaterial from './components/BottomNavMaterial.vue'
-import { tabWidth, useBottomNavMotion } from './components/useBottomNavMotion'
+import { firstTabCenter, tabWidth, useBottomNavMotion } from './components/useBottomNavMotion'
 import { openByOnlineCustomerMode } from '@/composables/useOnlineCustomerService'
 import { navigateMainTab } from '@/composables/useMainTabNavigation'
 import { navigateBottomTab, preloadBottomTabRoute } from '@/utils/bottomTabTransition'
@@ -216,7 +216,7 @@ function startPointer(event: PointerEvent) {
   suppressClick = false
   const rect = track.value.getBoundingClientRect()
   const unit = rect.width / 351
-  const firstCenterX = rect.left + (6 + tabWidth / 2) * unit
+  const firstCenterX = rect.left + firstTabCenter * unit
   const position = pointerPosition(event.clientX, firstCenterX, unit)
   const index = Math.round(position / tabWidth)
   const tabs = Math.abs(index - Math.max(0, activeIndex.value))
