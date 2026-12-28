@@ -282,11 +282,11 @@
     "chatEntered": "进入了聊天室。",
     "chatLeft": "离开了聊天室。",
     "chatBet": "投注",
-    "chatStreakBadge": "连中{count}期",
+    "chatStreakBadge": "{count}连中",
     "chatJackpot": "大奖",
     "chatHasBet": "押",
     "chatWinVerb": "盈利",
-    "chatStreakPrefix": "已连续中奖",
+    "chatStreakPrefix": "已连中",
     "chatStreakSuffix": "期",
     "chatOn": "于",
     "chatBlock": "区块",
@@ -421,7 +421,9 @@
         },
         {
           "title": "3.我们如何使用信息",
-          "paragraphs": ["当您使用本平台时，我们可能会将收集的信息用于以下目的："],
+          "paragraphs": [
+            "当您使用本平台时，我们可能会将收集的信息用于以下目的："
+          ],
           "bulletList": [
             "创建和管理您的账户",
             "验证您的身份并完成 KYC 流程",
@@ -461,7 +463,9 @@
           "subsections": [
             {
               "title": "1.法律要求",
-              "paragraphs": ["根据适用法律、法规、法院、政府机构或监管机构要求时。"]
+              "paragraphs": [
+                "根据适用法律、法规、法院、政府机构或监管机构要求时。"
+              ]
             },
             {
               "title": "2.业务合作伙伴",
@@ -2500,7 +2504,11 @@
         "validBetRules": {
           "title": "有效投注规则：",
           "content": "仅符合平台规则的投注计入有效投注，以下情况不参与洗码：",
-          "items": ["无效单、撤销单；", "对冲投注及其他异常投注行为；", "部分活动单与指定游戏。"]
+          "items": [
+            "无效单、撤销单；",
+            "对冲投注及其他异常投注行为；",
+            "部分活动单与指定游戏。"
+          ]
         },
         "calculationFormula": {
           "title": "计算公式：",
@@ -2700,7 +2708,14 @@
       "matrix": {
         "greeting": "尊敬的用户：",
         "lead": "好消息！我们即将推出一系列精彩活动。想第一时间了解，请关注官方账号。",
-        "columns": ["天数", "VIP1-7", "VIP8-15", "VIP16-22", "VIP23-30", "VIP31-36"],
+        "columns": [
+          "天数",
+          "VIP1-7",
+          "VIP8-15",
+          "VIP16-22",
+          "VIP23-30",
+          "VIP31-36"
+        ],
         "unifiedColumns": ["天数", "奖励金额"]
       }
     }
