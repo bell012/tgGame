@@ -9,7 +9,8 @@
     }"
   >
     <div
-      class="flex min-h-screen"
+      class="flex"
+      :class="isMobile ? 'min-h-dvh' : 'min-h-screen desktop-layout-viewport'"
       :data-document-scroll-background="documentScrollDrawer ? '' : undefined"
       :style="documentBackgroundStyle"
     >
@@ -183,7 +184,7 @@
               class="bg-bg-1"
               :class="{
                 'fixed inset-0 overflow-hidden': !isFlowDrawer(item),
-                'relative min-h-screen w-full': isFlowDrawer(item),
+                'relative min-h-dvh w-full': isFlowDrawer(item),
                 'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex,
                 'route-entry-underlay':
                   index === enteringBackgroundIndex && isEnteringDrawerVisible,
@@ -1219,20 +1220,20 @@ const showTopNav = computed(() => {
 
 const mainStyle = computed(() => {
   if (isFullscreenRoute.value && !isEnteringMain.value) {
-    return {}
+    return isMobile.value ? {} : { height: '100dvh', minHeight: '0px' }
   }
 
   if (isMobile.value) {
     if (isDocumentScrollRoute(mainAreaRoute.value)) {
       return {
         marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
-        marginBottom:
+        paddingBottom:
           hideBottomBar.value && !isEnteringMain.value ? '0px' : 'var(--mobile-bottom-tab-space)'
       }
     }
     return {
       marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
-      marginBottom:
+      paddingBottom:
         hideBottomBar.value && !isEnteringMain.value
           ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
           : 'var(--mobile-bottom-tab-space)'
@@ -1241,6 +1242,8 @@ const mainStyle = computed(() => {
 
   return {
     marginTop: `${layoutStore.TOPNAV_HEIGHT}px`,
+    height: `calc(100dvh - ${layoutStore.TOPNAV_HEIGHT}px)`,
+    minHeight: '0px',
     marginLeft: isSidebarCollapsed.value
       ? `${layoutStore.SIDEBAR_WIDTH_COLLAPSED}px`
       : `${layoutStore.SIDEBAR_WIDTH_EXPANDED}px`,

@@ -24,7 +24,7 @@ interface TaskGameNavigationTarget {
   itemCode?: string
 }
 
-/** PC 任务中心跳转到新页面后，将浏览器文档滚动位置复位到页面顶部。 */
+/** PC 任务中心跳转到新页面后，将主内容区滚动位置复位到页面顶部。 */
 const resetTaskCenterPageScroll = (isMobile: boolean) => {
   if (isMobile || typeof window === 'undefined') {
     return
@@ -33,6 +33,7 @@ const resetTaskCenterPageScroll = (isMobile: boolean) => {
   window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   document.documentElement.scrollTop = 0
   document.body.scrollTop = 0
+  document.querySelector<HTMLElement>('.main-layout-content')?.scrollTo({ top: 0, left: 0 })
 }
 
 /** 执行任务中心页面跳转，并在 PC 端统一复位目标页面滚动位置。 */
