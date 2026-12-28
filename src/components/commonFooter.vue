@@ -1,5 +1,5 @@
 <template>
-  <footer class="w-full bg-bg-6 py-6 px-[14px]">
+  <footer class="w-full bg-bg-6 py-6 px-[14px]" data-trackpad-footer>
     <div class="max-w-[1260px] mx-auto font-['Inter']">
       <!-- 第一排 -->
       <div class="border-b border-opacity-10 pb-6">

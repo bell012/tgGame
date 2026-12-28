@@ -18,6 +18,7 @@ import { installIOSPullToRefreshGuard } from './utils/iosPullToRefresh'
 import { installEdgeTouchScroll } from './utils/edgeTouchScroll'
 import { installPullBounce } from './utils/pullBounce'
 import { installBottomBounce } from './utils/bottomBounce'
+import { installTrackpadBounceBackground } from './utils/trackpadBounceBackground'
 import './styles/fonts.css'
 import './styles/colors.css'
 import './styles/liquid-glass-tokens.css'
@@ -44,6 +45,8 @@ const removePullBounce = installPullBounce(router)
 if (import.meta.hot) import.meta.hot.dispose(removePullBounce)
 const removeBottomBounce = installBottomBounce(router)
 if (import.meta.hot) import.meta.hot.dispose(removeBottomBounce)
+const removeTrackpadBounceBackground = installTrackpadBounceBackground()
+if (import.meta.hot) import.meta.hot.dispose(removeTrackpadBounceBackground)
 initHomePopupVisits(router)
 app.use(router)
 app.use(i18n)

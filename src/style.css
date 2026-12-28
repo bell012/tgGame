@@ -42,6 +42,17 @@
     min-height: 0;
     overscroll-behavior-y: contain;
   }
+
+  .desktop-layout-viewport > .main-layout-content.trackpad-footer-background {
+    background-color: var(--color-background-level-6);
+  }
+}
+
+@media (max-width: 639px) {
+  /* 仅滚轮输入期间匹配页面画布；触屏时恢复 Safari 顶部与地址栏的取色。 */
+  html.trackpad-bounce-canvas {
+    background-color: var(--color-background-level-1) !important;
+  }
 }
 
 @layer base {
