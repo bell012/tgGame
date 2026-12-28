@@ -1,8 +1,8 @@
 <template>
-  <div class="fixed inset-0 flex min-h-0 flex-col overflow-hidden bg-bg-1">
+  <div class="min-h-svh bg-bg-1">
     <H5Header :title="$t('wallet.rolloverDetails')" />
 
-    <div class="rollover-details-scroll-root flex-1 min-h-0 overflow-y-auto overscroll-contain">
+    <div>
       <div class="py-3.5 px-3.5">
         <div class="bg-bg-2 rounded-lg px-3.5 pb-3.5 pt-[30px] flex flex-col items-center">
           <p class="text-[25px] font-[700] text-text-1 mb-2.5">
@@ -83,9 +83,3 @@ onMounted(() => {
   }
 })
 </script>
-
-<style scoped lang="scss">
-.rollover-details-scroll-root {
-  -webkit-overflow-scrolling: touch;
-}
-</style>

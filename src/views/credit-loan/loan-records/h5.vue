@@ -1,5 +1,5 @@
 <template>
-  <div class="fixed inset-0 flex flex-col overflow-hidden bg-bg-1">
+  <div class="min-h-svh bg-bg-1">
     <H5Header
       :title="t('creditLoan.loanRecords')"
       show-sort
@@ -8,7 +8,7 @@
       @sort="showFilterPopup = true"
     />
 
-    <div ref="scrollRef" class="flex-1 overflow-y-auto px-3.5 pb-6 pt-3">
+    <div class="px-3.5 pb-6 pt-3">
       <div v-if="props.records.length > 0" class="flex flex-col gap-2">
         <div
           v-for="record in props.records"
@@ -77,6 +77,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import H5Header from '@/components/common/H5Header.vue'
@@ -106,7 +107,8 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const showFilterPopup = ref(false)
-const scrollRef = ref<HTMLElement | null>(null)
+
+usePageScrollLock(() => showFilterPopup.value)
 const loadMoreRef = ref<HTMLElement | null>(null)
 let loadMoreObserver: IntersectionObserver | null = null
 
@@ -137,7 +139,7 @@ const setupLoadMoreObserver = () => {
         emit('load-more')
       }
     },
-    { root: scrollRef.value, rootMargin: '0px 0px 200px 0px' }
+    { rootMargin: '0px 0px 200px 0px' }
   )
   loadMoreObserver.observe(loadMoreRef.value)
 }

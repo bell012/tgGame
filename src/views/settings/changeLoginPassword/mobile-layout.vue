@@ -189,6 +189,7 @@
 <script setup lang="ts">
 import ButtonLoadingSpinner from '@/components/common/ButtonLoadingSpinner.vue'
 import SmsCodeHelpPopup from '@/components/common/SmsCodeHelpPopup.vue'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import EyeIcon from '@/static/svg/login/eye.svg?component'
 import EyeOffIcon from '@/static/svg/login/eye-off.svg?component'
 import SetIcon from '@/static/svg/set.svg?component'
@@ -229,6 +230,8 @@ const {
   handleConfirmStep,
   handleUpdatePassword
 } = useChangeLoginPassword()
+
+usePageScrollLock(showSmsCodeHelpPopup, { preventTouchMove: true })
 </script>
 
 <style scoped lang="scss"></style>

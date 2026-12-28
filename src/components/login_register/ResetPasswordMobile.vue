@@ -35,6 +35,7 @@
           >
             <transition
               name="drawer-slide"
+              @after-enter="emit('drawer-entered')"
               @before-enter="prepareDrawerEnter"
               @before-leave="freezeLeavingDrawer"
             >
@@ -252,6 +253,7 @@ interface Props {
 const props = defineProps<Props>()
 
 const emit = defineEmits<{
+  'drawer-entered': []
   'update:visible': [value: boolean]
   'reset-success': []
 }>()

@@ -1,8 +1,8 @@
 <template>
-  <div class="fixed inset-0 flex min-h-0 flex-col overflow-hidden bg-bg-1">
+  <div class="min-h-svh bg-bg-1">
     <H5Header :title="t('personalCenter.myProfile.title')" />
 
-    <div class="my-profile-mobile-scroll flex-1 min-h-0 overflow-y-auto bg-bg-1">
+    <div class="bg-bg-1">
       <div class="px-3.5 pb-10 pt-[25px]">
         <section>
           <div class="flex items-start justify-between">
@@ -25,12 +25,19 @@
                   >VIP{{ userInfo?.vipId || 0 }}</span
                 >
               </div>
-              <h2 class="mt-2 text-base font-bold text-text-1">{{ displayName }}</h2>
-              <div class="mt-1 inline-flex items-center gap-0.5 text-xs font-[500] text-text-2">
+              <h2 class="relative z-[1] mt-2 text-base font-bold text-text-1" @click.stop>
+                {{ displayName }}
+              </h2>
+              <div
+                class="mt-1 inline-flex items-center gap-0.5 text-xs font-[500] text-text-2"
+                @click="copyMemberId"
+              >
                 <span>{{ t('personalCenter.myProfile.profileId') }}: {{ profileId }}</span>
-                <button type="button" class="relative tap-area rounded p-0.5" @click="copyMemberId">
-                  <CopyIcon class="h-4 w-4 text-text-2" />
-                </button>
+                <span class="relative tap-area flex cursor-pointer">
+                  <button type="button" class="pointer-events-none rounded p-0.5">
+                    <CopyIcon class="h-4 w-4 text-text-2" />
+                  </button>
+                </span>
               </div>
             </div>
 
@@ -161,10 +168,3 @@ const {
   isActive: () => String(route.name || '').replace(/^Locale/, '') === 'personal-center-my-profile'
 })
 </script>
-
-<style scoped>
-.my-profile-mobile-scroll {
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-}
-</style>

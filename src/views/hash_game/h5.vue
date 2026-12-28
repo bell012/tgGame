@@ -702,16 +702,12 @@
       @dismiss="dismissSettlement"
     />
 
-    <!-- H5 聊天输入弹窗由 ChatIcon 打开。 -->
+    <!-- H5 表情弹窗由 ChatIcon 打开。 -->
     <HashH5ChatComposerPopup
       :visible="chatComposerOpen"
-      :config="chatConfig"
-      :loading="chatConfigLoading"
-      :error-message="chatConfigError"
-      :busy="chatSendBusy"
+      :disabled="chatSendBusy || !chatEmojiEnabled"
       @close="chatComposerOpen = false"
       @send="sendChatMessage"
-      @bet="chatComposerOpen = false"
     />
 
     <!-- 筹码设置 -->
@@ -733,7 +729,6 @@
 </template>
 
 <script setup lang="ts">
-import { sendHashChatMessage } from '@/api/modules/hash-game-chat'
 import { useHorizontalScroll } from '@/composables/useHorizontalScroll'
 import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 import backgroundMusicOffIcon from '@/static/svg/hash_game/background-off-h5.svg?url'
@@ -763,7 +758,6 @@ import musicOnIcon from '@/static/svg/hash_game/yinyue_kai.svg?url'
 import ResultArrowIcon from '@/static/svg/hash_game/zhixiang.svg?component'
 import RecordsIcon from '@/static/svg/sift.svg?component'
 import { navigateTo } from '@/utils/router'
-import { globalShowToast } from '@/utils/toast'
 import CurrencyPopup from '@/views/settings/preferences/currency-popup.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import BetChip from './components/BetChip.vue'
@@ -771,6 +765,8 @@ import ChipEditorPopup from './components/ChipEditorPopup.vue'
 import ChipFace from './components/ChipFace.vue'
 import FlyingChip from './components/FlyingChip.vue'
 import HashGameChat from './components/HashGameChat.vue'
+import type { HashChatEmojiId } from './chat/emojis'
+import { useHashChatEmojiSend } from './chat/useHashChatEmojiSend'
 import HashH5ChatComposerPopup from './components/HashH5ChatComposerPopup.vue'
 import HashSettlementPopup from './components/HashSettlementPopup.vue'
 import HistoryPopup from './components/HistoryPopup.vue'
@@ -782,29 +778,26 @@ import type { HashGamePageState } from './index'
 
 const props = defineProps<{ page: HashGamePageState }>()
 const chatComposerOpen = ref(false)
-const chatSendBusy = ref(false)
 const chatScrollRequest = ref(0)
-const sendChatMessage = async (content: string, custom: boolean) => {
-  const gameCode = props.page.selectedHashGameCode.value
-  if (props.page.chatConfigError.value) {
-    globalShowToast({ message: props.page.chatConfigError.value, type: 'fail' })
-    return
+const chatEmojiEnabled = computed(
+  () =>
+    !!props.page.chatConfig.value?.enabled && !props.page.chatConfigError.value
+)
+const { busy: chatSendBusy, sendEmoji } = useHashChatEmojiSend(
+  () => props.page.selectedHashGameCode.value,
+  () => chatEmojiEnabled.value
+)
+watch(
+  () => props.page.selectedHashGameCode.value,
+  () => {
+    chatComposerOpen.value = false
   }
-  if (!props.page.chatConfig.value) return
-  if (!gameCode || chatSendBusy.value) return
-  chatSendBusy.value = true
-  try {
-    const response = await sendHashChatMessage({ gameCode, content, custom })
-    if (
-      response.success &&
-      response.code === 'C2' &&
-      gameCode === props.page.selectedHashGameCode.value
-    )
-      chatScrollRequest.value++
-  } catch {
-    // 请求层负责展示发送失败提示。
-  } finally {
-    chatSendBusy.value = false
+)
+
+async function sendChatMessage(id: HashChatEmojiId) {
+  if (await sendEmoji(id)) {
+    chatComposerOpen.value = false
+    chatScrollRequest.value++
   }
 }
 const soundButtons = [
@@ -812,7 +805,7 @@ const soundButtons = [
   { type: 'music' as const }
 ]
 
-/** 点击聊天按钮时刷新当前游戏配置并打开 H5 输入弹窗。 */
+/** 点击聊天按钮时刷新当前游戏配置并打开 H5 表情弹窗。 */
 const openChatComposer = () => {
   refreshChatConfig()
   chatComposerOpen.value = true
@@ -847,9 +840,6 @@ const {
   quickBetEnabled,
   quickBetPopupOpen,
   chatMessages,
-  chatConfig,
-  chatConfigError,
-  chatConfigLoading,
   refreshChatConfig,
   currentSettlement,
   dismissSettlement,

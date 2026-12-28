@@ -1,7 +1,7 @@
 <template>
   <div
     class="flex flex-col text-text-1"
-    :class="isDesktop ? 'gap-4 pb-4' : 'min-h-0 flex-1 gap-2.5 overflow-y-auto p-3.5 pb-10'"
+    :class="isDesktop ? 'gap-4 pb-4' : 'min-h-0 flex-1 gap-2.5 p-3.5 pb-10'"
   >
     <section
       class="exchange-banner relative shrink-0 overflow-hidden bg-cover bg-center"
@@ -314,6 +314,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Popup as VanPopup } from 'vant'
@@ -370,6 +371,10 @@ const historyFailed = ref(false)
 const showHistory = ref(false)
 const submitting = ref(false)
 const showSuccess = ref(false)
+
+usePageScrollLock(
+  () => !props.isDesktop && (showHistory.value || showSuccess.value || showLimitPopup.value)
+)
 const successAmount = ref<string>()
 const successCurrency = ref<string>()
 

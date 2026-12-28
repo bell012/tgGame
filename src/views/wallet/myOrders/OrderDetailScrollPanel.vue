@@ -173,7 +173,11 @@
             </span>
 
             <!-- H5 详情订单号操作区 -->
-            <div class="flex items-center" :class="props.mode === 'pc' ? 'gap-2' : 'gap-[5px]'">
+            <div
+              class="flex items-center"
+              :class="props.mode === 'pc' ? 'gap-2' : 'gap-[5px]'"
+              @click="emit('copy-order-no', props.order.orderId)"
+            >
               <span
                 class="text-text-1"
                 :class="props.mode === 'pc' ? 'text-base leading-[19px]' : 'text-sm leading-[17px]'"
@@ -186,7 +190,6 @@
                 type="button"
                 class="relative tap-area flex items-center justify-center text-text-2"
                 :class="props.mode === 'pc' ? 'h-6 w-6' : 'h-4 w-4'"
-                @click="emit('copy-order-no', props.order.orderId)"
               >
                 <CopyIcon :class="props.mode === 'pc' ? 'h-6 w-6' : 'h-4 w-4'" />
               </button>
