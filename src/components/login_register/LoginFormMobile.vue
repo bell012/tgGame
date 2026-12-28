@@ -81,7 +81,6 @@
           >
             <transition
               name="drawer-slide"
-              @after-enter="emit('drawer-entered')"
               @before-enter="prepareDrawerEnter"
               @before-leave="freezeLeavingDrawer"
             >
@@ -725,7 +724,6 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<{
-  'drawer-entered': []
   dismiss: []
   'login-success': []
   'register-success': []
@@ -753,7 +751,7 @@ usePageScrollLock(
 
 const freezeLeavingDrawer = (element: Element) => {
   if (!props.documentScroll || !(element instanceof HTMLElement)) return
-  Object.assign(element.style, { position: 'fixed', top: `${-window.scrollY}px`, width: '100%' })
+  Object.assign(element.style, { position: 'absolute', top: `${-window.scrollY}px`, width: '100%' })
 }
 
 const prepareDrawerEnter = (element: Element) => {

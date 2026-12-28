@@ -3,14 +3,20 @@
     ref="backgroundStageRef"
     :class="{
       'interactive-back-background':
-        isEnteringMainVisible || (interactivePreviewIndex === 0 && !previewDocumentBackground),
+        !useAbsoluteLayers &&
+        (isEnteringMainVisible || (interactivePreviewIndex === 0 && !previewDocumentBackground)),
       'route-entry-underlay': isEnteringMainVisible,
       'route-exit-underlay': isLeavingMain
     }"
   >
     <div
       class="flex"
-      :class="isMobile ? 'min-h-dvh' : 'min-h-screen desktop-layout-viewport'"
+      :class="{
+        'min-h-dvh': isMobile,
+        'min-h-screen desktop-layout-viewport': !isMobile,
+        'ios-return-background': useAbsoluteLayers && isLeavingMain,
+        'bg-bg-1': useAbsoluteLayers && isEnteringMainVisible
+      }"
       :data-document-scroll-background="documentScrollDrawer ? '' : undefined"
       :style="documentBackgroundStyle"
     >
@@ -183,15 +189,18 @@
               :data-menu-drawer="isMobileMenu(item.route) ? '' : undefined"
               class="bg-bg-1"
               :class="{
-                'fixed inset-0 overflow-hidden': !isFlowDrawer(item),
+                'fixed inset-0 overflow-hidden': !isFlowDrawer(item) && !useAbsoluteLayers,
+                'absolute inset-x-0 h-dvh overflow-hidden':
+                  !isFlowDrawer(item) && useAbsoluteLayers,
                 'relative min-h-dvh w-full': isFlowDrawer(item),
+                'ios-document-drawer': useAbsoluteLayers && isDocumentScrollRoute(item.route),
                 'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex,
                 'route-entry-underlay':
                   index === enteringBackgroundIndex && isEnteringDrawerVisible,
                 'route-exit-underlay': index === leavingBackgroundIndex
               }"
               :inert="index < coveringDrawerIndex"
-              :style="{ zIndex: 99 + index, ...getDocumentDrawerStyle(item) }"
+              :style="{ zIndex: 99 + index, ...getDocumentDrawerStyle(item, index) }"
             >
               <!-- 娱乐城在抽屉中滚动时，导航栏随该页一起移动并受后续页面遮挡。 -->
               <TopNav
@@ -237,12 +246,6 @@
         />
       </Teleport>
 
-      <IosToolbarRefresh
-        v-if="toolbarPage"
-        :key="toolbarPage"
-        :layer="slideRouteStack.length ? 'drawer' : undefined"
-      />
-
       <CheckInPopup v-model="checkInVisible" auto-popup-only />
 
       <!-- PC 右下角红包面板 -->
@@ -287,7 +290,7 @@ import {
 } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
 import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
-import IosToolbarRefresh from '@/components/common/IosToolbarRefresh.vue'
+import { iosInnerDrawerKey } from '@/composables/useIosInnerDrawer'
 import { resolveGameImageUrl } from '@/utils/image'
 import HomeDownloadBar from '@/components/HomeDownloadBar.vue'
 import HomeFloatingContacts from '@/components/HomeFloatingContacts.vue'
@@ -301,6 +304,7 @@ import {
   nextTick,
   onBeforeUnmount,
   onMounted,
+  provide,
   ref,
   shallowRef,
   watch,
@@ -389,6 +393,9 @@ const isShellEnvironment = computed(() => {
   void route.fullPath
   return isAppShell()
 })
+const isIosBrowser = computed(
+  () => isMobile.value && getWebRuntimeEnvironment() === 'ios-web' && !isShellEnvironment.value
+)
 
 // 下载栏只使用 H5 站点中当前语言的配置，不回退到其他语言或渠道。
 const homeDownloadConfig = computed(() => {
@@ -479,20 +486,14 @@ const prepareDrawerEnter = (element: Element, item: SlideRouteItem) => {
   item.entered = false
   if (isDocumentScrollRoute(item.route) && element instanceof HTMLElement) {
     // 快速返回又重新打开时，清除退场钩子添加的临时定位。
-    for (const property of ['position', 'inset', 'overflow', 'min-height']) {
+    for (const property of ['position', 'inset', 'overflow', 'min-height', 'height']) {
       element.style.removeProperty(property)
     }
+  } else if (useAbsoluteLayers.value && element instanceof HTMLElement) {
+    element.style.top = '0px'
   }
   setPageScaleTransform(element, item.gameCard?.bounds)
 }
-
-// 等最上层入场或退场完成后再刷新。侧滑预览、取消和仅更新筛选参数不切换页面。
-const toolbarPage = computed(() => {
-  if (!isMobile.value) return
-  const top = slideRouteStack.value[slideRouteStack.value.length - 1]
-  if (top && (!top.showDrawer || !top.entered || top.path !== route.fullPath)) return
-  return route.path
-})
 
 const finishDrawerEnter = (item: SlideRouteItem) => {
   item.entering = false
@@ -506,16 +507,23 @@ const cancelDrawerEnter = (item: SlideRouteItem) => {
 
 const prepareDrawerLeave = (element: Element, item: SlideRouteItem) => {
   item.entering = false
+  if (!(element instanceof HTMLElement)) return
+  // 下层滚动恢复时，内部滚动页和文档页的离场层都要对齐目标视口。
+  const top = useAbsoluteLayers.value ? `${getRestorePosition(route).windowTop}px` : undefined
   // v-if 退场保留旧节点，先固定当前画面，再让下层恢复自己的根文档位置。
-  if (isDocumentScrollRoute(item.route) && element instanceof HTMLElement) {
+  if (isDocumentScrollRoute(item.route)) {
+    element.style.removeProperty('--drawer-viewport-top')
     Object.assign(element.style, {
-      position: 'fixed',
-      inset: '0',
+      position: top ? 'absolute' : 'fixed',
+      inset: top ? `${top} 0 auto` : '0',
+      height: top ? getTransitionHeight() : '',
       overflow: 'hidden',
       minHeight: '0'
     })
     const content = element.querySelector<HTMLElement>('[data-document-scroll-content]')
     if (content) content.style.marginTop = `-${getDocumentPosition(item.route).windowTop}px`
+  } else if (top) {
+    element.style.top = top
   }
   setPageScaleTransform(element, getReturnCardBounds(item.gameCard))
 }
@@ -742,6 +750,52 @@ const documentScrollDrawer = computed(() => {
 const isFlowDrawer = (item: SlideRouteItem) =>
   documentScrollDrawer.value === item && isDocumentScrollRoute(item.route)
 
+// 主屏幕 PWA 的 UA 可能不含 Safari，单独匹配，避免被当成 WebView 排除。
+const useAbsoluteLayers = computed(
+  () =>
+    documentScrollContext.value &&
+    (isIosBrowser.value || getWebRuntimeEnvironment() === 'ios-bookmark')
+)
+
+// iOS 的 100vh 可能止于工具栏上方，只在转场可见时延伸绘制区域。
+const getTransitionHeight = () => `max(100vh, ${window.screen.height}px)`
+
+const isIosInnerDrawer = (item: SlideRouteItem) =>
+  useAbsoluteLayers.value &&
+  ['hashGame', 'redPacket', 'chat-conversation'].includes(
+    String(item.route.name).replace(/^Locale/, '')
+  )
+
+provide(iosInnerDrawerKey, path =>
+  slideRouteStack.value.some(item => item.path === path && isIosInnerDrawer(item))
+)
+
+// 等原页面的滚动位置交接完成再锁根滚动，提前锁定会让 Safari 保留上一页的偏移。
+watch(
+  () => {
+    const drawer = documentScrollDrawer.value
+    return drawer?.entered && drawer.path === route.fullPath && isIosInnerDrawer(drawer)
+  },
+  (locked, _, onCleanup) => {
+    if (!locked) return
+    const root = document.documentElement
+    root.classList.add('ios-inner-drawer-open')
+    // Safari 聚焦输入框时仍可能滚动 overflow:hidden 的根节点。
+    const alignViewport = () => {
+      if (window.scrollY > 0 && !pageScrollLock.isLocked.value) {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
+    }
+    alignViewport()
+    window.addEventListener('scroll', alignViewport, { passive: true })
+    onCleanup(() => {
+      window.removeEventListener('scroll', alignViewport)
+      root.classList.remove('ios-inner-drawer-open')
+    })
+  },
+  { flush: 'post' }
+)
+
 const getDocumentPositionStore = (currentRoute: RouteLocationNormalizedLoaded) =>
   isDocumentScrollRoute(currentRoute) ? documentScrollPositions.value : mobileScrollPositions
 
@@ -757,6 +811,11 @@ const getDocumentPosition = (currentRoute: RouteLocationNormalizedLoaded) =>
     mainTop: 0
   }
 
+const getRestorePosition = (owner: RouteLocationNormalizedLoaded) =>
+  isMobileMenu(owner) && isMobileMenu(route)
+    ? { windowTop: 0, mainTop: 0 }
+    : getDocumentPosition(owner)
+
 const pageScrollLock = usePageScrollLockState()
 let interactiveFrozenDocumentScroll: { path: string; top: number } | undefined
 const readDocumentScrollTop = () =>
@@ -765,6 +824,14 @@ const readDocumentScrollTop = () =>
     : interactiveFrozenDocumentScroll?.path === route.fullPath
       ? interactiveFrozenDocumentScroll.top
       : window.scrollY
+
+// 预览时根文档仍由当前页滚动，导航后则按即将恢复的目标位置对齐背景。
+const layerViewportTop = computed(() => {
+  if (!useAbsoluteLayers.value) return 0
+  if (interactivePreviewIndex.value !== null) return interactiveFrozenDocumentScroll?.top ?? 0
+  const owner = documentScrollDrawer.value?.route
+  return owner ? getRestorePosition(owner).windowTop : 0
+})
 
 // 普通抽屉滑回文档页时保留背景的自然高度，裁切到一屏会让 Safari 沿用抽屉底色。
 const previewDocumentBackground = computed(
@@ -777,20 +844,40 @@ const documentBackgroundStyle = computed<CSSProperties | undefined>(() => {
   if (!documentScrollDrawer.value || !mainAreaRoute.value) return undefined
   const { windowTop } = getDocumentPosition(mainAreaRoute.value)
   if (previewDocumentBackground.value) return { position: 'relative', top: `-${windowTop}px` }
+  const visible = useAbsoluteLayers.value && !isMainAreaVisuallyCovered.value
+  // 隐藏的绝对定位背景不能撑出额外的文档滚动距离。
+  const height = visible ? getTransitionHeight() : useAbsoluteLayers.value ? '100dvh' : '100vh'
   // 主区域保留实例和可见片段，但不再与 body 下的文档抽屉叠加高度。
   return {
-    position: 'fixed',
-    top: `-${windowTop}px`,
+    position: useAbsoluteLayers.value ? 'absolute' : 'fixed',
+    top: `${(visible ? layerViewportTop.value : 0) - windowTop}px`,
     width: '100%',
-    height: `calc(100vh + ${windowTop}px)`,
+    minHeight: useAbsoluteLayers.value ? '0' : undefined,
+    height: `calc(${height} + ${windowTop}px)`,
     overflow: 'hidden'
   }
 })
 
-const getDocumentDrawerStyle = (item: SlideRouteItem): CSSProperties | undefined => {
-  if (!isDocumentScrollRoute(item.route)) return undefined
+const getDocumentDrawerStyle = (item: SlideRouteItem, index: number): CSSProperties | undefined => {
+  const absolute = useAbsoluteLayers.value && !isFlowDrawer(item)
+  const visible = absolute && index >= visibleCoveringDrawerIndex.value
+  const top = absolute ? `${visible ? layerViewportTop.value : 0}px` : undefined
+  if (isIosInnerDrawer(item)) {
+    const height = getTransitionHeight()
+    return {
+      top,
+      height: visible ? height : undefined,
+      '--drawer-extra': `calc(${height} - 100dvh)`
+    }
+  }
+  if (!isDocumentScrollRoute(item.route)) return absolute ? { top } : undefined
   const mobile = item.route.meta.mobile as MobileRouteMeta | undefined
   return {
+    top,
+    height: visible ? getTransitionHeight() : undefined,
+    // 只有仍参与文档滚动的前景页需要补偿，绝对定位层已对齐视口。
+    '--drawer-viewport-top':
+      useAbsoluteLayers.value && !absolute ? `${layerViewportTop.value}px` : undefined,
     marginTop:
       showHomeDownloadBar.value && isMobileMenu(item.route)
         ? 'var(--home-download-bar-height)'
@@ -1178,11 +1265,7 @@ const showBottomTabBar = computed(() => {
   if (!isMobile.value) return false
   if (previewBottomPath.value) return true
   if (hideBottomBar.value) return false
-  if (
-    !slideRouteStack.value.length ||
-    getWebRuntimeEnvironment() !== 'ios-web' ||
-    isShellEnvironment.value
-  ) {
+  if (!slideRouteStack.value.length || !isIosBrowser.value) {
     return true
   }
 
@@ -1427,20 +1510,25 @@ const beginDrawerBackPreview = (
     const previousDrawer = Array.from(
       document.querySelectorAll<HTMLElement>('[data-route-drawer-path]')
     ).find(element => element.dataset.routeDrawerPath === previousPath)
-    addBackground(previousDrawer, isDocumentScrollRoute(slideRouteStack.value[index - 1].route))
+    addBackground(
+      previousDrawer,
+      !useAbsoluteLayers.value && isDocumentScrollRoute(slideRouteStack.value[index - 1].route)
+    )
   }
   if (isDocumentScrollRoute(item.route)) {
     // 当前抽屉留在文档流内，只移动当前视口的内容。
     const scrollTop = readDocumentScrollTop()
-    frozenScrollTop = scrollTop
     interactiveFrozenDocumentScroll = { path, top: scrollTop }
-    Object.assign(drawer.style, {
-      position: 'relative',
-      height: `${window.innerHeight}px`,
-      overflow: 'hidden',
-      minHeight: '0'
-    })
-    if (content) content.style.marginTop = `-${scrollTop}px`
+    if (!useAbsoluteLayers.value) {
+      frozenScrollTop = scrollTop
+      Object.assign(drawer.style, {
+        position: 'relative',
+        height: `${window.innerHeight}px`,
+        overflow: 'hidden',
+        minHeight: '0'
+      })
+      if (content) content.style.marginTop = `-${scrollTop}px`
+    }
   }
   interactivePreviewIndex.value = index
   drawer.setAttribute('data-interactive-swipe-moving', '')
@@ -1708,10 +1796,7 @@ watch(
     documentRestorePending = true
     manageDocumentHistoryScroll()
     const ownerKey = getDocumentPositionKey(state.owner)
-    const position =
-      isMobileMenu(state.owner) && isMobileMenu(route)
-        ? { windowTop: 0, mainTop: 0 }
-        : getDocumentPosition(state.owner)
+    const position = getRestorePosition(state.owner)
     await nextTick()
     if (cancelled || layoutDisposed || !isMobile.value || state.scope !== layoutCacheScope.value)
       return
@@ -1792,6 +1877,52 @@ watch(
 /* 文档抽屉已承载整页高度，根挂载点不再额外占据一屏。 */
 :global(#app:has([data-document-scroll-background])) {
   min-height: 0;
+}
+
+:global(html.ios-inner-drawer-open) {
+  overflow: hidden;
+  overscroll-behavior-y: none;
+}
+
+[data-route-drawer] :deep([data-ios-drawer-list]) {
+  --extension: calc(var(--drawer-extra) + var(--drawer-controls, 0px));
+  margin-bottom: calc(-1 * var(--extension));
+  padding-bottom: calc(var(--extension) + var(--list-bottom, 0px));
+  scroll-padding-bottom: var(--extension);
+  overscroll-behavior-y: contain;
+}
+
+/* 入场和返回时向下延伸页面底色，不增加文档高度或改变底部操作栏的定位。 */
+.ios-return-background,
+.ios-document-drawer:is(
+  .drawer-slide-enter-active,
+  .drawer-slide-offset-enter-active,
+  .drawer-slide-left-enter-active,
+  .route-exit-underlay,
+  [data-interactive-swipe-moving]
+) {
+  box-shadow: 0 160px 0 var(--color-background-level-1);
+}
+
+/* transform 使固定栏相对抽屉定位。通知的 margin-left 转场仍以视口为参照。 */
+.ios-document-drawer:is(
+    .drawer-slide-enter-active,
+    .route-exit-underlay,
+    [data-interactive-swipe-moving]
+  )
+  :deep(:is(.h5-header-bar.fixed, .payment-methods-mobile-tabs.fixed)) {
+  margin-top: var(--drawer-viewport-top, 0px);
+}
+
+.ios-document-drawer:is(
+    .drawer-slide-enter-active,
+    .drawer-slide-leave-active,
+    .route-entry-underlay,
+    .route-exit-underlay,
+    [data-interactive-swipe-moving]
+  )
+  :deep([data-drawer-fixed].bottom-0) {
+  bottom: calc(100% - var(--drawer-viewport-top, 0px) - 100dvh);
 }
 
 /* 横向入场时裁掉溢出的边缘，避免出现横向滚动条。 */

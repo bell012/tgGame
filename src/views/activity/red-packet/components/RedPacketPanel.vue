@@ -1,11 +1,12 @@
 <template>
   <div
-    class="flex flex-col overflow-hidden bg-bg-5 font-inter"
-    :class="
+    class="flex flex-col bg-bg-5 font-inter"
+    :class="[
+      { 'overflow-hidden': !iosInnerDrawer },
       props.displayMode === 'pc'
         ? 'w-[400px] rounded-[20px] shadow-[0_0_20px_0_var(--color-mask-20)]'
         : 'size-full'
-    "
+    ]"
   >
     <RedPacketHistory
       v-if="view === 'history' && historyItem"
@@ -41,6 +42,8 @@
 
       <div
         ref="listRef"
+        :data-ios-drawer-list="iosInnerDrawer ? '' : undefined"
+        :class="{ '[--list-bottom:20px]': iosInnerDrawer }"
         class="red-packet-scrollbar flex min-h-0 flex-1 flex-col gap-[20px] overflow-y-auto p-[20px_10px] bg-bg-1"
       >
         <div ref="sentinelRef" class="h-px shrink-0 -mb-5" />
@@ -75,7 +78,10 @@
       </div>
 
       <!-- 底部输入栏仅展示，不可交互 -->
-      <div class="flex shrink-0 items-center gap-[10px] bg-bg-2 p-[10px]">
+      <div
+        class="flex shrink-0 items-center gap-[10px] bg-bg-2 p-[10px]"
+        :class="{ 'relative touch-pan-x': iosInnerDrawer }"
+      >
         <input
           type="text"
           readonly
@@ -110,6 +116,7 @@
 
 <script setup lang="ts">
 import '../red-packet.css'
+import { useIosDrawerList } from '@/composables/useIosInnerDrawer'
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Api from '@/api'
@@ -144,6 +151,7 @@ const emit = defineEmits<{ close: []; 'update:view': [view: RedPacketPanelView] 
 const { t } = useI18n()
 
 const listRef = ref<HTMLElement | null>(null)
+const iosInnerDrawer = useIosDrawerList(listRef, true)
 const sentinelRef = ref<HTMLElement | null>(null)
 
 const { list, displayList, loading, error, retry, updateItem, markReady } = useRedPacketList({
