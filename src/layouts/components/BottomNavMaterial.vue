@@ -9,7 +9,7 @@
     aria-hidden="true"
     focusable="false"
     class="nav-art pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-    viewBox="0 0 351 54"
+    :viewBox="`0 0 351 ${barHeight}`"
   >
     <defs>
       <mask
@@ -29,8 +29,7 @@
         :key="backgroundSrc"
         :href="backgroundSrc"
         width="351"
-        height="54"
-        preserveAspectRatio="none"
+        :height="barHeight"
         class="nav-background"
         @load="loadedSrc = backgroundSrc"
       />
@@ -38,23 +37,19 @@
         <g
           v-for="(item, i) in items"
           :key="item.id"
+          :transform="`translate(${firstTabCenter + tabWidth * i} ${contentTop})`"
           class="nav-label"
           :class="{ 'nav-label--active': i === activeIndex && alpha < 0.5 }"
         >
-          <component
-            :is="item.icon"
-            :x="6 + 67.8 * (i + 0.5) - 10"
-            :y="27 - contentHeight / 2"
-            width="20"
-            height="20"
-          />
+          <!-- 26 × 26 图标区内居中放置 20 × 20 的项目图标。 -->
+          <component :is="item.icon" x="-10" y="3" width="20" height="20" />
           <text
-            :x="6 + 67.8 * (i + 0.5)"
-            :y="27 - contentHeight / 2 + 20 + 2.5 + 10"
+            :y="labelCenterY"
+            dominant-baseline="central"
             text-anchor="middle"
             fill="currentColor"
             font-size="12"
-            font-weight="600"
+            :font-weight="i === activeIndex ? 600 : 400"
           >
             {{ item.name }}
           </text>
@@ -145,7 +140,8 @@ import LiquidGlass from '@/components/common/LiquidGlass.vue'
 import darkBackground from '@/static/img/bottom-nav-dark.png'
 import lightBackground from '@/static/img/bottom-nav-light.png'
 import { useThemeStore } from '@/stores/theme'
-import { createBottomNavOptics, lensOffset, pressedLensSize } from './bottomNavOptics'
+import { barHeight, createBottomNavOptics, lensOffset, pressedLensSize } from './bottomNavOptics'
+import { firstTabCenter, tabWidth } from './useBottomNavMotion'
 
 const props = defineProps<{
   items: { id: string; name: string; icon: Component }[]
@@ -159,15 +155,19 @@ const themeStore = useThemeStore()
 const light = computed(() => themeStore.theme === 'light')
 const id = 'bottom-nav-' + useId().replace(/:/g, '-')
 const optics = shallowRef<ReturnType<typeof createBottomNavOptics>>()
-const contentHeight = 20 + 2.5 + (12 * 85) / 72
+const selectionHeight = 50
+// 3 倍稿中，内容区距顶部 22，图标区高 78，文字区高 50。
+const contentTop = 22 / 3
+const labelCenterY = (78 + 50 / 2) / 3
 const backgroundSrc = computed(() => (light.value ? lightBackground : darkBackground))
 const loadedSrc = shallowRef('')
 const lens = computed(() => {
-  const width = (67.8 + (pressedLensSize.width - 67.8) * props.progress) * props.aspect
-  const height = (42.667 + (pressedLensSize.height - 42.667) * props.progress) / props.aspect
+  const width = (tabWidth + (pressedLensSize.width - tabWidth) * props.progress) * props.aspect
+  const height =
+    (selectionHeight + (pressedLensSize.height - selectionHeight) * props.progress) / props.aspect
   return {
-    x: 6 + props.x + 67.8 / 2 - width / 2,
-    y: 27 - height / 2,
+    x: firstTabCenter + props.x - width / 2,
+    y: (barHeight - height) / 2,
     width,
     height,
     rx: Math.min(
