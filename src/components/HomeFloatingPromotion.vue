@@ -1,5 +1,8 @@
 <template>
-  <div ref="anchor" class="relative aspect-[74/104] w-[74px] shrink-0 sm:w-[88px]">
+  <div
+    ref="anchor"
+    class="relative -left-[var(--home-promotion-offset,0px)] aspect-[74/104] w-[74px] shrink-0 sm:w-[88px] sm:[@media_not_all_and_(min-width:1035px)]:[--home-promotion-offset:10PX]"
+  >
     <div
       ref="floating"
       class="relative h-full w-full"
@@ -118,7 +121,7 @@ watch(
   { immediate: true }
 )
 
-const getRightEdge = (width: number) => Math.max(4, window.innerWidth - 4 - width)
+const getRightEdge = (width: number, gap = 4) => Math.max(4, window.innerWidth - gap - width)
 const clampTop = (top: number, height: number) =>
   Math.max(12, Math.min(window.innerHeight - 8 - height, top))
 
@@ -127,11 +130,15 @@ const restoreDockedPosition = () => {
     position.value = { x: 0, y: 0 }
     return
   }
-  const bounds = anchor.value?.getBoundingClientRect()
-  if (!bounds) return
+  const element = anchor.value
+  if (!element) return
+  const bounds = element.getBoundingClientRect()
+  const gap = Number.parseFloat(
+    getComputedStyle(element).getPropertyValue('--home-promotion-offset')
+  )
 
   position.value = {
-    x: getRightEdge(bounds.width) - bounds.left,
+    x: getRightEdge(bounds.width, gap || undefined) - bounds.left,
     y: clampTop(dockedTop, bounds.height) - bounds.top
   }
 }
