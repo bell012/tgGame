@@ -1,8 +1,11 @@
 <template>
   <!-- 单个客服会话完整页面。 -->
   <div
-    class="flex h-full min-h-0 flex-col overflow-hidden"
-    :class="props.displayMode === 'pc' ? 'bg-bg-5' : 'bg-bg-1'"
+    class="flex h-full min-h-0 flex-col"
+    :class="[
+      { 'overflow-hidden': !iosInnerDrawer },
+      props.displayMode === 'pc' ? 'bg-bg-5' : 'bg-bg-1'
+    ]"
   >
     <!-- 会话头部信息。 -->
     <ChatHeader
@@ -36,6 +39,7 @@
     <!-- 快捷问题入口。 -->
     <QuickIssueBar
       v-if="issues.length"
+      :class="{ 'relative bg-bg-1': iosInnerDrawer }"
       :display-mode="props.displayMode"
       :issues="issues"
       @select="$emit('issue', $event)"
@@ -43,6 +47,7 @@
 
     <!-- 文本输入与媒体操作区域。 -->
     <ChatComposer
+      :class="{ relative: iosInnerDrawer }"
       :display-mode="props.displayMode"
       :model-value="draft"
       :keyboard-covered-distance="props.keyboardCoveredDistance"
@@ -106,6 +111,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useIosInnerDrawer } from '@/composables/useIosInnerDrawer'
 import { useI18n } from 'vue-i18n'
 import type {
   ChatComposerMode,
@@ -153,6 +159,7 @@ const props = withDefaults(
   }
 )
 const { t } = useI18n()
+const iosInnerDrawer = useIosInnerDrawer()
 
 /** 表情面板操作区只随当前草稿中是否有 Emoji 显示，普通文字不触发。 */
 const hasEmoji = computed(() =>
