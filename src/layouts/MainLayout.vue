@@ -10,8 +10,10 @@
     }"
   >
     <div
-      class="flex min-h-screen"
+      class="flex"
       :class="{
+        'min-h-dvh': isMobile,
+        'min-h-screen desktop-layout-viewport': !isMobile,
         'ios-return-background': useAbsoluteLayers && isLeavingMain,
         'bg-bg-1': useAbsoluteLayers && isEnteringMainVisible
       }"
@@ -190,7 +192,7 @@
                 'fixed inset-0 overflow-hidden': !isFlowDrawer(item) && !useAbsoluteLayers,
                 'absolute inset-x-0 h-dvh overflow-hidden':
                   !isFlowDrawer(item) && useAbsoluteLayers,
-                'relative min-h-screen w-full': isFlowDrawer(item),
+                'relative min-h-dvh w-full': isFlowDrawer(item),
                 'ios-document-drawer': useAbsoluteLayers && isDocumentScrollRoute(item.route),
                 'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex,
                 'route-entry-underlay':
@@ -1301,20 +1303,20 @@ const showTopNav = computed(() => {
 
 const mainStyle = computed(() => {
   if (isFullscreenRoute.value && !isEnteringMain.value) {
-    return {}
+    return isMobile.value ? {} : { height: '100dvh', minHeight: '0px' }
   }
 
   if (isMobile.value) {
     if (isDocumentScrollRoute(mainAreaRoute.value)) {
       return {
         marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
-        marginBottom:
+        paddingBottom:
           hideBottomBar.value && !isEnteringMain.value ? '0px' : 'var(--mobile-bottom-tab-space)'
       }
     }
     return {
       marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
-      marginBottom:
+      paddingBottom:
         hideBottomBar.value && !isEnteringMain.value
           ? `calc(${layoutStore.BOTTOM_TAB_HEIGHT}px + var(--app-shell-bottom-safe-offset))`
           : 'var(--mobile-bottom-tab-space)'
@@ -1323,6 +1325,8 @@ const mainStyle = computed(() => {
 
   return {
     marginTop: `${layoutStore.TOPNAV_HEIGHT}px`,
+    height: `calc(100dvh - ${layoutStore.TOPNAV_HEIGHT}px)`,
+    minHeight: '0px',
     marginLeft: isSidebarCollapsed.value
       ? `${layoutStore.SIDEBAR_WIDTH_COLLAPSED}px`
       : `${layoutStore.SIDEBAR_WIDTH_EXPANDED}px`,

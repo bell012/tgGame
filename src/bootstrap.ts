@@ -15,8 +15,10 @@ import { initAppShellSafeArea } from './utils/app-shell'
 import { initIosAppShellForegroundRecovery } from './utils/app-shell-ios-resume'
 import { startMobileMaskStatusBar } from './utils/sheetStatusBar'
 import { installIOSPullToRefreshGuard } from './utils/iosPullToRefresh'
+import { installEdgeTouchScroll } from './utils/edgeTouchScroll'
 import { installPullBounce } from './utils/pullBounce'
 import { installBottomBounce } from './utils/bottomBounce'
+import { installTrackpadBounceBackground } from './utils/trackpadBounceBackground'
 import './styles/fonts.css'
 import './styles/colors.css'
 import './styles/liquid-glass-tokens.css'
@@ -37,10 +39,14 @@ const pinia = createPinia()
 
 app.component('SmartImage', SmartImage)
 app.use(pinia)
+const removeEdgeTouchScroll = installEdgeTouchScroll(router)
+if (import.meta.hot) import.meta.hot.dispose(removeEdgeTouchScroll)
 const removePullBounce = installPullBounce(router)
 if (import.meta.hot) import.meta.hot.dispose(removePullBounce)
 const removeBottomBounce = installBottomBounce(router)
 if (import.meta.hot) import.meta.hot.dispose(removeBottomBounce)
+const removeTrackpadBounceBackground = installTrackpadBounceBackground()
+if (import.meta.hot) import.meta.hot.dispose(removeTrackpadBounceBackground)
 initHomePopupVisits(router)
 app.use(router)
 app.use(i18n)

@@ -1,6 +1,9 @@
 <template>
   <div :class="{ 'bottom-tab-fixed-header': isMobile }">
-    <div v-if="isMobile" class="flex min-h-svh flex-col bg-bg-1 sm:hidden">
+    <div
+      v-if="isMobile"
+      class="flex min-h-[calc(100svh-var(--mobile-bottom-tab-space))] flex-col bg-bg-1 sm:hidden"
+    >
       <div class="fixed inset-x-0 top-0 z-[99] bg-bg-1">
         <H5Header
           :fixed-top="false"
@@ -73,7 +76,7 @@
         <Transition :name="listSlideName" @after-enter="clearGroupSwipeSlideStart">
           <div
             :key="activeGroupCode"
-            class="filter-slide-pane promotion-mobile-pane bg-bg-1 px-[14px] pb-4"
+            class="filter-slide-pane promotion-mobile-pane bg-bg-1 px-[14px] pb-4 pt-3.5"
           >
             <PromotionsListSkeleton
               v-if="!hasFinishedFirstLoad || (loading && !list.length)"
@@ -719,7 +722,11 @@ const groupSwipeHandlers = {
 
 const onPageChange = (page: number) => {
   loadList(page, false)
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (isMobile.value) window.scrollTo({ top: 0, behavior: 'smooth' })
+  else
+    document
+      .querySelector<HTMLElement>('.main-layout-content')
+      ?.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 const onMobileScroll = () => {
