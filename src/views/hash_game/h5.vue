@@ -1,6 +1,7 @@
 <template>
   <div
-    class="fixed inset-0 z-[60] h-screen overflow-hidden bg-bg-1 text-text-1"
+    class="inset-0 z-[60] h-screen bg-bg-1 text-text-1"
+    :class="iosInnerDrawer ? 'absolute' : 'fixed overflow-hidden'"
     style="height: 100dvh"
     @keydown.esc.stop.prevent="handleEscape"
     @pointerdown.capture="handleOutsidePointerDown"
@@ -162,6 +163,9 @@
       </div>
 
       <main
+        ref="gameListRef"
+        :data-ios-drawer-list="iosInnerDrawer ? '' : undefined"
+        :class="{ isolate: iosInnerDrawer }"
         class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-3 pt-3"
       >
         <!-- 上期区块和当前区块 -->
@@ -487,6 +491,7 @@
       </main>
       <!-- 投注区 -->
       <footer
+        :class="{ 'relative touch-pan-x': iosInnerDrawer }"
         class="shrink-0 rounded-t-[13px] bg-bg-2 px-[12px] pt-[11px] pb-[calc(12px+env(safe-area-inset-bottom,0px))]"
       >
         <div class="flex items-center gap-[20px]">
@@ -651,6 +656,7 @@
 
 <script setup lang="ts">
 import { useHorizontalScroll } from '@/composables/useHorizontalScroll'
+import { useIosDrawerList } from '@/composables/useIosInnerDrawer'
 import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 import backgroundMusicOffIcon from '@/static/svg/hash_game/background-off-h5.svg?url'
 import backgroundMusicOnIcon from '@/static/svg/hash_game/beijing_kai.svg?url'
@@ -698,11 +704,12 @@ import { useBetChipAnimation } from './components/useBetChipAnimation'
 import type { HashGamePageState } from './index'
 
 const props = defineProps<{ page: HashGamePageState }>()
+const gameListRef = ref<HTMLElement | null>(null)
+const iosInnerDrawer = useIosDrawerList(gameListRef)
 const chatComposerOpen = ref(false)
 const chatScrollRequest = ref(0)
 const chatEmojiEnabled = computed(
-  () =>
-    !!props.page.chatConfig.value?.enabled && !props.page.chatConfigError.value
+  () => !!props.page.chatConfig.value?.enabled && !props.page.chatConfigError.value
 )
 const { busy: chatSendBusy, sendEmoji } = useHashChatEmojiSend(
   () => props.page.selectedHashGameCode.value,

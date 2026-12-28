@@ -35,7 +35,6 @@
           >
             <transition
               name="drawer-slide"
-              @after-enter="emit('drawer-entered')"
               @before-enter="prepareDrawerEnter"
               @before-leave="freezeLeavingDrawer"
             >
@@ -253,7 +252,6 @@ interface Props {
 const props = defineProps<Props>()
 
 const emit = defineEmits<{
-  'drawer-entered': []
   'update:visible': [value: boolean]
   'reset-success': []
 }>()
@@ -267,7 +265,7 @@ usePageScrollLock(() => props.visible && isResetAreaCodeDropdownOpen.value)
 
 const freezeLeavingDrawer = (element: Element) => {
   if (!props.documentScroll || !(element instanceof HTMLElement)) return
-  Object.assign(element.style, { position: 'fixed', top: `${-window.scrollY}px`, width: '100%' })
+  Object.assign(element.style, { position: 'absolute', top: `${-window.scrollY}px`, width: '100%' })
 }
 
 const prepareDrawerEnter = (element: Element) => {
