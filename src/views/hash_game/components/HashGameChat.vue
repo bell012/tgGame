@@ -23,13 +23,13 @@
         <span>{{ message.content }}</span>
       </p>
 
-      <!-- WS 用户文字消息。 -->
+      <!-- 历史记录和 WS 共用用户消息展示。 -->
       <p
         v-else-if="message.kind === 'USER'"
         class="m-0 flex flex-wrap items-center gap-x-[5px] gap-y-0.5"
       >
         <span class="text-text-3">{{ message.nickname }}：</span>
-        <span>{{ message.content }}</span>
+        <HashChatUserContent :content="message.content" />
       </p>
 
       <!-- WS 用户进入或离开提示。 -->
@@ -169,6 +169,7 @@
           :style="{ backgroundColor: chatOptionColor(message.bet.betOption) }"
           >{{ optionShortLabel(message.bet.betOption) }}</span
         >
+        <!-- 暂时隐藏合并投注次数。
         <span
           v-if="(message.count ?? 1) > 1"
           :key="`${message.id}:count:${message.revision ?? 0}`"
@@ -178,6 +179,7 @@
           "
           >x{{ message.count }}</span
         >
+        -->
       </p>
 
       <!-- 历史与实时开奖采用同一张结果卡片。 -->
@@ -225,7 +227,7 @@
       <div
         v-if="currentJoin"
         :key="currentJoin.id"
-        class="absolute left-0 top-[8px] z-[2] flex max-w-full items-center gap-[3px] whitespace-nowrap rounded-[13px] bg-gradient-to-r from-[#e2a033] to-[#e2a033cc] py-[2px] pl-[2px] pr-[15px] text-[14px] text-white animate-[join-slide_3s_both]"
+        class="absolute left-0 bottom-[8px] z-[2] flex max-w-full items-center gap-[3px] whitespace-nowrap rounded-[13px] bg-gradient-to-r from-[#e2a033] to-[#e2a033cc] py-[2px] pl-[2px] pr-[15px] text-[14px] text-white animate-[join-slide_3s_both]"
         @animationend="finishJoin"
       >
         <img
@@ -282,6 +284,7 @@ import type { HashChatMessage, HashHttpDraw } from '../chat/types'
 import HashChatBetAmount from './HashChatBetAmount.vue'
 import HashChatFormattedContent from './HashChatFormattedContent.vue'
 import HashChatPayoutMessage from './HashChatPayoutMessage.vue'
+import HashChatUserContent from './HashChatUserContent.vue'
 
 const props = defineProps<{
   messages: HashChatMessage[]

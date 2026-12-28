@@ -85,6 +85,7 @@
     "streak": "{name} liên tiếp:{count}",
     "betting": "Cược Hash",
     "fairness": "Kết quả on-chain · Bất biến · Công bằng",
+    "pcFairness": "Mở thưởng on-chain · Bất biến · Công bằng",
     "edit": "Sửa",
     "editChips": "Chọn chip",
     "editChip": "Sửa chip",
@@ -300,6 +301,30 @@
     "chatSendMessage": "Gửi tin nhắn",
     "chatEmoji": "Biểu tượng cảm xúc",
     "chatEmojiList": "Danh sách biểu tượng cảm xúc",
+    "chatSendEmoji": "Gửi biểu tượng cảm xúc",
+    "chatTapToSendEmoji": "Chạm để gửi",
+    "chatEmojiNames": {
+      "cool": "Ngầu",
+      "like": "Thích",
+      "laugh": "Cười lớn",
+      "sad": "Buồn",
+      "angry": "Giận",
+      "wicked": "Cười tinh quái",
+      "money": "Phát tài",
+      "frozen": "Đóng băng",
+      "sleepy": "Buồn ngủ",
+      "love": "Yêu thích",
+      "surprised": "Ngạc nhiên",
+      "thinking": "Suy nghĩ",
+      "awkward": "Ngượng",
+      "wink": "Nháy mắt",
+      "party": "Ăn mừng",
+      "heartbroken": "Đau lòng",
+      "starstruck": "Thán phục",
+      "hi": "Chào",
+      "pray": "Cầu nguyện",
+      "dizzy": "Chóng mặt"
+    },
     "chatCommonExpressions": "Câu trả lời nhanh",
     "chatInput": "Tin nhắn trò chuyện",
     "chatInputPlaceholder": "Nhập tin nhắn...",
@@ -421,7 +446,9 @@
         },
         {
           "title": "3.Cách sử dụng dữ liệu",
-          "paragraphs": ["Chúng tôi có thể dùng thông tin thu thập cho các mục đích:"],
+          "paragraphs": [
+            "Chúng tôi có thể dùng thông tin thu thập cho các mục đích:"
+          ],
           "bulletList": [
             "Tạo và quản lý tài khoản",
             "Xác minh danh tính và hoàn tất KYC",
@@ -443,7 +470,9 @@
             },
             {
               "title": "2.Thời hạn lưu",
-              "paragraphs": ["Dữ liệu được giữ trong thời gian cung cấp dịch vụ hoặc theo luật."]
+              "paragraphs": [
+                "Dữ liệu được giữ trong thời gian cung cấp dịch vụ hoặc theo luật."
+              ]
             },
             {
               "title": "3.Biện pháp bảo mật",
@@ -461,12 +490,18 @@
           "subsections": [
             {
               "title": "1.Yêu cầu pháp lý",
-              "paragraphs": ["Khi được yêu cầu theo luật、tòa án、cơ quan nhà nước hoặc quản lý."]
+              "paragraphs": [
+                "Khi được yêu cầu theo luật、tòa án、cơ quan nhà nước hoặc quản lý."
+              ]
             },
             {
               "title": "2.Đối tác kinh doanh",
               "paragraphs": ["Chúng tôi có thể chia sẻ dữ liệu cần thiết với:"],
-              "bulletList": ["Đơn vị thanh toán", "Đơn vị KYC", "Đơn vị quản lý rủi ro"]
+              "bulletList": [
+                "Đơn vị thanh toán",
+                "Đơn vị KYC",
+                "Đơn vị quản lý rủi ro"
+              ]
             },
             {
               "title": "3.Chuyển giao kinh doanh",
@@ -2706,7 +2741,14 @@
       "matrix": {
         "greeting": "Kính gửi người dùng:",
         "lead": "Tin vui! Chúng tôi sắp ra mắt hàng loạt khuyến mãi hấp dẫn. Muốn biết sớm nhất, hãy theo dõi tài khoản chính thức.",
-        "columns": ["NGÀY", "VIP1-7", "VIP8-15", "VIP16-22", "VIP23-30", "VIP31-36"],
+        "columns": [
+          "NGÀY",
+          "VIP1-7",
+          "VIP8-15",
+          "VIP16-22",
+          "VIP23-30",
+          "VIP31-36"
+        ],
         "unifiedColumns": ["NGÀY", "Tiền thưởng"]
       }
     }
