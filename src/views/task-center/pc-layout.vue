@@ -1,8 +1,11 @@
 <template>
-  <main class="min-h-screen bg-bg-1 p-[14px] max-lg:pt-4">
+  <main class="min-h-screen bg-bg-1 p-4 lg:p-[14px]">
     <div class="mx-auto flex w-full max-w-[1336px] flex-col gap-4">
       <!-- Figma 页面标题 -->
-      <h1 class="h-6 text-xl font-[700] leading-6 text-text-1">{{ props.title }}</h1>
+      <TabletPageHeader :title="$t('menu.task-center')" />
+      <h1 class="sm:max-lg:hidden h-6 text-xl font-[700] leading-6 text-text-1">
+        {{ props.title }}
+      </h1>
 
       <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-6">
         <aside
@@ -92,6 +95,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { useI18n } from 'vue-i18n'
 import CommonFooter from '@/components/commonFooter.vue'
 import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'

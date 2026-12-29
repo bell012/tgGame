@@ -430,9 +430,7 @@
         },
         {
           "title": "2. Data na Kinokolekta",
-          "paragraphs": [
-            "Maaaring kolektahin ang sumusunod habang ginagamit mo ang Platform:"
-          ],
+          "paragraphs": ["Maaaring kolektahin ang sumusunod habang ginagamit mo ang Platform:"],
           "orderedList": [
             "Basic na impormasyon",
             "Phone, email, username, avatar, password (encrypted)",
@@ -470,9 +468,7 @@
             },
             {
               "title": "2. Panahon ng Pag-iingat",
-              "paragraphs": [
-                "Itatago ang data habang ginagamit ang serbisyo o ayon sa batas."
-              ]
+              "paragraphs": ["Itatago ang data habang ginagamit ang serbisyo o ayon sa batas."]
             },
             {
               "title": "3. Seguridad",
@@ -490,18 +486,12 @@
           "subsections": [
             {
               "title": "1. Ayon sa Batas",
-              "paragraphs": [
-                "Kung hinihingi ng batas, korte, gobyerno o regulator."
-              ]
+              "paragraphs": ["Kung hinihingi ng batas, korte, gobyerno o regulator."]
             },
             {
               "title": "2. Mga Business Partner",
               "paragraphs": ["Maaaring ibahagi ang kinakailangang data sa:"],
-              "bulletList": [
-                "Payment provider",
-                "KYC provider",
-                "Risk-control provider"
-              ]
+              "bulletList": ["Payment provider", "KYC provider", "Risk-control provider"]
             },
             {
               "title": "3. Paglipat ng Negosyo",
@@ -2738,14 +2728,7 @@
       "matrix": {
         "greeting": "Mahal na User:",
         "lead": "Magandang balita! Maraming exciting promos ang paparating. I-follow ang official account para sa updates.",
-        "columns": [
-          "Mga Araw",
-          "VIP1-7",
-          "VIP8-15",
-          "VIP16-22",
-          "VIP23-30",
-          "VIP31-36"
-        ],
+        "columns": ["Mga Araw", "VIP1-7", "VIP8-15", "VIP16-22", "VIP23-30", "VIP31-36"],
         "unifiedColumns": ["Mga Araw", "Halaga ng Reward"]
       }
     }

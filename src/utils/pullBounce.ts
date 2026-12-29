@@ -1,5 +1,11 @@
 import type { Router } from 'vue-router'
 import { isMobileViewport } from '@/composables/useMediaQuery'
+import { getGestureDirection, isRouteSwipeMoving, isRouteSwipePending } from './gestureDirection'
+import {
+  EDGE_MOMENTUM_EVENT,
+  getEdgeTouchOverflow,
+  type EdgeMomentumDetail
+} from './edgeTouchScroll'
 
 type Gesture = {
   identifier: number
@@ -22,10 +28,13 @@ export function installPullBounce(router: Router): () => void {
     base: number
   } | null = null
   let releaseTimer: ReturnType<typeof setTimeout> | undefined
+  let momentumFrame = 0
 
   const restore = () => {
     if (releaseTimer !== undefined) clearTimeout(releaseTimer)
     releaseTimer = undefined
+    if (momentumFrame) cancelAnimationFrame(momentumFrame)
+    momentumFrame = 0
     if (currentAnchor && originalStyle) {
       currentAnchor.style.marginBottom = originalStyle.margin
       currentAnchor.style.transition = originalStyle.transition
@@ -42,6 +51,8 @@ export function installPullBounce(router: Router): () => void {
       restore()
       return
     }
+    // 快速松手时先提交当前位移，避免位移和复位被合并到同一帧。
+    currentAnchor.getBoundingClientRect()
     currentAnchor.style.transition = 'margin-bottom 280ms cubic-bezier(0.22, 1, 0.36, 1)'
     currentAnchor.style.marginBottom = `${originalStyle.base}px`
     releaseTimer = setTimeout(restore, 300)
@@ -106,6 +117,11 @@ export function installPullBounce(router: Router): () => void {
   }
 
   const onTouchMove = (event: TouchEvent) => {
+    if (isRouteSwipePending(event.target)) return
+    if (isRouteSwipeMoving(event.target)) {
+      release(false)
+      return
+    }
     if (!gesture || event.touches.length !== 1) {
       release()
       return
@@ -116,16 +132,27 @@ export function installPullBounce(router: Router): () => void {
     const dy = touch.clientY - gesture.startY
     const movingDown = touch.clientY > gesture.previousY
     gesture.previousY = touch.clientY
+    if (!gesture.active) {
+      const direction = getGestureDirection(dx, dy)
+      if (direction === 'horizontal') {
+        gesture = null
+        return
+      }
+      if (direction !== 'vertical') return
+    }
     if (!gesture.active && !movingDown) {
       gesture.baselineY = touch.clientY
       return
     }
-    if (!gesture.active && Math.abs(dx) >= Math.abs(dy)) return
+    const overflow = getEdgeTouchOverflow(event)
+    if (!gesture.active && overflow !== undefined && overflow >= 0) {
+      gesture.baselineY = touch.clientY
+      return
+    }
     if (!gesture.active && !isAtTop(event)) {
       gesture.baselineY = touch.clientY
       return
     }
-    if (!event.cancelable) return
 
     if (!gesture.active) {
       const anchor = findAnchor(gesture.target)
@@ -152,9 +179,10 @@ export function installPullBounce(router: Router): () => void {
       }
       anchor.style.transition = 'none'
       anchor.style.flexShrink = '0'
+      if (overflow !== undefined) gesture.baselineY = touch.clientY + overflow
       gesture.active = true
     }
-    event.preventDefault()
+    if (event.cancelable) event.preventDefault()
     const distance = Math.max(0, touch.clientY - gesture.baselineY)
     const offset = 96 * (1 - Math.exp(-distance / 180))
     if (currentAnchor && originalStyle)
@@ -162,11 +190,41 @@ export function installPullBounce(router: Router): () => void {
   }
 
   const onTouchEnd = () => release()
+  const onMomentumEdge = (event: Event) => {
+    const detail = (event as CustomEvent<EdgeMomentumDetail>).detail
+    if (!detail || detail.direction >= 0 || gesture || currentAnchor || !detail.target.isConnected)
+      return
+    const anchor = findAnchor(detail.target)
+    if (!anchor) return
+    release(false)
+    const base = Number.parseFloat(window.getComputedStyle(anchor).marginBottom) || 0
+    currentAnchor = anchor
+    originalStyle = {
+      margin: anchor.style.marginBottom,
+      transition: anchor.style.transition,
+      flexShrink: anchor.style.flexShrink,
+      base
+    }
+    anchor.style.transition = 'none'
+    anchor.style.flexShrink = '0'
+    const distance = Math.min(64, Math.max(18, Math.abs(detail.velocity) * 32))
+    const impact = Math.min(distance / 2, Math.max(2, Math.abs(detail.velocity) * 8))
+    anchor.style.marginBottom = `${base + impact}px`
+    anchor.getBoundingClientRect()
+    momentumFrame = requestAnimationFrame(() => {
+      momentumFrame = 0
+      if (currentAnchor !== anchor) return
+      anchor.style.transition = 'margin-bottom 120ms cubic-bezier(0.22, 1, 0.36, 1)'
+      anchor.style.marginBottom = `${base + distance}px`
+      releaseTimer = setTimeout(() => release(), 120)
+    })
+  }
   const removeRouteHook = router.afterEach(() => release(false))
   document.addEventListener('touchstart', onTouchStart, { passive: true, capture: true })
   document.addEventListener('touchmove', onTouchMove, { passive: false, capture: true })
   document.addEventListener('touchend', onTouchEnd, { passive: true, capture: true })
   document.addEventListener('touchcancel', onTouchEnd, { passive: true, capture: true })
+  document.addEventListener(EDGE_MOMENTUM_EVENT, onMomentumEdge)
 
   return () => {
     release(false)
@@ -175,5 +233,6 @@ export function installPullBounce(router: Router): () => void {
     document.removeEventListener('touchmove', onTouchMove, true)
     document.removeEventListener('touchend', onTouchEnd, true)
     document.removeEventListener('touchcancel', onTouchEnd, true)
+    document.removeEventListener(EDGE_MOMENTUM_EVENT, onMomentumEdge)
   }
 }

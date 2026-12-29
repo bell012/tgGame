@@ -1,6 +1,7 @@
 <template>
   <div
-    class="fixed inset-0 z-[60] h-screen overflow-hidden bg-bg-1 text-text-1"
+    class="inset-0 z-[60] h-screen bg-bg-1 text-text-1"
+    :class="iosInnerDrawer ? 'absolute' : 'fixed overflow-hidden'"
     style="height: 100dvh"
     @keydown.esc.stop.prevent="handleEscape"
     @pointerdown.capture="handleOutsidePointerDown"
@@ -29,19 +30,13 @@
           <span
             ref="gameTitleRef"
             class="flex w-full min-w-0 items-center gap-[3px] whitespace-nowrap text-[16px] font-bold text-text-1"
-            ><span ref="gameTitleTextRef" class="min-w-0 truncate">{{
-              hashGameName
-            }}</span
+            ><span ref="gameTitleTextRef" class="min-w-0 truncate">{{ hashGameName }}</span
             ><ArrowDownIcon
               class="min-w-[10px] max-w-[10px] min-h-[10px] max-h-[10px] shrink-0 text-icon-1"
             />
           </span>
-          <span
-            class="flex items-center gap-[2px] whitespace-nowrap text-[11px] text-text-2"
-          >
-            <i class="size-1.5 rounded-full bg-theme-primary" />{{
-              round.online
-            }}
+          <span class="flex items-center gap-[2px] whitespace-nowrap text-[11px] text-text-2">
+            <i class="size-1.5 rounded-full bg-theme-primary" />{{ round.online }}
             {{ t('hashGame.online') }}
           </span>
         </button>
@@ -131,9 +126,7 @@
             :aria-label="t('hashGame.games')"
           >
             <div class="p-3">
-              <h2
-                class="relative mb-2.5 text-base font-bold text-text-1 pl-[7px]"
-              >
+              <h2 class="relative mb-2.5 text-base font-bold text-text-1 pl-[7px]">
                 <span
                   class="absolute left-0 top-1/2 -translate-y-1/2 z-[22] w-[2px] h-[14px] bg-theme-primary"
                 ></span>
@@ -162,9 +155,7 @@
                 @click="periodsOpen = false"
               >
                 {{ t('hashGame.collapse')
-                }}<CollapseIcon
-                  class="w-[8px] h-[8px] text-theme-primary ml-[4px]"
-                />
+                }}<CollapseIcon class="w-[8px] h-[8px] text-theme-primary ml-[4px]" />
               </button>
             </div>
           </section>
@@ -172,6 +163,9 @@
       </div>
 
       <main
+        ref="gameListRef"
+        :data-ios-drawer-list="iosInnerDrawer ? '' : undefined"
+        :class="{ isolate: iosInnerDrawer }"
         class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-3 pt-3"
       >
         <!-- 上期区块和当前区块 -->
@@ -181,14 +175,11 @@
         >
           <div class="flex items-center justify-between">
             <div class="flex min-w-0 flex-1 flex-col items-center gap-[6px]">
-              <span class="text-[13px] text-text-1">{{
-                t('hashGame.lastBlock')
-              }}</span>
+              <span class="text-[13px] text-text-1">{{ t('hashGame.lastBlock') }}</span>
               <div class="flex items-center justify-center gap-[4px]">
-                <span
-                  class="text-[18px] font-bold text-text-1 border-b border-text-1"
-                  >{{ round.lastBlock }}</span
-                >
+                <span class="text-[18px] font-bold text-text-1 border-b border-text-1">{{
+                  round.lastBlock
+                }}</span>
                 <a
                   v-if="round.explorerUrl"
                   :href="round.explorerUrl"
@@ -207,25 +198,19 @@
               :drawing="round.drawing"
             />
 
-            <div
-              class="flex min-w-0 flex-1 flex-col items-center gap-[6px] text-secondary-10"
-            >
+            <div class="flex min-w-0 flex-1 flex-col items-center gap-[6px] text-secondary-10">
               <span class="text-[13px]">{{ t('hashGame.currentBlock') }}</span>
-              <span
-                class="text-[18px] font-[700] border-b border-secondary-10"
-                >{{ round.currentBlock }}</span
-              >
+              <span class="text-[18px] font-[700] border-b border-secondary-10">{{
+                round.currentBlock
+              }}</span>
             </div>
           </div>
 
           <!-- 指向箭头 -->
           <div class="flex mt-[6px] mb-[8px] min-w-0 items-center">
-            <ResultArrowIcon
-              class="ml-[40px] h-[20px] w-[16px] text-theme-primary"
-            />
+            <ResultArrowIcon class="ml-[40px] h-[20px] w-[16px] text-theme-primary" />
             <span class="whitespace-nowrap text-[13px] text-text-2"
-              >{{ hashParts.before
-              }}<span class="text-theme-primary">{{ hashParts.digit }}</span
+              >{{ hashParts.before }}<span class="text-theme-primary">{{ hashParts.digit }}</span
               >{{ hashParts.after }}</span
             >
             <span
@@ -272,21 +257,11 @@
                     :key="mode"
                     type="button"
                     class="whitespace-nowrap rounded-[12px] px-[10px] py-[5px] text-[11px]"
-                    :class="
-                      roadmapMode === mode
-                        ? 'bg-bg-2 text-text-1'
-                        : 'text-text-3'
-                    "
+                    :class="roadmapMode === mode ? 'bg-bg-2 text-text-1' : 'text-text-3'"
                     :aria-pressed="roadmapMode === mode"
                     @click="roadmapMode = mode"
                   >
-                    {{
-                      t(
-                        mode === 'size'
-                          ? 'hashGame.bigSmall'
-                          : 'hashGame.oddEven'
-                      )
-                    }}
+                    {{ t(mode === 'size' ? 'hashGame.bigSmall' : 'hashGame.oddEven') }}
                   </button>
                 </div>
                 <div class="flex items-center gap-[7px]">
@@ -301,10 +276,9 @@
                       >{{ entry.label }}</i>{{ entry.count }}
                   </span>
                 </div>
-                <span
-                  class="ml-auto min-w-0 whitespace-nowrap text-[11px] text-secondary-8"
-                  >{{ roadmap.streak }}</span
-                >
+                <span class="ml-auto min-w-0 whitespace-nowrap text-[11px] text-secondary-8">{{
+                  roadmap.streak
+                }}</span>
               </div>
               <div
                 v-if="roadmap.columns.length"
@@ -344,13 +318,8 @@
 
         <!-- 哈希投注 -->
         <section class="mt-3 shrink-0" :aria-label="t('hashGame.betting')">
-          <div
-            class="flex items-center gap-2"
-            :class="expandedBetGrid ? 'mb-2.5' : 'mb-1.5'"
-          >
-            <h1
-              class="flex min-w-0 items-center gap-[5px] text-xs font-bold text-text-1"
-            >
+          <div class="flex items-center gap-2" :class="expandedBetGrid ? 'mb-2.5' : 'mb-1.5'">
+            <h1 class="flex min-w-0 items-center gap-[5px] text-xs font-bold text-text-1">
               <img :src="fairnessIcon" alt="" class="size-[14px] shrink-0" />
               <span>{{ t('hashGame.fairness') }}</span>
             </h1>
@@ -361,22 +330,10 @@
                 type="button"
                 class="grid size-[27px] place-items-center rounded-[8px] bg-bg-4"
                 :aria-label="
-                  t(
-                    sound.type === 'background'
-                      ? 'hashGame.backgroundMusic'
-                      : 'hashGame.gameSound'
-                  )
+                  t(sound.type === 'background' ? 'hashGame.backgroundMusic' : 'hashGame.gameSound')
                 "
-                :aria-pressed="
-                  sound.type === 'background'
-                    ? backgroundMusicEnabled
-                    : musicEnabled
-                "
-                @click="
-                  sound.type === 'background'
-                    ? toggleBackgroundMusic()
-                    : toggleMusic()
-                "
+                :aria-pressed="sound.type === 'background' ? backgroundMusicEnabled : musicEnabled"
+                @click="sound.type === 'background' ? toggleBackgroundMusic() : toggleMusic()"
               >
                 <img
                   :src="
@@ -395,9 +352,7 @@
               <button
                 type="button"
                 class="grid size-[27px] place-items-center rounded-[8px] bg-bg-4"
-                :aria-label="
-                  t(chatVisible ? 'chatPublic.fullscreen' : 'hashGame.chat')
-                "
+                :aria-label="t(chatVisible ? 'chatPublic.fullscreen' : 'hashGame.chat')"
                 :aria-expanded="chatVisible"
                 @click="chatVisible = !chatVisible"
               >
@@ -423,9 +378,7 @@
               type="button"
               class="relative flex min-w-0 flex-col rounded-[8px] border border-solid bg-bg-2 px-1.5"
               :class="[
-                hasBetHighlight(option.key)
-                  ? 'border-theme-primary'
-                  : 'border-input-1',
+                hasBetHighlight(option.key) ? 'border-theme-primary' : 'border-input-1',
                 expandedBetGrid
                   ? 'min-h-[129px] items-center justify-center gap-[15px] py-2'
                   : 'items-start justify-between gap-1.5 pb-2 pt-1.5'
@@ -441,12 +394,9 @@
               />
               <span
                 class="absolute grid size-[21px] place-items-center rounded-full border bg-bg-3 text-[9px] font-semibold leading-none tracking-tight text-text-1"
-                :class="
-                  expandedBetGrid ? 'right-2 top-2' : 'right-[3px] top-[3px]'
-                "
+                :class="expandedBetGrid ? 'right-2 top-2' : 'right-[3px] top-[3px]'"
                 :style="{
-                  borderColor:
-                    'color-mix(in srgb, var(--bet-color) 35%, transparent)',
+                  borderColor: 'color-mix(in srgb, var(--bet-color) 35%, transparent)',
                   backgroundImage: `conic-gradient(
                     color-mix(in srgb, var(--bet-color) 50%, transparent) ${option.progress}%,
                     transparent 0
@@ -495,9 +445,7 @@
                 >
                 <span
                   :class="[
-                    expandedBetGrid
-                      ? 'text-base font-bold'
-                      : 'text-[11px] font-medium',
+                    expandedBetGrid ? 'text-base font-bold' : 'text-[11px] font-medium',
                     hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'
                   ]"
                   >{{ option.odds }}</span
@@ -506,15 +454,11 @@
               <span
                 class="flex max-w-full items-center"
                 :class="[
-                  expandedBetGrid
-                    ? 'gap-[15px] text-[14px]'
-                    : 'gap-1 text-[10px]',
+                  expandedBetGrid ? 'gap-[15px] text-[14px]' : 'gap-1 text-[10px]',
                   hasBetAmount(option.key) ? 'text-text-1' : 'text-text-3'
                 ]"
               >
-                <span
-                  class="flex min-w-0 max-w-[45%] shrink-0 items-center gap-0.5"
-                >
+                <span class="flex min-w-0 max-w-[45%] shrink-0 items-center gap-0.5">
                   <img
                     :src="expandedBetGrid ? expandedPeopleIcon : peopleIcon"
                     :class="expandedBetGrid ? 'size-[14px]' : 'size-[10px]'"
@@ -538,10 +482,7 @@
         </section>
 
         <!-- 紧凑布局保留聊天区占位，切换时避免投注卡随滚动位置变化。 -->
-        <div
-          v-if="!expandedBetGrid"
-          class="relative mt-2 min-h-[180px] flex-[1_0_180px]"
-        >
+        <div v-if="!expandedBetGrid" class="relative mt-2 min-h-[180px] flex-[1_0_180px]">
           <div v-if="chatVisible" class="absolute inset-0">
             <HashGameChat
               :key="selectedHashGameCode"
@@ -553,12 +494,10 @@
       </main>
       <!-- 投注区 -->
       <footer
+        :class="{ 'relative touch-pan-x': iosInnerDrawer }"
         class="shrink-0 rounded-t-[13px] bg-bg-2 px-[12px] pt-[11px] pb-[calc(12px+env(safe-area-inset-bottom,0px))]"
       >
-        <div
-          v-if="availableChips.length"
-          class="mb-[12px] flex items-center gap-[7px]"
-        >
+        <div v-if="availableChips.length" class="mb-[12px] flex items-center gap-[7px]">
           <div
             ref="chipTrackRef"
             class="scrollbar-none flex h-[45px] min-w-0 flex-1 touch-pan-x select-none items-center gap-[5px] overflow-x-auto overflow-y-hidden overscroll-x-contain"
@@ -576,11 +515,7 @@
               :aria-pressed="activeChipId === chip.id"
               @click="chooseChip(chip.id)"
             >
-              <ChipFace
-                :color="chip.color"
-                :value="chip.value"
-                class="size-[37px] text-[14px]"
-              />
+              <ChipFace :color="chip.color" :value="chip.value" class="size-[37px] text-[14px]" />
             </button>
           </div>
           <button
@@ -592,11 +527,7 @@
             aria-haspopup="dialog"
             @click="openChipSettings"
           >
-            <img
-              :src="chipSettingsArrow"
-              alt=""
-              class="absolute max-w-none scale-[0.333333]"
-            />
+            <img :src="chipSettingsArrow" alt="" class="absolute max-w-none scale-[0.333333]" />
           </button>
         </div>
         <div class="flex items-center justify-between">
@@ -616,9 +547,7 @@
               :disabled="!canCancelBet"
               @click="cancelBet"
             >
-              <CancelIcon class="size-[14px] text-icon-2" />{{
-                t('hashGame.cancel')
-              }}
+              <CancelIcon class="size-[14px] text-icon-2" />{{ t('hashGame.cancel') }}
             </button>
             <button
               type="button"
@@ -626,9 +555,7 @@
               :disabled="!canRepeatBet"
               @click="repeatBets"
             >
-              <RepeatIcon class="size-[14px] text-icon-2" />{{
-                t('hashGame.repeat')
-              }}
+              <RepeatIcon class="size-[14px] text-icon-2" />{{ t('hashGame.repeat') }}
             </button>
             <button
               v-if="!quickBetEnabled"
@@ -637,9 +564,7 @@
               class="flex h-[34px] flex-1 items-center justify-center gap-[5px] rounded-[8px] bg-bg-3 text-xs font-[500] text-text-1 disabled:opacity-50"
               @click="confirmBets"
             >
-              <ConfirmIcon class="size-[14px] text-icon-2" />{{
-                t('hashGame.confirmBet')
-              }}
+              <ConfirmIcon class="size-[14px] text-icon-2" />{{ t('hashGame.confirmBet') }}
             </button>
           </div>
           <button
@@ -696,10 +621,7 @@
     />
 
     <!-- 历史投注 -->
-    <HistoryPopup
-      v-model:visible="historyPopupOpen"
-      :records="historyRecords"
-    />
+    <HistoryPopup v-model:visible="historyPopupOpen" :records="historyRecords" />
 
     <!-- 按币种逐条展示结算提示。 -->
     <HashSettlementPopup
@@ -735,6 +657,7 @@
 
 <script setup lang="ts">
 import { useHorizontalScroll } from '@/composables/useHorizontalScroll'
+import { useIosDrawerList } from '@/composables/useIosInnerDrawer'
 import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 import backgroundMusicOffIcon from '@/static/svg/hash_game/background-off-h5.svg?url'
 import backgroundMusicOnIcon from '@/static/svg/hash_game/beijing_kai.svg?url'
@@ -783,11 +706,12 @@ import { useBetChipAnimation } from './components/useBetChipAnimation'
 import type { HashGamePageState } from './index'
 
 const props = defineProps<{ page: HashGamePageState }>()
+const gameListRef = ref<HTMLElement | null>(null)
+const iosInnerDrawer = useIosDrawerList(gameListRef)
 const chatComposerOpen = ref(false)
 const chatScrollRequest = ref(0)
 const chatEmojiEnabled = computed(
-  () =>
-    !!props.page.chatConfig.value?.enabled && !props.page.chatConfigError.value
+  () => !!props.page.chatConfig.value?.enabled && !props.page.chatConfigError.value
 )
 const { busy: chatSendBusy, sendEmoji } = useHashChatEmojiSend(
   () => props.page.selectedHashGameCode.value,
@@ -806,10 +730,7 @@ async function sendChatMessage(id: HashChatEmojiId) {
     chatScrollRequest.value++
   }
 }
-const soundButtons = [
-  { type: 'background' as const },
-  { type: 'music' as const }
-]
+const soundButtons = [{ type: 'background' as const }, { type: 'music' as const }]
 
 /** 点击聊天按钮时刷新当前游戏配置并打开 H5 表情弹窗。 */
 const openChatComposer = () => {
@@ -927,28 +848,21 @@ onBeforeUnmount(() => {
 })
 
 const chatVisible = ref(true)
-const expandedBetGrid = computed(
-  () => !chatVisible.value && betOptions.value.length === 4
-)
+const expandedBetGrid = computed(() => !chatVisible.value && betOptions.value.length === 4)
 
 const { viewport: chipTrackRef } = useHorizontalScroll({ centerOnClick: true })
 const { viewport: roadmapViewport } = useHorizontalScroll({
   endOnChange: () => roadmap.value.columns
 })
 const betGridRef = ref<HTMLElement | null>(null)
-const {
-  chipStackStep,
-  landedChips,
-  chipFlights,
-  getChipStackOffset,
-  finishChipFlight
-} = useBetChipAnimation({
-  chips: betChips,
-  chipTrack: chipTrackRef,
-  betGrid: betGridRef,
-  soundEnabled: musicEnabled,
-  slotSize: 25
-})
+const { chipStackStep, landedChips, chipFlights, getChipStackOffset, finishChipFlight } =
+  useBetChipAnimation({
+    chips: betChips,
+    chipTrack: chipTrackRef,
+    betGrid: betGridRef,
+    soundEnabled: musicEnabled,
+    slotSize: 25
+  })
 
 /** 点击记录菜单和周期菜单外部时关闭对应浮层。 */
 const handleOutsidePointerDown = (event: PointerEvent) => {
@@ -978,12 +892,8 @@ const handleQuickBetOutsidePointerDown = (event: PointerEvent) => {
 }
 
 // H5 快捷投注弹层通过 Teleport 渲染，需在 document 捕获弹层外部点击。
-onMounted(() =>
-  document.addEventListener('pointerdown', handleQuickBetOutsidePointerDown)
-)
-onBeforeUnmount(() =>
-  document.removeEventListener('pointerdown', handleQuickBetOutsidePointerDown)
-)
+onMounted(() => document.addEventListener('pointerdown', handleQuickBetOutsidePointerDown))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', handleQuickBetOutsidePointerDown))
 
 /** 按下 Esc 时关闭当前页面已打开的浮层。 */
 const handleEscape = () => {

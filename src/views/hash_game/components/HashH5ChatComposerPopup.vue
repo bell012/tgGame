@@ -13,12 +13,8 @@
           aria-modal="true"
           :aria-label="t('hashGame.chatSendEmoji')"
         >
-          <header
-            class="relative flex h-12 shrink-0 items-center justify-center px-12"
-          >
-            <h2
-              class="text-center text-base font-bold leading-tight text-text-1"
-            >
+          <header class="relative flex h-12 shrink-0 items-center justify-center px-12">
+            <h2 class="text-center text-base font-bold leading-tight text-text-1">
               {{ t('hashGame.chatSendEmoji') }}
             </h2>
             <button
@@ -30,9 +26,7 @@
               ×
             </button>
           </header>
-          <div
-            class="flex min-h-0 flex-1 flex-col gap-2.5 px-3.5 pb-[clamp(6px,4dvh,28px)] pt-2.5"
-          >
+          <div class="flex min-h-0 flex-1 flex-col gap-2.5 px-3.5 pb-[clamp(6px,4dvh,28px)] pt-2.5">
             <p class="text-xs font-bold leading-[14px] text-text-2">
               {{ t('hashGame.chatTapToSendEmoji') }}
             </p>

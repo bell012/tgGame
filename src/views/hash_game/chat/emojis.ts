@@ -48,9 +48,7 @@ export function hashChatEmojiContent(id: HashChatEmojiId) {
   return `[hash_emoji:${id}]`
 }
 
-export const hashChatEmojis = (
-  Object.keys(emojiImages) as HashChatEmojiId[]
-).map(id => ({
+export const hashChatEmojis = (Object.keys(emojiImages) as HashChatEmojiId[]).map(id => ({
   id,
   src: emojiImages[id]
 }))
