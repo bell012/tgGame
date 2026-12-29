@@ -132,7 +132,7 @@
           <transition name="notification-panel">
             <aside
               v-if="notificationPanelVisible"
-              class="floating-drawer fixed right-[22px] w-[364px] bg-bg-4"
+              class="floating-drawer fixed right-[22px] w-[312px] bg-bg-4 lg:w-[364px]"
               :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-[60]'"
               :style="{ top: floatingDrawerStyle.top, bottom: floatingDrawerStyle.bottom }"
             >
