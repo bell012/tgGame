@@ -44,9 +44,7 @@
           compact ? 'text-[10px] font-normal leading-3' : 'text-xs'
         ]"
       >
-        <div>
-          {{ option.kind == 'crypto' ? t('withdraw.network_label') : t('withdraw.name') }}：
-        </div>
+        <div>{{ accountPrimaryLabel }}：</div>
         <div class="text-right font-bold capitalize">
           {{ option.accountName }}
         </div>
@@ -120,7 +118,7 @@
 </template>
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { AccountCardOption } from './shared/usePaymentMethodsService'
+import { isEWalletChannelType, type AccountCardOption } from './shared/usePaymentMethodsService'
 import { useI18n } from 'vue-i18n'
 import DeleteIcon from '@/static/svg/del.svg?component'
 import gameRemoteImg from '@/components/common/gameRemoteImg.vue'
@@ -148,6 +146,17 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const compactCrypto = computed(() => props.compact && props.option.kind === 'crypto')
+const accountPrimaryLabel = computed(() => {
+  if (props.option.kind === 'crypto') {
+    return t('withdraw.network_label')
+  }
+
+  if (isEWalletChannelType(props.option)) {
+    return t('withdraw.e_wallet_name_label')
+  }
+
+  return t('withdraw.name')
+})
 
 const doSelect = () => {
   emit('select', props.option)
