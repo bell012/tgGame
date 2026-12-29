@@ -22,10 +22,11 @@ export interface AppDownloadTemplateResponse {
 export interface AppInfoResponse {
   code?: string
   success?: boolean
-  result?: { h5LauncherImg?: string }
+  result?: { h5LauncherImg?: string; appIcon?: string }
 }
 
 // ossDomain+h5LauncherImg  前缀拼接起来就是pwa中的动态启动图
+// ossDomain+appIcon  appicon小图标
 
 /** 查询当前语言启用的默认下载模板。 */
 export function getAppDownloadTemplatePage(
