@@ -127,9 +127,9 @@
             </router-view>
           </section>
 
-          <!-- PC 端通知面板占位列 -->
+          <!-- 平板端通知面板占位列 -->
           <div
-            v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
+            v-if="showNotificationPanel && !isDesktopWidth && !isMobile && !isFullscreenRoute"
             class="w-[312px] shrink-0"
           ></div>
 
@@ -575,6 +575,7 @@ const mainAreaRoute = computed(() => {
 
 /** 判断当前路由是否应在 PC 端作为右侧客服面板展示。 */
 const isDesktopOverlayRoute = computed(() => !isMobile.value && route.meta?.desktopOverlay === true)
+const isDesktopWidth = useMediaQuery(`(min-width: ${layoutStore.PC_BREAKPOINT}px)`)
 
 // 页面实例与缓存规则。
 const layoutCacheScope = computed(() =>
@@ -1334,7 +1335,7 @@ const mainStyle = computed(() => {
     marginLeft: isSidebarCollapsed.value
       ? `${layoutStore.SIDEBAR_WIDTH_COLLAPSED}px`
       : `${layoutStore.SIDEBAR_WIDTH_EXPANDED}px`,
-    marginRight: isDesktopOverlayRoute.value ? '380px' : undefined
+    marginRight: isDesktopOverlayRoute.value && !isDesktopWidth.value ? '380px' : undefined
   }
 })
 
