@@ -1,5 +1,6 @@
 <template>
   <div class="mx-auto w-full max-w-[1296px] px-4 pt-4 lg:px-3.5">
+    <TabletPageHeader class="mb-4" :title="$t('menu.hashGame')" />
     <div class="mb-4 lg:rounded-xl lg:bg-bg-2 lg:px-5 lg:py-3.5">
       <nav
         ref="gameTabsRef"
@@ -183,7 +184,8 @@
                     '[@container_hash-game_(width<41rem)]:text-[11px] [@container_hash-game_(width<41rem)]:leading-[18px]'
                   ]"
                   :style="{ background: entry.color }"
-                  >{{ entry.label }}</i>{{ entry.count }}
+                  >{{ entry.label }}</i
+                >{{ entry.count }}
               </span>
             </div>
             <div
@@ -601,6 +603,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import { useHorizontalScroll } from '@/composables/useHorizontalScroll'
 import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'

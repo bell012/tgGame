@@ -3,7 +3,13 @@
     class="mx-auto px-[14px] pt-4 lg:pt-[14px]"
     :class="wideContent ? 'max-w-[1396px]' : 'max-w-[1336px]'"
   >
-    <h2 class="mb-4 text-xl font-bold text-text-1">{{ $t('activityPromotions.title') }}</h2>
+    <TabletPageHeader class="mb-4 mx-0.5" v-if="!isPromotionsDetailRoute()" :title="tabletTitle" />
+    <h2
+      :class="{ 'sm:max-lg:hidden': !isPromotionsDetailRoute() }"
+      class="mb-4 text-xl font-bold text-text-1"
+    >
+      {{ $t('activityPromotions.title') }}
+    </h2>
     <div class="flex flex-col gap-4 lg:flex-row lg:justify-center lg:gap-6">
       <aside class="min-w-0 shrink-0 lg:w-[calc(100%*280/1308)]">
         <nav
@@ -55,7 +61,9 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import type { ActivityGroupItem } from '@/api/interface/activity'
 import CommonFooter from '@/components/commonFooter.vue'
@@ -81,6 +89,12 @@ const props = defineProps<{
 
 const route = useRoute()
 const isComprehensiveActive = computed(() => isPromotionComprehensiveActive(props.activeGroupCode))
+const { t } = useI18n()
+const tabletTitle = computed(() => {
+  if (isComprehensiveActive.value) return t('menu.promotions')
+  const group = props.groups.find(item => isPromotionGroupActive(item, props.activeGroupCode))
+  return (group && getLanguageName(group.groupName)) || t('menu.promotions')
+})
 const { menu, centerCurrentPage } = useTabletMenuScroll()
 
 // 按路由实际选中的分类定位，兼容直接访问和分组异步加载。

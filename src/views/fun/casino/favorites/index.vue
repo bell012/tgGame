@@ -61,18 +61,12 @@
 
     <div v-else class="w-full p-4">
       <div :class="PC_EIGHT_COL_CENTERED_WRAP_CLASS">
-        <div class="mb-4 flex items-center gap-3">
-          <button
-            type="button"
-            class="flex size-[33px] items-center justify-center rounded-md bg-opacity-5"
-            @click="handleBack"
-          >
-            <ArrowLeftIcon class="h-3.5 w-3.5 text-text-1" />
-          </button>
-          <h1 class="font-inter text-xl font-bold text-text-1">
-            {{ t('home.favorites_games') }}
-          </h1>
-        </div>
+        <TabletPageHeader
+          class="mb-4"
+          show-on-desktop
+          :desktop-title="t('home.favorites_games')"
+          :title="t('menu.favorites')"
+        />
 
         <div
           v-if="isCollectionsListLoading && favoriteGames.length === 0"
@@ -137,10 +131,11 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import type { GameDataItem } from '@/api/interface/game'
 import H5Header from '@/components/common/H5Header.vue'
 import CommonFooter from '@/components/commonFooter.vue'
@@ -153,7 +148,6 @@ import {
 import { useGameStore } from '@/stores/game'
 import { useUserStore } from '@/stores/user'
 import { openGameFromCard } from '@/utils/gameCardTransition'
-import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 import defaultImgDark from '@/static/img/explore/default.png'
 import defaultImgLight from '@/static/img/explore/default_white.png'
 import CasinoGameCard from '@/components/common/CasinoGameCard.vue'
@@ -161,7 +155,6 @@ import { getCasinoQueryOptions } from '../casinoPageConfig'
 
 const { t } = useI18n()
 const route = useRoute()
-const router = useRouter()
 const isMobile = useIsMobile()
 
 const gameStore = useGameStore()
@@ -202,10 +195,6 @@ const fetchFavoritesData = async () => {
 const handleClick = (game: GameDataItem) => {
   if (!game.rowId) return
   void openGameFromCard(game)
-}
-
-const handleBack = () => {
-  router.back()
 }
 
 const scrollPageToTop = () => {

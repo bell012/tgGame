@@ -10,7 +10,8 @@
     </template>
 
     <template v-else>
-      <main class="mx-auto max-w-[1336px] p-[24px]">
+      <main class="mx-auto max-w-[1336px] p-4 lg:p-[24px]">
+        <TabletPageHeader class="mb-4" :title="$t('menu.about')" />
         <section class="rounded-[16px] bg-bg-2 p-[24px]">
           <AboutContent />
         </section>
@@ -21,6 +22,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import H5Header from '@/components/common/H5Header.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
