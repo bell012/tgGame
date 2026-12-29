@@ -131,7 +131,7 @@
           <transition name="notification-panel">
             <aside
               v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
-              class="fixed w-[312px] overflow-hidden bg-bg-1"
+              class="floating-drawer notification-drawer fixed w-[312px] bg-bg-4"
               :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-40'"
               :style="notificationPanelStyle"
             >
@@ -157,7 +157,7 @@
       <transition name="notification-panel">
         <aside
           v-if="isDesktopOverlayRoute && !isFullscreenRoute"
-          class="fixed right-0 top-0 z-40 h-screen w-[380px] overflow-hidden"
+          class="floating-drawer fixed right-0 top-0 z-40 h-screen w-[380px]"
         >
           <router-view :route="route" />
         </aside>
@@ -1338,9 +1338,9 @@ const topNavStyle = computed(() => ({
 }))
 
 const notificationPanelStyle = computed(() => ({
-  top: `${layoutStore.TOPNAV_HEIGHT}px`,
+  top: `${layoutStore.TOPNAV_HEIGHT + 20}px`,
   right: '16px',
-  height: `calc(100vh - ${layoutStore.TOPNAV_HEIGHT}px)`
+  bottom: '22px'
 }))
 
 const redPacketPanelStyle = computed(() => ({
@@ -1928,6 +1928,17 @@ watch(
 /* 横向入场时裁掉溢出的边缘，避免出现横向滚动条。 */
 .mobile-tab-stage {
   overflow-x: clip;
+}
+
+.floating-drawer {
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 0 20px var(--color-mask-20);
+}
+
+.notification-drawer {
+  outline: 1px solid var(--color-opacity-10);
+  outline-offset: -1px;
 }
 
 .notification-panel-enter-active,

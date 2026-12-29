@@ -3,7 +3,7 @@
   <section
     :class="
       props.panelMode
-        ? 'notification-list-page h-full bg-bg-1'
+        ? 'notification-list-page h-full bg-bg-4'
         : isMobile
           ? 'notification-list-page min-h-svh bg-bg-1'
           : 'notification-list-page fixed inset-0 z-[60] overflow-y-auto bg-bg-1'
@@ -13,7 +13,7 @@
     <div
       :class="
         props.panelMode
-          ? 'notifications-shell flex h-full min-h-0 flex-col bg-bg-1'
+          ? 'notifications-shell flex h-full min-h-0 flex-col'
           : isMobile
             ? 'notifications-shell min-h-svh bg-bg-1'
             : 'notifications-shell min-h-screen bg-bg-1 sm:mx-auto sm:max-w-[420px]'
@@ -21,18 +21,28 @@
       style="font-family: Inter, avertastd, sans-serif"
     >
       <!-- 页面头部 -->
+      <header
+        v-if="props.panelMode"
+        class="flex h-[54px] shrink-0 items-center justify-between gap-3 px-4"
+      >
+        <h1 class="min-w-0 text-[18px] font-bold leading-tight text-text-1">
+          {{ notificationPageTitle }}
+        </h1>
+        <button
+          type="button"
+          class="flex size-[30px] shrink-0 items-center justify-center rounded-md bg-opacity-10 text-text-1"
+          :aria-label="$t('chatPublic.close')"
+          @click="handlePanelClose"
+        >
+          <CloseIcon class="size-3" />
+        </button>
+      </header>
       <H5Header
-        :safe-top="isMobile && !props.panelMode"
+        v-else
+        :safe-top="isMobile"
         :title="notificationPageTitle"
-        :show-sort="props.panelMode && !shouldShowMobileTransactionOrderDetail"
-        :show-back="!props.panelMode"
-        :right-icon="
-          props.panelMode && !shouldShowMobileTransactionOrderDetail ? CloseIcon : undefined
-        "
-        :fixed-top="!props.panelMode"
-        :disable-default-back="props.panelMode || shouldShowMobileTransactionOrderDetail"
+        :disable-default-back="shouldShowMobileTransactionOrderDetail"
         @back="handleHeaderBack"
-        @sort="handlePanelClose"
       />
 
       <!-- 页面主体 -->
@@ -52,7 +62,7 @@
             class="tab-bar flex min-h-[37px] shrink-0 items-stretch bg-bg-8"
             :class="[
               isMobile ? 'rounded-[12px]' : 'rounded-lg',
-              props.panelMode ? 'm-3' : 'w-full'
+              props.panelMode ? 'mx-3.5 mb-3.5' : 'w-full'
             ]"
             :aria-label="$t('notifications.tabsAria')"
           >
@@ -62,15 +72,18 @@
               type="button"
               class="tab-button flex min-w-0 flex-1 items-center justify-center gap-[4px] px-[8px] py-[11px]"
               :class="
-                isMobile
-                  ? [
-                      'rounded-[12px]',
-                      activeTab === tab.key
-                        ? 'tab-button-active bg-bg-7 text-text-1'
-                        : 'bg-bg-8 text-text-2'
-                    ]
-                  : ['rounded-lg', getPcSegmentedTabStateClass(activeTab === tab.key)]
+                props.panelMode
+                  ? ['rounded-lg', activeTab === tab.key ? 'bg-bg-7 text-text-1' : 'text-text-2']
+                  : isMobile
+                    ? [
+                        'rounded-[12px]',
+                        activeTab === tab.key
+                          ? 'tab-button-active bg-bg-7 text-text-1'
+                          : 'bg-bg-8 text-text-2'
+                      ]
+                    : ['rounded-lg', getPcSegmentedTabStateClass(activeTab === tab.key)]
               "
+              :aria-pressed="activeTab === tab.key"
               @click="switchTab(tab.key)"
             >
               <span
@@ -89,20 +102,21 @@
           </nav>
 
           <div
+            ref="panelScrollRef"
             class="notice-slide-stage filter-slide-stage"
-            :class="{ 'shrink-0 grow': props.panelMode }"
+            :class="{ 'panel-notice-scroll min-h-0 flex-1 overscroll-contain': props.panelMode }"
           >
             <Transition :name="slideName">
               <div
                 :key="activeTab"
                 class="filter-slide-pane w-full"
-                :class="{ 'flex flex-col p-3': props.panelMode }"
+                :class="{ 'flex flex-col px-3.5 pb-3.5': props.panelMode }"
               >
                 <!-- 通知列表区域 -->
                 <section
                   v-if="filteredNotifications.length > 0"
-                  class="notice-stack flex flex-col gap-[10px]"
-                  :class="{ 'mt-[14px]': !props.panelMode }"
+                  class="notice-stack flex flex-col"
+                  :class="props.panelMode ? 'gap-2' : 'mt-[14px] gap-[10px]'"
                 >
                   <!-- 通知卡片 -->
                   <article
@@ -114,7 +128,9 @@
                         ? props.panelMode
                           ? 'min-h-[168px] gap-[14px] rounded-[18px] bg-bg-2 px-[16px] pb-0 pt-[16px] cursor-pointer'
                           : 'min-h-[120px] gap-[10px] rounded-[10px] bg-bg-2 px-[14px] pb-0 pt-[14px] cursor-pointer'
-                        : 'gap-[10px] rounded-[10px] bg-bg-2 px-[14px] pb-[10px] pt-[14px]',
+                        : props.panelMode
+                          ? 'gap-2 rounded-xl bg-bg-2 p-3'
+                          : 'gap-[10px] rounded-[10px] bg-bg-2 px-[14px] pb-[10px] pt-[14px]',
                       { 'notice-card-read ': item.read }
                     ]"
                     @click="
@@ -198,7 +214,8 @@
                         <!-- 普通通知标题区域 -->
                         <div class="notice-title-row flex items-center gap-[7px]">
                           <h2
-                            class="notice-title min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[14px] font-[700] leading-[1.25] text-text-1"
+                            class="notice-title min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[14px] leading-[1.25] text-text-1"
+                            :class="props.panelMode ? 'font-semibold' : 'font-[700]'"
                           >
                             {{ getNoticeTitle(item) }}
                           </h2>
@@ -211,12 +228,14 @@
                         <!-- 通知预览图片区 -->
                         <div
                           v-if="hasPreviewImage(item)"
-                          class="notice-preview mt-[10px] w-full overflow-hidden rounded-[8px]"
+                          class="notice-preview w-full overflow-hidden rounded-[8px]"
+                          :class="props.panelMode ? 'mt-2 aspect-[2.14]' : 'mt-[10px]'"
                         >
                           <img
                             :src="toGameImageUrl(item.noticeText)"
                             :alt="getNoticeTitle(item)"
                             class="notice-image h-full w-full"
+                            :class="{ 'object-cover': props.panelMode }"
                           />
                         </div>
 
@@ -330,7 +349,7 @@
         <footer
           :class="
             props.panelMode
-              ? 'bottom-bar shrink-0 flex h-[49px] items-center justify-between gap-[14px] bg-bg-2 px-[14px]'
+              ? 'bottom-bar shrink-0 flex h-[50px] items-center justify-between gap-2 bg-bg-2 px-[14px]'
               : 'bottom-bar flex h-[calc(env(safe-area-inset-bottom)+49px)] items-center justify-between gap-[14px] bg-bg-2 px-[14px] pb-[calc(env(safe-area-inset-bottom)+10px)] pt-[10px] sm:fixed sm:inset-x-0 sm:bottom-0 sm:z-20'
           "
         >
@@ -338,22 +357,26 @@
           <button
             type="button"
             class="unread-control inline-flex min-w-0 items-center gap-[7px]"
+            :aria-pressed="showUnreadOnly"
             @click="showUnreadOnly = !showUnreadOnly"
           >
             <span class="control-label text-[12px] font-[400] leading-[1.2] text-text-1">{{
               $t('notifications.showUnread')
             }}</span>
             <span
-              class="toggle-track relative h-[21px] w-[40px] rounded-full transition-colors duration-200"
-              :class="showUnreadOnly ? 'toggle-track-active bg-secondary-3' : 'bg-opacity-5'"
+              class="toggle-track relative shrink-0 rounded-full transition-colors duration-200"
+              :class="[
+                props.panelMode ? 'h-4 w-7' : 'h-[21px] w-[40px]',
+                showUnreadOnly ? 'toggle-track-active bg-secondary-3' : 'bg-opacity-5'
+              ]"
             >
               <span
-                class="toggle-thumb absolute left-[3px] top-[3px] h-[15px] w-[15px] rounded-full bg-common-60 shadow-sm transition-[transform,background-color] duration-200"
-                :class="
-                  showUnreadOnly
-                    ? 'toggle-thumb-active translate-x-[18px] bg-theme-primary'
-                    : 'translate-x-0'
-                "
+                class="toggle-thumb absolute rounded-full bg-common-60 shadow-sm transition-[transform,background-color] duration-200"
+                :class="[
+                  props.panelMode ? 'left-0.5 top-0.5 size-3' : 'left-[3px] top-[3px] size-[15px]',
+                  showUnreadOnly && 'toggle-thumb-active bg-theme-primary',
+                  showUnreadOnly && (props.panelMode ? 'translate-x-3' : 'translate-x-[18px]')
+                ]"
               ></span>
             </span>
           </button>
@@ -372,7 +395,9 @@
             >
               <component :is="markReadIcon" class="h-[24px] w-[24px]" />
             </span>
-            <span>{{ $t('notifications.markAllAsRead') }}</span>
+            <span :class="{ 'text-text-1': props.panelMode && currentTabUnreadCount > 0 }">
+              {{ $t('notifications.markAllAsRead') }}
+            </span>
           </button>
         </footer>
       </H5BottomAnchor>
@@ -855,6 +880,7 @@ const categoryStates = ref<Record<NotificationCategory, NotificationCategoryStat
   restoredNotificationListState?.categories ?? createDefaultCategoryStates()
 )
 const loadMoreSentinel = ref<HTMLElement | null>(null)
+const panelScrollRef = ref<HTMLElement | null>(null)
 
 // 以不可变方式更新指定分类的状态。
 const updateCategoryState = (
@@ -1080,7 +1106,7 @@ const notificationMainClass = computed(() => {
   }
 
   return props.panelMode
-    ? 'page-body flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-bg-4'
+    ? 'page-body flex min-h-0 flex-1 flex-col'
     : 'page-body px-[14px] pb-[calc(env(safe-area-inset-bottom)+74px)] pt-[14px]'
 })
 
@@ -1482,6 +1508,7 @@ const syncCategoryPage = (
 const createCategoryLoader = (category: NotificationCategory) =>
   useInfiniteScroll<NotificationItem, QueryNoticeMsgResult>({
     sentinel: loadMoreSentinel,
+    root: () => (props.panelMode ? panelScrollRef.value : null),
     enabled: () => activeTab.value === category && !categoryStates.value[category].finished,
     initialPage: categoryStates.value[category].nextPage,
     pageSize: PAGE_SIZE,
@@ -1932,3 +1959,11 @@ watch(
   }
 )
 </script>
+
+<style scoped>
+.panel-notice-scroll {
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-opacity-15) transparent;
+}
+</style>
