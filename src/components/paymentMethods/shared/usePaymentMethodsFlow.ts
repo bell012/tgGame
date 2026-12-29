@@ -10,6 +10,8 @@ import {
   AddAccountOption,
   AccountCardOption,
   PaymentMethodsOption,
+  resolveAddMemberCardChannelType,
+  resolveAddMemberCardPaymentCode,
   usePaymentMethodsService
 } from './usePaymentMethodsService'
 import { globalShowToast } from '@/utils/toast'
@@ -26,10 +28,14 @@ type TaskCenterAccountType = 'YHK' | 'SZHB' | 'TXZH'
 /** 收款管理 Flow 的可选初始化参数。 */
 interface PaymentMethodsFlowOptions {
   taskCenterAccountType?: TaskCenterAccountType
+  /** 收款管理页：按虚拟钱包门控过滤顶部 Tab */
+  applyVirtualWalletTabRowGate?: boolean
 }
 
 const {
   paymentMethodsOptions,
+  paymentMethodTabsRowVisible,
+  paymentMethodTabOptions,
   cryptoPaymentMethodsOptions,
   fiatPaymentMethodsOptions,
   accountOptions,
@@ -147,7 +153,8 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
       customIcon: selectPaymentMethodsOption.value?.customIcon ?? '',
       customRoundIcon: selectPaymentMethodsOption.value?.customRoundIcon ?? '',
       label: selectPaymentMethodsOption.value?.label ?? '',
-      kind: selectPaymentMethodsOption.value?.kind ?? ''
+      kind: selectPaymentMethodsOption.value?.kind ?? '',
+      channelType: selectPaymentMethodsOption.value?.channelType
     }))
 
     return res ?? []
@@ -221,7 +228,12 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
       handleAddAccountOptionPaymentPasswordVerificationConfirm
   } = useMemberCardVerificationFlow<AddAccountOption>({
     buildRequestData: (data, verifyCode): AddMemberCardForm | null => {
-      if (!data.type || !data.cardType || !data.accountNo || !data.accountName) {
+      const type = resolveAddMemberCardChannelType(data)
+      const cardType = resolveAddMemberCardPaymentCode({ paymentCode: data.cardType })
+      const accountNo = String(data.accountNo ?? '').trim()
+      const accountName = String(data.accountName ?? '').trim()
+
+      if (type == null || cardType == null || !accountNo || !accountName) {
         return null
       }
 
@@ -236,13 +248,14 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
         ...(verifyType !== 0
           ? {
               verifyType: String(verifyType),
-              verifyCode: StringExtension.md5(normalizedVerifyCode)
+              verifyCode:
+                verifyType === 1 ? normalizedVerifyCode : StringExtension.md5(normalizedVerifyCode)
             }
           : {}),
-        type: data.type,
-        cardType: data.cardType,
-        accountNo: data.accountNo,
-        accountName: data.accountName,
+        type,
+        cardType,
+        accountNo,
+        accountName,
         accountSubNo: '',
         defaultCard: 1,
         validDate: 0,
@@ -261,7 +274,9 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
       closeAddAddressForm()
     },
     onSubmitFailed: () => {
-      reopenAddAddressForm()
+      if (!smsVerificationVisible.value) {
+        reopenAddAddressForm()
+      }
     }
   })
 
@@ -342,6 +357,29 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
   const initialization = async () => {
     await siteConfigStore.initSiteConfig()
     await loadWithdrawMethods()
+
+    if (options.applyVirtualWalletTabRowGate) {
+      if (!paymentMethodTabsRowVisible.value) {
+        clearSelectedPaymentMethod()
+        return
+      }
+
+      const tabOptions = paymentMethodTabOptions.value
+
+      if (!hasLoadedPaymentMethodsOptions.value || tabOptions.length === 0) {
+        clearSelectedPaymentMethod()
+        return
+      }
+
+      const preferredKind = resolveTaskCenterPreferredKind()
+      const preferredOption = preferredKind
+        ? tabOptions.find(option => option.kind === preferredKind)
+        : undefined
+
+      await handleMethodTabClick(preferredOption ?? tabOptions[0])
+      return
+    }
+
     if (
       hasLoadedPaymentMethodsOptions.value &&
       paymentMethodsOptions.value &&
@@ -364,6 +402,8 @@ export function usePaymentMethodsFlow(options: PaymentMethodsFlowOptions = {}) {
     paymentPasswordVisible,
     smsVerificationVisible,
     paymentMethodsOptions,
+    paymentMethodTabsRowVisible,
+    paymentMethodTabOptions,
     cryptoPaymentMethodsOptions,
     fiatPaymentMethodsOptions,
     accountCardOptions,

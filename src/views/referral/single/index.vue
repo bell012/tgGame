@@ -1,10 +1,14 @@
 <template>
   <div>
     <!-- H5 推荐页容器 -->
-    <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
+    <div
+      v-if="isReady && isMobile"
+      class="min-h-[calc(100svh-var(--mobile-bottom-tab-space))] bg-bg-1 sm:hidden"
+    >
       <!-- H5 推荐页头部 -->
       <H5Header
         :title="t('referral.title')"
+        :show-back="false"
         :show-sort="true"
         :right-icon="CustomerServiceIcon"
         @sort="handleCustomerServiceClick"

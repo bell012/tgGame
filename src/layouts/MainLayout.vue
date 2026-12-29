@@ -265,18 +265,21 @@
 </template>
 
 <script setup lang="ts">
+import HomeDownloadBar from '@/components/HomeDownloadBar.vue'
+import HomeFloatingContacts from '@/components/HomeFloatingContacts.vue'
+import { iosInnerDrawerKey } from '@/composables/useIosInnerDrawer'
 import { isPwaAppViewport, useIsMobile, useMediaQuery } from '@/composables/useMediaQuery'
-import { usePageScrollLockState } from '@/composables/usePageScrollLock'
 import {
   useNativeHistoryTransition,
   type InteractiveDrawerPreview
 } from '@/composables/useNativeHistoryTransition'
+import { usePageScrollLockState } from '@/composables/usePageScrollLock'
 import { useCheckInModalStore } from '@/stores/checkInModal'
 import { useLayoutStore } from '@/stores/layout'
 import { useLocaleStore } from '@/stores/locale'
-import { useSiteConfigStore } from '@/stores/siteConfig'
 import { usePromotionsStore } from '@/stores/promotions'
 import { useRedPacketPanelStore } from '@/stores/redPacketPanel'
+import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
 import { isAppShell } from '@/utils/app-shell'
 import {
@@ -284,21 +287,21 @@ import {
   takeGameCardAnchor,
   type GameCardAnchor
 } from '@/utils/gameCardTransition'
+import { resolveGameImageUrl } from '@/utils/image'
 import {
   DEFAULT_LOCALE,
   getLocaleFromRouteParam,
   stripLocalePrefix,
   withLocalePrefix
 } from '@/utils/locale'
+import { clearNotificationListState } from '@/utils/notification-cache'
 import { navigateTo } from '@/utils/router'
 import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
-import { iosInnerDrawerKey } from '@/composables/useIosInnerDrawer'
-import { resolveGameImageUrl } from '@/utils/image'
-import HomeDownloadBar from '@/components/HomeDownloadBar.vue'
-import HomeFloatingContacts from '@/components/HomeFloatingContacts.vue'
+import { CheckInPopup, useCheckInAutoPopup } from '@/views/activity/check-in'
+import { RedPacketPanel } from '@/views/activity/red-packet'
+import { globalTicketToastState } from '@/views/activity/ticket/shell/ticketToast'
 import NotificationDetailPage from '@/views/menu/notifications/detail/index.vue'
 import NotificationListPage from '@/views/menu/notifications/index.vue'
-import { clearNotificationListState } from '@/utils/notification-cache'
 import { storeToRefs } from 'pinia'
 import {
   computed,
@@ -311,8 +314,8 @@ import {
   shallowRef,
   watch,
   type CSSProperties,
-  type WatchCallback,
-  type Component as VueComponent
+  type Component as VueComponent,
+  type WatchCallback
 } from 'vue'
 import {
   isNavigationFailure,
@@ -326,9 +329,6 @@ import {
 import BottomTabBar from './BottomTabBar.vue'
 import Sidebar from './Sidebar.vue'
 import TopNav from './TopNav.vue'
-import { CheckInPopup, useCheckInAutoPopup } from '@/views/activity/check-in'
-import { RedPacketPanel } from '@/views/activity/red-packet'
-import { globalTicketToastState } from '@/views/activity/ticket/shell/ticketToast'
 
 // 布局类型。
 interface SlideRouteItem {
@@ -591,7 +591,8 @@ const BOTTOM_TAB_ROUTE_NAMES = [
   'deposit',
   'personal-center'
 ]
-const mainTabPaths = new Set(['/', '/deposit', '/chat-public', '/personal-center'])
+// 代理首页按一级 Tab 导航，重新切入时重新挂载以获取最新佣金和团队数据。
+const mainTabPaths = new Set(['/', '/deposit', '/referral', '/personal-center'])
 
 const getMainTabPath = (currentRoute: RouteLocationNormalizedLoaded) =>
   stripLocalePrefix(currentRoute.path).replace(/\/+$/, '') || '/'
@@ -1255,8 +1256,14 @@ const showHomeFloatingContacts = computed(
     !(isDesktopOverlayRoute.value && !isMobile.value)
 )
 
+const isReferralChat = computed(() => {
+  if (!isMobile.value || getMainTabPath(route) !== '/chat-public') return false
+  const back = router.options.history.state.back
+  return typeof back === 'string' && stripLocalePrefix(router.resolve(back).path) === '/referral'
+})
+
 const hideBottomBar = computed(() => {
-  if (globalTicketToastState.visible && isMobile.value) {
+  if (isReferralChat.value || (globalTicketToastState.visible && isMobile.value)) {
     return true
   }
 
@@ -1311,6 +1318,7 @@ const mainStyle = computed(() => {
   if (isMobile.value) {
     if (isDocumentScrollRoute(mainAreaRoute.value)) {
       return {
+        '--mobile-bottom-tab-space': isReferralChat.value ? '0px' : undefined,
         marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
         paddingBottom:
           hideBottomBar.value && !isEnteringMain.value ? '0px' : 'var(--mobile-bottom-tab-space)'

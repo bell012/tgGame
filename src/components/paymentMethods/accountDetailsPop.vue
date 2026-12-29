@@ -35,9 +35,7 @@
               <div class="space-y-5 rounded-[20px] px-0">
                 <div>
                   <p class="text-xs leading-normal text-text-1">
-                    {{
-                      option.kind === 'crypto' ? t('withdraw.select_network') : t('withdraw.name')
-                    }}
+                    {{ accountPrimaryLabel }}
                   </p>
                   <div class="mt-2.5 rounded-lg border border-input-2 bg-input-3 p-3.5">
                     <p class="text-sm font-bold leading-normal text-text-1">
@@ -87,7 +85,7 @@ import H5Header from '@/components/common/H5Header.vue'
 import gameRemoteImg from '@/components/common/gameRemoteImg.vue'
 import CopyIcon from '@/static/svg/copy.svg?component'
 import PopShell from './popShell.vue'
-import { AccountCardOption } from './shared/usePaymentMethodsService'
+import { AccountCardOption, isEWalletChannelType } from './shared/usePaymentMethodsService'
 
 interface Props {
   modelValue: boolean
@@ -104,6 +102,20 @@ const { t } = useI18n()
 const visible = computed({
   get: () => props.modelValue,
   set: value => emit('update:modelValue', value)
+})
+
+const accountPrimaryLabel = computed(() => {
+  const option = props.option
+
+  if (option?.kind === 'crypto') {
+    return t('withdraw.select_network')
+  }
+
+  if (isEWalletChannelType(option)) {
+    return t('withdraw.e_wallet_name_label')
+  }
+
+  return t('withdraw.name')
 })
 
 const detailPrimaryValue = computed(

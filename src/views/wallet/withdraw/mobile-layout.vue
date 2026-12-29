@@ -71,12 +71,16 @@
       :title="
         selectPaymentMethodsOption?.kind == 'crypto'
           ? t('withdraw.address_list_title', { currency: selectPaymentMethodsOption.label })
-          : t('withdraw.e_wallet_title')
+          : isBankCardChannelType(selectPaymentMethodsOption)
+            ? t('withdraw.bank_card_title')
+            : t('withdraw.e_wallet_title')
       "
       :addLabel="
         selectPaymentMethodsOption?.kind == 'crypto'
           ? t('withdraw.address_list_title', { currency: selectPaymentMethodsOption.label })
-          : t('withdraw.e_wallet_title')
+          : isBankCardChannelType(selectPaymentMethodsOption)
+            ? t('withdraw.bank_card_title')
+            : t('withdraw.e_wallet_title')
       "
       :accountOptions="accountCardOptions"
       :selectedAccountOption="selectAccountCardOption"
@@ -154,6 +158,7 @@ import mobileAccountListPop from '@/components/withdraw/mobileAccountListPop.vue
 import MobileCryptoPanel from '@/components/withdraw/mobileCryptoPanel.vue'
 import MobileFiatPanel from '@/components/withdraw/mobileFiatPanel.vue'
 import orderPop from '@/components/withdraw/orderPop.vue'
+import { isBankCardChannelType } from '@/components/paymentMethods/shared/usePaymentMethodsService'
 import { useWithdrawFlow } from '@/components/withdraw/shared/useWithdrawFlow'
 import withdrawPaymentPasswordPop from '@/components/withdraw/withdrawPaymentPasswordPop.vue'
 import withdrawSmsVerificationPop from '@/components/withdraw/withdrawSmsVerificationPop.vue'

@@ -6,7 +6,7 @@
       <header
         class="chat-public-h5-list-header fixed inset-x-0 top-0 z-10 flex h-[49px] items-center bg-bg-2 px-[10px]"
       >
-        <span class="size-[33px] shrink-0" aria-hidden="true" />
+        <H5BackButton class="shrink-0" @click="router.back()" />
         <h1 class="min-w-0 flex-1 text-center text-[16px] font-bold leading-[19px] text-text-1">
           {{ t('chatPublic.customerServiceList') }}
         </h1>
@@ -35,6 +35,7 @@ import { computed, inject, onActivated, onDeactivated, onMounted, ref, watch } f
 import { useI18n } from 'vue-i18n'
 import { routerViewLocationKey, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
+import H5BackButton from '@/components/common/H5BackButton.vue'
 import { useUserStore } from '@/stores/user'
 import { navigateToName } from '@/utils/router'
 import ConversationList from './components/conversation-list.vue'
