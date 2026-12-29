@@ -62,10 +62,12 @@
                 class="flex min-w-0 flex-1 items-center gap-[8px] rounded-[10px] bg-bg-2 p-[7px]"
               >
                 <img
-                  :src="logoUrl"
+                  v-if="appIconUrl"
+                  :src="appIconUrl"
                   :alt="siteName"
                   class="h-[30px] w-[30px] shrink-0 rounded-[12px]"
                 />
+                <span v-else class="h-[30px] w-[30px] shrink-0" aria-hidden="true" />
                 <span class="truncate text-[15px] font-[700] text-text-1">{{ siteName }}</span>
               </div>
               <button
@@ -217,6 +219,7 @@ const { open: openOnlineCustomer } = useOnlineCustomerService()
 const activeTab = ref<'desktop' | 'download'>('download')
 const guideVisible = ref(false)
 const iosMobileConfig = ref('')
+const appIcon = ref('')
 const templateLoading = ref(false)
 let templateRequestId = 0
 
@@ -265,13 +268,33 @@ watch(
   ([visible, currentLocale]) => {
     const requestId = ++templateRequestId
     iosMobileConfig.value = ''
+    appIcon.value = ''
     templateLoading.value = false
-    if (!visible || !isMobile.value) return
+    if (!visible) return
 
-    templateLoading.value = platform === 'ios'
-    const templateRequest = getAppDownloadTemplatePage(
-      getStorageLanguageCode(String(currentLocale))
-    )
+    if (isMobile.value) {
+      templateLoading.value = platform === 'ios'
+      const templateRequest = getAppDownloadTemplatePage(
+        getStorageLanguageCode(String(currentLocale))
+      )
+        .then(response => {
+          if (
+            requestId !== templateRequestId ||
+            response.success === false ||
+            (response.code && response.code !== 'C2')
+          )
+            return
+          iosMobileConfig.value = response.result?.records?.[0]?.iosMobileConfig?.trim() || ''
+        })
+        .catch(error => console.error('[appDownloadTemplate/page] 请求失败:', error))
+      if (platform === 'ios') {
+        // 描述文件需要 OSS 域名；等站点配置和模板都完成后再决定是否走回退。
+        void Promise.allSettled([templateRequest, siteConfigStore.initSiteConfig()]).then(() => {
+          if (requestId === templateRequestId) templateLoading.value = false
+        })
+      }
+    }
+    void fetchAppInfo()
       .then(response => {
         if (
           requestId !== templateRequestId ||
@@ -279,18 +302,7 @@ watch(
           (response.code && response.code !== 'C2')
         )
           return
-        iosMobileConfig.value = response.result?.records?.[0]?.iosMobileConfig?.trim() || ''
-      })
-      .catch(error => console.error('[appDownloadTemplate/page] 请求失败:', error))
-    if (platform === 'ios') {
-      // 描述文件需要 OSS 域名；等站点配置和模板都完成后再决定是否走回退。
-      void Promise.allSettled([templateRequest, siteConfigStore.initSiteConfig()]).then(() => {
-        if (requestId === templateRequestId) templateLoading.value = false
-      })
-    }
-    void fetchAppInfo()
-      .then(response => {
-        if (response.success === false || (response.code && response.code !== 'C2')) return
+        appIcon.value = response.result?.appIcon?.trim() || ''
         updatePwaLauncherImage(response.result?.h5LauncherImg, ossDomain.value)
       })
       .catch(error => console.error('[app/info] 请求失败:', error))
@@ -306,6 +318,7 @@ const openShareKey = computed(
 const ossDomain = computed(
   () => siteConfigStore.config?.baseSiteConfig?.ossDomain ?? siteConfigStore.config?.ossDomain ?? ''
 )
+const appIconUrl = computed(() => resolveOssUrl(appIcon.value, ossDomain.value))
 const iosConfigUrl = computed(() =>
   isMobile.value && platform === 'ios' ? resolveOssUrl(iosMobileConfig.value, ossDomain.value) : ''
 )
