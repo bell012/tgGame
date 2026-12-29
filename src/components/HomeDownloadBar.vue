@@ -11,7 +11,7 @@
     <button
       type="button"
       class="shrink-0 rounded-full bg-theme-primary h-[32px] px-[20px] text-[13px] font-[600] text-text-4"
-      @click="installVisible = true"
+      @click="handleDownload"
     >
       {{ t('home_download_bar.download') }}
     </button>
@@ -38,4 +38,8 @@ defineProps<{ logoUrl: string; siteName: string }>()
 defineEmits<{ close: [] }>()
 const { t } = useI18n()
 const installVisible = ref(false)
+
+const handleDownload = () => {
+  installVisible.value = true
+}
 </script>
