@@ -2,7 +2,8 @@
   <div class="min-h-screen bg-bg-1 pt-4 font-inter text-text-1">
     <div class="px-4 lg:px-[14px]">
       <div class="mx-auto w-full max-w-[1336px]">
-        <h1 class="mb-4 text-xl font-bold leading-6 max-lg:sr-only">
+        <TabletPageHeader class="mb-4" :title="tabletTitle" />
+        <h1 class="sm:max-lg:hidden mb-4 text-xl font-bold leading-6">
           {{ t('referral.multi.title') }}
         </h1>
         <!-- 等接口确认后一次渲染完整导航，加载时只占用原有 Tab 栏高度。 -->
@@ -48,6 +49,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 import { usePcAgentRewardTabStore } from '@/stores/pcAgentRewardTab'
@@ -108,4 +110,11 @@ const tabs = computed(
       }
     ] as const
 )
+
+const tabletTitle = computed(() => {
+  if (props.currentTab === 'home') return t('menu.referral')
+  // 奖励入口依赖异步权限，直接访问时也要显示正确标题。
+  if (props.currentTab === 'rewards') return t('referral.multi.rewards.title')
+  return tabs.value.find(tab => tab.key === props.currentTab)?.label ?? t('menu.referral')
+})
 </script>

@@ -61,18 +61,12 @@
 
     <div v-else class="w-full p-4">
       <div :class="PC_EIGHT_COL_CENTERED_WRAP_CLASS">
-        <div class="mb-4 flex items-center gap-3">
-          <button
-            type="button"
-            class="flex size-[33px] items-center justify-center rounded-md bg-opacity-5"
-            @click="handleBack"
-          >
-            <ArrowLeftIcon class="h-3.5 w-3.5 text-text-1" />
-          </button>
-          <h1 class="font-inter text-xl font-bold text-text-1">
-            {{ t('home.favorites_games') }}
-          </h1>
-        </div>
+        <TabletPageHeader
+          class="mb-4"
+          show-on-desktop
+          :desktop-title="t('home.favorites_games')"
+          :title="t('menu.favorites')"
+        />
 
         <div
           v-if="isCollectionsListLoading && favoriteGames.length === 0"
@@ -146,6 +140,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
@@ -162,7 +157,6 @@ import {
 import { useGameStore } from '@/stores/game'
 import { useUserStore } from '@/stores/user'
 import { openGameFromCard } from '@/utils/gameCardTransition'
-import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 import defaultImgDark from '@/static/img/explore/default.png'
 import defaultImgLight from '@/static/img/explore/default_white.png'
 import CasinoGameCard from '@/components/common/CasinoGameCard.vue'
@@ -212,10 +206,6 @@ const fetchFavoritesData = async () => {
 const handleClick = (game: GameDataItem, event: MouseEvent) => {
   if (!game.rowId) return
   void openGameFromCard(game, event)
-}
-
-const handleBack = () => {
-  router.back()
 }
 
 const scrollPageToTop = () => {

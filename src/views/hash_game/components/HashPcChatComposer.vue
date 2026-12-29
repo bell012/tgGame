@@ -60,8 +60,7 @@ async function send(id: HashChatEmojiId) {
 }
 
 function closeOutside(event: PointerEvent) {
-  if (root.value && !event.composedPath().includes(root.value))
-    open.value = false
+  if (root.value && !event.composedPath().includes(root.value)) open.value = false
 }
 
 watch([() => props.gameCode, available], () => {
