@@ -1,6 +1,7 @@
 <template>
   <div class="relative min-h-full w-full">
     <div
+      v-if="paymentMethodTabsRowVisible"
       class="payment-methods-mobile-tabs fixed left-0 right-0 top-[49px] z-20 overflow-hidden bg-bg-1 p-3.5"
     >
       <div
@@ -9,7 +10,7 @@
         @wheel.prevent="handleMethodTabsWheel"
       >
         <button
-          v-for="(item, index) in paymentMethodsOptions"
+          v-for="(item, index) in paymentMethodTabOptions"
           :key="item.rowId === '' || item.rowId == null ? `method-${index}` : item.rowId"
           type="button"
           :ref="el => setMethodTabRef(el, index)"
@@ -21,9 +22,19 @@
         </button>
       </div>
     </div>
+    <ThemedEmptyState
+      v-else-if="hasLoadedPaymentMethodsOptions && !paymentMethodTabsRowVisible"
+      :dark-image="defaultImgDark"
+      :light-image="defaultImgLight"
+      image-alt="$t('referral.referralRecords.title')"
+      message="No data available at the moment."
+      class="mt-[122px]"
+      text-class="mt-[10px] w-[200px] text-center text-[12px] font-[500] leading-[18px] text-text-1"
+    />
     <div
       v-if="selectPaymentMethodsOption"
-      class="payment-methods-mobile-content px-0 pb-[104px] pt-[64px]"
+      class="payment-methods-mobile-content px-0 pb-[104px]"
+      :class="paymentMethodTabsRowVisible ? 'pt-[64px]' : 'pt-3.5'"
     >
       <div v-if="!hasLoadedAccountOptions" class="flex flex-col gap-2.5 px-3.5">
         <div v-for="index in 6" :key="index" class="h-[76px] rounded-xl bg-bg-2 animate-pulse" />
@@ -54,7 +65,7 @@
         text-class="mt-[10px] w-[200px] text-center text-[12px] font-[500] leading-[18px] text-text-1"
       />
     </div>
-    <H5BottomAnchor>
+    <H5BottomAnchor v-if="paymentMethodTabsRowVisible && selectPaymentMethodsOption">
       <div class="w-full bg-bg-1 px-3.5 pb-7 pt-3.5">
         <button
           type="button"
@@ -67,7 +78,9 @@
           {{
             selectPaymentMethodsOption && selectPaymentMethodsOption.kind == 'crypto'
               ? t('withdraw.add_address', { currency: selectPaymentMethodsOption.label })
-              : t('withdraw.add_e_wallet')
+              : isBankCardChannelType(selectPaymentMethodsOption)
+                ? t('withdraw.add_bank_card')
+                : t('withdraw.add_e_wallet')
           }}
         </button>
       </div>
@@ -121,6 +134,7 @@ import { type ComponentPublicInstance, computed, nextTick, onMounted, ref } from
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { usePaymentMethodsFlow } from '@/components/paymentMethods/shared/usePaymentMethodsFlow'
+import { isBankCardChannelType } from '@/components/paymentMethods/shared/usePaymentMethodsService'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import AddPlusIcon from '@/static/svg/withdraw/add-plus.svg?component'
 import defaultImgDark from '@/static/img/explore/default.png'
@@ -154,7 +168,9 @@ const {
   deleteNotificationVisible,
   paymentPasswordVisible,
   smsVerificationVisible,
-  paymentMethodsOptions,
+  paymentMethodTabOptions,
+  paymentMethodTabsRowVisible,
+  hasLoadedPaymentMethodsOptions,
   accountCardOptions,
   hasLoadedAccountOptions,
   canAddAccount,
@@ -186,7 +202,10 @@ const {
   openAccountDetailsPop,
   closeAccountDetailsPop,
   initialization
-} = usePaymentMethodsFlow({ taskCenterAccountType: taskCenterAccountType.value })
+} = usePaymentMethodsFlow({
+  taskCenterAccountType: taskCenterAccountType.value,
+  applyVirtualWalletTabRowGate: true
+})
 usePageScrollLock(
   () =>
     kindReminderVisible.value ||

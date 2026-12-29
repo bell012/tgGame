@@ -12,7 +12,9 @@
           {{
             option?.kind == 'crypto'
               ? t('withdraw.add_address', { currency: option?.label })
-              : t('withdraw.add_e_wallet')
+              : isBankCardChannel
+                ? t('withdraw.add_bank_card')
+                : t('withdraw.add_e_wallet')
           }}
         </h2>
         <button
@@ -106,7 +108,78 @@
       </div>
 
       <div v-if="option?.kind === 'fiat'">
-        <div class="mt-2.5 rounded-lg bg-bg-2 p-4">
+        <div v-if="isEWalletChannel" class="mt-2.5">
+          <div class="flex items-center justify-between rounded-lg bg-bg-2 p-3.5 sm:p-3">
+            <p class="text-sm sm:text-base leading-normal text-text-1">
+              {{ t('withdraw.e_wallet_name_label') }}
+            </p>
+            <div class="flex min-w-0 items-center justify-end">
+              <div
+                v-if="eWalletChannelIcon"
+                class="mr-2 h-4 w-4 shrink-0 overflow-hidden rounded-full"
+              >
+                <img
+                  :src="eWalletChannelIcon"
+                  alt=""
+                  class="h-full w-full object-contain"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <span
+                class="min-w-0 truncate text-sm sm:text-base font-bold leading-normal text-text-1"
+              >
+                {{ walletDisplayName }}
+              </span>
+            </div>
+          </div>
+          <div class="mt-2.5 rounded-lg bg-bg-2 p-3.5 sm:p-3">
+            <p class="text-xs sm:text-sm leading-normal text-text-1">
+              {{ t('withdraw.e_wallet_address_input_label') }}
+            </p>
+            <div
+              class="mt-2.5 rounded-xl bg-input-3 border border-opacity-10 focus-within:border-theme-primary focus-within:ring-0 p-[14px]"
+            >
+              <input
+                v-model="accountNo"
+                type="text"
+                :placeholder="t('withdraw.e_wallet_address_input_placeholder')"
+                class="w-full bg-transparent text-sm sm:text-base font-medium text-text-1 outline-none placeholder:text-text-3 placeholder:text-xs sm:placeholder:text-sm"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div v-else-if="isBankCardChannel" class="mt-2.5 rounded-lg bg-bg-2 p-4">
+          <p class="text-xs sm:text-sm leading-normal text-text-1">
+            {{ t('withdraw.bank_card_account') }}
+          </p>
+          <div
+            class="mt-2.5 rounded-xl bg-input-3 border border-opacity-10 focus-within:border-theme-primary focus-within:ring-0 p-[14px]"
+          >
+            <input
+              v-model="accountNo"
+              type="text"
+              :placeholder="t('withdraw.bank_card_account_placeholder')"
+              class="w-full bg-transparent text-sm sm:text-base font-medium text-text-1 outline-none placeholder:text-text-3 placeholder:text-xs sm:placeholder:text-sm"
+            />
+          </div>
+          <p class="mt-4 text-xs sm:text-sm leading-normal text-text-1">
+            {{ t('withdraw.name') }}
+          </p>
+          <div
+            class="mt-2.5 rounded-xl bg-input-3 border border-opacity-10 focus-within:border-theme-primary focus-within:ring-0 p-[14px]"
+          >
+            <input
+              v-model="accountName"
+              type="text"
+              :placeholder="t('withdraw.name_placeholder')"
+              class="w-full bg-transparent text-sm sm:text-base font-medium text-text-1 outline-none placeholder:text-text-3 placeholder:text-xs sm:placeholder:text-sm"
+            />
+          </div>
+        </div>
+
+        <div v-else class="mt-2.5 rounded-lg bg-bg-2 p-4">
           <p class="text-xs sm:text-sm leading-normal text-text-1">
             {{ t('withdraw.account') }}
           </p>
@@ -135,8 +208,8 @@
           </div>
         </div>
 
-        <p v-if="option?.kind === 'fiat'" class="mt-2.5 text-sm leading-normal text-text-3">
-          {{ t('withdraw.e_wallet_notice') }}
+        <p class="mt-2.5 text-sm leading-normal text-text-3">
+          {{ isBankCardChannel ? t('withdraw.bank_card_notice') : t('withdraw.e_wallet_notice') }}
         </p>
       </div>
 
@@ -233,7 +306,16 @@ import RadioCheckedIcon from '@/static/svg/radio-checked-hollow.svg?component'
 import RadioUncheckedIcon from '@/static/svg/radio-unchecked.svg?component'
 import gameRemoteImg from '@/components/common/gameRemoteImg.vue'
 import PopShell from './popShell.vue'
-import { AddAccountOption, PaymentMethodsOption } from './shared/usePaymentMethodsService'
+import {
+  AddAccountOption,
+  isBankCardChannelType,
+  isEWalletChannelType,
+  PaymentMethodsOption,
+  resolveAddMemberCardChannelType,
+  resolveAddMemberCardPaymentCode,
+  resolvePaymentMethodsChannelIcon
+} from './shared/usePaymentMethodsService'
+import { globalShowToast } from '@/utils/toast'
 
 interface Props {
   modelValue: boolean
@@ -256,6 +338,13 @@ const visible = computed({
 const { t } = useI18n()
 const isMobile = useIsMobile()
 
+const isBankCardChannel = computed(() => isBankCardChannelType(props.option))
+const isEWalletChannel = computed(() => isEWalletChannelType(props.option))
+const walletDisplayName = computed(() =>
+  String(props.option?.label || props.option?.paymentName || '').trim()
+)
+const eWalletChannelIcon = computed(() => resolvePaymentMethodsChannelIcon(props.option))
+
 const accountNo = ref<string>()
 const accountName = ref<string>()
 const defaultCryptoNetwork = computed(() => {
@@ -266,7 +355,22 @@ const defaultCryptoNetwork = computed(() => {
   return props.option.networks?.[0]?.text
 })
 const canConfirm = computed(() => {
-  return Boolean(accountNo.value && accountName.value)
+  if (
+    resolveAddMemberCardChannelType(props.option) == null ||
+    resolveAddMemberCardPaymentCode(props.option) == null
+  ) {
+    return false
+  }
+
+  if (!String(accountNo.value ?? '').trim()) {
+    return false
+  }
+
+  if (isEWalletChannel.value) {
+    return Boolean(walletDisplayName.value)
+  }
+
+  return Boolean(String(accountName.value ?? '').trim())
 })
 const networkListVisible = ref(false)
 const desktopDropdownVisible = ref(false)
@@ -279,11 +383,26 @@ const handleClose = () => {
 }
 
 const confirm = () => {
+  const type = resolveAddMemberCardChannelType(props.option)
+  const cardType = resolveAddMemberCardPaymentCode(props.option)
+  const accountNoValue = String(accountNo.value ?? '').trim()
+  const accountNameValue = isEWalletChannel.value
+    ? walletDisplayName.value
+    : String(accountName.value ?? '').trim()
+
+  if (type == null || cardType == null || !accountNoValue || !accountNameValue) {
+    globalShowToast({
+      message: t('withdraw.unavailable'),
+      type: 'fail'
+    })
+    return
+  }
+
   const newData = {
-    type: props.option?.channelType,
-    cardType: props.option?.paymentCode,
-    accountName: accountName.value,
-    accountNo: accountNo.value
+    type,
+    cardType,
+    accountName: accountNameValue,
+    accountNo: accountNoValue
   } as AddAccountOption
   emit('confirm', newData)
 }
@@ -302,6 +421,12 @@ watch(
       desktopDropdownVisible.value = false
       accountNo.value = undefined
       accountName.value = undefined
+      return
+    }
+
+    if (isEWalletChannelType(props.option)) {
+      const name = String(props.option?.label || props.option?.paymentName || '').trim()
+      accountName.value = name || undefined
     }
   }
 )

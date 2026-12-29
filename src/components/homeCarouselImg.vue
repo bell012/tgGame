@@ -1,8 +1,10 @@
 <template>
   <div class="sm:px-4">
     <div v-if="loading" class="w-full">
-      <div class="w-full overflow-hidden rounded-xl bg-bg-2" :class="bannerAspectClass">
-        <div class="size-full animate-pulse bg-bg-2"></div>
+      <div class="w-full px-3.5 sm:px-0">
+        <div class="w-full overflow-hidden rounded-xl bg-bg-2" :class="bannerAspectClass">
+          <div class="size-full animate-pulse bg-bg-2"></div>
+        </div>
       </div>
       <div class="mt-2 flex items-center justify-center gap-1.5">
         <div class="h-[5px] w-10 rounded-full bg-bg-2 animate-pulse"></div>
@@ -130,11 +132,9 @@ let mouseStartY = 0
 let isMouseDragging = false
 let shouldSuppressClick = false
 const isLoggedIn = computed(() => Boolean(userInfo.value?.traceId))
-/** 未登录 H5：1033:612，PC：1340:280；已登录 H5：1041:450，PC：1340:280 */
-const bannerAspectClass = computed(() => {
-  if (!isMobile.value) return 'aspect-[1340/280]'
-  return isLoggedIn.value ? 'aspect-[1041/450]' : 'aspect-[1033/612]'
-})
+const bannerAspectClass = computed(() =>
+  isMobile.value ? 'aspect-[1041/450]' : 'aspect-[1340/280]'
+)
 const slides = computed(() => {
   return [...props.list].sort((a, b) => (a.sortNum ?? 0) - (b.sortNum ?? 0))
 })

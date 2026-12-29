@@ -36,9 +36,7 @@ const PRESET_COLORS: readonly ChipColor[] = [
   'green',
   'deepPurple'
 ]
-export function getChipOptions(
-  chips: readonly number[] | null | undefined
-): ChipOption[] {
+export function getChipOptions(chips: readonly number[] | null | undefined): ChipOption[] {
   if (!Array.isArray(chips)) return []
 
   const occurrences = new Map<number, number>()

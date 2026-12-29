@@ -835,6 +835,7 @@
     "view_all": "Tingnan lahat"
   },
   "gameDetail": {
+    "title": "Mga Detalye ng Laro",
     "liveRtp": "Live RTP",
     "realRtp": "Actual RTP",
     "volatility": "Volatility",
@@ -2193,6 +2194,15 @@
     "account": "Account",
     "account_placeholder": "Ilagay ang account",
     "e_wallet_notice": "Tiyaking tama ang e-wallet details. Sagot mo ang anumang lugi mula sa maling impormasyon!",
+    "e_wallet_name_label": "Pangalan ng Wallet",
+    "e_wallet_address_input_label": "Address ng Wallet",
+    "e_wallet_address_input_placeholder": "Ilagay ang address ng wallet",
+    "bank_card_address": "Bank Card",
+    "bank_card_title": "Bank Card",
+    "add_bank_card": "Magdagdag ng Bank Card",
+    "bank_card_account": "Bank Card Account",
+    "bank_card_account_placeholder": "Ilagay ang bank card account",
+    "bank_card_notice": "Tiyaking tama ang bank card details. Sagot mo ang anumang lugi mula sa maling impormasyon!",
     "phone_number": "Phone Number",
     "phone_placeholder": "Ilagay ang phone number",
     "name": "Pangalan",
@@ -3073,6 +3083,7 @@
       "filter": "Filter"
     },
     "eventDetails": {
+      "title": "Mga Detalye ng Kaganapan",
       "filterAll": "Lahat",
       "betSlipFab": "Bet Slip",
       "oddsFormatLabel": "Odds Format",

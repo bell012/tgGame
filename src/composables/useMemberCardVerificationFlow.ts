@@ -24,11 +24,11 @@ export function useMemberCardVerificationFlow<T>(options: UseMemberCardVerificat
   const userStore = useUserStore()
   const pendingData = ref<T | null>(null)
   const isSendingSmsCode = ref(false)
-  const isCheckingSmsCode = ref(false)
   const isCheckingPaymentPassword = ref(false)
   const isSubmitting = ref(false)
   const paymentPasswordVisible = ref(false)
   const smsVerificationVisible = ref(false)
+  const isCheckingSmsCode = computed(() => smsVerificationVisible.value && isSubmitting.value)
   const smsCountdownTrigger = ref(0)
 
   const addAccountSecurityVerifyWay = computed(() =>
@@ -83,7 +83,7 @@ export function useMemberCardVerificationFlow<T>(options: UseMemberCardVerificat
   }
 
   const sendSmsCode = async () => {
-    if (isSendingSmsCode.value) {
+    if (isSendingSmsCode.value || isSubmitting.value) {
       return false
     }
 
@@ -149,6 +149,10 @@ export function useMemberCardVerificationFlow<T>(options: UseMemberCardVerificat
   }
 
   const beginSubmit = async (data: T): Promise<BeginSubmitResult> => {
+    if (isSubmitting.value || isSendingSmsCode.value) {
+      return 'blocked'
+    }
+
     pendingData.value = data
 
     if (addAccountSecurityVerifyWay.value === 1 && !hasBoundMobile.value) {
@@ -182,31 +186,26 @@ export function useMemberCardVerificationFlow<T>(options: UseMemberCardVerificat
   }
 
   const handleSmsVerificationConfirm = async (code: string) => {
-    if (isCheckingSmsCode.value || isSubmitting.value) {
+    if (
+      !smsVerificationVisible.value ||
+      addAccountSecurityVerifyWay.value !== 1 ||
+      isSendingSmsCode.value ||
+      isSubmitting.value
+    ) {
       return false
     }
 
-    try {
-      isCheckingSmsCode.value = true
-      const response = await Api.auth.checkSms({
-        telephone: resolvedTelephone.value,
-        areaCode: resolvedAreaCode.value,
-        smsCode: code
-      })
-
-      if (response?.code !== 'C2') {
-        return false
-      }
-
-      closeSmsVerification()
-      return submitPending(code)
-    } finally {
-      isCheckingSmsCode.value = false
-    }
+    // 绑卡接口会校验并核销短信验证码，不能先通过 checkSms 消耗它。
+    return submitPending(code)
   }
 
   const handlePaymentPasswordVerificationConfirm = async (password: string) => {
-    if (isCheckingPaymentPassword.value || isSubmitting.value) {
+    if (
+      !paymentPasswordVisible.value ||
+      addAccountSecurityVerifyWay.value !== 2 ||
+      isCheckingPaymentPassword.value ||
+      isSubmitting.value
+    ) {
       return false
     }
 

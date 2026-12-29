@@ -2,7 +2,7 @@
   <div class="rounded-b-xl border-t border-opacity-10 bg-bg-2 px-5 pb-4 pt-5">
     <div class="flex min-h-9 items-center justify-between gap-3">
       <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 class="min-w-0 break-words text-base font-bold leading-5 text-text-1">
+        <h1 class="min-w-0 break-words text-base font-bold leading-5 text-text-1 sm:max-lg:hidden">
           {{ displayName }}
         </h1>
         <button

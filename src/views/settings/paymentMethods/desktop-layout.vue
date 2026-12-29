@@ -1,13 +1,13 @@
 <template>
   <div class="w-full min-w-0 bg-bg-2 p-6">
-    <div class="overflow-hidden max-lg:-mr-6">
+    <div v-if="paymentMethodTabsRowVisible" class="overflow-hidden max-lg:-mr-6">
       <div
         ref="methodTabsRef"
         class="flex items-center gap-2 overflow-x-auto scrollbar-hide touch-pan-x scroll-smooth max-lg:select-none max-lg:pr-6 lg:gap-4"
         @wheel.prevent="handleMethodTabsWheel"
       >
         <button
-          v-for="(item, index) in paymentMethodsOptions"
+          v-for="(item, index) in paymentMethodTabOptions"
           :key="item.rowId === '' || item.rowId == null ? `method-${index}` : item.rowId"
           type="button"
           :ref="el => setMethodTabRef(el, index)"
@@ -27,12 +27,23 @@
         </button>
       </div>
     </div>
+    <ThemedEmptyState
+      v-else-if="hasLoadedPaymentMethodsOptions && !paymentMethodTabsRowVisible"
+      :dark-image="defaultImgDark"
+      :light-image="defaultImgLight"
+      image-alt="$t('referral.referralRecords.title')"
+      message="No data available at the moment."
+      class="mt-[122px]"
+      text-class="mt-[10px] w-[200px] text-center text-[12px] font-[500] leading-[18px] text-text-1"
+    />
     <div v-if="selectPaymentMethodsOption" class="mt-4 lg:mt-6">
       <div class="text-sm font-bold leading-normal text-text-1 max-lg:leading-5">
         {{
           selectPaymentMethodsOption?.kind === 'crypto'
             ? t('withdraw.receive_crypto')
-            : t('withdraw.e_wallet_address')
+            : isBankCardChannelType(selectPaymentMethodsOption)
+              ? t('withdraw.bank_card_address')
+              : t('withdraw.e_wallet_address')
         }}
       </div>
       <div v-if="!hasLoadedAccountOptions" :class="cardGridClass">
@@ -67,7 +78,9 @@
           {{
             selectPaymentMethodsOption.kind == 'crypto'
               ? t('withdraw.add_address', { currency: selectPaymentMethodsOption.label })
-              : t('withdraw.add_e_wallet')
+              : isBankCardChannelType(selectPaymentMethodsOption)
+                ? t('withdraw.add_bank_card')
+                : t('withdraw.add_e_wallet')
           }}
         </button>
       </div>
@@ -118,10 +131,14 @@ import { useMediaQuery } from '@/composables/useMediaQuery'
 import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 import { useLayoutStore } from '@/stores/layout'
 import { usePaymentMethodsFlow } from '@/components/paymentMethods/shared/usePaymentMethodsFlow'
+import { isBankCardChannelType } from '@/components/paymentMethods/shared/usePaymentMethodsService'
 import AddPlusIcon from '@/static/svg/withdraw/add-plus.svg?component'
 import AccountCardComponent from '@/components/paymentMethods/accountCard.vue'
 import DeleteNotificationPop from '@/components/paymentMethods/deleteNotificationPop.vue'
 import AddAccountPop from '@/components/paymentMethods/addAccountPop.vue'
+import defaultImgDark from '@/static/img/explore/default.png'
+import defaultImgLight from '@/static/img/explore/default_white.png'
+import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import SmsVerificationPop from '@/components/paymentMethods/smsVerificationPop.vue'
 import PaymentPasswordPop from '@/components/paymentMethods/paymentPasswordPop.vue'
 import KindReminderPop from '@/components/paymentMethods/kindReminderPop.vue'
@@ -146,7 +163,9 @@ const {
   deleteNotificationVisible,
   paymentPasswordVisible,
   smsVerificationVisible,
-  paymentMethodsOptions,
+  paymentMethodTabOptions,
+  paymentMethodTabsRowVisible,
+  hasLoadedPaymentMethodsOptions,
   accountCardOptions,
   hasLoadedAccountOptions,
   canAddAccount,
@@ -174,7 +193,10 @@ const {
   closePaymentPasswordVerification,
   handleAddAccountOptionPaymentPasswordVerificationConfirm,
   initialization
-} = usePaymentMethodsFlow({ taskCenterAccountType: taskCenterAccountType.value })
+} = usePaymentMethodsFlow({
+  taskCenterAccountType: taskCenterAccountType.value,
+  applyVirtualWalletTabRowGate: true
+})
 const { t } = useI18n()
 
 const cardGridClass =

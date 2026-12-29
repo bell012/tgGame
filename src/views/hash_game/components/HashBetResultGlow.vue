@@ -7,8 +7,7 @@
 
 <style scoped>
 .hash-bet-result-glow {
-  box-shadow: 0 0 3.33px
-    color-mix(in srgb, var(--color-secondary-level-10) 50%, transparent);
+  box-shadow: 0 0 3.33px color-mix(in srgb, var(--color-secondary-level-10) 50%, transparent);
   animation: hash-bet-result-flash 1000ms ease-in-out 2 both;
 }
 
