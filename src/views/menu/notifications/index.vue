@@ -23,14 +23,14 @@
       <!-- 页面头部 -->
       <header
         v-if="props.panelMode"
-        class="flex h-[54px] shrink-0 items-center justify-between gap-3 px-4"
+        class="relative flex h-[60px] shrink-0 items-center justify-center bg-bg-2 px-12"
       >
         <h1 class="min-w-0 text-[18px] font-bold leading-tight text-text-1">
           {{ notificationPageTitle }}
         </h1>
         <button
           type="button"
-          class="flex size-[30px] shrink-0 items-center justify-center rounded-md bg-opacity-10 text-text-1"
+          class="absolute right-3.5 flex size-[28px] items-center justify-center rounded-md bg-opacity-10 text-text-1"
           :aria-label="$t('chatPublic.close')"
           @click="handlePanelClose"
         >
@@ -62,7 +62,7 @@
             class="tab-bar flex min-h-[37px] shrink-0 items-stretch bg-bg-8"
             :class="[
               isMobile ? 'rounded-[12px]' : 'rounded-lg',
-              props.panelMode ? 'mx-3.5 mb-3.5' : 'w-full'
+              props.panelMode ? 'mx-3.5 mb-3 mt-3.5' : 'w-full'
             ]"
             :aria-label="$t('notifications.tabsAria')"
           >
@@ -73,7 +73,10 @@
               class="tab-button flex min-w-0 flex-1 items-center justify-center gap-[4px] px-[8px] py-[11px]"
               :class="
                 props.panelMode
-                  ? ['rounded-lg', activeTab === tab.key ? 'bg-bg-7 text-text-1' : 'text-text-2']
+                  ? [
+                      'rounded-lg',
+                      activeTab === tab.key ? 'bg-theme-primary text-text-4' : 'text-text-2'
+                    ]
                   : isMobile
                     ? [
                         'rounded-[12px]',
@@ -94,7 +97,12 @@
               </span>
               <span
                 v-if="unreadCountByCategory[tab.key] > 0"
-                class="tab-badge min-w-[18px] rounded-[5px] bg-theme-primary px-[5px] text-center text-[10px] font-[700] leading-[16px] text-text-4"
+                class="tab-badge text-center text-[10px] font-[700]"
+                :class="
+                  props.panelMode
+                    ? 'min-w-[14px] rounded-full bg-secondary-2 px-[3px] leading-[14px] text-common-100'
+                    : 'min-w-[18px] rounded-[5px] bg-theme-primary px-[5px] leading-[16px] text-text-4'
+                "
               >
                 {{ formatUnreadCount(unreadCountByCategory[tab.key]) }}
               </span>
@@ -221,7 +229,8 @@
                           </h2>
                           <span
                             v-if="!item.read"
-                            class="notice-dot h-[8px] w-[8px] shrink-0 rounded-full bg-theme-primary"
+                            class="notice-dot shrink-0 rounded-full bg-theme-primary"
+                            :class="props.panelMode ? 'size-[4px]' : 'size-2'"
                           ></span>
                         </div>
 
@@ -395,9 +404,7 @@
             >
               <component :is="markReadIcon" class="h-[24px] w-[24px]" />
             </span>
-            <span :class="{ 'text-text-1': props.panelMode && currentTabUnreadCount > 0 }">
-              {{ $t('notifications.markAllAsRead') }}
-            </span>
+            <span>{{ $t('notifications.markAllAsRead') }}</span>
           </button>
         </footer>
       </H5BottomAnchor>
