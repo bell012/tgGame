@@ -1,10 +1,16 @@
 import type { Router } from 'vue-router'
 import { reactive } from 'vue'
+import { isMobileViewport } from '@/composables/useMediaQuery'
 import { createPopupId } from './popupSession'
 
 // 模块状态在组件重新挂载后仍然保留；整页刷新时会重新初始化。
 // 公共访问标识驱动各弹窗检查；首页语言切换和组件重挂载沿用同一次访问。
-export const homePopVisitState = reactive({ hasShown: false, id: '', isHome: false })
+export const homePopVisitState = reactive({
+  hasShown: false,
+  id: '',
+  isHome: false,
+  overlayVersion: 0
+})
 
 const beginVisit = () => {
   homePopVisitState.id = createPopupId()
@@ -12,12 +18,28 @@ const beginVisit = () => {
 }
 
 export const initHomePopupVisits = (router: Router) => {
-  const removeHomePopRouteGuard = router.afterEach((to, _from, failure) => {
-    // 成功离开首页后重置，再次进入首页时仍按公告原有规则判断是否展示。
-    // 首页与多语言首页之间切换不重置，避免初始化语言导致重复弹出。
+  let homeBehindDesktopOverlay = false
+  const removeHomePopRouteGuard = router.afterEach((to, from, failure) => {
     if (failure) return
+
     const isHome = to.name === 'Home' || to.name === 'LocaleHome'
-    if (isHome && !homePopVisitState.isHome) beginVisit()
+    const desktopViewport = !isMobileViewport()
+    if (desktopViewport && to.meta.desktopOverlay === true) {
+      // PC 客服覆盖原页面。直达客服地址时，首页是抽屉背后的默认页面。
+      if (homePopVisitState.isHome || !from.matched.length) {
+        homeBehindDesktopOverlay = true
+        homePopVisitState.overlayVersion++
+      }
+      if (homeBehindDesktopOverlay) {
+        homePopVisitState.isHome = false
+        return
+      }
+    }
+
+    if (isHome && !homePopVisitState.isHome && !(desktopViewport && homeBehindDesktopOverlay)) {
+      beginVisit()
+    }
+    homeBehindDesktopOverlay = false
     homePopVisitState.isHome = isHome
     if (!isHome) {
       homePopVisitState.hasShown = false

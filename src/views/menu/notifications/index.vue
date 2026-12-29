@@ -409,7 +409,7 @@
       </H5BottomAnchor>
 
       <!-- 删除确认弹窗遮罩 -->
-      <Teleport to="body" :disabled="!props.panelMode">
+      <Teleport :to="props.panelOverlayTarget ?? 'body'" :disabled="!props.panelMode">
         <div
           v-if="showDeleteConfirm"
           :data-drawer-fixed="props.panelMode ? undefined : ''"
@@ -547,6 +547,7 @@
       </Teleport>
 
       <depositPopShell
+        :teleport-target="props.panelOverlayTarget"
         :model-value="shouldShowDesktopTransactionOrderDetail"
         @overlay-close="closeTransactionOrderDetail"
       >
@@ -585,6 +586,7 @@
 
       <depositCryptoOrderPop
         v-model:model-value="transactionCryptoOrderPopShow"
+        :teleport-target="props.panelOverlayTarget"
         :order-info="selectedTransactionCryptoOrderInfo"
         @close="closeTransactionCryptoOrderPop"
       />
@@ -706,6 +708,7 @@ const hashNotificationKey = (value: string) => {
 const props = withDefaults(
   defineProps<{
     panelMode?: boolean
+    panelOverlayTarget?: HTMLElement | null
   }>(),
   {
     panelMode: false
