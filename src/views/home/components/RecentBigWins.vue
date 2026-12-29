@@ -35,6 +35,14 @@
       class="marquee my-0 select-none sm:rounded-xl sm:bg-layer3"
       @mouseenter="marqueeHoverPaused = true"
       @mouseleave="marqueeHoverPaused = false"
+      @pointerdown="onMarqueePointerDown"
+      @pointermove="onMarqueePointerMove"
+      @pointerup="endMarqueeDrag"
+      @pointercancel="endMarqueeDrag"
+      @pointerleave="onMarqueePointerLeave"
+      @touchmove="onMarqueeTouchMove"
+      @click.capture="onMarqueeClickCapture"
+      @dragstart.prevent
     >
       <div
         ref="marqueeInnerRef"
@@ -106,6 +114,7 @@ import { navigateTo } from '@/utils/router'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
 import { useGameStore } from '@/stores/game'
+import { useSiteConfigStore } from '@/stores/siteConfig'
 import { deriveBetAmountFromWinAndMultiplier } from '@/stores/deriveBetAmount'
 import { resolveGameImageUrl } from '@/utils/image'
 import gameRemoteImg from '@/components/common/gameRemoteImg.vue'
@@ -141,13 +150,26 @@ const isMobile = useIsMobile()
 const userStore = useUserStore()
 const authModalStore = useAuthModalStore()
 const gameStore = useGameStore()
+const siteConfigStore = useSiteConfigStore()
 
 const isLoggedIn = () => {
   const { userInfo } = userStore.syncStoredUserData()
   return Boolean(userInfo?.traceId)
 }
 const loading = ref(true)
+const sourceList = ref<(RecentBigWinsItem & { icon: string })[]>([])
 const list = ref<RecentBigWin[]>([])
+/** 图片域名来自站点配置，首次打开时大奖数据可能先到：配置到之前用占位图，到了再算出完整地址 */
+watch([sourceList, () => siteConfigStore.config], ([items, config], [previousItems]) => {
+  // 配置接口失败会清空配置，已经算好的地址要保留
+  if (!config && items === previousItems) return
+  const toImageUrl = config ? toGameImageUrl : () => placeholderImg
+  list.value = items.map(item => ({
+    ...item,
+    src: toImageUrl(String(item.coverImg ?? '')),
+    avatar: toImageUrl(String(item.avatar ?? ''))
+  }))
+})
 const skeletonCount = 12
 const MARQUEE_REPEAT = 4
 const duplicatedList = computed(() =>
@@ -167,7 +189,7 @@ const getPlatformLogo = (item: RecentBigWin) =>
   platformLogoByGameId.value[String(item.gameId ?? '').trim()] ?? ''
 
 /** 大奖数据只带 gameId，需按游戏节点回查 platformCode 才能拿到厂商 logo */
-const resolvePlatformLogos = async (items: RecentBigWin[]) => {
+const resolvePlatformLogos = async (items: RecentBigWinsItem[]) => {
   const gameIds = [...new Set(items.map(item => String(item.gameId ?? '').trim()).filter(Boolean))]
   if (gameIds.length === 0) {
     platformLogoByGameId.value = {}
@@ -295,22 +317,20 @@ const getRecentBigWinsData = async (silent = false) => {
   try {
     const res = await Api.home.getRecentBigWins({ currency: requestCurrency, type: 1 })
     if (isLatestRecentBigWinsRequest(requestId)) {
-      list.value =
+      sourceList.value =
         res.result?.map((item: RecentBigWinsItem) => {
           const derivedBet = deriveBetAmountFromWinAndMultiplier(item.winAmount, item.multiple)
           return {
             ...item,
             currency: requestCurrency,
-            src: toGameImageUrl(String(item.coverImg ?? '')),
             icon: getVipIconByVipId(item.vipId),
-            avatar: toGameImageUrl(String(item.avatar ?? '')),
             betAmount: derivedBet ?? item.betAmount ?? item.gameAmount
           }
         }) || []
     }
   } catch (error) {
     if (isLatestRecentBigWinsRequest(requestId)) {
-      if (!silent) list.value = []
+      if (!silent) sourceList.value = []
       console.error('getRecentBigWins failed', error)
     }
   } finally {
@@ -344,6 +364,22 @@ let marqueeVisibilityHandler: (() => void) | null = null
 let marqueeReducedMotionMql: MediaQueryList | null = null
 let marqueeReducedMotionHandler: (() => void) | null = null
 
+/** 起拖距离：手指轻点时常会滑动 8～12px，要比鼠标大，否则轻点会被当成拖动 */
+const MARQUEE_MOUSE_DRAG_THRESHOLD = 6
+/** 手指横向移动超过这个距离就拦住页面滚动，等到起拖才拦会被 iOS Safari 抢先接管手势 */
+const MARQUEE_TOUCH_LOCK_THRESHOLD = 6
+/** 斜度（纵向 ÷ 横向）超过约 14° 才提前拦：平着滑 Safari 不会接管，拦了反而会让轻点失效 */
+const MARQUEE_TOUCH_LOCK_SLOPE = 0.25
+const MARQUEE_TOUCH_DRAG_THRESHOLD = 15
+let marqueePointerId: number | null = null
+let marqueePressX = 0
+let marqueePressY = 0
+let marqueeTouchLocked = false
+let marqueeDragging = false
+let marqueeDragStartX = 0
+let marqueeDragStartLeft = 0
+let marqueeSuppressClick = false
+
 /**
  * 停止自动滚动循环。
  */
@@ -369,7 +405,10 @@ const measureMarqueeSegment = () => {
   }
 
   const innerWidth = inner.scrollWidth
-  const segment = innerWidth / MARQUEE_REPEAT
+  const items = inner.children
+  // 相邻两段首张封面的距离，不含轨道左右留白
+  const segment =
+    items[list.value.length].getBoundingClientRect().left - items[0].getBoundingClientRect().left
   marqueeSegmentPx.value = segment
   marqueeCanAutoScroll.value = segment >= 8 && innerWidth > outer.clientWidth + 2
 }
@@ -391,6 +430,11 @@ const stepMarquee = (ts: number) => {
   }
 
   if (marqueeHoverPaused.value) {
+    marqueeLastTs = ts
+    return
+  }
+
+  if (marqueeDragging) {
     marqueeLastTs = ts
     return
   }
@@ -420,6 +464,70 @@ const stepMarquee = (ts: number) => {
       wrapGuard += 1
     }
   }
+}
+
+const onMarqueePointerDown = (event: PointerEvent) => {
+  marqueeSuppressClick = false
+  marqueeTouchLocked = false
+  if (event.button !== 0 || !marqueeCanAutoScroll.value) return
+  marqueePointerId = event.pointerId
+  marqueePressX = event.clientX
+  marqueePressY = event.clientY
+}
+
+const onMarqueePointerMove = (event: PointerEvent) => {
+  if (event.pointerId !== marqueePointerId) return
+  const el = event.currentTarget as HTMLElement
+
+  if (!marqueeDragging) {
+    const distanceX = Math.abs(event.clientX - marqueePressX)
+    const distanceY = Math.abs(event.clientY - marqueePressY)
+    marqueeTouchLocked =
+      distanceX > MARQUEE_TOUCH_LOCK_THRESHOLD &&
+      distanceX > distanceY &&
+      distanceY > distanceX * MARQUEE_TOUCH_LOCK_SLOPE
+    const threshold =
+      event.pointerType === 'mouse' ? MARQUEE_MOUSE_DRAG_THRESHOLD : MARQUEE_TOUCH_DRAG_THRESHOLD
+    if (Math.max(distanceX, distanceY) <= threshold) return
+    if (distanceX <= distanceY) {
+      marqueePointerId = null
+      return
+    }
+    // 按住期间仍在自动滚动，起点取开始拖动这一刻的位置，避免往回跳
+    marqueeDragging = true
+    marqueeSuppressClick = true
+    marqueeDragStartX = event.clientX
+    marqueeDragStartLeft = el.scrollLeft
+    el.setPointerCapture(event.pointerId)
+  }
+
+  const segment = marqueeSegmentPx.value
+  const left = marqueeDragStartLeft - (event.clientX - marqueeDragStartX)
+  el.scrollLeft = ((left % segment) + segment) % segment
+}
+
+const endMarqueeDrag = (event: PointerEvent) => {
+  if (event.pointerId !== marqueePointerId) return
+  marqueePointerId = null
+  marqueeDragging = false
+}
+
+/** 开始拖动前就离开这一排时收不到松手事件，在这里清掉按下状态 */
+const onMarqueePointerLeave = () => {
+  if (!marqueeDragging) marqueePointerId = null
+}
+
+/** iOS Safari 会在斜着横滑时中途接管手势去滚动页面，判成横滑后需要拦住 */
+const onMarqueeTouchMove = (event: TouchEvent) => {
+  if ((marqueeDragging || marqueeTouchLocked) && event.cancelable) event.preventDefault()
+}
+
+/** 拖动结束带出的点击不打开封面；键盘触发的点击照常 */
+const onMarqueeClickCapture = (event: MouseEvent) => {
+  if (!marqueeSuppressClick || event.detail === 0) return
+  marqueeSuppressClick = false
+  event.preventDefault()
+  event.stopPropagation()
 }
 
 const startMarqueeRaf = () => {
@@ -471,7 +579,7 @@ watch(
 )
 
 watch(
-  () => list.value,
+  () => sourceList.value,
   items => {
     if (items.length === 0) {
       return

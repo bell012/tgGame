@@ -21,14 +21,19 @@
           </div>
           <div class="flex flex-1 items-center justify-between">
             <div class="flex flex-col">
-              <h2 class="text-text-1 text-base font-bold mb-1">
+              <h2
+                class="relative z-[1] text-text-1 text-base font-bold mb-1"
+                @click.stop="goToMyProfile"
+              >
                 {{ userInfo?.nickName || '-' }}
               </h2>
-              <div class="flex items-center">
+              <div class="flex items-center self-start" @click.stop="copyMemberId">
                 <span class="text-text-2 text-xs font-[500]">ID: {{ displayLinkCode }}</span>
-                <button class="relative tap-area p-1" @click.stop="copyMemberId">
-                  <CopyIcon class="w-4 h-4 text-text-2" />
-                </button>
+                <span class="relative tap-area flex">
+                  <button class="pointer-events-none p-1">
+                    <CopyIcon class="w-4 h-4 text-text-2" />
+                  </button>
+                </span>
               </div>
             </div>
             <div class="bg-opacity-5 rounded-md w-5 h-5 flex items-center justify-center">
