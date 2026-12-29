@@ -131,7 +131,10 @@
     v-else
     class="min-h-[calc(100vh-64px)] bg-bg-1 px-[20px] py-[16px] font-inter text-text-1"
   >
-    <div class="mb-[20px] text-[20px] font-[700] text-text-1">{{ t('sports.bet_history') }}</div>
+    <TabletPageHeader class="-mx-1 mb-4" :title="t('sports.bet_history')" />
+    <div class="mb-[20px] hidden text-[20px] font-[700] text-text-1 lg:block">
+      {{ t('sports.bet_history') }}
+    </div>
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-3">
         <button
@@ -205,6 +208,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'

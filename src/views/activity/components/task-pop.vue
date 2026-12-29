@@ -11,14 +11,16 @@
             v-show="visible"
             class="task-pop__dialog relative flex w-full max-h-[90dvh] flex-col overflow-hidden rounded-t-xl bg-bg-1 sm:mx-auto sm:max-h-[560px] sm:max-w-[400px] sm:rounded-xl"
           >
-            <div class="relative shrink-0 px-4 pb-3 pt-5">
-              <h3 class="text-center text-[18px] font-[700] leading-[22px] text-text-1">
+            <div class="flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-5">
+              <h3
+                class="min-w-0 break-words text-left text-[18px] font-[700] leading-[22px] text-text-1"
+              >
                 {{ t('ticketPage.taskPop.title') }}
               </h3>
 
               <button
                 type="button"
-                class="absolute right-4 top-5 flex h-6 w-6 items-center justify-center rounded-[6px] bg-opacity-10"
+                class="flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-opacity-10"
                 :aria-label="t('ticketPage.taskPop.closeAriaLabel')"
                 @click="handleClose"
               >
@@ -42,7 +44,7 @@
                 <li
                   v-for="task in taskItems"
                   :key="task.id"
-                  class="rounded-[12px] bg-bg-4 px-3 py-3"
+                  class="rounded-[12px] bg-bg-2 px-3 py-3"
                 >
                   <div class="flex items-center justify-between gap-2">
                     <div class="min-w-0 w-[70%] text-[14px] font-[500] leading-[17px] text-text-1">

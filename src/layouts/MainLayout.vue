@@ -43,6 +43,7 @@
             'invisible [&_*]:!invisible': isMainAreaVisuallyCovered && !isMenuDrawerOnTop,
             'route-entry-underlay': isEnteringMainVisible,
             'route-exit-underlay': isLeavingMain,
+            'xl:!right-[312px]': notificationPanelVisible && !isDesktopOverlayRoute,
             'top-nav-below-download mt-[var(--home-download-bar-height)]': showHomeDownloadBar
           }"
           :inert="isTopNavCovered"
@@ -127,18 +128,14 @@
           </section>
 
           <!-- PC 端通知面板占位列 -->
-          <div
-            v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
-            class="w-[312px] shrink-0"
-          ></div>
+          <div v-if="notificationPanelVisible" class="w-[312px] shrink-0"></div>
 
           <!-- PC 端通知侧边面板 -->
           <transition name="notification-panel">
             <aside
-              v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
-              class="fixed w-[312px] overflow-hidden bg-bg-1"
-              :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-40'"
-              :style="notificationPanelStyle"
+              v-if="notificationPanelVisible"
+              class="fixed inset-y-0 right-0 w-[312px] overflow-hidden bg-bg-1"
+              :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-[51]'"
             >
               <NotificationDetailPage
                 v-if="activeNotificationDetail"
@@ -1334,16 +1331,13 @@ const mainStyle = computed(() => {
   }
 })
 
-/** PC 打开客服时，顶部导航仅占据左侧页面区域。 */
+const notificationPanelVisible = computed(
+  () => showNotificationPanel.value && !isMobile.value && !isFullscreenRoute.value
+)
+
 const topNavStyle = computed(() => ({
   right: isDesktopOverlayRoute.value ? '380px' : undefined,
   zIndex: menuDrawerHeaderZIndex.value
-}))
-
-const notificationPanelStyle = computed(() => ({
-  top: `${layoutStore.TOPNAV_HEIGHT}px`,
-  right: '16px',
-  height: `calc(100vh - ${layoutStore.TOPNAV_HEIGHT}px)`
 }))
 
 const redPacketPanelStyle = computed(() => ({

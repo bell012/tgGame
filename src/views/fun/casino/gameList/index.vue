@@ -14,7 +14,8 @@
 
     <div v-else class="w-full p-4">
       <div :class="pcListWrapClass">
-        <div class="mb-4 flex items-center gap-3">
+        <TabletPageHeader class="mb-4" :title="pageTitle" />
+        <div class="mb-4 hidden items-center gap-3 lg:flex">
           <button
             type="button"
             class="flex size-[33px] items-center justify-center rounded-md bg-opacity-5"
@@ -40,6 +41,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { routerViewLocationKey, useRouter } from 'vue-router'

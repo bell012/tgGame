@@ -835,6 +835,7 @@
     "view_all": "Tingnan lahat"
   },
   "gameDetail": {
+    "title": "Mga Detalye ng Laro",
     "liveRtp": "Live RTP",
     "realRtp": "Actual RTP",
     "volatility": "Volatility",
@@ -3073,6 +3074,7 @@
       "filter": "Filter"
     },
     "eventDetails": {
+      "title": "Mga Detalye ng Kaganapan",
       "filterAll": "Lahat",
       "betSlipFab": "Bet Slip",
       "oddsFormatLabel": "Odds Format",
