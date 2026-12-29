@@ -44,6 +44,7 @@
             'invisible [&_*]:!invisible': isMainAreaVisuallyCovered && !isMenuDrawerOnTop,
             'route-entry-underlay': isEnteringMainVisible,
             'route-exit-underlay': isLeavingMain,
+            'xl:!right-[312px]': notificationPanelVisible && !isDesktopOverlayRoute,
             'top-nav-below-download mt-[var(--home-download-bar-height)]': showHomeDownloadBar
           }"
           :inert="isTopNavCovered"
@@ -130,7 +131,7 @@
           <!-- PC 端通知侧边面板 -->
           <transition name="notification-panel">
             <aside
-              v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
+              v-if="notificationPanelVisible"
               class="floating-drawer fixed right-[22px] w-[364px] bg-bg-4"
               :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-[60]'"
               :style="{ top: floatingDrawerStyle.top, bottom: floatingDrawerStyle.bottom }"
@@ -1332,7 +1333,12 @@ const mainStyle = computed(() => {
   }
 })
 
+const notificationPanelVisible = computed(
+  () => showNotificationPanel.value && !isMobile.value && !isFullscreenRoute.value
+)
+
 const topNavStyle = computed(() => ({
+  right: isDesktopOverlayRoute.value ? '380px' : undefined,
   zIndex: menuDrawerHeaderZIndex.value
 }))
 

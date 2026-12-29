@@ -196,12 +196,16 @@ const { displayFullscreen, fullscreenStyle } = useGameExpandAnimation({
   player: playerRef,
   onFullscreenChange: value => emit('fullscreenChange', value)
 })
+// 只匹配 FG 棋牌，避免对同厂商的其他游戏应用缩放。
+const isFgCard = (value: unknown) =>
+  typeof value === 'string' && /^FG[\s_-]*(?:Card|棋牌)$/i.test(value.trim())
+
 // FG Card 在 3x 屏上的画面只占左上角的 2/3。预览、全屏共用补偿，浮球不缩放。
 const gameFrameStyle = computed(() => {
-  if (!isMobile.value) return
   const game = detail.value
-  const provider = game?.platformName?.trim() || String(game?.sysGameTypeName ?? '').trim()
-  if (provider !== 'FG Card') return
+  if (!isMobile.value || !game) return
+  if (![game.platformCode, game.brandCode, game.platformName, game.sysGameTypeName].some(isFgCard))
+    return
 
   const ratio = window.devicePixelRatio
   if (ratio > 2) return { transformOrigin: 'top left', transform: `scale(${ratio / 2})` }

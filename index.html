@@ -37,6 +37,19 @@
     <link rel="apple-touch-startup-image" href="/pwa-icons/1125.png" />
     <link rel="mask-icon" href="/mask-icon.svg" color="#323738" />
 
+    <script>
+      ;(() => {
+        try {
+          const url = localStorage.getItem('pwaLauncherImageUrl')
+          if (/^https?:\/\//i.test(url || '')) {
+            document.querySelector('link[rel="apple-touch-startup-image"]').href = url
+          }
+        } catch (error) {
+          console.error('[pwa-launcher:init]', error)
+        }
+      })()
+    </script>
+
     <style>
       #pwa-splash-screen {
         position: fixed;
@@ -114,8 +127,27 @@
 
   <body>
     <div id="pwa-splash-screen" aria-hidden="true">
-      <img src="/pwa-icons/1125.png" alt="" />
+      <img
+        src="/pwa-icons/1125.png"
+        alt=""
+        onerror="
+          this.onerror = null
+          this.src = '/pwa-icons/1125.png'
+        "
+      />
     </div>
+    <script>
+      ;(() => {
+        try {
+          const url = localStorage.getItem('pwaLauncherImageUrl')
+          if (/^https?:\/\//i.test(url || '')) {
+            document.querySelector('#pwa-splash-screen img').src = url
+          }
+        } catch (error) {
+          console.error('[pwa-launcher:init]', error)
+        }
+      })()
+    </script>
     <div id="app"></div>
     <script src="/ops.js"></script>
     <script type="module" src="/src/main.ts"></script>
