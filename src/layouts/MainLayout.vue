@@ -131,8 +131,9 @@
           <transition name="notification-panel">
             <aside
               v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
-              class="floating-drawer notification-drawer fixed inset-y-0 right-4 w-[312px] bg-bg-4"
+              class="floating-drawer fixed right-[22px] w-[364px] bg-bg-4"
               :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-[60]'"
+              :style="{ top: floatingDrawerStyle.top, bottom: floatingDrawerStyle.bottom }"
             >
               <NotificationDetailPage
                 v-if="activeNotificationDetail"
@@ -1930,10 +1931,6 @@ watch(
   box-shadow: 0 0 20px var(--color-mask-20);
   outline: 1px solid var(--color-opacity-10);
   outline-offset: -1px;
-}
-
-.notification-drawer {
-  border-radius: 0;
 }
 
 .notification-panel-enter-active,
