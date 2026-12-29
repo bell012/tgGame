@@ -2,6 +2,7 @@ import type { Router } from 'vue-router'
 import { isMobileViewport } from '@/composables/useMediaQuery'
 import { isAppShell } from '@/utils/app-shell'
 import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
+import { getGestureDirection, isRouteSwipeMoving, isRouteSwipePending } from './gestureDirection'
 
 type ScrollTarget = { element: HTMLElement; stopsChain: boolean }
 type EdgeGesture = {
@@ -269,6 +270,12 @@ export function installEdgeTouchScroll(router: Router): () => void {
   }
 
   const onTouchMove = (event: TouchEvent) => {
+    if (isRouteSwipePending(event.target)) return
+    if (isRouteSwipeMoving(event.target)) {
+      gesture = null
+      stopMomentum()
+      return
+    }
     if (!gesture || event.touches.length !== 1) {
       gesture = null
       return
@@ -289,21 +296,23 @@ export function installEdgeTouchScroll(router: Router): () => void {
       return
     }
     if (!gesture.active) {
-      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+      const direction = getGestureDirection(dx, dy)
+      if (direction === 'horizontal') {
         gesture = null
         return
       }
-      if (Math.abs(dy) < 4 || Math.abs(dy) < Math.abs(dx) * 1.25) return
-      const direction = dy < 0 ? 1 : -1
-      const possibleTravel = direction > 0 ? gesture.startY : window.innerHeight - gesture.startY
-      const edgeDistance = getEdgeDistance(gesture.targets, direction)
+      if (direction !== 'vertical') return
+      const scrollDirection = dy < 0 ? 1 : -1
+      const possibleTravel =
+        scrollDirection > 0 ? gesture.startY : window.innerHeight - gesture.startY
+      const edgeDistance = getEdgeDistance(gesture.targets, scrollDirection)
       if (
         !event.cancelable ||
         edgeDistance > possibleTravel + 48 ||
         (useIosNativeScroll && edgeDistance > edgeTolerance)
       ) {
         gesture.native = true
-        gesture.direction = direction
+        gesture.direction = scrollDirection
         gesture.velocity =
           (gesture.previousY - touch.clientY) / Math.max(1, event.timeStamp - gesture.previousTime)
         gesture.previousY = touch.clientY
@@ -356,6 +365,14 @@ export function installEdgeTouchScroll(router: Router): () => void {
   }
 
   const onTouchEnd = (event: TouchEvent) => {
+    if (
+      event.target instanceof Element &&
+      event.target.closest('[data-short-page-bounce-active]')
+    ) {
+      gesture = null
+      stopMomentum()
+      return
+    }
     if (gesture) {
       const age = event.timeStamp - gesture.previousTime
       if (gesture.active && !gesture.overflow && age < 100) {
@@ -382,6 +399,8 @@ export function installEdgeTouchScroll(router: Router): () => void {
     const current = gesture
     gesture = null
     stopMomentum()
+    if (event.target instanceof Element && event.target.closest('[data-short-page-bounce-active]'))
+      return
     if (current?.native && event.touches.length === 0 && event.changedTouches.length === 1)
       continueNativeGesture(current)
   }
