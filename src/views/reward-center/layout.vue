@@ -1,6 +1,7 @@
 <template>
   <div class="mx-auto max-w-[1336px] p-4 lg:p-3.5">
-    <h2 class="mb-4 text-xl font-bold text-text-1 max-lg:leading-6">
+    <TabletPageHeader class="mb-4" :title="$t('menu.rewards')" />
+    <h2 class="sm:max-lg:hidden mb-4 text-xl font-bold text-text-1 max-lg:leading-6">
       {{ $t('rewardCenter.title') }}
     </h2>
     <div class="flex flex-col gap-4 lg:flex-row lg:justify-center lg:gap-6">
@@ -34,6 +35,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
 import { getRewardCenterDesktopTabClass, REWARD_CENTER_TABS, type RewardCenterTab } from './shared'

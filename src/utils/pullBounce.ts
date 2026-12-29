@@ -1,5 +1,6 @@
 import type { Router } from 'vue-router'
 import { isMobileViewport } from '@/composables/useMediaQuery'
+import { getGestureDirection, isRouteSwipeMoving, isRouteSwipePending } from './gestureDirection'
 import {
   EDGE_MOMENTUM_EVENT,
   getEdgeTouchOverflow,
@@ -116,6 +117,11 @@ export function installPullBounce(router: Router): () => void {
   }
 
   const onTouchMove = (event: TouchEvent) => {
+    if (isRouteSwipePending(event.target)) return
+    if (isRouteSwipeMoving(event.target)) {
+      release(false)
+      return
+    }
     if (!gesture || event.touches.length !== 1) {
       release()
       return
@@ -126,11 +132,18 @@ export function installPullBounce(router: Router): () => void {
     const dy = touch.clientY - gesture.startY
     const movingDown = touch.clientY > gesture.previousY
     gesture.previousY = touch.clientY
+    if (!gesture.active) {
+      const direction = getGestureDirection(dx, dy)
+      if (direction === 'horizontal') {
+        gesture = null
+        return
+      }
+      if (direction !== 'vertical') return
+    }
     if (!gesture.active && !movingDown) {
       gesture.baselineY = touch.clientY
       return
     }
-    if (!gesture.active && Math.abs(dx) >= Math.abs(dy)) return
     const overflow = getEdgeTouchOverflow(event)
     if (!gesture.active && overflow !== undefined && overflow >= 0) {
       gesture.baselineY = touch.clientY

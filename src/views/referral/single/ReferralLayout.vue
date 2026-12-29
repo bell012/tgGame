@@ -1,6 +1,12 @@
 <template>
   <div class="max-w-[1336px] mx-auto pt-[14px] px-[14px]">
-    <h2 class="mb-4 text-xl font-[700] text-text-1">{{ props.pageTitle }}</h2>
+    <TabletPageHeader
+      class="mx-0.5 mb-4 pt-0.5"
+      :title="props.currentTab === 'referral' ? t('menu.referral') : props.pageTitle"
+    />
+    <h2 class="sm:max-lg:hidden mb-4 text-xl font-[700] text-text-1">
+      {{ props.pageTitle }}
+    </h2>
 
     <div class="flex justify-center gap-6">
       <!-- 左侧菜单 -->
@@ -45,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import DetailsActiveIcon from '@/static/svg/referral/details-active.svg?url'
 import DetailsIcon from '@/static/svg/referral/details.svg?url'

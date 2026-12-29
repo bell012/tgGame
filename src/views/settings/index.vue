@@ -42,7 +42,11 @@
   <!-- pc布局 -->
   <div v-else>
     <div class="mx-auto w-full max-w-[1336px] px-4 pt-4 lg:px-[14px] lg:pt-[14px]">
-      <h2 class="mb-4 text-xl font-bold text-text-1 max-lg:leading-6">
+      <TabletPageHeader class="mb-4" v-if="tabletTitle" :title="tabletTitle" />
+      <h2
+        :class="{ 'sm:max-lg:hidden': tabletTitle }"
+        class="mb-4 text-xl font-bold text-text-1 max-lg:leading-6"
+      >
         {{ $t('common.globalSetting') }}
       </h2>
       <div class="flex flex-col gap-4 lg:flex-row lg:justify-center lg:gap-6">
@@ -94,6 +98,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { computed, type Component } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
@@ -208,6 +213,13 @@ const handleH5MenuClick = (path: string) => {
 const handlePcMenuClick = (path: string) => {
   navigateTo(path)
 }
+
+const tabletTitle = computed(() => {
+  if (props.currentTab === 'preferences') return t('common.preferences')
+  return props.currentTab === 'payment-methods' || props.currentTab === 'security'
+    ? t(`menu.${props.currentTab}`)
+    : ''
+})
 </script>
 
 <style scoped lang="scss"></style>

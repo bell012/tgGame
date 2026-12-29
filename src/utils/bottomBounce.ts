@@ -1,5 +1,8 @@
 import type { Router } from 'vue-router'
 import { isMobileViewport } from '@/composables/useMediaQuery'
+import { getGestureDirection, isRouteSwipeMoving, isRouteSwipePending } from './gestureDirection'
+import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
+import { isAppShell } from '@/utils/app-shell'
 import {
   EDGE_MOMENTUM_EVENT,
   getEdgeBoundaryTolerance,
@@ -16,6 +19,7 @@ type Gesture = {
   pendingDistance: number
   context: BottomContext
   active: boolean
+  shortPage: boolean
 }
 
 type BottomContext = {
@@ -32,6 +36,10 @@ type MovingElement = {
   transition: string
   baseTop: number
   maxUpOffset: number
+  motion: 'top' | 'translate' | 'transform'
+  translate: string
+  transform: string
+  baseTransform: string
 }
 
 const EXCLUDED_TARGET =
@@ -40,23 +48,27 @@ const EXCLUDED_TARGET =
 /** H5 到达页面底部后允许继续上拉，松手时回弹，不改变滚动位置。 */
 export function installBottomBounce(router: Router): () => void {
   const edgeTolerance = getEdgeBoundaryTolerance()
+  const isIosBrowser = getWebRuntimeEnvironment() === 'ios-web' && !isAppShell()
   let gesture: Gesture | null = null
   let movingElements: MovingElement[] = []
   let releaseTimer: ReturnType<typeof setTimeout> | undefined
   let edgeCheckFrame = 0
   let momentumFrame = 0
   let momentumContext: BottomContext | null = null
+  let shortPageScope: HTMLElement | null = null
+  let shortPageScrollTimer: ReturnType<typeof setTimeout> | undefined
   let shortPageLimits = new WeakMap<HTMLElement, number>()
 
-  // 短文档页只移动头部之后的内容，避免把导航一起推到视口外。
-  const getShortPageElements = (scope: HTMLElement, content: Element): HTMLElement[] => {
-    const scroller = document.scrollingElement
-    if (
-      !scroller ||
-      scroller.scrollTop > edgeTolerance ||
-      scroller.scrollHeight > scroller.clientHeight + edgeTolerance
-    )
-      return []
+  const stopShortPageScroll = () => {
+    if (shortPageScrollTimer === undefined) return
+    clearTimeout(shortPageScrollTimer)
+    shortPageScrollTimer = undefined
+    // 新手势或路由切换时停止上一轮平滑回顶，避免与横向推动叠加。
+    window.scrollTo({ top: window.scrollY, behavior: 'instant' })
+  }
+
+  // 找到固定头部之后的内容，不修改页面外壳或路由动画层。
+  const findContentBelowHeader = (scope: HTMLElement, content: Element, diveSections = false) => {
     const anchors = Array.from(content.querySelectorAll<HTMLElement>('[data-pull-bounce-anchor]'))
     const visibleAnchors = anchors.filter(element => {
       const rect = element.getBoundingClientRect()
@@ -66,7 +78,7 @@ export function installBottomBounce(router: Router): () => void {
     const anchor =
       visibleAnchors.find(element => element.dataset.pullBounceAnchor === 'primary') ??
       visibleAnchors[0]
-    if (!anchor || !scope.contains(anchor)) return []
+    if (!anchor || !scope.contains(anchor)) return null
     const anchorStyle = window.getComputedStyle(anchor)
     const header = anchor.querySelector<HTMLElement>('.h5-header-bar')
     if (
@@ -75,8 +87,23 @@ export function installBottomBounce(router: Router): () => void {
       anchor.dataset.pullBounceAnchor !== 'primary' &&
       (!header || window.getComputedStyle(header).position !== 'fixed')
     )
-      return []
-    const boundary = anchor.getBoundingClientRect().bottom
+      return null
+    let boundary = anchor.getBoundingClientRect().bottom
+    if (diveSections) {
+      const fixedHeader = scope.querySelector<HTMLElement>('[data-short-bounce-header]') ?? header
+      if (fixedHeader) {
+        const style = window.getComputedStyle(fixedHeader)
+        const rect = fixedHeader.getBoundingClientRect()
+        if (
+          (style.position === 'fixed' || style.position === 'sticky') &&
+          style.visibility !== 'hidden' &&
+          rect.width > 0 &&
+          rect.height > 0
+        ) {
+          boundary = Math.max(boundary, rect.bottom)
+        }
+      }
+    }
     const siblings = Array.from(anchor.parentElement?.children ?? [])
     let elements = siblings.slice(siblings.indexOf(anchor) + 1)
     // 有些页面在头部和列表之间有纯布局包装，找到实际需要回弹的内容。
@@ -84,7 +111,8 @@ export function installBottomBounce(router: Router): () => void {
       const wrapper = elements[0]
       if (
         !wrapper.children.length ||
-        wrapper.matches('button, a, section, [data-bottom-bounce-surface]')
+        wrapper.matches('button, a, input, textarea, select, [data-bottom-bounce-surface]') ||
+        (!diveSections && wrapper.tagName === 'SECTION')
       )
         break
       const style = window.getComputedStyle(wrapper)
@@ -103,7 +131,22 @@ export function installBottomBounce(router: Router): () => void {
         rect.width > 0
       )
     })
-    if (!movable.length) return []
+    if (!movable.length) return null
+    return { boundary, movable }
+  }
+
+  // 其他 H5 环境继续沿用原有短页回弹。
+  const getShortPageElements = (scope: HTMLElement, content: Element): HTMLElement[] => {
+    const scroller = document.scrollingElement
+    if (
+      !scroller ||
+      scroller.scrollTop > edgeTolerance ||
+      scroller.scrollHeight > scroller.clientHeight + edgeTolerance
+    )
+      return []
+    const result = findContentBelowHeader(scope, content)
+    if (!result) return []
+    const { boundary, movable } = result
     const limit = Math.max(
       0,
       Math.min(...movable.map(element => element.getBoundingClientRect().top)) - boundary
@@ -112,21 +155,85 @@ export function installBottomBounce(router: Router): () => void {
     return movable
   }
 
+  // Safari 的 100vh 可能包含工具栏，因此按实际内容底部判断是否不足一屏。
+  const getIosShortPageElements = ({ scope, scrollContainers }: BottomContext): HTMLElement[] => {
+    if (!scope.matches('[data-route-drawer], .mobile-tab-stage')) return []
+    if (scrollContainers.some(({ element }) => element.scrollHeight > element.clientHeight + 1))
+      return []
+    const result = findContentBelowHeader(scope, scope, true)
+    if (!result) return []
+    const { boundary, movable } = result
+    const viewport = window.visualViewport
+    let viewportBottom =
+      viewport &&
+      Math.abs(viewport.scale - 1) < 0.01 &&
+      Number.isFinite(viewport.offsetTop) &&
+      Number.isFinite(viewport.height)
+        ? viewport.offsetTop + viewport.height
+        : window.innerHeight
+    if (scope.classList.contains('mobile-tab-stage')) {
+      const tab = document.querySelector<HTMLElement>('.bottom-tab-bar')
+      const rect = tab?.getBoundingClientRect()
+      if (rect && rect.width > 0 && rect.height > 0 && rect.top > 0) {
+        viewportBottom = Math.min(viewportBottom, rect.top)
+      }
+    }
+    const scrollTop = Math.max(0, window.scrollY)
+    const bottom = Math.max(...movable.map(element => element.getBoundingClientRect().bottom))
+    if (bottom + scrollTop > viewportBottom + edgeTolerance) return []
+    let elements = movable
+    let limit = Math.max(
+      0,
+      Math.min(...movable.map(element => element.getBoundingClientRect().top)) - boundary
+    )
+    if (limit < 1 && movable.length > 1) {
+      // 紧贴头部的内容保持原位，其下方仍有间距的内容可以回弹。
+      const pinned = movable.filter(element => element.getBoundingClientRect().top <= boundary + 1)
+      const pinnedBottom = Math.max(
+        boundary,
+        ...pinned.map(element => element.getBoundingClientRect().bottom)
+      )
+      const below = movable.filter(
+        element => element.getBoundingClientRect().top > pinnedBottom + 1
+      )
+      if (below.length) {
+        elements = below
+        limit =
+          Math.min(...below.map(element => element.getBoundingClientRect().top)) - pinnedBottom
+      }
+    }
+    for (const element of elements) shortPageLimits.set(element, limit)
+    return elements
+  }
+
   const restore = () => {
     if (releaseTimer !== undefined) clearTimeout(releaseTimer)
     releaseTimer = undefined
     if (momentumFrame) cancelAnimationFrame(momentumFrame)
     momentumFrame = 0
-    for (const { element, position, top, transition } of movingElements) {
+    for (const {
+      element,
+      position,
+      top,
+      transition,
+      translate,
+      transform,
+      motion
+    } of movingElements) {
       element.style.position = position
       element.style.top = top
       element.style.transition = transition
+      if (motion === 'translate') element.style.translate = translate
+      if (motion === 'transform') element.style.transform = transform
     }
     movingElements = []
   }
 
   const release = (animate = true) => {
+    const shortPage = gesture?.shortPage ?? false
     gesture = null
+    shortPageScope?.removeAttribute('data-short-page-bounce-active')
+    shortPageScope = null
     if (edgeCheckFrame) cancelAnimationFrame(edgeCheckFrame)
     edgeCheckFrame = 0
     if (!movingElements.length) return
@@ -136,9 +243,19 @@ export function installBottomBounce(router: Router): () => void {
     }
     // 保留快速松手前的位移，让回弹不会被浏览器合并掉。
     movingElements[0].element.getBoundingClientRect()
-    for (const { element, baseTop } of movingElements) {
-      element.style.transition = 'top 280ms cubic-bezier(0.22, 1, 0.36, 1)'
-      element.style.top = `${baseTop}px`
+    for (const { element, baseTop, motion, baseTransform } of movingElements) {
+      const property = motion === 'top' ? 'top' : motion
+      element.style.transition = `${property} 280ms cubic-bezier(0.22, 1, 0.36, 1)`
+      if (motion === 'top') element.style.top = `${baseTop}px`
+      else if (motion === 'translate') element.style.translate = '0 0'
+      else element.style.transform = baseTransform || 'none'
+    }
+    if (shortPage && window.scrollY > edgeTolerance) {
+      stopShortPageScroll()
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      shortPageScrollTimer = setTimeout(() => {
+        shortPageScrollTimer = undefined
+      }, 1000)
     }
     releaseTimer = setTimeout(restore, 300)
   }
@@ -241,9 +358,8 @@ export function installBottomBounce(router: Router): () => void {
           element.hasAttribute('data-document-scroll-content')
         )
       : undefined
-    const shortPageElements = !contentRoot
-      ? getShortPageElements(scope, documentContent ?? scope)
-      : []
+    const shortPageElements =
+      !contentRoot && !isIosBrowser ? getShortPageElements(scope, documentContent ?? scope) : []
     const authContent = scope.classList.contains('auth-document-surface')
       ? (target.closest<HTMLElement>('.auth-mobile-overlay') ??
         Array.from(scope.children).find(element =>
@@ -277,36 +393,53 @@ export function installBottomBounce(router: Router): () => void {
     })
   }
 
-  const prepareMovingElements = (elements: HTMLElement[]) =>
+  const prepareMovingElements = (elements: HTMLElement[], shortPage = false) =>
     elements.map(element => {
       const style = window.getComputedStyle(element)
+      const motion: MovingElement['motion'] = !shortPage
+        ? 'top'
+        : 'translate' in element.style && (!style.translate || style.translate === 'none')
+          ? 'translate'
+          : 'transform'
       const state = {
         element,
         position: element.style.position,
         top: element.style.top,
         transition: element.style.transition,
         baseTop: Number.parseFloat(style.top) || 0,
-        maxUpOffset: shortPageLimits.get(element) ?? Infinity
+        maxUpOffset: shortPageLimits.get(element) ?? Infinity,
+        motion,
+        translate: element.style.translate,
+        transform: element.style.transform,
+        baseTransform: style.transform === 'none' ? '' : style.transform
       }
       shortPageLimits.delete(element)
-      if (style.position === 'static') element.style.position = 'relative'
+      if (motion === 'top' && style.position === 'static') element.style.position = 'relative'
       element.style.transition = 'none'
       return state
     })
 
-  const beginBounce = (elements: HTMLElement[]) => {
+  const beginBounce = (elements: HTMLElement[], shortPage = false) => {
     if (!gesture) return
-    movingElements = prepareMovingElements(elements)
+    movingElements = prepareMovingElements(elements, shortPage)
     gesture.active = true
+    gesture.shortPage = shortPage
     gesture.pendingDistance = 0
+    if (shortPage) {
+      shortPageScope = gesture.context.scope
+      shortPageScope.setAttribute('data-short-page-bounce-active', '')
+    }
   }
 
   const moveBounce = (touchY: number) => {
     if (!gesture) return
     const distance = Math.max(0, gesture.baselineY - touchY)
     const offset = 96 * (1 - Math.exp(-distance / 180))
-    for (const { element, baseTop, maxUpOffset } of movingElements) {
-      element.style.top = `${baseTop - Math.min(offset, maxUpOffset)}px`
+    for (const { element, baseTop, maxUpOffset, motion, baseTransform } of movingElements) {
+      const distance = Math.min(offset, maxUpOffset)
+      if (motion === 'top') element.style.top = `${baseTop - distance}px`
+      else if (motion === 'translate') element.style.translate = `0 ${-distance}px`
+      else element.style.transform = `translate3d(0, ${-distance}px, 0) ${baseTransform}`.trim()
     }
   }
 
@@ -326,6 +459,7 @@ export function installBottomBounce(router: Router): () => void {
   }
 
   const onTouchStart = (event: TouchEvent) => {
+    stopShortPageScroll()
     release(false)
     momentumContext = null
     if (!isMobileViewport() || event.touches.length !== 1 || !(event.target instanceof Element))
@@ -343,11 +477,18 @@ export function installBottomBounce(router: Router): () => void {
       baselineY: touch.clientY,
       pendingDistance: 0,
       context,
-      active: false
+      active: false,
+      shortPage: false
     }
   }
 
   const onTouchMove = (event: TouchEvent) => {
+    if (isRouteSwipePending(event.target)) return
+    if (isRouteSwipeMoving(event.target)) {
+      release(false)
+      momentumContext = null
+      return
+    }
     if (!gesture || event.touches.length !== 1) {
       release()
       return
@@ -359,10 +500,29 @@ export function installBottomBounce(router: Router): () => void {
     const moveDistance = gesture.previousY - touch.clientY
     const movingUp = moveDistance > 0
     gesture.previousY = touch.clientY
-    if (!gesture.active && (!movingUp || Math.abs(dx) >= Math.abs(dy))) {
+    if (!gesture.active) {
+      const direction = getGestureDirection(dx, dy)
+      if (direction === 'horizontal') {
+        gesture = null
+        momentumContext = null
+        return
+      }
+      if (direction !== 'vertical') return
+    }
+    if (!gesture.active && !movingUp) {
       gesture.baselineY = touch.clientY
       gesture.pendingDistance = 0
       return
+    }
+    if (!gesture.active && isIosBrowser) {
+      shortPageLimits = new WeakMap()
+      const elements = getIosShortPageElements(gesture.context)
+      if (elements.length) {
+        beginBounce(elements, true)
+        if (event.cancelable) event.preventDefault()
+        moveBounce(touch.clientY)
+        return
+      }
     }
     const overflow = getEdgeTouchOverflow(event)
     if (!gesture.active && overflow !== undefined && overflow <= 0) {
@@ -419,6 +579,7 @@ export function installBottomBounce(router: Router): () => void {
     })
   }
   const removeRouteHook = router.afterEach(() => {
+    stopShortPageScroll()
     release(false)
     momentumContext = null
   })
@@ -433,6 +594,7 @@ export function installBottomBounce(router: Router): () => void {
   window.visualViewport?.addEventListener('resize', scheduleEdgeCheck, { passive: true })
 
   return () => {
+    stopShortPageScroll()
     release(false)
     removeRouteHook()
     document.removeEventListener('touchstart', onTouchStart, true)

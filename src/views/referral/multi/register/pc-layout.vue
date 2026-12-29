@@ -2,7 +2,7 @@
   <PcAgentFrame current-tab="register">
     <div class="max-lg:[container:agent-register/inline-size] lg:contents">
       <WalletMobileSegmentedTabs
-        class="hidden max-lg:block"
+        class="lg:hidden"
         model-value="share"
         :tabs="registerTabs"
         @update:model-value="handleRegisterTabChange"

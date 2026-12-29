@@ -1,8 +1,9 @@
 <template>
   <div class="w-full px-4 pb-10 max-lg:[container:vip/inline-size] lg:px-3.5">
     <div class="mx-auto mt-4 max-w-[1388px]">
+      <TabletPageHeader :title="$t('menu.vip-center')" />
       <h1
-        class="mx-auto max-w-[1308px] text-xl font-bold text-text-1 max-lg:font-inter max-lg:leading-6 [@container_vip_(width<40rem)]:text-base"
+        class="sm:max-lg:hidden mx-auto max-w-[1308px] text-xl font-bold text-text-1 max-lg:font-inter max-lg:leading-6 [@container_vip_(width<40rem)]:text-base"
       >
         {{ $t('userMenu.vipClub') }}
       </h1>
@@ -266,6 +267,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue'

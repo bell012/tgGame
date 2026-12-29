@@ -56,8 +56,11 @@
     </section>
 
     <div v-else>
-      <div class="mx-auto max-w-[1336px] px-3.5 pb-6 pt-4">
-        <h2 class="mb-4 text-[20px] font-[700] text-text-1">{{ t('rebatePage.title') }}</h2>
+      <div class="mx-auto max-w-[1336px] px-4 pb-6 pt-4 lg:px-3.5">
+        <TabletPageHeader class="mb-4" :title="$t('rebatePage.title')" />
+        <h2 class="sm:max-lg:hidden mb-4 text-[20px] font-[700] text-text-1">
+          {{ t('rebatePage.title') }}
+        </h2>
 
         <RebateOverviewCard
           :claimable-amount-text="claimableAmountText"
@@ -133,6 +136,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import H5Header from '@/components/common/H5Header.vue'
