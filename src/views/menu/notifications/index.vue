@@ -21,18 +21,17 @@
       style="font-family: Inter, avertastd, sans-serif"
     >
       <!-- 页面头部 -->
-      <H5Header
-        :safe-top="isMobile && !props.panelMode"
+      <NotificationPanelHeader
+        v-if="props.panelMode"
         :title="notificationPageTitle"
-        :show-sort="props.panelMode && !shouldShowMobileTransactionOrderDetail"
-        :show-back="!props.panelMode"
-        :right-icon="
-          props.panelMode && !shouldShowMobileTransactionOrderDetail ? CloseIcon : undefined
-        "
-        :fixed-top="!props.panelMode"
-        :disable-default-back="props.panelMode || shouldShowMobileTransactionOrderDetail"
+        @close="handlePanelClose"
+      />
+      <H5Header
+        v-else
+        :safe-top="isMobile"
+        :title="notificationPageTitle"
+        :disable-default-back="shouldShowMobileTransactionOrderDetail"
         @back="handleHeaderBack"
-        @sort="handlePanelClose"
       />
 
       <!-- 页面主体 -->
@@ -49,10 +48,10 @@
         <template v-else>
           <!-- 通知分类导航 -->
           <nav
-            class="tab-bar flex min-h-[37px] shrink-0 items-stretch bg-bg-8"
+            class="tab-bar flex shrink-0 items-stretch"
             :class="[
               isMobile ? 'rounded-[12px]' : 'rounded-lg',
-              props.panelMode ? 'm-3' : 'w-full'
+              props.panelMode ? 'mx-4 mt-4 mb-[10px] h-8 bg-bg-2' : 'w-full min-h-[37px] bg-bg-8'
             ]"
             :aria-label="$t('notifications.tabsAria')"
           >
@@ -60,28 +59,45 @@
               v-for="tab in tabs"
               :key="tab.key"
               type="button"
-              class="tab-button flex min-w-0 flex-1 items-center justify-center gap-[4px] px-[8px] py-[11px]"
+              class="tab-button flex min-w-0 flex-1 items-center justify-center gap-[4px]"
               :class="
-                isMobile
+                props.panelMode
                   ? [
-                      'rounded-[12px]',
-                      activeTab === tab.key
-                        ? 'tab-button-active bg-bg-7 text-text-1'
-                        : 'bg-bg-8 text-text-2'
+                      'rounded-lg px-1',
+                      activeTab === tab.key ? 'bg-theme-primary text-text-4' : 'text-text-2'
                     ]
-                  : ['rounded-lg', getPcSegmentedTabStateClass(activeTab === tab.key)]
+                  : isMobile
+                    ? [
+                        'px-2 py-[11px]',
+                        'rounded-[12px]',
+                        activeTab === tab.key
+                          ? 'tab-button-active bg-bg-7 text-text-1'
+                          : 'bg-bg-8 text-text-2'
+                      ]
+                    : [
+                        'rounded-lg px-2 py-[11px]',
+                        getPcSegmentedTabStateClass(activeTab === tab.key)
+                      ]
               "
               @click="switchTab(tab.key)"
             >
               <span
-                class="tab-text whitespace-nowrap text-[12px] leading-[1.2]"
-                :class="activeTab === tab.key ? 'font-[700]' : 'font-[400]'"
+                class="tab-text leading-[1.2]"
+                :class="[
+                  props.panelMode ? 'truncate text-[10px]' : 'whitespace-nowrap text-[12px]',
+                  activeTab === tab.key ? 'font-[700]' : 'font-[400]'
+                ]"
               >
                 {{ tab.label }}
               </span>
               <span
                 v-if="unreadCountByCategory[tab.key] > 0"
-                class="tab-badge min-w-[18px] rounded-[5px] bg-theme-primary px-[5px] text-center text-[10px] font-[700] leading-[16px] text-text-4"
+                class="tab-badge text-center font-bold"
+                :class="
+                  props.panelMode
+                    ? 'shrink-0 min-w-3 rounded bg-assistRed px-[3px] text-[8px] leading-3 text-white'
+                    : 'min-w-[18px] rounded-[5px] bg-theme-primary px-[5px] text-[10px] leading-[16px] text-text-4'
+                "
               >
                 {{ formatUnreadCount(unreadCountByCategory[tab.key]) }}
               </span>
@@ -96,13 +112,13 @@
               <div
                 :key="activeTab"
                 class="filter-slide-pane w-full"
-                :class="{ 'flex flex-col p-3': props.panelMode }"
+                :class="{ 'flex flex-col px-4 pb-4': props.panelMode }"
               >
                 <!-- 通知列表区域 -->
                 <section
                   v-if="filteredNotifications.length > 0"
-                  class="notice-stack flex flex-col gap-[10px]"
-                  :class="{ 'mt-[14px]': !props.panelMode }"
+                  class="notice-stack flex flex-col"
+                  :class="props.panelMode ? 'gap-2' : 'mt-[14px] gap-[10px]'"
                 >
                   <!-- 通知卡片 -->
                   <article
@@ -114,7 +130,9 @@
                         ? props.panelMode
                           ? 'min-h-[168px] gap-[14px] rounded-[18px] bg-bg-2 px-[16px] pb-0 pt-[16px] cursor-pointer'
                           : 'min-h-[120px] gap-[10px] rounded-[10px] bg-bg-2 px-[14px] pb-0 pt-[14px] cursor-pointer'
-                        : 'gap-[10px] rounded-[10px] bg-bg-2 px-[14px] pb-[10px] pt-[14px]',
+                        : props.panelMode
+                          ? 'gap-1 rounded-lg bg-bg-2 px-3 pt-3 pb-1'
+                          : 'gap-[10px] rounded-[10px] bg-bg-2 px-[14px] pb-[10px] pt-[14px]',
                       { 'notice-card-read ': item.read }
                     ]"
                     @click="
@@ -178,16 +196,21 @@
 
                         <button
                           type="button"
-                          class="delete-button inline-flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-[6px] bg-opacity-10"
+                          class="delete-button inline-flex shrink-0 items-center justify-center"
                           :class="
                             props.panelMode
-                              ? 'h-[24px] w-[24px] rounded-[8px]'
-                              : 'h-[20px] w-[20px] rounded-[6px]'
+                              ? 'size-6 -mr-1 text-icon-2'
+                              : 'size-5 rounded-[6px] bg-opacity-10'
                           "
                           @click.stop="removeNotification(item)"
                           :aria-label="$t('notifications.deleteAria')"
                         >
-                          <component :is="delIcon" class="h-[13px] w-[13px]" />
+                          <component
+                            :is="delIcon"
+                            :class="
+                              props.panelMode ? 'size-4 [&_path]:fill-current' : 'size-[13px]'
+                            "
+                          />
                         </button>
                       </div>
                     </template>
@@ -256,11 +279,21 @@
 
                         <button
                           type="button"
-                          class="delete-button inline-flex h-[20px] w-[20px] shrink-0 items-center justify-center rounded-[6px] bg-opacity-10"
+                          class="delete-button inline-flex shrink-0 items-center justify-center"
+                          :class="
+                            props.panelMode
+                              ? 'size-6 -mr-1 text-icon-2'
+                              : 'size-5 rounded-[6px] bg-opacity-10'
+                          "
                           @click.stop="removeNotification(item)"
                           :aria-label="$t('notifications.deleteAria')"
                         >
-                          <component :is="delIcon" class="h-[13px] w-[13px]" />
+                          <component
+                            :is="delIcon"
+                            :class="
+                              props.panelMode ? 'size-4 [&_path]:fill-current' : 'size-[13px]'
+                            "
+                          />
                         </button>
                       </div>
                     </template>
@@ -330,7 +363,7 @@
         <footer
           :class="
             props.panelMode
-              ? 'bottom-bar shrink-0 flex h-[49px] items-center justify-between gap-[14px] bg-bg-2 px-[14px]'
+              ? 'bottom-bar shrink-0 flex h-14 items-center justify-between gap-2 bg-bg-2 px-4'
               : 'bottom-bar flex h-[calc(env(safe-area-inset-bottom)+49px)] items-center justify-between gap-[14px] bg-bg-2 px-[14px] pb-[calc(env(safe-area-inset-bottom)+10px)] pt-[10px] sm:fixed sm:inset-x-0 sm:bottom-0 sm:z-20'
           "
         >
@@ -340,20 +373,25 @@
             class="unread-control inline-flex min-w-0 items-center gap-[7px]"
             @click="showUnreadOnly = !showUnreadOnly"
           >
-            <span class="control-label text-[12px] font-[400] leading-[1.2] text-text-1">{{
-              $t('notifications.showUnread')
-            }}</span>
             <span
-              class="toggle-track relative h-[21px] w-[40px] rounded-full transition-colors duration-200"
-              :class="showUnreadOnly ? 'toggle-track-active bg-secondary-3' : 'bg-opacity-5'"
+              class="control-label text-[12px] leading-[1.2] text-text-1"
+              :class="props.panelMode ? 'font-bold' : 'font-normal'"
+              >{{ $t('notifications.showUnread') }}</span
+            >
+            <span
+              class="toggle-track relative shrink-0 rounded-full transition-colors duration-200"
+              :class="[
+                props.panelMode ? 'h-4 w-8' : 'h-[21px] w-[40px]',
+                showUnreadOnly ? 'toggle-track-active bg-secondary-3' : 'bg-opacity-5'
+              ]"
             >
               <span
-                class="toggle-thumb absolute left-[3px] top-[3px] h-[15px] w-[15px] rounded-full bg-common-60 shadow-sm transition-[transform,background-color] duration-200"
-                :class="
-                  showUnreadOnly
-                    ? 'toggle-thumb-active translate-x-[18px] bg-theme-primary'
-                    : 'translate-x-0'
-                "
+                class="toggle-thumb absolute rounded-full bg-common-60 shadow-sm transition-[transform,background-color] duration-200"
+                :class="[
+                  props.panelMode ? 'left-0.5 top-0.5 size-3' : 'left-[3px] top-[3px] size-[15px]',
+                  showUnreadOnly && 'toggle-thumb-active bg-theme-primary',
+                  showUnreadOnly && (props.panelMode ? 'translate-x-4' : 'translate-x-[18px]')
+                ]"
               ></span>
             </span>
           </button>
@@ -362,8 +400,11 @@
           <button
             v-if="hasVisibleNotifications"
             type="button"
-            class="mark-read-button inline-flex items-center justify-end gap-[6px] text-right text-[12px] font-[400] leading-[1.2]"
-            :class="currentTabUnreadCount === 0 ? 'text-text-3' : 'text-theme-primary'"
+            class="mark-read-button inline-flex items-center justify-end gap-[6px] text-right font-[400] leading-[1.2]"
+            :class="[
+              props.panelMode ? 'text-[10px]' : 'text-[12px]',
+              currentTabUnreadCount === 0 ? 'text-text-3' : 'text-theme-primary'
+            ]"
             :disabled="currentTabUnreadCount === 0"
             @click="markCurrentTabAsRead"
           >
@@ -575,6 +616,7 @@ import type {
   QueryMemberPayOrderPageRecord,
   QueryPayOrderByOrderIdResult
 } from '@/api/interface/wallet'
+import NotificationPanelHeader from './NotificationPanelHeader.vue'
 import H5Header from '@/components/common/H5Header.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import depositCryptoOrderPop from '@/views/wallet/deposit/components/order/crypto/depositCryptoOrderPop.vue'
@@ -1080,7 +1122,7 @@ const notificationMainClass = computed(() => {
   }
 
   return props.panelMode
-    ? 'page-body flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-bg-4'
+    ? 'page-body flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain bg-bg-12 notification-panel-body'
     : 'page-body px-[14px] pb-[calc(env(safe-area-inset-bottom)+74px)] pt-[14px]'
 })
 
@@ -1932,3 +1974,9 @@ watch(
   }
 )
 </script>
+
+<style scoped>
+.notification-panel-body {
+  background-image: url('@/static/svg/chat/public/conversation-pattern.svg');
+}
+</style>

@@ -80,14 +80,23 @@
             <button
               type="button"
               class="mt-[14px] flex h-[40px] w-full items-center justify-center gap-[10px] rounded-[8px] bg-theme-primary text-[14px] font-[700] text-text-4 disabled:opacity-50"
-              :disabled="activeTab === 'download' && !downloadUrl && !openShareKey"
+              :disabled="
+                activeTab === 'download' &&
+                (templateLoading || (!iosConfigUrl && !downloadUrl && !openShareKey))
+              "
               @click="handleQuickInstall"
             >
               <DownloadIcon class="h-[20px] w-[20px] text-icon-4" aria-hidden="true" />
               {{ t('app_install.quick_install') }}
             </button>
             <p
-              v-if="activeTab === 'download' && !downloadUrl && !openShareKey"
+              v-if="
+                activeTab === 'download' &&
+                !templateLoading &&
+                !iosConfigUrl &&
+                !downloadUrl &&
+                !openShareKey
+              "
               class="mt-2 text-[12px] text-text-2"
             >
               {{ t('app_install.download_unavailable') }}
@@ -179,7 +188,11 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
+import { useIsMobile } from '@/composables/useMediaQuery'
 import { useSiteConfigStore } from '@/stores/siteConfig'
+import { getAppDownloadTemplatePage } from '@/api/modules/home'
+import { fetchAppInfo, resolveOssUrl, updatePwaLauncherImage } from '@/utils/appLauncher'
+import { getStorageLanguageCode } from '@/utils/locale'
 import { getInstallAttributionUrl } from '@/utils/installAttribution'
 import SmartImage from '@/components/common/SmartImage.vue'
 import CloseIcon from '@/static/svg/close.svg?component'
@@ -197,11 +210,15 @@ import safari4 from '@/static/img/app_download/safari_4.png'
 
 const props = defineProps<{ modelValue: boolean; logoUrl: string; siteName: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean] }>()
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const isMobile = useIsMobile()
 const siteConfigStore = useSiteConfigStore()
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 const activeTab = ref<'desktop' | 'download'>('download')
 const guideVisible = ref(false)
+const iosMobileConfig = ref('')
+const templateLoading = ref(false)
+let templateRequestId = 0
 
 // 浏览器标识用于区分支持的安装入口，排除常见的第三方浏览器和内置 WebView。
 const userAgent = typeof navigator === 'undefined' ? '' : navigator.userAgent
@@ -238,13 +255,59 @@ watch(
   visible => {
     if (visible) activeTab.value = supportsHomeScreen ? 'desktop' : 'download'
     else guideVisible.value = false
-  }
+  },
+  { immediate: true }
+)
+
+// 每次打开安装弹窗时并行获取当前语言的模板和 App 信息。
+watch(
+  [() => props.modelValue, locale],
+  ([visible, currentLocale]) => {
+    const requestId = ++templateRequestId
+    iosMobileConfig.value = ''
+    templateLoading.value = false
+    if (!visible || !isMobile.value) return
+
+    templateLoading.value = platform === 'ios'
+    const templateRequest = getAppDownloadTemplatePage(
+      getStorageLanguageCode(String(currentLocale))
+    )
+      .then(response => {
+        if (
+          requestId !== templateRequestId ||
+          response.success === false ||
+          (response.code && response.code !== 'C2')
+        )
+          return
+        iosMobileConfig.value = response.result?.records?.[0]?.iosMobileConfig?.trim() || ''
+      })
+      .catch(error => console.error('[appDownloadTemplate/page] 请求失败:', error))
+    if (platform === 'ios') {
+      // 描述文件需要 OSS 域名；等站点配置和模板都完成后再决定是否走回退。
+      void Promise.allSettled([templateRequest, siteConfigStore.initSiteConfig()]).then(() => {
+        if (requestId === templateRequestId) templateLoading.value = false
+      })
+    }
+    void fetchAppInfo()
+      .then(response => {
+        if (response.success === false || (response.code && response.code !== 'C2')) return
+        updatePwaLauncherImage(response.result?.h5LauncherImg, ossDomain.value)
+      })
+      .catch(error => console.error('[app/info] 请求失败:', error))
+  },
+  { immediate: true }
 )
 usePageScrollLock(() => props.modelValue, { preventTouchMove: true })
 
 const instructionKey = computed(() => `${platform}_${activeTab.value}`)
 const openShareKey = computed(
   () => siteConfigStore.config?.baseSiteConfig?.openSharekey?.trim() || ''
+)
+const ossDomain = computed(
+  () => siteConfigStore.config?.baseSiteConfig?.ossDomain ?? siteConfigStore.config?.ossDomain ?? ''
+)
+const iosConfigUrl = computed(() =>
+  isMobile.value && platform === 'ios' ? resolveOssUrl(iosMobileConfig.value, ossDomain.value) : ''
 )
 const downloadUrl = computed(() => {
   const site = siteConfigStore.config?.site?.find(item => String(item.siteLayoutId).trim() === '4')
@@ -271,6 +334,13 @@ const openCustomer = () => {
   openOnlineCustomer()
 }
 const handleQuickInstall = () => {
+  if (activeTab.value === 'download' && iosConfigUrl.value) {
+    const url = iosConfigUrl.value
+    close()
+    window.location.assign(url)
+    return
+  }
+
   if (openShareKey.value) {
     const OpenShare = (
       window as Window & {

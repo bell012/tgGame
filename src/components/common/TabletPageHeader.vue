@@ -4,7 +4,7 @@
       type="button"
       class="flex size-[33px] shrink-0 items-center justify-center rounded-md bg-opacity-5"
       :aria-label="$t('hashGame.back')"
-      @click="router.back()"
+      @click="backAction ? backAction() : router.back()"
     >
       <ArrowLeftIcon class="size-3.5 text-text-1" />
     </button>
@@ -22,6 +22,11 @@
 import { useRouter } from 'vue-router'
 import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 
-defineProps<{ title: string; showOnDesktop?: boolean; desktopTitle?: string }>()
+defineProps<{
+  title: string
+  showOnDesktop?: boolean
+  desktopTitle?: string
+  backAction?: () => void
+}>()
 const router = useRouter()
 </script>

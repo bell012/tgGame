@@ -14,7 +14,11 @@
       v-if="props.loading"
       aria-busy="true"
       class="flex flex-col animate-pulse"
-      :class="props.displayMode === 'pc' ? 'items-center gap-[10px]' : 'gap-[10px] pb-4'"
+      :class="
+        props.displayMode === 'pc'
+          ? 'w-full max-w-[356px] items-center gap-[10px]'
+          : 'gap-[10px] pb-4'
+      "
     >
       <!-- 与实际客服会话行保持相同的 H5/PC 尺寸结构。 -->
       <div
@@ -23,7 +27,7 @@
         class="flex items-center"
         :class="
           props.displayMode === 'pc'
-            ? 'h-[60px] w-[356px] gap-[10px] rounded-[10px] bg-bg-2 px-[10px] py-[10px]'
+            ? 'h-[60px] w-full gap-[10px] rounded-[10px] bg-bg-2 px-[10px] py-[10px]'
             : 'h-[65px] justify-between rounded-[10px] bg-bg-2 py-[10px] pl-[10px] pr-[14px]'
         "
       >
@@ -43,7 +47,11 @@
     <div
       v-else-if="conversations.length"
       class="flex flex-col"
-      :class="props.displayMode === 'pc' ? 'items-center gap-[10px] pb-0' : 'gap-[10px] pb-4'"
+      :class="
+        props.displayMode === 'pc'
+          ? 'w-full max-w-[356px] items-center gap-[10px]'
+          : 'gap-[10px] pb-4'
+      "
     >
       <ConversationItem
         v-for="conversation in conversations"

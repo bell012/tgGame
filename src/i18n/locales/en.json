@@ -1664,6 +1664,7 @@
     "view_all": "View All"
   },
   "gameDetail": {
+    "title": "Game Details",
     "liveRtp": "Live RTP",
     "realRtp": "Real RTP",
     "volatility": "Volatility",
@@ -3089,6 +3090,7 @@
       "filter": "Filter"
     },
     "eventDetails": {
+      "title": "Event Details",
       "filterAll": "All",
       "betSlipFab": "Bet slip",
       "oddsFormatLabel": "Odds Format",
