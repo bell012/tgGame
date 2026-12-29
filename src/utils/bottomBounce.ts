@@ -52,6 +52,7 @@ export function installBottomBounce(router: Router): () => void {
   let gesture: Gesture | null = null
   let movingElements: MovingElement[] = []
   let releaseTimer: ReturnType<typeof setTimeout> | undefined
+  let reboundTimer: ReturnType<typeof setTimeout> | undefined
   let edgeCheckFrame = 0
   let momentumFrame = 0
   let momentumContext: BottomContext | null = null
@@ -209,6 +210,8 @@ export function installBottomBounce(router: Router): () => void {
   const restore = () => {
     if (releaseTimer !== undefined) clearTimeout(releaseTimer)
     releaseTimer = undefined
+    if (reboundTimer !== undefined) clearTimeout(reboundTimer)
+    reboundTimer = undefined
     if (momentumFrame) cancelAnimationFrame(momentumFrame)
     momentumFrame = 0
     for (const {
@@ -231,6 +234,7 @@ export function installBottomBounce(router: Router): () => void {
 
   const release = (animate = true) => {
     const shortPage = gesture?.shortPage ?? false
+    const pullDistance = gesture ? Math.max(0, gesture.baselineY - gesture.previousY) : 0
     gesture = null
     shortPageScope?.removeAttribute('data-short-page-bounce-active')
     shortPageScope = null
@@ -243,13 +247,27 @@ export function installBottomBounce(router: Router): () => void {
     }
     // 保留快速松手前的位移，让回弹不会被浏览器合并掉。
     movingElements[0].element.getBoundingClientRect()
-    for (const { element, baseTop, motion, baseTransform } of movingElements) {
-      const property = motion === 'top' ? 'top' : motion
-      element.style.transition = `${property} 280ms cubic-bezier(0.22, 1, 0.36, 1)`
-      if (motion === 'top') element.style.top = `${baseTop}px`
-      else if (motion === 'translate') element.style.translate = '0 0'
-      else element.style.transform = baseTransform || 'none'
+    // 短页上拉受固定头部约束，松手后向下回顶再复位，增强回弹但不穿过头部。
+    const rebound = shortPage ? Math.min(48, 96 * (1 - Math.exp(-pullDistance / 180))) : 0
+    const moveTo = (offset: number, duration: number) => {
+      for (const { element, baseTop, motion, baseTransform } of movingElements) {
+        const property = motion === 'top' ? 'top' : motion
+        element.style.transition = `${property} ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`
+        if (motion === 'top') element.style.top = `${baseTop + offset}px`
+        else if (motion === 'translate') element.style.translate = `0 ${offset}px`
+        else
+          element.style.transform = offset
+            ? `translate3d(0, ${offset}px, 0) ${baseTransform}`.trim()
+            : baseTransform || 'none'
+      }
     }
+    if (rebound > 0) {
+      moveTo(rebound, 200)
+      reboundTimer = setTimeout(() => {
+        reboundTimer = undefined
+        moveTo(0, 240)
+      }, 200)
+    } else moveTo(0, 280)
     if (shortPage && window.scrollY > edgeTolerance) {
       stopShortPageScroll()
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -257,7 +275,7 @@ export function installBottomBounce(router: Router): () => void {
         shortPageScrollTimer = undefined
       }, 1000)
     }
-    releaseTimer = setTimeout(restore, 300)
+    releaseTimer = setTimeout(restore, rebound > 0 ? 460 : 300)
   }
 
   const resolveBottomContext = (event: TouchEvent, target: Element): BottomContext | null => {
