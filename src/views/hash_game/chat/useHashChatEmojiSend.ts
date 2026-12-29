@@ -4,10 +4,7 @@ import { useUserStore } from '@/stores/user'
 import { ref, watch } from 'vue'
 import { hashChatEmojiContent, type HashChatEmojiId } from './emojis'
 
-export function useHashChatEmojiSend(
-  gameCode: () => string,
-  canSend: () => boolean
-) {
+export function useHashChatEmojiSend(gameCode: () => string, canSend: () => boolean) {
   const auth = useAuthModalStore()
   const user = useUserStore()
   const busy = ref(false)
@@ -31,11 +28,7 @@ export function useHashChatEmojiSend(
         content: hashChatEmojiContent(id),
         custom: false
       })
-      return (
-        generation === roomGeneration &&
-        response.code === 'C2' &&
-        response.success
-      )
+      return generation === roomGeneration && response.code === 'C2' && response.success
     } catch {
       return false
     } finally {

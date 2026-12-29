@@ -195,6 +195,10 @@ const handleBack = () => {
 
 const scrollPageToTop = () => {
   nextTick(() => {
+    if (!isMobile.value) {
+      document.querySelector<HTMLElement>('.main-layout-content')?.scrollTo({ top: 0 })
+      return
+    }
     window.scrollTo({
       top: 0,
       behavior: 'auto'

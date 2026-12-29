@@ -430,9 +430,7 @@
         },
         {
           "title": "2.Information We Collect",
-          "paragraphs": [
-            "When you use our Platform, we may collect the following information:"
-          ],
+          "paragraphs": ["When you use our Platform, we may collect the following information:"],
           "orderedList": [
             "Basic information",
             "Phone number, email address, username, avatar, login password (encrypted storage)",
@@ -2746,14 +2744,7 @@
       "matrix": {
         "greeting": "Dear Users:",
         "lead": "Great news! We're launching a series of exciting promotions soon! Want to be the first to know? Follow our official account.",
-        "columns": [
-          "DAY",
-          "VIP1-7",
-          "VIP8-15",
-          "VIP16-22",
-          "VIP23-30",
-          "VIP31-36"
-        ],
+        "columns": ["DAY", "VIP1-7", "VIP8-15", "VIP16-22", "VIP23-30", "VIP31-36"],
         "unifiedColumns": ["DAY", "Reward Amount"]
       }
     }

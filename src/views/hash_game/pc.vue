@@ -1,5 +1,6 @@
 <template>
   <div class="mx-auto w-full max-w-[1296px] px-4 pt-4 lg:px-3.5">
+    <TabletPageHeader class="mb-4" :title="$t('menu.hashGame')" />
     <div class="mb-4 lg:rounded-xl lg:bg-bg-2 lg:px-5 lg:py-3.5">
       <nav
         ref="gameTabsRef"
@@ -49,9 +50,7 @@
               >{{ defaultOdds }} x</span
             >
           </div>
-          <div
-            class="flex gap-2.5 max-lg:shrink-0 [@container_hash-layout_(width<30.5rem)]:gap-1"
-          >
+          <div class="flex gap-2.5 max-lg:shrink-0 [@container_hash-layout_(width<30.5rem)]:gap-1">
             <button
               type="button"
               class="flex items-center gap-2.5 rounded-md bg-bg-3 px-2.5 py-1.5 text-[14px] text-text-2 max-lg:leading-5 [@container_hash-layout_(width<30.5rem)]:gap-0.5 [@container_hash-layout_(width<30.5rem)]:px-1 [@container_hash-layout_(width<30.5rem)]:text-[12px]"
@@ -124,8 +123,7 @@
           />
           <span
             class="text-[12px] font-[700] text-text-2 [@container_hash-layout_(width<30.5rem)]:text-[13px]"
-            >{{ hashParts.before
-            }}<b class="text-theme-primary">{{ hashParts.digit }}</b
+            >{{ hashParts.before }}<b class="text-theme-primary">{{ hashParts.digit }}</b
             >{{ hashParts.after }}</span
           >
           <span
@@ -154,10 +152,7 @@
           <div
             class="relative mb-5 grid grid-cols-[minmax(0,max-content)_minmax(4rem,1fr)_auto] items-center justify-between gap-1.5 lg:flex lg:h-[30px] lg:min-w-[150px] lg:gap-3 [@container_hash-game_(min-width:41rem)]:flex [@container_hash-game_(width<41rem)]:mb-2.5 [@container_hash-game_(width<41rem)]:gap-2"
           >
-            <div
-              v-if="roadmapModes.length > 1"
-              class="col-span-full flex gap-1.5"
-            >
+            <div v-if="roadmapModes.length > 1" class="col-span-full flex gap-1.5">
               <button
                 v-for="mode in roadmapModes"
                 :key="mode"
@@ -170,11 +165,7 @@
                 "
                 @click="roadmapMode = mode"
               >
-                {{
-                  mode === 'size'
-                    ? t('hashGame.bigSmall')
-                    : t('hashGame.oddEven')
-                }}
+                {{ mode === 'size' ? t('hashGame.bigSmall') : t('hashGame.oddEven') }}
               </button>
             </div>
             <div
@@ -213,22 +204,10 @@
                 type="button"
                 class="grid size-[30px] place-items-center rounded-[6px] bg-bg-3"
                 :aria-label="
-                  t(
-                    sound.type === 'background'
-                      ? 'hashGame.backgroundMusic'
-                      : 'hashGame.gameSound'
-                  )
+                  t(sound.type === 'background' ? 'hashGame.backgroundMusic' : 'hashGame.gameSound')
                 "
-                :aria-pressed="
-                  sound.type === 'background'
-                    ? backgroundMusicEnabled
-                    : musicEnabled
-                "
-                @click="
-                  sound.type === 'background'
-                    ? toggleBackgroundMusic()
-                    : toggleMusic()
-                "
+                :aria-pressed="sound.type === 'background' ? backgroundMusicEnabled : musicEnabled"
+                @click="sound.type === 'background' ? toggleBackgroundMusic() : toggleMusic()"
               >
                 <img
                   class="size-[18px] text-text-2"
@@ -340,11 +319,7 @@
               :data-bet-option="option.key"
               type="button"
               class="group/bet relative cursor-pointer rounded-lg border border-solid bg-bg-3 pb-3 pt-4 text-left max-lg:[container:hash-option/inline-size] lg:font-inter lg:[container:hash-option-pc/inline-size]"
-              :class="
-                hasBetHighlight(option.key)
-                  ? 'border-theme-primary'
-                  : 'border-input-1'
-              "
+              :class="hasBetHighlight(option.key) ? 'border-theme-primary' : 'border-input-1'"
               :aria-pressed="hasBetAmount(option.key)"
               :disabled="!canAddBetChip"
               @click="selectBet(option.key)"
@@ -433,11 +408,7 @@
                     v-if="landedChips[option.key]?.length"
                     class="relative mx-auto block aspect-[2/3] h-full"
                   >
-                    <img
-                      :src="chipStackImage"
-                      alt=""
-                      class="block size-full object-contain"
-                    />
+                    <img :src="chipStackImage" alt="" class="block size-full object-contain" />
                     <!-- 素材印有固定面额，实际投注金额由上方徽标显示。 -->
                     <span
                       class="absolute left-1/2 top-[19%] h-[20%] w-[54%] -translate-x-1/2 rounded-full bg-[#cb5e0f]"
@@ -475,9 +446,7 @@
                   ]"
                   ><PeopleIcon
                     class="size-[14px] lg:text-icon-1 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
-                    :class="
-                      hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'
-                    "
+                    :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
                   />{{ option.people }}</span
                 >
                 <span
@@ -490,9 +459,7 @@
                   ]"
                   ><AmountIcon
                     class="size-[14px] lg:text-icon-1 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
-                    :class="
-                      hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'
-                    "
+                    :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
                   />{{ option.amount }}</span
                 >
               </span>
@@ -511,10 +478,7 @@
           </div>
         </section>
 
-        <section
-          v-if="availableChips.length"
-          class="mt-2.5 flex items-center gap-[20px] lg:mt-5"
-        >
+        <section v-if="availableChips.length" class="mt-2.5 flex items-center gap-[20px] lg:mt-5">
           <div
             ref="chipTrackRef"
             class="scrollbar-none flex h-[60px] min-w-0 flex-1 touch-pan-x select-none items-center gap-[12px] overflow-x-auto overflow-y-hidden overscroll-x-contain"
@@ -533,11 +497,7 @@
               :aria-pressed="activeChipId === chip.id"
               @click="chooseChip(chip.id)"
             >
-              <ChipFace
-                :color="chip.color"
-                :value="chip.value"
-                class="size-full text-[18px]"
-              />
+              <ChipFace :color="chip.color" :value="chip.value" class="size-full text-[18px]" />
             </button>
           </div>
           <button
@@ -563,9 +523,7 @@
             :disabled="!canCancelBet"
             @click="cancelBet"
           >
-            <CancelIcon class="size-[16px] text-icon-2" />{{
-              t('hashGame.cancel')
-            }}
+            <CancelIcon class="size-[16px] text-icon-2" />{{ t('hashGame.cancel') }}
           </button>
           <button
             type="button"
@@ -573,9 +531,7 @@
             :disabled="!canRepeatBet"
             @click="repeatBets"
           >
-            <RepeatIcon class="size-[16px] text-icon-2" />{{
-              t('hashGame.repeat')
-            }}
+            <RepeatIcon class="size-[16px] text-icon-2" />{{ t('hashGame.repeat') }}
           </button>
           <button
             v-if="!quickBetEnabled"
@@ -584,9 +540,7 @@
             class="flex h-[40px] items-center justify-center gap-[8px] rounded-[8px] bg-bg-3 text-[14px] font-[700] text-text-1 disabled:opacity-50"
             @click="confirmBets"
           >
-            <ConfirmIcon class="size-[16px] text-icon-2" />{{
-              t('hashGame.confirmBet')
-            }}
+            <ConfirmIcon class="size-[16px] text-icon-2" />{{ t('hashGame.confirmBet') }}
           </button>
         </footer>
         <HashSettlementPopup
@@ -601,9 +555,7 @@
       <aside
         class="grid min-h-[429px] min-w-0 grid-cols-[minmax(0,1fr)_44px] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-xl bg-bg-2 px-2.5 pb-2.5"
       >
-        <div
-          class="col-start-1 row-start-1 min-h-0 min-w-0 text-[14px] text-text-2"
-        >
+        <div class="col-start-1 row-start-1 min-h-0 min-w-0 text-[14px] text-text-2">
           <HashGameChat
             v-if="chatVisible"
             :key="selectedHashGameCode"
@@ -616,10 +568,7 @@
         <HashPcChatComposer
           class="col-span-2 col-start-1 row-start-1 self-end"
           :game-code="selectedHashGameCode"
-          :enabled="
-            !!props.page.chatConfig.value?.enabled &&
-            !props.page.chatConfigError.value
-          "
+          :enabled="!!props.page.chatConfig.value?.enabled && !props.page.chatConfigError.value"
           @sent="chatScrollRequest++"
         />
       </aside>
@@ -649,11 +598,8 @@
       :order-no="selectedOrderNo"
     />
     <!-- 历史投注 -->
-    <HistoryPopup
-      v-model:visible="historyPopupOpen"
-      :records="historyRecords"
-      variant="pc"
-    />
+    <HistoryPopup v-model:visible="historyPopupOpen" :records="historyRecords" variant="pc" />
+    <!-- 筹码设置 -->
     <ChipSettingsPopup :page="props.page" variant="pc" />
     <!-- 规则弹窗 -->
     <HashGameRules
@@ -679,6 +625,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import { useHorizontalScroll } from '@/composables/useHorizontalScroll'
 import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
@@ -801,14 +748,12 @@ const {
   centerCurrentPage: centerGameTab
 } = useTabletMenuScroll({ horizontalOnDesktop: true })
 watch(selectedHashGameCode, centerGameTab, { flush: 'post' })
-const { viewport: chipTrackRef, dragging: isDraggingChips } =
-  useHorizontalScroll({
-    centerOnClick: true
-  })
-const { viewport: roadmapViewport, dragging: isDraggingRoadmap } =
-  useHorizontalScroll({
-    endOnChange: () => roadmap.value.columns
-  })
+const { viewport: chipTrackRef, dragging: isDraggingChips } = useHorizontalScroll({
+  centerOnClick: true
+})
+const { viewport: roadmapViewport, dragging: isDraggingRoadmap } = useHorizontalScroll({
+  endOnChange: () => roadmap.value.columns
+})
 const betGridRef = ref<HTMLElement | null>(null)
 const { landedChips, chipFlights, finishChipFlight } = useBetChipAnimation({
   chips: betChips,
@@ -837,17 +782,10 @@ const handleQuickBetOutsidePointerDown = (event: PointerEvent) => {
 }
 
 // 页面挂载期间监听外部点击，卸载时移除监听，避免重复绑定。
-onMounted(() =>
-  document.addEventListener('pointerdown', handleQuickBetOutsidePointerDown)
-)
-onBeforeUnmount(() =>
-  document.removeEventListener('pointerdown', handleQuickBetOutsidePointerDown)
-)
+onMounted(() => document.addEventListener('pointerdown', handleQuickBetOutsidePointerDown))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', handleQuickBetOutsidePointerDown))
 
-const soundButtons = [
-  { type: 'background' as const },
-  { type: 'music' as const }
-]
+const soundButtons = [{ type: 'background' as const }, { type: 'music' as const }]
 
 const openBetDetailPopup = (orderNo: string) => {
   selectedOrderNo.value = orderNo

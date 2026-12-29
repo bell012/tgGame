@@ -3,8 +3,12 @@
   <div
     ref="scrollRef"
     data-chat-message-list
+    :data-ios-drawer-list="iosInnerDrawer ? '' : undefined"
     class="min-h-0 flex-1 overflow-y-auto"
-    :class="props.displayMode === 'pc' ? 'px-[12px] py-[12px]' : 'px-[14px] py-[14px]'"
+    :class="[
+      props.displayMode === 'pc' ? 'px-[12px] py-[12px]' : 'px-[14px] py-[14px]',
+      { '[--list-bottom:14px]': iosInnerDrawer }
+    ]"
     @scroll="handleScroll"
   >
     <!-- 从本地缓存读取更早历史时显示的轻量加载提示。 -->
@@ -112,6 +116,7 @@
 import ReplyDarkIcon from '@/static/svg/chat/public/reply-dark.svg?component'
 import ReplyLightIcon from '@/static/svg/chat/public/reply-light.svg?component'
 import { useThemeStore } from '@/stores/theme'
+import { useIosDrawerList } from '@/composables/useIosInnerDrawer'
 import { storeToRefs } from 'pinia'
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -159,6 +164,7 @@ const themeStore = useThemeStore()
 const { theme } = storeToRefs(themeStore)
 
 const scrollRef = ref<HTMLElement | null>(null)
+const iosInnerDrawer = useIosDrawerList(scrollRef, true)
 const replyActionRef = ref<HTMLElement | null>(null)
 const focusedMessage = ref<ChatMessage | null>(null)
 const focusedMessageElement = ref<HTMLElement | null>(null)

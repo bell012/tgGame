@@ -1,6 +1,12 @@
 <template>
   <div class="mx-auto w-full max-w-[1336px] px-[14px] pt-4 lg:pt-[14px]">
-    <h2 class="mb-4 text-xl font-bold text-text-1 max-lg:leading-6">{{ $t('menu.vouchers') }}</h2>
+    <TabletPageHeader
+      class="mb-4 mx-0.5"
+      :title="currentTab === 'myVouchers' ? t('menu.my-vouchers') : t('vouchers.voucherHistory')"
+    />
+    <h2 class="sm:max-lg:hidden mb-4 text-xl font-bold text-text-1 max-lg:leading-6">
+      {{ $t('menu.vouchers') }}
+    </h2>
     <div class="flex flex-col gap-4 lg:flex-row lg:justify-center lg:gap-6">
       <aside class="min-w-0 shrink-0 lg:w-[calc(100%*280/1308)]">
         <nav
@@ -41,6 +47,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { computed, defineAsyncComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { navigateTo } from '@/utils/router'

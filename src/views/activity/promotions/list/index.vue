@@ -1,7 +1,11 @@
 <template>
   <div :class="{ 'bottom-tab-fixed-header': isMobile }">
-    <div v-if="isMobile" class="flex min-h-svh flex-col bg-bg-1 sm:hidden">
-      <div class="fixed inset-x-0 top-0 z-[99] bg-bg-1">
+    <div
+      v-if="isMobile"
+      class="flex flex-col bg-bg-1 sm:hidden"
+      :class="isIosBrowser ? 'min-h-svh' : 'min-h-[calc(100svh-var(--mobile-bottom-tab-space))]'"
+    >
+      <div class="fixed inset-x-0 top-0 z-[99] bg-bg-1" data-short-bounce-header>
         <H5Header
           :fixed-top="false"
           :show-back="false"
@@ -73,7 +77,7 @@
         <Transition :name="listSlideName" @after-enter="clearGroupSwipeSlideStart">
           <div
             :key="activeGroupCode"
-            class="filter-slide-pane promotion-mobile-pane bg-bg-1 px-[14px] pb-4"
+            class="filter-slide-pane promotion-mobile-pane bg-bg-1 px-[14px] pb-4 pt-3.5"
           >
             <PromotionsListSkeleton
               v-if="!hasFinishedFirstLoad || (loading && !list.length)"
@@ -215,6 +219,8 @@ import defaultImgDark from '@/static/img/explore/default.png'
 import defaultImgLight from '@/static/img/explore/default_white.png'
 import PromotionRecordIcon from '@/static/svg/deposit/record.svg?component'
 import { navigateTo } from '@/utils/router'
+import { isAppShell } from '@/utils/app-shell'
+import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
 import PromotionsLayout from '../layout.vue'
 import PromotionGroupIcon from '../components/PromotionGroupIcon.vue'
 import {
@@ -259,6 +265,9 @@ const route = useRoute()
 const router = useRouter()
 const { locale, t } = useI18n()
 const isMobile = useIsMobile()
+const isIosBrowser = computed(
+  () => isMobile.value && getWebRuntimeEnvironment() === 'ios-web' && !isAppShell()
+)
 
 const handlePromotionRecordClick = () => navigateTo('/reward-center')
 const isReady = ref(false)
@@ -719,7 +728,11 @@ const groupSwipeHandlers = {
 
 const onPageChange = (page: number) => {
   loadList(page, false)
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (isMobile.value) window.scrollTo({ top: 0, behavior: 'smooth' })
+  else
+    document
+      .querySelector<HTMLElement>('.main-layout-content')
+      ?.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 const onMobileScroll = () => {

@@ -22,11 +22,7 @@
         class="relative min-h-0 max-w-full flex-1"
         :class="variant === 'pc' ? 'max-h-12 w-12' : 'max-h-[50px] w-[50px]'"
       >
-        <img
-          :src="emoji.src"
-          alt=""
-          class="absolute inset-0 size-full object-contain"
-        />
+        <img :src="emoji.src" alt="" class="absolute inset-0 size-full object-contain" />
       </span>
       <span class="max-w-full shrink-0 break-words">
         {{ t(`hashGame.chatEmojiNames.${emoji.id}`) }}

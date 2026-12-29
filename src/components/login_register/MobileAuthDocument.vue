@@ -8,14 +8,12 @@
     @touchcancel.capture="cancelSwipe"
   >
     <AuthStatusBar />
-    <IosToolbarRefresh v-if="drawerVersion" :key="drawerVersion" layer="auth" />
     <LoginFormMobile
       v-for="tab in tabs"
       :key="tab"
       :visible="panel === tab"
       :default-tab="tab === 'login' ? 'signin' : 'signup'"
       document-scroll
-      @drawer-entered="drawerVersion++"
       :login-setting="loginSetting"
       :logo-url="authLogoUrl"
       :background-image-url="authBannerImageUrl"
@@ -30,7 +28,6 @@
     <ResetPasswordMobile
       :visible="panel === 'resetPassword'"
       document-scroll
-      @drawer-entered="drawerVersion++"
       :logo-url="authLogoUrl"
       :background-image-url="authBannerImageUrl"
       :background-loading="isAuthBannerLoading"
@@ -44,7 +41,6 @@
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { usePageScrollLockState } from '@/composables/usePageScrollLock'
-import IosToolbarRefresh from '@/components/common/IosToolbarRefresh.vue'
 import AuthStatusBar from './AuthStatusBar.vue'
 import LoginFormMobile from './LoginFormMobile.vue'
 import ResetPasswordMobile from './ResetPasswordMobile.vue'
@@ -57,7 +53,6 @@ import { useThemeStore } from '@/stores/theme'
 import type { QuerySlideshowItem } from '@/api/interface/home.interface'
 import type { LoginSetResult } from '@/api/interface/login_register'
 
-const drawerVersion = ref(0)
 const tabs = ['login', 'register'] as const
 type Panel = (typeof tabs)[number] | 'resetPassword'
 const props = defineProps<{ panel: Panel; loginSetting: LoginSetResult | null }>()

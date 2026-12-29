@@ -2,7 +2,7 @@
   <PcAgentFrame current-tab="register">
     <div class="max-lg:[container:agent-register/inline-size] lg:contents">
       <WalletMobileSegmentedTabs
-        class="hidden max-lg:block"
+        class="lg:hidden"
         model-value="share"
         :tabs="registerTabs"
         @update:model-value="handleRegisterTabChange"
@@ -112,16 +112,14 @@
             <div class="flex justify-between max-lg:gap-2">
               <span class="max-lg:shrink-0 [@container_agent-register_(width<660px)]:text-text-2">{{
                 t('referral.multi.register.myId')
-              }}</span
-              ><span class="max-lg:text-right max-lg:[overflow-wrap:anywhere]">{{
+              }}</span><span class="max-lg:text-right max-lg:[overflow-wrap:anywhere]">{{
                 props.inviteCode || '-'
               }}</span>
             </div>
             <div class="flex justify-between max-lg:gap-2">
               <span class="max-lg:shrink-0 [@container_agent-register_(width<660px)]:text-text-2">{{
                 t('referral.multi.register.uplineId')
-              }}</span
-              ><span class="max-lg:text-right max-lg:[overflow-wrap:anywhere]">{{
+              }}</span><span class="max-lg:text-right max-lg:[overflow-wrap:anywhere]">{{
                 props.parentAccount || '--'
               }}</span>
             </div>

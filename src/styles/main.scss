@@ -66,6 +66,34 @@ body:has(> [data-menu-drawer]:is(.drawer-slide-left-enter-active, .drawer-slide-
   --drawer-slide-x: 100%;
 }
 
+/* iOS 使用与手势相同的合成层位移，避免逐帧修改布局。 */
+.drawer-slide-offset-leave-active[data-ios-browser] {
+  margin-left: 0;
+  transform: translate3d(0, 0, 0);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+
+  :is(.h5-header-bar.fixed, [data-drawer-fixed]) {
+    margin-left: 0;
+    transition: none;
+  }
+}
+
+.drawer-slide-offset-leave-to[data-ios-browser] {
+  transform: translate3d(100%, 0, 0);
+}
+
+.drawer-slide-leave-active[data-ios-browser] {
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body:has(> [data-ios-browser]:is(.drawer-slide-leave-active, .drawer-slide-offset-leave-active))
+  .route-exit-underlay {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 html:has(> body > :is(.drawer-slide-offset-enter-active, .drawer-slide-offset-leave-active)),
 body:has(> :is(.drawer-slide-offset-enter-active, .drawer-slide-offset-leave-active)) {
   overflow-x: clip;
@@ -330,6 +358,16 @@ html.main-tab-swipe-locked body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .drawer-slide-offset-leave-active[data-ios-browser],
+  .drawer-slide-leave-active[data-ios-browser] {
+    transition-duration: 0.01ms;
+  }
+
+  body:has(> [data-ios-browser]:is(.drawer-slide-leave-active, .drawer-slide-offset-leave-active))
+    .route-exit-underlay {
+    animation-duration: 0.01ms;
+  }
+
   .route-entry-underlay,
   .route-exit-underlay {
     animation-duration: 0.01ms;

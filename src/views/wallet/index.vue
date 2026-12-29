@@ -1,9 +1,8 @@
 <template>
   <div class="mx-auto w-full max-w-[1336px] px-4 pt-4 lg:px-[14px] lg:pt-[14px]">
-    <h2 class="mb-4 text-xl font-bold text-text-1 max-lg:leading-6">
-      {{
-        isTablet && currentTab === 'transaction' ? t('userMenu.transactions') : t('wallet.title')
-      }}
+    <TabletPageHeader class="mb-4" :title="tabletTitle" />
+    <h2 class="sm:max-lg:hidden mb-4 text-xl font-bold text-text-1 max-lg:leading-6">
+      {{ t('wallet.title') }}
     </h2>
     <div class="flex flex-col gap-4 lg:flex-row lg:justify-center lg:gap-6">
       <aside class="min-w-0 shrink-0 lg:w-[calc(100%*280/1308)]">
@@ -44,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { computed, markRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'
@@ -58,7 +58,7 @@ import Transaction from '@/static/svg/personalCenter/icon6.svg?component'
 import Rollover from '@/static/svg/personalCenter/icon7.svg?component'
 type WalletTab = 'bet-history' | 'deposit' | 'withdraw' | 'my-orders' | 'transaction' | 'rollover'
 
-defineProps<{
+const props = defineProps<{
   currentTab: WalletTab
 }>()
 
@@ -112,4 +112,10 @@ const menuItems = computed(() => {
 const handleMenuClick = (path: string) => {
   navigateTo(path)
 }
+
+const tabletTitle = computed(() =>
+  props.currentTab === 'deposit' || props.currentTab === 'withdraw'
+    ? t(`wallet.${props.currentTab}`)
+    : t(`menu.${props.currentTab}`)
+)
 </script>

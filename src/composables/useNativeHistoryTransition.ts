@@ -95,9 +95,14 @@ export function useNativeHistoryTransition(
   let interactiveCommit: { target: string; preview: InteractiveDrawerPreview } | null = null
   let commitTimer: ReturnType<typeof setTimeout> | undefined
 
+  const clearSwipeReservation = () => {
+    swipe?.drawer.removeAttribute('data-route-swipe-pending')
+  }
+
   const clearInteractivePreview = () => {
     if (commitTimer !== undefined) clearTimeout(commitTimer)
     commitTimer = undefined
+    clearSwipeReservation()
     swipe?.preview?.dispose()
     settlingPreview?.dispose()
     interactiveCommit?.preview.dispose()
@@ -108,6 +113,7 @@ export function useNativeHistoryTransition(
 
   const cancelSwipe = () => {
     const preview = swipe?.preview
+    clearSwipeReservation()
     swipe = null
     if (!preview) return
     settlingPreview = preview
@@ -125,6 +131,7 @@ export function useNativeHistoryTransition(
   } | null = null
   const handleTouchStart = (event: TouchEvent) => {
     if (settlingPreview || interactiveCommit) return
+    clearSwipeReservation()
     swipe?.preview?.dispose()
     swipe = null
     mainTabTouch = null
@@ -177,6 +184,7 @@ export function useNativeHistoryTransition(
       lastTime: event.timeStamp,
       velocity: 0
     }
+    drawer.setAttribute('data-route-swipe-pending', '')
   }
   const handleTouchMove = (event: TouchEvent) => {
     if (mainTabTouch) {
@@ -214,15 +222,18 @@ export function useNativeHistoryTransition(
     const dy = Math.abs(touch.clientY - swipe.y)
     if (!swipe.preview) {
       if (dy > 8 && dy > Math.abs(dx)) {
+        clearSwipeReservation()
         swipe = null
         return
       }
       if (dx <= 6 || dx <= dy * 1.2) return
       swipe.preview = interactiveDrawer.begin(swipe.path, swipe.previousPath, swipe.drawer)
       if (!swipe.preview) {
+        clearSwipeReservation()
         swipe = null
         return
       }
+      clearSwipeReservation()
     }
     if (event.cancelable) event.preventDefault()
     const elapsed = event.timeStamp - swipe.lastTime
@@ -234,6 +245,7 @@ export function useNativeHistoryTransition(
   const handleTouchEnd = (event: TouchEvent) => {
     mainTabTouch = null
     const gesture = swipe
+    clearSwipeReservation()
     swipe = null
     if (!gesture?.preview) return
     const preview = gesture.preview

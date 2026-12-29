@@ -17,14 +17,7 @@
     >
       <!-- 左侧返回按钮 -->
       <div class="size-[33px] flex items-center justify-center">
-        <button
-          v-if="props.showBack"
-          type="button"
-          class="size-[33px] bg-opacity-5 rounded-md flex items-center justify-center cursor-pointer"
-          @click="handleBack"
-        >
-          <ArrowLeftIcon :class="props.leftIconClass || 'h-3.5 w-3.5 text-text-1'" />
-        </button>
+        <H5BackButton v-if="props.showBack" :icon-class="props.leftIconClass" @click="handleBack" />
       </div>
 
       <!-- 中间标题 -->
@@ -50,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
+import H5BackButton from './H5BackButton.vue'
 import SiftIcon from '@/static/svg/sift.svg?component'
 import { computed, type Component } from 'vue'
 import { useRouter } from 'vue-router'

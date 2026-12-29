@@ -4,7 +4,7 @@
   <div
     v-else
     data-drawer-fixed
-    :class="['pointer-events-none fixed bottom-0 left-0 w-px', elevated ? 'z-50' : 'z-20']"
+    :class="['pointer-events-none fixed bottom-0 left-0 !w-px', elevated ? 'z-50' : 'z-20']"
   >
     <div class="pointer-events-auto relative w-screen">
       <slot />
