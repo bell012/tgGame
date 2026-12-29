@@ -1,7 +1,7 @@
 <template>
   <Teleport to="body">
     <Transition
-      :name="fromRewards ? 'drawer-slide' : 'online-customer'"
+      :name="showReferralBack || fromRewards ? 'drawer-slide' : 'online-customer'"
       @after-leave="handleAfterLeave"
     >
       <section

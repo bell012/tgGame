@@ -551,7 +551,9 @@ const chatSourcePath = computed(() => {
 })
 
 const getDrawerTransition = (currentRoute: RouteLocationNormalizedLoaded) => {
-  if (chatSourcePath.value === '/referral/multi/rewards') return 'drawer-slide'
+  if (chatSourcePath.value === '/referral' || chatSourcePath.value === '/referral/multi/rewards') {
+    return 'drawer-slide'
+  }
   const mobile = currentRoute.meta?.mobile as MobileRouteMeta | undefined
   return (
     mobile?.transition ?? (currentRoute.meta?.slideTransition === true ? 'drawer-slide' : undefined)
