@@ -1,10 +1,10 @@
 <template>
   <!-- PC 客服右侧独立面板。 -->
-  <aside class="chat-public-pc relative flex h-full w-full overflow-hidden bg-bg-5 font-inter">
+  <aside class="chat-public-pc relative flex h-full w-full overflow-hidden bg-bg-4 font-inter">
     <!-- 未选择客服时的会话列表。 -->
-    <section v-if="!activeConversation" class="flex min-h-0 w-full flex-col bg-bg-12">
+    <section v-if="!activeConversation" class="flex min-h-0 w-full flex-col">
       <!-- PC 会话列表头部。 -->
-      <header class="flex h-[58px] shrink-0 items-center bg-bg-2 px-[12px]">
+      <header class="flex h-[58px] shrink-0 items-center gap-3 bg-bg-2 px-4">
         <h1 class="min-w-0 flex-1 text-left text-[14px] font-bold leading-[17px] text-text-1">
           {{ t('chatPublic.customerServiceList') }}
         </h1>
@@ -14,11 +14,10 @@
           :aria-label="t('chatPublic.close')"
           @click="handleClose"
         >
-          <CloseIcon class="size-[15px] text-icon-2" />
+          <CloseIcon class="size-[15px] text-text-1" />
         </button>
       </header>
       <ConversationList
-        class="conversation-list-bg bg-top"
         display-mode="pc"
         :conversations="conversations"
         :loading="loadingConversations"
@@ -397,9 +396,3 @@ watch(
   () => scrollToBottom()
 )
 </script>
-
-<style scoped>
-.conversation-list-bg {
-  background-image: url('@/static/svg/chat/public/conversation-pattern.svg');
-}
-</style>
