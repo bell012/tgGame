@@ -12,6 +12,55 @@ import type {
   RecentBigWinsResponse
 } from '@/api/interface/home.interface'
 
+export interface AppDownloadTemplateResponse {
+  code?: string
+  success?: boolean
+  result?: { records?: Array<{ iosMobileConfig?: string }> }
+}
+// ossDomain+iosMobileConfig 前缀拼接起来就是一个描述文件下载
+
+export interface AppInfoResponse {
+  code?: string
+  success?: boolean
+  result?: { h5LauncherImg?: string; appIcon?: string }
+}
+
+// ossDomain+h5LauncherImg  前缀拼接起来就是pwa中的动态启动图
+// ossDomain+appIcon  appicon小图标
+
+/** 查询当前语言启用的默认下载模板。 */
+export function getAppDownloadTemplatePage(
+  languageCode: string
+): Promise<AppDownloadTemplateResponse> {
+  return request({
+    url: '/admin/appDownloadTemplate/page',
+    method: 'post',
+    data: {
+      param: {
+        enabled: 1,
+        languageCode,
+        isDefault: 1
+      },
+      page: {
+        current: 1,
+        size: 10
+      }
+    },
+    showSuccessToast: false,
+    showErrorToast: false
+  })
+}
+
+/** 查询 App 信息。 */
+export function getAppInfo(): Promise<AppInfoResponse> {
+  return request({
+    url: '/app/info',
+    method: 'post',
+    showSuccessToast: false,
+    showErrorToast: false
+  })
+}
+
 // 查询活动栏目
 export function getActivityType(): Promise<any> {
   return request({

@@ -44,7 +44,6 @@
             'invisible [&_*]:!invisible': isMainAreaVisuallyCovered && !isMenuDrawerOnTop,
             'route-entry-underlay': isEnteringMainVisible,
             'route-exit-underlay': isLeavingMain,
-            'xl:!right-[312px]': notificationPanelVisible && !isDesktopOverlayRoute,
             'top-nav-below-download mt-[var(--home-download-bar-height)]': showHomeDownloadBar
           }"
           :inert="isTopNavCovered"
@@ -131,9 +130,10 @@
           <!-- PC 端通知侧边面板 -->
           <transition name="notification-panel">
             <aside
-              v-if="notificationPanelVisible"
-              class="fixed inset-y-0 right-0 w-[312px] overflow-hidden bg-bg-1"
-              :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-[51]'"
+              v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
+              class="floating-drawer fixed right-[22px] w-[312px] bg-bg-4 lg:w-[364px]"
+              :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-[60]'"
+              :style="{ top: floatingDrawerStyle.top, bottom: floatingDrawerStyle.bottom }"
             >
               <NotificationDetailPage
                 v-if="activeNotificationDetail"
@@ -157,7 +157,8 @@
       <transition name="notification-panel">
         <aside
           v-if="isDesktopOverlayRoute && !isFullscreenRoute"
-          class="fixed right-0 top-0 z-40 h-screen w-[380px] overflow-hidden"
+          class="floating-drawer fixed z-40 w-[380px] bg-bg-4"
+          :style="floatingDrawerStyle"
         >
           <router-view :route="route" />
         </aside>
@@ -246,13 +247,13 @@
 
       <CheckInPopup v-model="checkInVisible" auto-popup-only />
 
-      <!-- PC 右下角红包面板 -->
+      <!-- PC 红包活动抽屉 -->
       <transition name="notification-panel">
         <RedPacketPanel
           v-if="redPacketPanelVisible && !isMobile"
           display-mode="pc"
-          class="fixed bottom-[16px] right-[16px] z-40"
-          :style="redPacketPanelStyle"
+          class="floating-drawer fixed z-40"
+          :style="floatingDrawerStyle"
           @close="redPacketPanelStore.close()"
         />
       </transition>
@@ -1331,17 +1332,14 @@ const mainStyle = computed(() => {
   }
 })
 
-const notificationPanelVisible = computed(
-  () => showNotificationPanel.value && !isMobile.value && !isFullscreenRoute.value
-)
-
 const topNavStyle = computed(() => ({
-  right: isDesktopOverlayRoute.value ? '380px' : undefined,
   zIndex: menuDrawerHeaderZIndex.value
 }))
 
-const redPacketPanelStyle = computed(() => ({
-  height: `min(780px, calc(100vh - ${layoutStore.TOPNAV_HEIGHT}px - 32px))`
+const floatingDrawerStyle = computed(() => ({
+  top: `${layoutStore.TOPNAV_HEIGHT + 20}px`,
+  right: '16px',
+  bottom: '22px'
 }))
 
 // 通知面板与导航事件转发。
@@ -1925,6 +1923,14 @@ watch(
 /* 横向入场时裁掉溢出的边缘，避免出现横向滚动条。 */
 .mobile-tab-stage {
   overflow-x: clip;
+}
+
+.floating-drawer {
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 0 20px var(--color-mask-20);
+  outline: 1px solid var(--color-opacity-10);
+  outline-offset: -1px;
 }
 
 .notification-panel-enter-active,

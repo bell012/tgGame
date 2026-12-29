@@ -1,18 +1,23 @@
 <template>
   <!-- 一条红包消息：头像 + 发送人信息 + 红包主体 -->
-  <div class="flex w-full gap-[5px]">
+  <div class="flex w-full" :class="props.displayMode === 'pc' ? 'gap-1.5' : 'gap-[5px]'">
     <img
       :src="avatarSrc"
       alt=""
-      class="size-[50px] shrink-0 rounded-[8px] object-cover"
+      class="shrink-0 rounded-[8px] object-cover"
+      :class="props.displayMode === 'pc' ? 'size-10' : 'size-[50px]'"
       @error="avatarFailed = true"
     />
 
-    <div class="flex w-[260px] flex-col gap-[4px]">
+    <div
+      class="flex flex-col gap-[4px]"
+      :class="props.displayMode === 'pc' ? 'min-w-0 flex-1' : 'w-[260px]'"
+    >
       <div
-        class="flex items-center justify-between gap-[8px] pl-[6px] text-[14px] leading-[20px] text-text-3"
+        class="flex items-center justify-between gap-[8px] pl-[6px] text-[14px] leading-[20px]"
+        :class="props.displayMode === 'pc' ? 'text-text-2' : 'text-text-3'"
       >
-        <span class="truncate">{{
+        <span class="truncate" :class="{ 'text-text-1': props.displayMode === 'pc' }">{{
           props.item.empName?.trim() || t('redPacketPanel.defaultSender')
         }}</span>
         <span class="shrink-0">{{ formatDateTime(props.item.createTime) }}</span>
@@ -20,14 +25,21 @@
 
       <button
         type="button"
-        class="relative h-[92px] w-[260px] cursor-pointer text-left font-inter"
-        :class="{ 'opacity-50': dimmed }"
+        class="relative w-full cursor-pointer text-left font-inter"
+        :class="[props.displayMode === 'pc' ? 'h-[106px]' : 'h-[92px]', { 'opacity-50': dimmed }]"
         @click="emit('click', props.item)"
       >
         <BubbleEar class="absolute left-0 top-[10px] h-[11px] w-[6px]" />
         <span class="bg-packet-body absolute inset-y-0 left-[6px] right-0 rounded-[6px]" />
 
-        <span class="absolute left-[18px] top-[10.5px] flex w-[230px] flex-col gap-[9px]">
+        <span
+          class="absolute left-[18px] flex flex-col"
+          :class="
+            props.displayMode === 'pc'
+              ? 'bottom-[11px] right-[14px] top-[11px] justify-between'
+              : 'top-[10.5px] w-[230px] gap-[9px]'
+          "
+        >
           <span class="flex items-center gap-[11px]">
             <img :src="redPacketIcon" alt="" class="h-[40px] w-[34px] shrink-0" />
             <span class="flex min-w-0 flex-col justify-center gap-[4px] text-secondary-9">
@@ -73,8 +85,12 @@ import {
   resolveRedPacketName
 } from '../format'
 import { useNow } from '../useNow'
+import type { RedPacketDisplayMode } from '../useRedPacketList'
 
-const props = defineProps<{ item: RedEnvelopeItem }>()
+const props = withDefaults(
+  defineProps<{ item: RedEnvelopeItem; displayMode?: RedPacketDisplayMode }>(),
+  { displayMode: 'h5' }
+)
 
 const emit = defineEmits<{ click: [item: RedEnvelopeItem] }>()
 

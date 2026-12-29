@@ -19,6 +19,7 @@ import { installEdgeTouchScroll } from './utils/edgeTouchScroll'
 import { installPullBounce } from './utils/pullBounce'
 import { installBottomBounce } from './utils/bottomBounce'
 import { installTrackpadBounceBackground } from './utils/trackpadBounceBackground'
+import { fetchAppInfo, updatePwaLauncherImage } from './utils/appLauncher'
 import './styles/fonts.css'
 import './styles/colors.css'
 import './styles/liquid-glass-tokens.css'
@@ -77,7 +78,18 @@ router.isReady().then(async () => {
   localeStore.initLanguage()
 
   const siteConfigStore = useSiteConfigStore()
+  const appInfoPromise = fetchAppInfo().catch(error => {
+    console.error('[app/info] 请求失败:', error)
+    return null
+  })
   await siteConfigStore.initSiteConfig()
+  void appInfoPromise.then(response => {
+    if (response?.success === false || (response?.code && response.code !== 'C2')) return
+    updatePwaLauncherImage(
+      response?.result?.h5LauncherImg,
+      siteConfigStore.config?.baseSiteConfig?.ossDomain ?? siteConfigStore.config?.ossDomain
+    )
+  })
   await localeStore.applySiteDefaults()
 
   const gameStore = useGameStore()

@@ -4,9 +4,7 @@
     class="flex min-h-0 flex-1 flex-col"
     :class="[
       props.documentScroll ? 'overflow-visible' : 'overflow-y-auto',
-      props.displayMode === 'pc'
-        ? 'items-center gap-[10px] px-[12px] py-[12px]'
-        : 'px-[14px] py-[14px]'
+      props.displayMode === 'pc' ? 'overscroll-contain px-3.5 py-3' : 'px-[14px] py-[14px]'
     ]"
   >
     <!-- 在线客服接口请求期间的会话列表骨架。 -->
@@ -14,11 +12,7 @@
       v-if="props.loading"
       aria-busy="true"
       class="flex flex-col animate-pulse"
-      :class="
-        props.displayMode === 'pc'
-          ? 'w-full max-w-[356px] items-center gap-[10px]'
-          : 'gap-[10px] pb-4'
-      "
+      :class="props.displayMode === 'pc' ? 'gap-3' : 'gap-[10px] pb-4'"
     >
       <!-- 与实际客服会话行保持相同的 H5/PC 尺寸结构。 -->
       <div
@@ -27,13 +21,13 @@
         class="flex items-center"
         :class="
           props.displayMode === 'pc'
-            ? 'h-[60px] w-full gap-[10px] rounded-[10px] bg-bg-2 px-[10px] py-[10px]'
+            ? 'h-[58px] gap-2.5 rounded-xl bg-bg-2 px-2.5'
             : 'h-[65px] justify-between rounded-[10px] bg-bg-2 py-[10px] pl-[10px] pr-[14px]'
         "
       >
         <span
           class="shrink-0 rounded-full bg-opacity-6"
-          :class="props.displayMode === 'pc' ? 'size-[40px]' : 'size-[45px] rounded-[6px]'"
+          :class="props.displayMode === 'pc' ? 'size-9' : 'size-[45px] rounded-[6px]'"
         />
         <span class="min-w-0 flex-1">
           <i class="block h-[14px] w-[45%] rounded-[4px] bg-opacity-6" />
@@ -47,11 +41,7 @@
     <div
       v-else-if="conversations.length"
       class="flex flex-col"
-      :class="
-        props.displayMode === 'pc'
-          ? 'w-full max-w-[356px] items-center gap-[10px]'
-          : 'gap-[10px] pb-4'
-      "
+      :class="props.displayMode === 'pc' ? 'gap-3' : 'gap-[10px] pb-4'"
     >
       <ConversationItem
         v-for="conversation in conversations"

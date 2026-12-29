@@ -1,62 +1,39 @@
 <template>
-  <!-- PC 单个客服会话卡片。 -->
   <button
     v-if="props.displayMode === 'pc'"
     type="button"
-    class="flex h-[60px] w-full shrink-0 cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-[10px] bg-bg-2 p-[10px] text-left active:opacity-80 motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:scale-[1.02]"
+    class="flex h-[58px] w-full min-w-0 items-center gap-2.5 rounded-xl bg-bg-2 px-2.5 text-left hover:bg-bg-3 active:opacity-80"
     @click="$emit('select', conversation)"
   >
-    <!-- PC 左侧头像、昵称与消息。 -->
-    <div class="flex h-[40px] min-w-0 flex-1 items-center gap-[10px]">
-      <!-- PC 客服头像与在线圆点。 -->
-      <div class="relative size-[40px] shrink-0">
-        <img :src="avatarUrl" alt="" class="size-[40px] rounded-full object-cover" />
-        <OfflineIcon v-if="!isOnline" class="absolute bottom-[2px] right-[2px] size-[7px]" />
-        <OnlineIcon v-else class="absolute bottom-[2px] right-[2px] size-[7px]" />
-      </div>
-
-      <!-- PC 昵称、状态与最后消息。 -->
-      <div class="relative h-[36px] min-w-0 flex-1">
-        <!-- 昵称、状态和最后消息分别使用固定槽位，空值不会影响其他元素坐标。 -->
-        <div class="absolute inset-x-0 top-0 flex h-[17px] items-center gap-[6px]">
-          <span
-            class="min-w-0 max-w-[159px] truncate text-[14px] font-[700] leading-[17px] text-text-1"
-          >
-            {{ displayName }}
-          </span>
-          <span
-            class="flex h-4 shrink-0 items-center justify-center rounded-[4px] px-[4px] text-[10px] font-[400] leading-3"
-            :class="isOnline ? 'bg-theme-3 text-theme-primary' : 'bg-opacity-10   text-text-2'"
-          >
-            {{ t(getConversationStatusKey(conversationStatus)) }}
-          </span>
-        </div>
-        <span
-          class="absolute inset-x-0 bottom-0 truncate text-[13px] font-[400] leading-4 text-text-2"
-        >
-          {{ lastMessagePreview }}
-        </span>
-      </div>
+    <div class="relative size-9 shrink-0">
+      <img :src="avatarUrl" alt="" class="size-full rounded-full object-cover" />
+      <OfflineIcon v-if="!isOnline" class="absolute bottom-0 right-0 size-2" />
+      <OnlineIcon v-else class="absolute bottom-0 right-0 size-2" />
     </div>
 
-    <!-- PC 未读数量与最后消息时间。 -->
-    <div class="relative h-[36px] w-[35px] shrink-0">
+    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div class="flex min-w-0 items-center gap-1.5">
+        <span class="truncate text-[14px] font-bold leading-4 text-text-1">
+          {{ displayName }}
+        </span>
+        <span
+          class="shrink-0 rounded-[4px] px-1 text-[10px] leading-[14px]"
+          :class="isOnline ? 'bg-theme-3 text-theme-primary' : 'bg-opacity-10 text-text-2'"
+        >
+          {{ t(getConversationStatusKey(conversationStatus)) }}
+        </span>
+      </div>
+      <span class="truncate text-[12px] leading-4 text-text-2">{{ lastMessagePreview }}</span>
+    </div>
+
+    <div class="flex h-[34px] shrink-0 flex-col items-end justify-between gap-0.5">
       <span
         v-if="unreadCount > 0"
-        class="absolute right-0 top-[2px] flex h-[14px] items-center justify-center rounded-full bg-secondary-2 text-[10px] font-[400] leading-3 text-common-100"
-        :class="
-          unreadCount > 99
-            ? 'min-w-[27px] px-[4px]'
-            : unreadCount > 9
-              ? 'min-w-[21px] px-[4px]'
-              : 'w-[14px]'
-        "
+        class="flex h-[14px] min-w-[14px] items-center justify-center rounded-full bg-secondary-2 px-1 text-[10px] leading-none text-common-100"
       >
         {{ unreadCount > 99 ? '99+' : unreadCount }}
       </span>
-      <span
-        class="absolute bottom-0 right-0 w-[35px] text-right text-[13px] font-[400] leading-[16px] text-text-3"
-      >
+      <span class="mt-auto whitespace-nowrap text-[12px] leading-4 text-text-3">
         {{ lastMessageTime }}
       </span>
     </div>
