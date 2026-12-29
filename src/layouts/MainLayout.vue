@@ -12,7 +12,8 @@
     <div
       class="flex"
       :class="{
-        'min-h-dvh': isMobile,
+        'min-h-dvh': isMobile && !isIosBrowser,
+        'min-h-screen': isMobile && isIosBrowser,
         'min-h-screen desktop-layout-viewport': !isMobile,
         'ios-return-background': useAbsoluteLayers && isLeavingMain,
         'bg-bg-1': useAbsoluteLayers && isEnteringMainVisible
@@ -127,9 +128,6 @@
             </router-view>
           </section>
 
-          <!-- PC 端通知面板占位列 -->
-          <div v-if="notificationPanelVisible" class="w-[312px] shrink-0"></div>
-
           <!-- PC 端通知侧边面板 -->
           <transition name="notification-panel">
             <aside
@@ -183,13 +181,16 @@
               v-if="item.showDrawer"
               data-route-drawer
               :data-route-drawer-path="item.path"
+              :data-ios-browser="isIosBrowser ? '' : undefined"
               :data-menu-drawer="isMobileMenu(item.route) ? '' : undefined"
               class="bg-bg-1"
               :class="{
                 'fixed inset-0 overflow-hidden': !isFlowDrawer(item) && !useAbsoluteLayers,
                 'absolute inset-x-0 h-dvh overflow-hidden':
                   !isFlowDrawer(item) && useAbsoluteLayers,
-                'relative min-h-dvh w-full': isFlowDrawer(item),
+                'relative w-full': isFlowDrawer(item),
+                'min-h-dvh': isFlowDrawer(item) && !isIosBrowser,
+                'min-h-screen': isFlowDrawer(item) && isIosBrowser,
                 'ios-document-drawer': useAbsoluteLayers && isDocumentScrollRoute(item.route),
                 'invisible [&_*]:!invisible': index < visibleCoveringDrawerIndex,
                 'route-entry-underlay':
@@ -1326,8 +1327,7 @@ const mainStyle = computed(() => {
     minHeight: '0px',
     marginLeft: isSidebarCollapsed.value
       ? `${layoutStore.SIDEBAR_WIDTH_COLLAPSED}px`
-      : `${layoutStore.SIDEBAR_WIDTH_EXPANDED}px`,
-    marginRight: isDesktopOverlayRoute.value ? '380px' : undefined
+      : `${layoutStore.SIDEBAR_WIDTH_EXPANDED}px`
   }
 })
 
@@ -1891,6 +1891,7 @@ watch(
 .ios-document-drawer:is(
   .drawer-slide-enter-active,
   .drawer-slide-offset-enter-active,
+  .drawer-slide-offset-leave-active,
   .drawer-slide-left-enter-active,
   .route-exit-underlay,
   [data-interactive-swipe-moving]
@@ -1901,6 +1902,7 @@ watch(
 /* transform 使固定栏相对抽屉定位。通知的 margin-left 转场仍以视口为参照。 */
 .ios-document-drawer:is(
     .drawer-slide-enter-active,
+    .drawer-slide-offset-leave-active,
     .route-exit-underlay,
     [data-interactive-swipe-moving]
   )
@@ -1911,6 +1913,7 @@ watch(
 .ios-document-drawer:is(
     .drawer-slide-enter-active,
     .drawer-slide-leave-active,
+    .drawer-slide-offset-leave-active,
     .route-entry-underlay,
     .route-exit-underlay,
     [data-interactive-swipe-moving]

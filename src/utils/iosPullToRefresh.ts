@@ -1,3 +1,5 @@
+import { getGestureDirection, isRouteSwipeMoving, isRouteSwipePending } from './gestureDirection'
+
 /** 阻止 iOS 页面到达顶部后继续下拉触发浏览器刷新。 */
 export function installIOSPullToRefreshGuard(): () => void {
   if (typeof window === 'undefined' || typeof document === 'undefined') return () => {}
@@ -26,6 +28,11 @@ export function installIOSPullToRefreshGuard(): () => void {
   }
 
   const onTouchMove = (event: TouchEvent) => {
+    if (isRouteSwipePending(event.target)) return
+    if (isRouteSwipeMoving(event.target)) {
+      gesture = null
+      return
+    }
     if (!gesture || event.touches.length !== 1) {
       gesture = null
       return
@@ -39,7 +46,7 @@ export function installIOSPullToRefreshGuard(): () => void {
     const movingDown = touch.clientY > gesture.previousY
     gesture.previousY = touch.clientY
 
-    if (!movingDown || Math.abs(deltaX) >= Math.abs(deltaY)) return
+    if (!movingDown || getGestureDirection(deltaX, deltaY) !== 'vertical') return
 
     // 可滚动容器或文档尚未到顶部时，保留正常的向上滚动。
     const canScrollUp = event.composedPath().some(target => {
