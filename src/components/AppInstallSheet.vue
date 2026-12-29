@@ -334,7 +334,13 @@ const openCustomer = () => {
   openOnlineCustomer()
 }
 const handleQuickInstall = () => {
-  if (activeTab.value === 'download' && iosConfigUrl.value) {
+  // 添加到桌面的入口始终显示当前浏览器的图文引导。
+  if (activeTab.value === 'desktop') {
+    if (supportsHomeScreen) guideVisible.value = true
+    return
+  }
+
+  if (iosConfigUrl.value) {
     const url = iosConfigUrl.value
     close()
     window.location.assign(url)
@@ -372,11 +378,7 @@ const handleQuickInstall = () => {
     }
   }
 
-  // 安装到桌面展示对应浏览器的图文步骤，应用下载沿用当前设备对应的地址。
-  if (activeTab.value === 'desktop') {
-    if (supportsHomeScreen) guideVisible.value = true
-    return
-  }
+  // 应用下载最后回退到当前设备对应的地址。
   if (!downloadUrl.value) return
   const url = downloadUrl.value
   close()
