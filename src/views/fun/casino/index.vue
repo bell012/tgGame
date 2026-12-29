@@ -8,7 +8,6 @@
     ]"
     :style="casinoPageStyle"
   >
-    <TabletPageHeader v-if="props.tabKey" class="mx-4 mb-4" :title="categoryTitle" />
     <HomeCarouselImg
       v-if="isSlideshowLoading || querySlideshowList.length > 0"
       :list="querySlideshowList"
@@ -260,7 +259,6 @@
 </template>
 
 <script setup lang="ts">
-import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import {
   computed,
   ref,
@@ -341,12 +339,6 @@ const { userInfo } = storeToRefs(userStore)
 const getCurrentTab = computed(() => {
   const key = props.tabKey ?? ''
   return tabButtons.value.find(tab => tab.sysGameTypeCode === key)
-})
-const categoryTitle = computed(() => {
-  if (getCurrentTab.value?.sysGameTypeName) return getCurrentTab.value.sysGameTypeName
-  if (props.tabKey === HASH_CASINO_TAB_CODE) return t('menu.hashGame')
-  if (props.tabKey === 'originals') return t('casino.tg_originals')
-  return t('sidebar_menu.casino.title')
 })
 const currentTabCode = computed(() =>
   props.tabKey === HASH_CASINO_TAB_CODE

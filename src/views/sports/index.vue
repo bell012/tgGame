@@ -5,7 +5,6 @@
   </div>
 
   <div v-else class="w-full min-w-0 bg-bg-1 font-inter text-text-1">
-    <TabletPageHeader class="px-4 pt-4" :title="t('menu.sports')" />
     <SportsNavigation class="!px-5" @change="handleSportChange" />
 
     <section
@@ -194,7 +193,6 @@
 </template>
 
 <script setup lang="ts">
-import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { nextTick, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
