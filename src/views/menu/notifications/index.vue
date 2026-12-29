@@ -59,7 +59,7 @@
         <template v-else>
           <!-- 通知分类导航 -->
           <nav
-            class="tab-bar flex min-h-[37px] shrink-0 items-stretch bg-bg-8"
+            class="tab-bar flex min-h-[40px] shrink-0 items-stretch bg-bg-8"
             :class="[
               isMobile ? 'rounded-[12px]' : 'rounded-lg',
               props.panelMode ? 'mx-3.5 mb-3.5' : 'w-full'
@@ -87,7 +87,7 @@
               @click="switchTab(tab.key)"
             >
               <span
-                class="tab-text whitespace-nowrap text-[12px] leading-[1.2]"
+                class="tab-text whitespace-nowrap text-[13px] leading-[1.2]"
                 :class="activeTab === tab.key ? 'font-[700]' : 'font-[400]'"
               >
                 {{ tab.label }}
