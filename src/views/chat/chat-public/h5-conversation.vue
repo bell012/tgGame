@@ -2,7 +2,8 @@
   <div class="chat-public-h5 bg-bg-1 sm:hidden">
     <!-- 已选择会话时的对话内容层。 -->
     <div
-      class="chat-public-h5-conversation fixed inset-x-0 top-0 bottom-auto z-[60] flex flex-col overflow-hidden bg-bg-1"
+      class="chat-public-h5-conversation inset-x-0 top-0 bottom-auto z-[60] flex flex-col bg-bg-1"
+      :class="iosInnerDrawer ? 'absolute' : 'fixed overflow-hidden'"
       :style="chatViewportStyle"
     >
       <div v-if="activeConversation" class="absolute inset-0 z-[60] bg-bg-1">
@@ -128,6 +129,7 @@ import { globalShowToast } from '@/utils/toast'
 import type { AutoReplyItem } from '@/api/interface/chat'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
+import { useIosInnerDrawer } from '@/composables/useIosInnerDrawer'
 import { useUserStore } from '@/stores/user'
 import { storeToRefs } from 'pinia'
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -230,9 +232,8 @@ watch(isLoggedIn, loggedIn => {
   handleConversationBack()
 })
 
-// 会话层是固定覆盖页。锁住底层文档，避免 iOS 为聚焦输入框滚动首页/路由背景；
-// 未启用 preventTouchMove，MessageList 仍保留自己的原生纵向滚动。
-usePageScrollLock(() => isMobile.value)
+const iosInnerDrawer = useIosInnerDrawer()
+usePageScrollLock(() => isMobile.value && !iosInnerDrawer)
 
 /** 关闭快捷问题层并清空当前分类。 */
 const closeQuickIssue = () => {

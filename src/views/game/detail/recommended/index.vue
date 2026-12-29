@@ -1,10 +1,7 @@
 <template>
-  <div v-if="isMobile" class="fixed inset-0 z-[60] flex min-h-0 flex-col overflow-hidden bg-bg-1">
+  <div v-if="isMobile" class="min-h-svh bg-bg-1">
     <H5Header :title="pageTitle" disable-default-back @back="handleBack" />
-    <div
-      ref="mobileScrollRef"
-      class="recommended-page-mobile__body flex-1 min-h-0 overflow-y-auto px-2.5 pt-2.5 pb-4 sm:px-4"
-    >
+    <div class="relative px-2.5 pt-2.5 pb-4 sm:px-4">
       <ResponsiveGridPager
         v-if="!isPageLoading"
         :items="pagedGameList"
@@ -18,7 +15,7 @@
               fade-caption-on-hover
               class="size-full text-left"
               :game="toCasinoCardGame(item)"
-              @click="handleGameClick(item)"
+              @click="handleGameClick(item, $event)"
             />
           </div>
         </template>
@@ -67,7 +64,7 @@
                 fade-caption-on-hover
                 class="size-full text-left"
                 :game="toCasinoCardGame(item)"
-                @click="handleGameClick(item)"
+                @click="handleGameClick(item, $event)"
               />
             </div>
           </template>
@@ -106,9 +103,9 @@ import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
 import { navigateTo } from '@/utils/router'
 import { navigateToName } from '@/utils/router'
 import { openGameFromCard } from '@/utils/gameCardTransition'
-import { computed, nextTick, onActivated, onMounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onActivated, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { routerViewLocationKey, useRouter } from 'vue-router'
 import type { GameDataItem as CasinoCardGameDataItem } from '@/api/interface/game'
 import CasinoGameCard from '@/components/common/CasinoGameCard.vue'
 import {
@@ -149,23 +146,22 @@ const MOBILE_SKELETON_COUNT = 12
 const PC_SKELETON_COUNT = 24
 const isMobile = useIsMobile()
 const { gridClass } = usePcGameCardLayout()
-const route = useRoute()
 const router = useRouter()
+const route = inject(routerViewLocationKey, router.currentRoute)
 const gameStore = useGameStore()
 const { t } = useI18n()
 
 const page = ref(1)
 const gameList = ref<GameDataItem[]>([])
 const isPageLoading = ref(true)
-const mobileScrollRef = ref<HTMLElement | null>(null)
 const defaultPageTitle = computed(() => t('home.RelatedGames'))
 const pageTitle = computed(() => defaultPageTitle.value)
 
 const totalPages = computed(() => Math.max(1, Math.ceil(gameList.value.length / PAGE_SIZE)))
-const sourceRowId = computed(() => normalizeGameDetailValue(route.query.rowId))
-const sourcePlatformCode = computed(() => normalizeGameDetailValue(route.query.platformCode))
+const sourceRowId = computed(() => normalizeGameDetailValue(route.value.query.rowId))
+const sourcePlatformCode = computed(() => normalizeGameDetailValue(route.value.query.platformCode))
 const sourceBrandCode = computed(() => {
-  const queryBrandCode = normalizeGameDetailValue(route.query.brandCode)
+  const queryBrandCode = normalizeGameDetailValue(route.value.query.brandCode)
   if (queryBrandCode) {
     return queryBrandCode
   }
@@ -288,8 +284,8 @@ const initPageData = async () => {
   }
 }
 
-const handleGameClick = (item: GameDataItem) => {
-  void openGameFromCard(item)
+const handleGameClick = (item: GameDataItem, event: MouseEvent) => {
+  void openGameFromCard(item, event)
 }
 
 const handleBack = () => {
@@ -313,8 +309,6 @@ const handleBack = () => {
 
 const resetPageScrollTop = async () => {
   await nextTick()
-  mobileScrollRef.value?.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-
   if (typeof window !== 'undefined') {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
     document.documentElement.scrollTop = 0
@@ -410,10 +404,6 @@ watch(
 
 .recommended-page-pc__pager :deep(.grid) {
   gap: 10px;
-}
-
-.recommended-page-mobile__body {
-  position: relative;
 }
 
 .recommended-page-loading-mask {

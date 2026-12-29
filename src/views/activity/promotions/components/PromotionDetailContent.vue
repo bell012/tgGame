@@ -2,7 +2,7 @@
   <div
     class="flex flex-col"
     :class="[
-      isDesktop ? 'gap-4 px-4 pb-4' : 'min-h-0 flex-1 gap-5 overflow-y-auto p-3.5',
+      isDesktop ? 'gap-4 px-4 pb-4' : 'min-h-0 flex-1 gap-5 p-3.5',
       { 'pt-4': isDesktop && !rechargeKind && !accountPromotion && detailKind !== 'download' }
     ]"
   >

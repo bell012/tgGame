@@ -1,8 +1,5 @@
 <template>
-  <section
-    v-if="isReady && isMobile"
-    class="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-bg-1 sm:hidden"
-  >
+  <section v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
     <H5Header
       :title="$t('activityPromotions.detailTitle')"
       :show-sort="true"
@@ -64,7 +61,6 @@ import type { ActivityListItem } from '@/api/interface/activity'
 import H5Header from '@/components/common/H5Header.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
-import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import CustomerServiceIcon from '@/static/svg/customer-service.svg?component'
 import { usePromotionsStore } from '@/stores/promotions'
 import { navigateTo } from '@/utils/router'
@@ -165,8 +161,6 @@ const reloadRechargeActivity = () => {
 }
 
 watch(activeActivity, activity => loadRechargeActivity(activity))
-
-usePageScrollLock(() => isMobile.value)
 
 const loadActivity = async () => {
   const id = activityId.value

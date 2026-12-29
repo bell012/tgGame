@@ -137,7 +137,7 @@
           <div
             ref="desktopCurrencyAnchorRef"
             class="hidden sm:flex items-center justify-between bg-bg-3 h-[40px] w-[260px] p-1 rounded-lg mr-3 cursor-pointer"
-            :class="{ 'sm:max-md:w-[264px] sm:max-md:bg-input-3': !isChatOverlay }"
+            :class="{ 'sm:max-md:w-[264px]': !isChatOverlay }"
             @click="openLoggedInCurrencyPopup"
           >
             <div class="ml-1 flex items-center justify-center" :class="{ 'min-w-0': isCompactNav }">
@@ -165,7 +165,6 @@
               <button
                 type="button"
                 class="top-nav-currency-arrow-bg mr-1 cursor-pointer bg-opacity-10"
-                :class="{ 'sm:max-md:bg-opacity-6': !isChatOverlay }"
               >
                 <svg
                   class="top-nav-currency-arrow top-nav-currency-arrow-pc"
@@ -177,11 +176,11 @@
                 </svg>
               </button>
               <div
-                class="cursor-pointer h-8 px-2 flex items-center justify-center rounded-lg"
+                class="btn-primary cursor-pointer h-8 px-2 flex items-center justify-center rounded-lg"
                 :class="
                   isCompactNav
-                    ? 'min-w-[77px] bg-theme-primary text-sm font-bold leading-4 text-text-4'
-                    : 'btn-primary text-[14px] font-[600]'
+                    ? 'min-w-[77px] text-sm font-bold leading-4'
+                    : 'text-[14px] font-[600]'
                 "
                 @click.stop="openDeposit"
               >

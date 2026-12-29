@@ -544,7 +544,7 @@
               getTaskActionButtonClass(task.action, props.claimRestricted)
             ]"
             :disabled="isTaskActionDisabled(task)"
-            @click="handleTaskAction(task)"
+            @click="handleTaskAction(task, $event)"
           >
             <span
               v-if="isTaskClaimLoading(task)"
@@ -571,32 +571,34 @@
   </section>
 
   <!-- H5 固定底部操作区域，内容区预留 110px 防止任务列表被遮挡。 -->
-  <footer
-    v-if="props.mode === 'mobile' && props.tasks.length > 0"
-    class="fixed bottom-0 left-1/2 z-50 box-border flex h-[90px] w-full -translate-x-1/2 flex-col items-center gap-[13px] bg-bg-1 px-3.5 pb-[30px] pt-5 font-inter"
-  >
-    <button
-      type="button"
-      class="flex h-10 w-full shrink-0 items-center justify-center rounded-lg"
-      :class="getTaskActionButtonClass('claim', props.claimRestricted)"
-      :disabled="props.claimAllLoading || props.claimActionsDisabled"
-      @click="$emit('claim-all')"
+  <H5BottomAnchor v-if="props.mode === 'mobile' && props.tasks.length > 0" elevated>
+    <footer
+      class="box-border flex h-[90px] w-full flex-col items-center gap-[13px] bg-bg-1 px-3.5 pb-[30px] pt-5 font-inter"
     >
-      <span
-        class="flex h-[17px] min-w-[61px] items-center justify-center text-center text-[14px] font-[700] leading-[17px]"
+      <button
+        type="button"
+        class="flex h-10 w-full shrink-0 items-center justify-center rounded-lg"
+        :class="getTaskActionButtonClass('claim', props.claimRestricted)"
+        :disabled="props.claimAllLoading || props.claimActionsDisabled"
+        @click="$emit('claim-all')"
       >
         <span
-          v-if="props.claimAllLoading"
-          class="size-4 animate-spin rounded-full border-2 border-text-4/30 border-t-text-4"
-          :aria-label="t('taskCenter.loading')"
-        ></span>
-        <template v-else>{{ t('taskCenter.claimAll') }}</template>
-      </span>
-    </button>
-  </footer>
+          class="flex h-[17px] min-w-[61px] items-center justify-center text-center text-[14px] font-[700] leading-[17px]"
+        >
+          <span
+            v-if="props.claimAllLoading"
+            class="size-4 animate-spin rounded-full border-2 border-text-4/30 border-t-text-4"
+            :aria-label="t('taskCenter.loading')"
+          ></span>
+          <template v-else>{{ t('taskCenter.claimAll') }}</template>
+        </span>
+      </button>
+    </footer>
+  </H5BottomAnchor>
 </template>
 
 <script setup lang="ts">
+import H5BottomAnchor from '@/components/common/H5BottomAnchor.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import defaultImgDark from '@/static/img/explore/default.png'
@@ -678,7 +680,7 @@ const activityChestActionText = computed<Record<TaskActivityNode['action'], stri
 const emit = defineEmits<{
   'tab-click': [value: TaskTabKey]
   'open-task-info': [task: TaskViewItem]
-  'go-task': [task: TaskViewItem]
+  'go-task': [task: TaskViewItem, event: MouseEvent]
   claim: [task: TaskViewItem]
   'claim-all': []
   'claim-activity-chest': [node: TaskActivityNode]
@@ -700,9 +702,9 @@ const isActivityChestClaimLoading = (node: TaskActivityNode) =>
 const isActivityChestClaimDisabled = computed(() => Boolean(props.activityClaimingValue))
 
 /** 按当前任务操作状态分别上抛跳转或领取事件。 */
-const handleTaskAction = (task: TaskViewItem) => {
+const handleTaskAction = (task: TaskViewItem, event: MouseEvent) => {
   if (task.action === 'go-to-task') {
-    emit('go-task', task)
+    emit('go-task', task, event)
     return
   }
 

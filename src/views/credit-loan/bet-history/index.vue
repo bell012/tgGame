@@ -1,6 +1,6 @@
 <template>
   <!-- H5 -->
-  <div v-if="isMobile" class="fixed inset-0 flex flex-col overflow-hidden bg-bg-1">
+  <div v-if="isMobile" class="min-h-svh bg-bg-1">
     <H5Header
       :title="t('betHistory.title')"
       show-sort
@@ -9,7 +9,7 @@
       @sort="showFilterPopup = true"
     />
 
-    <div ref="scrollRoot" class="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <div>
       <div class="px-3.5 pb-6 pt-3">
         <div
           v-if="mobileError && mobileList.length === 0"
@@ -182,6 +182,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useIsMobile } from '@/composables/useMediaQuery'
@@ -234,6 +235,8 @@ const isMobile = useIsMobile()
 
 const filterValues = ref<BetHistoryFilterValues>(createDefaultBetHistoryFilterValues())
 const showFilterPopup = ref(false)
+
+usePageScrollLock(() => isMobile.value && showFilterPopup.value)
 
 const filterGroups = computed<(FilterGroup & { key: keyof BetHistoryFilterValues })[]>(() => [
   {
@@ -303,7 +306,6 @@ const fetchLoanBetRecords = async (page: number, pageSize: number) => {
 }
 
 // H5：无限滚动
-const scrollRoot = ref<HTMLElement | null>(null)
 const loadMoreSentinel = ref<HTMLElement | null>(null)
 
 const {
@@ -315,7 +317,6 @@ const {
   retry: retryMobile
 } = useInfiniteScroll<LoanBetItem, Awaited<ReturnType<typeof fetchLoanBetRecords>>>({
   sentinel: loadMoreSentinel,
-  root: scrollRoot,
   enabled: () => isMobile.value,
   pageSize: BET_HISTORY_PAGE_SIZE,
   load: ({ page, pageSize }) => fetchLoanBetRecords(page, pageSize),

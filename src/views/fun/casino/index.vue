@@ -41,6 +41,7 @@
         >
           <!-- 左箭头 -->
           <div
+            ref="leftArrowRef"
             class="casino-tab-arrow absolute left-0 top-0 z-10 hidden h-[38px] items-center justify-center bg-bg-1 pr-2 sm:flex"
             :class="[
               canScrollLeft ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0',
@@ -113,6 +114,7 @@
 
           <!-- 右箭头 -->
           <div
+            ref="rightArrowRef"
             class="casino-tab-arrow absolute right-0 top-0 z-10 hidden h-[38px] items-center justify-center bg-bg-1 pl-2 sm:flex"
             :class="[
               canScrollRight ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0',
@@ -277,6 +279,7 @@ import { useGameStore } from '@/stores/game'
 import { useLayoutStore } from '@/stores/layout'
 import { useUserStore } from '@/stores/user'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useActiveTabVisibility } from '@/composables/useActiveTabVisibility'
 import CommonFooter from '@/components/commonFooter.vue'
 import { navigateTo } from '@/utils/router'
 import { getStorageLanguageCode } from '@/utils/locale'
@@ -446,10 +449,16 @@ watch(
   { flush: 'post' }
 )
 
+// 侧滑预览会同时显示首页顶栏，优先测量娱乐城自己的顶栏。
+const getPageTopNav = () => {
+  const scope = pageRootRef.value?.closest('[data-route-drawer]') ?? document
+  return scope.querySelector<HTMLElement>('.top-nav')
+}
+
 // 依据实际顶部导航高度设置吸顶位置，兼容 App 安全区。
 const updateStickyTop = () => {
   if (!isMobile.value) return
-  const topNav = document.querySelector<HTMLElement>('.top-nav')
+  const topNav = getPageTopNav()
   stickyTop.value = Math.max(0, topNav?.getBoundingClientRect().bottom ?? layoutStore.TOPNAV_HEIGHT)
   stickyTabHeight.value = stickyTabRef.value?.offsetHeight ?? 0
   // 为短列表和空态留足标签下方的一屏，分类切换时不会因文档变短而失去吸顶。
@@ -841,6 +850,15 @@ watch(
   { immediate: true }
 )
 
+const { leftArrowRef, rightArrowRef, ensureActiveTabVisible } = useActiveTabVisibility({
+  container: tabScrollRef,
+  tabRefs,
+  isMobile,
+  getActiveIndex: () =>
+    tabButtons.value.findIndex(item => item.sysGameTypeCode === currentTabCode.value),
+  scrollTabIntoView
+})
+
 let resizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
@@ -856,12 +874,13 @@ onMounted(() => {
   if (tabScrollRef.value) {
     resizeObserver = new ResizeObserver(() => {
       updateScrollState()
+      ensureActiveTabVisible()
       updateStickyTop()
     })
 
     resizeObserver.observe(tabScrollRef.value)
     if (stickyTabRef.value) resizeObserver.observe(stickyTabRef.value)
-    const topNav = document.querySelector<HTMLElement>('.top-nav')
+    const topNav = getPageTopNav()
     if (topNav) resizeObserver.observe(topNav)
   }
 })

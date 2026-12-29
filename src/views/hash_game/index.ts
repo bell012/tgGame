@@ -11,6 +11,7 @@ import type {
 } from '@/api/interface/hash_game.interface'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
+import { useIosInnerDrawer } from '@/composables/useIosInnerDrawer'
 import { useUserBalancePolling } from '@/composables/useUserBalancePolling'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
@@ -327,9 +328,10 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   // 与首页共用余额请求及进行中的查询，进入路由时刷新，离开时停止监听。
   useUserBalancePolling()
   // 游戏仍挂在投注记录下层时，把根滚动交给上层文档流路由。
+  const iosInnerDrawer = useIosInnerDrawer()
   usePageScrollLock(() => {
     const mobile = router.currentRoute.value.meta.mobile as { documentScroll?: boolean } | undefined
-    return isMobile.value && mobile?.documentScroll !== true
+    return !iosInnerDrawer && isMobile.value && mobile?.documentScroll !== true
   })
 
   const gameCode = selectedHashGameCode

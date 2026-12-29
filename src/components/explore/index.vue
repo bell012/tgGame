@@ -10,6 +10,7 @@
     <template v-if="currentType === 'casino'">
       <div class="explore-casino-content-wrap sm:mt-2.5" :class="contentWrapClass">
         <div
+          ref="leftArrowRef"
           class="explore-tab-scroll-fade explore-tab-scroll-fade--left absolute left-0 top-0 z-10 hidden h-[38px] items-center justify-center bg-bg-1 pr-2 sm:flex"
           :class="[
             canScrollLeft ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0',
@@ -68,6 +69,7 @@
         </div>
 
         <div
+          ref="rightArrowRef"
           class="explore-tab-scroll-fade explore-tab-scroll-fade--right absolute right-0 top-0 z-10 hidden h-[38px] items-center justify-center bg-bg-1 pl-2 sm:flex"
           :class="[
             canScrollRight ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0',
@@ -124,6 +126,7 @@ import { useGameStore } from '@/stores/game'
 import { useLayoutStore } from '@/stores/layout'
 import { useCasinoTabButtons, type CasinoTabButtonItem } from '@/composables/useCasinoTabButtons'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useActiveTabVisibility } from '@/composables/useActiveTabVisibility'
 import { casinoIcons } from '@/static/svg/casino'
 import { HASH_CASINO_TAB_CODE, useHashGameCatalogStore } from '@/stores/hashGameCatalog'
 import pageStyleHash from '@/views/fun/casino/components/pageStyleHash.vue'
@@ -480,6 +483,15 @@ watch(
   { immediate: true }
 )
 
+const { leftArrowRef, rightArrowRef, ensureActiveTabVisible } = useActiveTabVisibility({
+  container: tabScrollRef,
+  tabRefs,
+  isMobile,
+  getActiveIndex: () =>
+    tabButtons.value.findIndex(item => item.sysGameTypeCode === currentTabCode.value),
+  scrollTabIntoView
+})
+
 let resizeObserver: ResizeObserver | null = null
 
 onMounted(() => {
@@ -489,13 +501,17 @@ onMounted(() => {
   scrollPageToTop()
   updateScrollState()
 
-  if (tabScrollRef.value) {
-    resizeObserver = new ResizeObserver(() => {
-      updateScrollState()
-    })
+  resizeObserver = new ResizeObserver(() => {
+    updateScrollState()
+    ensureActiveTabVisible()
+  })
+  if (tabScrollRef.value) resizeObserver.observe(tabScrollRef.value)
+})
 
-    resizeObserver.observe(tabScrollRef.value)
-  }
+// 搜索类型切回娱乐城时，分类栏会重新挂载。
+watch(tabScrollRef, (element, previous) => {
+  if (previous) resizeObserver?.unobserve(previous)
+  if (element) resizeObserver?.observe(element)
 })
 
 onUnmounted(() => {

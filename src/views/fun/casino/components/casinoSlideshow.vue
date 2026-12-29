@@ -25,7 +25,7 @@
           type="button"
           class="block h-full w-full select-none bg-bg-1"
           draggable="false"
-          @click="handleSlideClick(slide)"
+          @click="handleSlideClick(slide, $event)"
           @dragstart.prevent
         >
           <gameRemoteImg
@@ -70,6 +70,12 @@ import type { SwipeInstance } from 'vant'
 import type { QuerySlideshowItem } from '@/api/interface/home.interface'
 import { navigateTo } from '@/utils/router'
 import { openLuckySpin } from '@/utils/openLuckySpin'
+import {
+  captureGameCardAnchor,
+  navigateWithGameCardAnchor,
+  openGameFromCard,
+  type GameCardAnchor
+} from '@/utils/gameCardTransition'
 import gameRemoteImg from '@/components/common/gameRemoteImg.vue'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useGameStore } from '@/stores/game'
@@ -127,7 +133,7 @@ const goTo = (index: number) => {
 }
 
 /** jumpType=1 时：0 不跳转,1 内部跳转，2 外部跳转 */
-const handleUrlJump = (slide: QuerySlideshowItem) => {
+const handleUrlJump = (slide: QuerySlideshowItem, anchor?: GameCardAnchor) => {
   const linkUrl = String(slide.linkUrl ?? '').trim()
 
   if (!linkUrl) {
@@ -141,7 +147,7 @@ const handleUrlJump = (slide: QuerySlideshowItem) => {
     return
   }
 
-  navigateTo(linkUrl)
+  void navigateWithGameCardAnchor(linkUrl, anchor)
 }
 
 /** jumpType=2 时：0 不跳转，1 活动ID，2 充值栏目，3 分享转盘，4 充值页面，5 积分转盘，6 邀请好友，7 登录注册页面 */
@@ -231,7 +237,7 @@ const flattenGameListForAppItems = (items: GameListForAppNode[]) => {
   return flattenedItems
 }
 
-const handleGameJump = async (slide: QuerySlideshowItem) => {
+const handleGameJump = async (slide: QuerySlideshowItem, anchor?: GameCardAnchor) => {
   // 兼容通知页同款 payload：pgType|platformCode|gameCode
   const [pgType, platformCode, gameCode] = String(slide.linkUrl ?? '')
     .trim()
@@ -265,7 +271,7 @@ const handleGameJump = async (slide: QuerySlideshowItem) => {
         return
       }
 
-      await navigateTo(`/game/${targetRowId}`)
+      await openGameFromCard({ rowId: targetRowId }, anchor)
       return
     } catch (error) {
       console.error('handleGameJump failed', error)
@@ -277,20 +283,20 @@ const handleGameJump = async (slide: QuerySlideshowItem) => {
 }
 
 /** 轮播图跳转类型：1 url 跳转，2 跳转内部项面，3 跳转游戏 */
-const handleSlideClick = async (slide: QuerySlideshowItem) => {
+const handleSlideClick = async (slide: QuerySlideshowItem, event: MouseEvent) => {
   if (slide.enable !== 1) {
     return
   }
 
   switch (slide.jumpType) {
     case 1:
-      handleUrlJump(slide)
+      handleUrlJump(slide, captureGameCardAnchor(event))
       return
     case 2:
       handleInternalJump(slide)
       return
     case 3:
-      await handleGameJump(slide)
+      await handleGameJump(slide, captureGameCardAnchor(event))
       return
     default:
       return

@@ -3,10 +3,8 @@ import { recordGameSelectionPath } from '@/composables/useGameSelectionReturn'
 import { syncSidebarMenuForRoute } from '@/composables/useSidebarMenuState'
 import i18n from '@/i18n'
 import MainLayout from '@/layouts/MainLayout.vue'
-import { clearNotificationListState } from '@/utils/notification-cache'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
-import { showTrialAccountActivityToast } from '@/utils/trialAccountActivity'
 import { resolveInvitationCodeFromQuery, saveInvitationCode } from '@/utils/invitationAttribution'
 import {
   DEFAULT_LOCALE,
@@ -16,6 +14,8 @@ import {
   stripLocalePrefix,
   withLocalePrefix
 } from '@/utils/locale'
+import { clearNotificationListState } from '@/utils/notification-cache'
+import { showTrialAccountActivityToast } from '@/utils/trialAccountActivity'
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 
 const baseRoutes: RouteRecordRaw[] = [
@@ -38,6 +38,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -50,7 +51,7 @@ const baseRoutes: RouteRecordRaw[] = [
     meta: {
       title: '娱乐城',
       keepAlive: true,
-      mobile: { hideBottomBar: true }
+      mobile: { transition: 'drawer-slide', documentScroll: true, hideBottomBar: true }
     },
     props: route => ({
       tabKey: route.params.tabKey as string | undefined
@@ -63,7 +64,7 @@ const baseRoutes: RouteRecordRaw[] = [
     meta: {
       title: '娱乐城',
       keepAlive: true,
-      mobile: { hideBottomBar: true }
+      mobile: { transition: 'drawer-slide', documentScroll: true, hideBottomBar: true }
     },
     props: route => ({
       tabKey: route.params.tabKey as string
@@ -77,6 +78,8 @@ const baseRoutes: RouteRecordRaw[] = [
       title: '游戏列表',
       requiresAuth: false, // 需要登录后才能进入路由
       mobile: {
+        documentScroll: true,
+        transition: 'drawer-slide',
         hideBottomBar: true, // H5路由进入后是否隐藏全局底部 TabBar
         hideTopNav: true // H5 路由进入后是否隐藏全局顶部 TopNav
       }
@@ -123,6 +126,8 @@ const baseRoutes: RouteRecordRaw[] = [
       title: '厂商游戏列表',
       requiresAuth: false,
       mobile: {
+        documentScroll: true,
+        transition: 'drawer-slide',
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -138,7 +143,8 @@ const baseRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/fun/originate/index.vue'),
     meta: {
       title: 'BC原创',
-      requiresAuth: true
+      requiresAuth: true,
+      mobile: { documentScroll: true, transition: 'drawer-slide' }
     }
   },
   {
@@ -147,7 +153,8 @@ const baseRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/fun/exclusive/index.vue'),
     meta: {
       title: 'BC独家',
-      requiresAuth: true
+      requiresAuth: true,
+      mobile: { documentScroll: true, transition: 'drawer-slide' }
     }
   },
   {
@@ -225,7 +232,7 @@ const baseRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/sports/index.vue'),
     meta: {
       title: '体育',
-      mobile: { hideBottomBar: true }
+      mobile: { documentScroll: true, hideBottomBar: true }
     }
   },
   {
@@ -237,6 +244,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -252,6 +260,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true, //pc中路由不可见 H5中路由可见
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -280,6 +289,7 @@ const baseRoutes: RouteRecordRaw[] = [
       title: '选单',
       slideTransition: true,
       mobile: {
+        hideBottomBar: true,
         transition: 'drawer-slide-left',
         documentScroll: true
       }
@@ -366,6 +376,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -492,6 +503,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -506,6 +518,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -520,6 +533,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -547,6 +561,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -604,6 +619,7 @@ const baseRoutes: RouteRecordRaw[] = [
       slideTransition: true,
       mobile: {
         documentScroll: true,
+        transition: 'drawer-slide-offset',
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -618,6 +634,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -629,7 +646,7 @@ const baseRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/explore/index.vue'),
     meta: {
       title: '搜索',
-      mobile: { hideBottomBar: true }
+      mobile: { documentScroll: true, transition: 'drawer-slide', hideBottomBar: true }
     }
   },
   {
@@ -658,6 +675,8 @@ const baseRoutes: RouteRecordRaw[] = [
       description: '推荐游戏',
       requiresAuth: false,
       mobile: {
+        documentScroll: true,
+        transition: 'drawer-slide',
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -733,6 +752,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true, //pc中路由不可见 H5中路由可见
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -781,6 +801,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -797,6 +818,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -829,6 +851,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -861,6 +884,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -877,6 +901,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true, //pc中路由不可见 H5中路由可见
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -909,6 +934,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true, //pc中路由不可见 H5中路由可见
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -987,6 +1013,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -1002,6 +1029,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -1033,6 +1061,7 @@ const baseRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -1049,6 +1078,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true, //pc中路由不可见 H5中路由可见
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -1065,6 +1095,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true, //pc中路由不可见 H5中路由可见
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -1081,6 +1112,7 @@ const baseRoutes: RouteRecordRaw[] = [
       mobileOnly: true, //pc中路由不可见 H5中路由可见
       slideTransition: true, // 启用滑动动画
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -1161,6 +1193,7 @@ const baseRoutes: RouteRecordRaw[] = [
       authLoginPage: true,
       slideTransition: true,
       mobile: {
+        documentScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }

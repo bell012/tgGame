@@ -222,6 +222,7 @@ import { ref } from 'vue'
 import ButtonLoadingSpinner from '@/components/common/ButtonLoadingSpinner.vue'
 import SmsCodeHelpPopup from '@/components/common/SmsCodeHelpPopup.vue'
 import PhoneAreaCodePopup from '@/components/login_register/PhoneAreaCodePopup.vue'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import SetIcon from '@/static/svg/set.svg?component'
 import XiaIcon from '@/static/svg/login/xia.svg?skipsvgo'
 import Mobile_success from '@/static/svg/mobile_success.svg?skipsvgo'
@@ -273,6 +274,13 @@ const {
   handleConfirmNewMobileNumber,
   handleAcknowledgeSuccess
 } = useChangeMobileNumber()
+
+usePageScrollLock(
+  () =>
+    showSmsCodeHelpPopup.value ||
+    (currentStep.value === 'newNumber' && isNewAreaCodePopupOpen.value),
+  { preventTouchMove: true }
+)
 
 /**
  * 展开或收起新手机号区号底部弹窗。

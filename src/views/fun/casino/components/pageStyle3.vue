@@ -14,18 +14,21 @@
     <div
       v-if="isLoading && pageData.length === 0"
       data-casino-content-loading
-      class="grid w-full gap-2.5"
-      :class="cardGridClass"
+      class="grid w-full grid-cols-3 gap-2.5"
+      :class="gridClass"
     >
       <div
         v-for="index in resolvedPageSize"
         :key="index"
-        class="rounded-lg bg-bg-2 animate-pulse"
-        :class="cardItemClass"
+        class="aspect-[330/438] rounded-lg bg-bg-2 animate-pulse sm:min-w-0"
       />
     </div>
-    <div v-else-if="pageData.length > 0" class="grid w-full gap-2.5" :class="cardGridClass">
-      <div v-for="(game, index) in pageData" :key="game.rowId ?? index" :class="cardItemClass">
+    <div v-else-if="pageData.length > 0" class="grid w-full grid-cols-3 gap-2.5" :class="gridClass">
+      <div
+        v-for="(game, index) in pageData"
+        :key="game.rowId ?? index"
+        class="aspect-[330/438] sm:min-w-0"
+      >
         <CasinoGameCard responsive-pc :game="game" @click="handleClick(game, $event)" />
       </div>
     </div>
@@ -95,10 +98,7 @@ import { useI18n } from 'vue-i18n'
 import { openGameFromCard } from '@/utils/gameCardTransition'
 import { useGameStore } from '@/stores/game'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import {
-  PC_EIGHT_COL_GRID_CLASS,
-  PC_FIXED_GAME_GRID_CLASS
-} from '@/composables/usePcGameCardLayout'
+import { usePcGameCardLayout } from '@/composables/usePcGameCardLayout'
 import type { GameDataItem } from '@/api/interface/game'
 import type { GamePlatformOption } from '@/stores/game'
 import type { GameQueryOptions } from '@/stores/game'
@@ -118,7 +118,6 @@ interface Props {
   providerNames?: string[]
   providerCodes?: string[]
   hideSortWhenKeyword?: boolean
-  fixedPcCards?: boolean
 }
 
 const props = defineProps<Props>()
@@ -131,11 +130,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const gameStore = useGameStore()
 const isMobile = useIsMobile()
-const cardGridClass = computed(() => {
-  if (isMobile.value) return 'grid-cols-3 sm:grid-cols-8'
-  return props.fixedPcCards ? PC_EIGHT_COL_GRID_CLASS : PC_FIXED_GAME_GRID_CLASS
-})
-const cardItemClass = computed(() => (isMobile.value ? 'aspect-[330/438]' : 'min-w-0'))
+const { gridClass } = usePcGameCardLayout()
 const pageRootRef = ref<HTMLElement | null>(null)
 const closeDesktopModalFlag = inject<Ref<boolean> | null>('search-close-desktop-modal', null)
 

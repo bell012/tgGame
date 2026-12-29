@@ -9,7 +9,7 @@
       v-else-if="isMobile && activeNavKey === 'betting-records'"
       @back="activeNavKey = 'credit-loan'"
     />
-    <div v-else-if="isMobile" class="fixed inset-0 flex flex-col overflow-hidden bg-bg-1">
+    <div v-else-if="isMobile" class="min-h-svh bg-bg-1">
       <H5Header
         :title="activeNavTab.label"
         show-sort
@@ -39,7 +39,7 @@
         </div>
       </template>
 
-      <div class="flex-1 overflow-y-auto">
+      <div>
         <div v-if="activeNavKey === 'credit-loan'" class="px-3.5 pb-6 pt-3">
           <h2 class="text-[24px] font-[800] leading-[29px] text-theme-primary">
             {{ t('creditLoan.repaymentFreeTitle') }}
@@ -296,6 +296,7 @@
 </template>
 
 <script setup lang="ts">
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import {
   PC_SEGMENTED_TABS_CLASS,
   PC_SEGMENTED_TAB_CLASS,
@@ -342,6 +343,14 @@ const isMobile = useIsMobile()
 const gameStore = useGameStore()
 const userStore = useUserStore()
 const activeNavKey = ref<NavTabKey>('credit-loan')
+
+watch(
+  activeNavKey,
+  () => {
+    if (isMobile.value) window.scrollTo({ top: 0, behavior: 'instant' })
+  },
+  { flush: 'post' }
+)
 const activeContentKey = ref<ContentTabKey>('game-lobby')
 const activeGameTypeCode = ref('')
 const showMoreMenu = ref(false)
@@ -353,6 +362,17 @@ const showTransferPop = ref(false)
 const showTransferSuccess = ref(false)
 const isTransferring = ref(false)
 const showBindPhonePopup = ref(false)
+
+usePageScrollLock(
+  () =>
+    isMobile.value &&
+    (showMoreMenu.value ||
+      showFilterPopup.value ||
+      showLoanPop.value ||
+      showTransferPop.value ||
+      showTransferSuccess.value ||
+      showBindPhonePopup.value)
+)
 
 const loanBalance = ref(0)
 const transferableBalance = ref(0)

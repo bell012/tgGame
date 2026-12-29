@@ -4,11 +4,11 @@
     <Transition name="bottom-sheet">
       <div
         v-if="visible"
-        :class="
-          variant === 'pc'
-            ? 'fixed inset-0 z-[1000] grid place-items-center bg-mask-60-1 p-[12px]'
-            : 'fixed inset-0 z-[1000] flex items-end bg-mask-60-1'
-        "
+        class="z-[1000] bg-mask-60-1"
+        :class="[
+          iosInnerDrawer ? 'absolute inset-x-0 top-0 h-dvh overflow-clip' : 'fixed inset-0',
+          variant === 'pc' ? 'grid place-items-center p-[12px]' : 'flex items-end'
+        ]"
         @click.self="emit('update:visible', false)"
         @keydown.esc.stop.prevent="emit('update:visible', false)"
       >
@@ -170,6 +170,7 @@ import RightArrowIcon from '@/static/svg/hash_game/jiantou_you2.svg?component'
 import CloseIcon from '@/static/svg/close.svg?component'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useIosInnerDrawer } from '@/composables/useIosInnerDrawer'
 import { getCurrencySymbol } from '@/utils/locale'
 import { navigateTo } from '@/utils/router'
 import {
@@ -199,6 +200,7 @@ const emit = defineEmits<{
   'select-bet': [orderNo: string]
 }>()
 const { t } = useI18n()
+const iosInnerDrawer = props.variant === 'h5' && useIosInnerDrawer()
 
 const currencySymbol = computed(() => getCurrencySymbol(props.currencyCode))
 

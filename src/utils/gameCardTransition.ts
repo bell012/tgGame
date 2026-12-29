@@ -1,5 +1,7 @@
 import router from '@/router'
 import { navigateTo, navigateToName } from './router'
+import { recordGameSelectionOrigin } from '@/composables/useGameSelectionReturn'
+import { isMobileViewport } from '@/composables/useMediaQuery'
 
 export type GameCardAnchor = {
   fromPath: string
@@ -9,34 +11,61 @@ export type GameCardAnchor = {
 
 let pending: (GameCardAnchor & { rowId: string }) | undefined
 
+/** 在异步查询前记录点击位置，避免事件的 currentTarget 失效。 */
+export function captureGameCardAnchor(event?: MouseEvent): GameCardAnchor | undefined {
+  const element = event?.currentTarget
+  if (!(element instanceof HTMLElement)) return undefined
+
+  return {
+    fromPath: router.currentRoute.value.fullPath,
+    element,
+    bounds: element.getBoundingClientRect()
+  }
+}
+
+const navigateWithGameAnchor = (
+  rowId: string | number | undefined,
+  source: MouseEvent | GameCardAnchor | undefined,
+  navigate: () => ReturnType<typeof navigateTo>
+) => {
+  if (!source) {
+    pending = undefined
+    return navigate()
+  }
+  const captured = 'bounds' in source ? source : captureGameCardAnchor(source)
+  if (captured?.fromPath === router.currentRoute.value.fullPath && isMobileViewport()) {
+    recordGameSelectionOrigin(captured.fromPath)
+  }
+  const anchor = captured ? { ...captured, rowId: String(rowId) } : undefined
+  pending = anchor
+  return navigate().finally(() => {
+    if (pending === anchor) pending = undefined
+  })
+}
+
 export function openGameFromCard(
   game: { rowId?: string | number; platformCode?: string },
-  event?: MouseEvent
+  source?: MouseEvent | GameCardAnchor
 ) {
   if (game.platformCode === 'TG_TY') {
     return navigateTo('/sports')
   }
 
   const { rowId } = game
-  if (!event) {
-    return navigateToName('gameDetail', { params: { rowId } })
-  }
+  return navigateWithGameAnchor(rowId, source, () =>
+    navigateToName('gameDetail', { params: { rowId } })
+  )
+}
 
-  const element = event.currentTarget
-  const anchor =
-    element instanceof HTMLElement
-      ? {
-          fromPath: router.currentRoute.value.fullPath,
-          element,
-          bounds: element.getBoundingClientRect(),
-          rowId: String(rowId)
-        }
-      : undefined
-
-  pending = anchor
-  return navigateToName('gameDetail', { params: { rowId } }).finally(() => {
-    if (pending === anchor) pending = undefined
-  })
+/** 保留配置链接的查询参数，只有游戏详情链接才记录转场位置。 */
+export function navigateWithGameCardAnchor(path: string, source?: GameCardAnchor) {
+  const target = router.resolve(path.startsWith('/') ? path : `/${path}`)
+  const routeName = String(target.name || '').replace(/^Locale/, '')
+  if (routeName !== 'gameDetail') return navigateTo(path)
+  const rowId = target.params.rowId
+  return navigateWithGameAnchor(Array.isArray(rowId) ? rowId[0] : rowId, source, () =>
+    navigateTo(path)
+  )
 }
 
 export function takeGameCardAnchor(fromPath: string, rowId: unknown): GameCardAnchor | undefined {

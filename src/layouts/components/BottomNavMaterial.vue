@@ -1,22 +1,15 @@
 <template>
   <LiquidGlass
-    ref="glass"
     class="nav-material"
-    style="
-      --glass-blur: 2px;
-      --glass-blur-fallback: var(--glass-blur);
-      --glass-saturation: 100%;
-      --glass-bg: transparent;
-      --glass-border: transparent;
-      border-width: calc(var(--mobile-bottom-tab-unit) * 2.5 / 3);
-      outline: none;
-    "
+    :style="{
+      '--glass-bg': loadedSrc === backgroundSrc ? 'transparent' : 'var(--color-background-level-2)'
+    }"
   />
   <svg
     aria-hidden="true"
     focusable="false"
     class="nav-art pointer-events-none absolute inset-0 h-full w-full overflow-visible"
-    viewBox="0 0 351 54"
+    :viewBox="`0 0 351 ${barHeight}`"
   >
     <defs>
       <mask
@@ -30,109 +23,33 @@
       >
         <image :href="optics?.edgeMask" width="76" height="50" />
       </mask>
-      <linearGradient
-        :id="id + '-fill'"
-        gradientUnits="userSpaceOnUse"
-        :x1="gradient.x1"
-        :x2="gradient.x2"
-        :y1="gradient.y1"
-        :y2="gradient.y2"
-      >
-        <stop
-          offset="3.65%"
-          :stop-color="light ? '#f0f0f0' : '#353535'"
-          :stop-opacity="light ? 0.72 : 0.59"
-        />
-        <stop
-          offset="49.71%"
-          :stop-color="light ? '#e6e6e6' : '#353535'"
-          :stop-opacity="light ? 0.72 : 0.6"
-        />
-        <stop
-          offset="95.78%"
-          :stop-color="light ? '#f0f0f0' : '#353535'"
-          :stop-opacity="light ? 0.72 : 0.6"
-        />
-      </linearGradient>
-      <template v-if="!light">
-        <linearGradient :id="id + '-arc-highlight'">
-          <stop offset="0" stop-color="white" stop-opacity="0" />
-          <stop :offset="bar.rx / bar.width" stop-color="white" />
-          <stop :offset="1 - bar.rx / bar.width" stop-color="white" />
-          <stop offset="1" stop-color="white" stop-opacity="0" />
-        </linearGradient>
-        <mask
-          :id="id + '-arc-mask'"
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          :width="bar.width"
-          :height="bar.height"
-        >
-          <rect v-bind="bar" :fill="`url(#${id}-arc-highlight)`" />
-        </mask>
-      </template>
-      <filter
-        v-for="([offsetX, offsetY, blur, spread, color, opacity], i) in shadows"
-        :id="id + '-shadow-' + i"
-        :key="i"
-        x="-20%"
-        y="-100%"
-        width="140%"
-        height="300%"
-        color-interpolation-filters="sRGB"
-      >
-        <feComponentTransfer in="SourceAlpha">
-          <feFuncA type="table" tableValues="1 0" />
-        </feComponentTransfer>
-        <feMorphology :operator="spread >= 0 ? 'dilate' : 'erode'" :radius="Math.abs(spread) / 3" />
-        <feGaussianBlur :stdDeviation="blur / 6" />
-        <feOffset :dx="offsetX / 3" :dy="offsetY / 3" />
-        <feComposite in2="SourceAlpha" operator="in" result="shadow" />
-        <feFlood :flood-color="color" :flood-opacity="opacity * (light ? 0.65 : 0.4)" />
-        <feComposite in2="shadow" operator="in" />
-      </filter>
-      <g :id="id + '-scene'">
-        <rect class="nav-fill" v-bind="bar" :fill="`url(#${id}-fill)`" />
-        <rect
-          v-for="i in shadowOrder"
-          :key="i"
-          class="nav-shadow"
-          v-bind="bar"
-          fill="black"
-          :filter="`url(#${id}-shadow-${i})`"
-          :mask="!light && i === 4 ? `url(#${id}-arc-mask)` : undefined"
-        />
-        <rect
-          class="nav-border"
-          v-bind="border"
-          fill="none"
-          :stroke="light ? '#797777' : '#ffffff'"
-          :stroke-opacity="light ? 0.25 : 0.06"
-          :stroke-width="borderWidth"
-        />
-      </g>
+      <!-- 静止底栏和镜片边缘共用同一张带描边和内阴影的切图。 -->
+      <image
+        :id="id + '-scene'"
+        :key="backgroundSrc"
+        :href="backgroundSrc"
+        width="351"
+        :height="barHeight"
+        class="nav-background"
+        @load="loadedSrc = backgroundSrc"
+      />
       <g :id="id + '-labels'">
         <g
           v-for="(item, i) in items"
           :key="item.id"
+          :transform="`translate(${firstTabCenter + tabWidth * i} ${contentTop})`"
           class="nav-label"
           :class="{ 'nav-label--active': i === activeIndex && alpha < 0.5 }"
         >
-          <component
-            :is="item.icon"
-            :x="6 + 67.8 * (i + 0.5) - 10"
-            :y="27 - contentHeight / 2"
-            width="20"
-            height="20"
-          />
+          <!-- 26 × 26 图标区内居中放置 20 × 20 的项目图标。 -->
+          <component :is="item.icon" x="-10" y="3" width="20" height="20" />
           <text
-            :x="6 + 67.8 * (i + 0.5)"
-            :y="27 - contentHeight / 2 + 20 + 2.5 + 10"
+            :y="labelCenterY"
+            dominant-baseline="central"
             text-anchor="middle"
             fill="currentColor"
             font-size="12"
-            font-weight="600"
+            :font-weight="i === activeIndex ? 600 : 400"
           >
             {{ item.name }}
           </text>
@@ -217,11 +134,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, shallowRef, useId, useTemplateRef } from 'vue'
+import { computed, onMounted, shallowRef, useId } from 'vue'
 import type { Component } from 'vue'
 import LiquidGlass from '@/components/common/LiquidGlass.vue'
+import darkBackground from '@/static/img/bottom-nav-dark.png'
+import lightBackground from '@/static/img/bottom-nav-light.png'
 import { useThemeStore } from '@/stores/theme'
-import { createBottomNavOptics, lensOffset, pressedLensSize } from './bottomNavOptics'
+import { barHeight, createBottomNavOptics, lensOffset, pressedLensSize } from './bottomNavOptics'
+import { firstTabCenter, tabWidth } from './useBottomNavMotion'
 
 const props = defineProps<{
   items: { id: string; name: string; icon: Component }[]
@@ -235,55 +155,19 @@ const themeStore = useThemeStore()
 const light = computed(() => themeStore.theme === 'light')
 const id = 'bottom-nav-' + useId().replace(/:/g, '-')
 const optics = shallowRef<ReturnType<typeof createBottomNavOptics>>()
-const contentHeight = 20 + 2.5 + (12 * 85) / 72
-const bar = { x: 0, y: 0, width: 351, height: 54, rx: 27 }
-const glass = useTemplateRef<InstanceType<typeof LiquidGlass>>('glass')
-const borderWidth = shallowRef(2.5 / 3)
-const border = computed(() => {
-  const inset = borderWidth.value / 2
-  return {
-    x: inset,
-    y: inset,
-    width: bar.width - 2 * inset,
-    height: bar.height - 2 * inset,
-    rx: bar.rx - inset
-  }
-})
-let borderObserver: ResizeObserver | undefined
-const gradientAngle = (129 * Math.PI) / 180
-const dx = Math.sin(gradientAngle),
-  dy = -Math.cos(gradientAngle)
-const length = Math.abs(bar.width * dx) + Math.abs(bar.height * dy)
-const gradient = {
-  x1: 175.5 - (dx * length) / 2,
-  y1: 27 - (dy * length) / 2,
-  x2: 175.5 + (dx * length) / 2,
-  y2: 27 + (dy * length) / 2
-}
-const shadows = computed(() =>
-  light.value
-    ? ([
-        [2, 2, 3, 1, '#ffffff', 0.51],
-        [-3, -3, 1, -2, '#a8a8a8', 0.26],
-        [3, 3, 0, -3, '#ffffff', 0.5],
-        [-3, -3, 6, 1, '#ffffff', 0.45],
-        [3, 3, 6, 0, '#ffffff', 0.52]
-      ] as const)
-    : ([
-        [1, 1, 3, 1, '#ffffff', 0.1],
-        [-2, -2, 1, -2, '#ffffff', 0.02],
-        [2, 2, 0, -3, '#ffffff', 0.09],
-        [-2, -2, 6, 1, '#ffffff', 0.02],
-        [2, 2, 6, 0, '#ffffff', 0.27]
-      ] as const)
-)
-const shadowOrder = [4, 3, 2, 1, 0]
+const selectionHeight = 50
+// 3 倍稿中，内容区距顶部 22，图标区高 78，文字区高 50。
+const contentTop = 22 / 3
+const labelCenterY = (78 + 50 / 2) / 3
+const backgroundSrc = computed(() => (light.value ? lightBackground : darkBackground))
+const loadedSrc = shallowRef('')
 const lens = computed(() => {
-  const width = (67.8 + (pressedLensSize.width - 67.8) * props.progress) * props.aspect
-  const height = (42.667 + (pressedLensSize.height - 42.667) * props.progress) / props.aspect
+  const width = (tabWidth + (pressedLensSize.width - tabWidth) * props.progress) * props.aspect
+  const height =
+    (selectionHeight + (pressedLensSize.height - selectionHeight) * props.progress) / props.aspect
   return {
-    x: 6 + props.x + 67.8 / 2 - width / 2,
-    y: 27 - height / 2,
+    x: firstTabCenter + props.x - width / 2,
+    y: (barHeight - height) / 2,
     width,
     height,
     rx: Math.min(
@@ -303,27 +187,35 @@ const sourceTransform = computed(
 )
 const alpha = computed(() => (optics.value?.map ? props.glassAlpha : 0))
 onMounted(() => {
-  const material = glass.value?.$el
-  if (material instanceof HTMLElement) {
-    // 与 V5 一样，把浏览器取整后的 CSS 线宽换回 SVG 坐标，静态底栏和镜片共用。
-    borderObserver = new ResizeObserver(([entry]) => {
-      if (!entry || !entry.contentRect.width) return
-      const cssBorder = parseFloat(getComputedStyle(entry.target).borderTopWidth)
-      const cssWidth = entry.contentRect.width + 2 * cssBorder
-      borderWidth.value = (cssBorder * bar.width) / cssWidth
-    })
-    borderObserver.observe(material)
-  }
   try {
     optics.value = createBottomNavOptics()
   } catch {
     /* 不支持 Canvas 时保留完整静态导航。 */
   }
 })
-onBeforeUnmount(() => borderObserver?.disconnect())
 </script>
 
 <style scoped lang="scss">
+/* 注册为长度，让 LiquidGlass 读取到换算后的像素值。 */
+@property --bottom-nav-blur {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.nav-material {
+  --bottom-nav-blur: calc(var(--mobile-bottom-tab-unit) * 15);
+  --glass-blur: var(--bottom-nav-blur);
+  --glass-blur-fallback: var(--bottom-nav-blur);
+  --glass-saturation: 100%;
+  border: 0;
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  .nav-background {
+    display: none;
+  }
+}
 .nav-label {
   color: var(--nav-lens-ink, var(--color-text-level-1));
 }
@@ -336,34 +228,9 @@ onBeforeUnmount(() => borderObserver?.disconnect())
 .nav-label text {
   font-family: inherit;
 }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .nav-fill {
-    fill: var(--color-background-level-2);
-  }
-  .nav-shadow {
-    display: none;
-  }
-}
-@media (prefers-contrast: more) {
-  .nav-border {
-    stroke: var(--color-text-level-1);
-    stroke-opacity: 1;
-    stroke-width: 2px;
-  }
-}
 @media (forced-colors: active) {
   .nav-art {
     forced-color-adjust: none;
-  }
-  .nav-fill {
-    fill: Canvas;
-  }
-  .nav-shadow {
-    display: none;
-  }
-  .nav-border {
-    stroke: CanvasText;
-    stroke-opacity: 1;
   }
   .nav-label {
     color: CanvasText;

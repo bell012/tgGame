@@ -1,6 +1,6 @@
 <template>
   <div>
-    <section v-if="isMobile" class="fixed inset-0 overflow-y-auto bg-bg-1">
+    <section v-if="isMobile" class="bg-bg-1">
       <div class="min-h-screen bg-bg-1">
         <H5Header :title="t('common.changeLoginPassword')" />
 

@@ -1,11 +1,8 @@
 <template>
   <div>
-    <div v-if="isMobile" class="fixed inset-0 z-[60] flex min-h-0 flex-col overflow-hidden bg-bg-1">
+    <div v-if="isMobile" class="min-h-svh bg-bg-1">
       <H5Header :title="pageTitle" />
-      <div
-        ref="mobileScrollRef"
-        class="casino-fullpage-scroll-y flex-1 min-h-0 overflow-y-auto px-[14px] pt-2.5 pb-4"
-      >
+      <div class="px-[14px] pt-2.5 pb-4">
         <component
           :is="currentPageComponent"
           v-bind="currentPageProps"
@@ -43,9 +40,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { routerViewLocationKey, useRouter } from 'vue-router'
 import type { SelectMemberResult } from '@/api/interface/user'
 import H5Header from '@/components/common/H5Header.vue'
 import ArrowLeftIcon from '@/static/svg/arrow_left.svg?component'
@@ -71,10 +68,9 @@ interface Props {
 const props = defineProps<Props>()
 
 const { t } = useI18n()
-const route = useRoute()
 const router = useRouter()
+const route = inject(routerViewLocationKey, router.currentRoute)
 const isMobile = useIsMobile()
-const mobileScrollRef = ref<HTMLElement | null>(null)
 const userInfo = ref<SelectMemberResult | null>(null)
 const isLoggedIn = computed(() => {
   return Boolean(userInfo.value?.traceId)
@@ -97,13 +93,13 @@ const currentPageComponent = computed(() => {
   }
 })
 const normalizedSort = computed(() => {
-  const sortValue = route.query.sort
+  const sortValue = route.value.query.sort
   return typeof sortValue === 'string' && sortValue.trim()
     ? sortValue.trim().toLowerCase()
     : 'default'
 })
 const normalizedProviderCodes = computed(() => {
-  const providerQueryValue = route.query.providerCode
+  const providerQueryValue = route.value.query.providerCode
   const rawProviderCodes = Array.isArray(providerQueryValue)
     ? providerQueryValue.join(' ')
     : String(providerQueryValue ?? '')
@@ -114,8 +110,8 @@ const normalizedProviderCodes = computed(() => {
     .filter(Boolean)
 })
 const currentPageProps = computed(() => {
-  if (currentPageMode.value === 'hash') {
-    return { fixedPcCards: true }
+  if (currentPageMode.value === 'hash' || currentPageMode.value === 'pageStyle4') {
+    return {}
   }
   const queryOptions = getCasinoQueryOptions(currentTabCode.value, {
     isMobile: isMobile.value
@@ -127,22 +123,16 @@ const currentPageProps = computed(() => {
         pageSize: isMobile.value ? 27 : 32
       }
 
-  if (currentPageMode.value === 'pageStyle4') {
-    return {}
-  }
-
   if (currentPageMode.value === 'pageStyle3') {
     return {
       queryOptions: mergedQueryOptions || undefined,
       sortValue: normalizedSort.value,
-      providerCodes: normalizedProviderCodes.value,
-      fixedPcCards: true
+      providerCodes: normalizedProviderCodes.value
     }
   }
 
   return {
-    queryOptions: mergedQueryOptions || undefined,
-    fixedPcCards: true
+    queryOptions: mergedQueryOptions || undefined
   }
 })
 const pageTitle = computed(() => {
@@ -168,7 +158,7 @@ const pageTitle = computed(() => {
 
 const updateRouteQuery = (nextQuery: Record<string, string | undefined>) => {
   const mergedQuery = {
-    ...route.query,
+    ...route.value.query,
     ...nextQuery
   }
   delete mergedQuery.type
@@ -205,11 +195,10 @@ const handleBack = () => {
 
 const scrollPageToTop = () => {
   nextTick(() => {
-    mobileScrollRef.value?.scrollTo({
-      top: 0,
-      behavior: 'auto'
-    })
-
+    if (!isMobile.value) {
+      document.querySelector<HTMLElement>('.main-layout-content')?.scrollTo({ top: 0 })
+      return
+    }
     window.scrollTo({
       top: 0,
       behavior: 'auto'
@@ -234,10 +223,10 @@ const loadUserInfo = () => {
 }
 
 const stripLegacyTypeQuery = () => {
-  if (!('type' in route.query)) {
+  if (!('type' in route.value.query)) {
     return
   }
-  const nextQuery = { ...route.query }
+  const nextQuery = { ...route.value.query }
   delete nextQuery.type
   void router.replace({ query: nextQuery })
 }
@@ -250,37 +239,10 @@ onMounted(() => {
 })
 
 watch(
-  () => route.fullPath,
+  () => route.value.fullPath,
   () => {
     stripLegacyTypeQuery()
     scrollPageToTop()
   }
 )
 </script>
-
-<style scoped lang="scss">
-/* 仅本页：抵消 _base 全局 ::-webkit-scrollbar{display:none}，与全局轨道/滑块变量一致 */
-.casino-fullpage-scroll-y {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
-}
-
-.casino-fullpage-scroll-y::-webkit-scrollbar {
-  display: block !important;
-  width: 4px;
-  height: 4px;
-}
-
-.casino-fullpage-scroll-y::-webkit-scrollbar-track {
-  background-color: var(--color-scrollbar-track);
-}
-
-.casino-fullpage-scroll-y::-webkit-scrollbar-thumb {
-  background-color: var(--color-scrollbar-thumb);
-  border-radius: 4px;
-
-  &:hover {
-    background-color: var(--color-scrollbar-thumb-hover);
-  }
-}
-</style>

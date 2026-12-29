@@ -1,12 +1,12 @@
 <template>
   <!-- 固定按钮沿用居中容器的水平位置，与首页游戏卡片右边缘对齐。 -->
   <div
-    v-if="active && items.length"
+    v-if="active && (items.length || promotions.length)"
     class="contents sm:mx-auto sm:flex sm:max-w-[1248px] sm:justify-end sm:pr-3.5"
   >
     <Teleport to="body" :disabled="!isMobile">
       <div
-        class="pointer-events-none fixed z-50 flex flex-col gap-2 sm:gap-3"
+        class="pointer-events-none fixed z-50 flex w-12 flex-col items-center gap-2 sm:w-14 sm:gap-3"
         :style="floatingPositionStyle"
       >
         <button
@@ -25,6 +25,13 @@
             draggable="false"
           />
         </button>
+        <HomeFloatingPromotion
+          v-if="promotions.length"
+          :items="promotions"
+          @select="openPromotion"
+          @close="closePromotion"
+          @image-error="markImageFailed"
+        />
       </div>
     </Teleport>
   </div>
@@ -40,11 +47,20 @@
 
 <script setup lang="ts">
 import AppInstallSheet from '@/components/AppInstallSheet.vue'
+import HomeFloatingPromotion from '@/components/HomeFloatingPromotion.vue'
 import { useHomeFloatingContacts } from '@/composables/useHomeFloatingContacts'
+import { useHomeFloatingPromotions } from '@/composables/useHomeFloatingPromotions'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import type { HomeFloatingContactView } from '@/composables/useHomeFloatingContacts'
 import { handleHomeFloatingJump } from '@/utils/homeFloatingJump'
+import { usePromotionsStore } from '@/stores/promotions'
+import { navigateTo } from '@/utils/router'
+import {
+  PROMOTION_COMPREHENSIVE_GROUP_CODE,
+  resolvePromotionActivityGroupRouteKey,
+  type HomePromotionEntry
+} from '@/views/activity/promotions/shared'
 import { computed, ref, toRef } from 'vue'
 
 const props = defineProps<{
@@ -56,12 +72,18 @@ const props = defineProps<{
 const isMobile = useIsMobile()
 const installVisible = ref(false)
 const { open: openOnlineCustomer } = useOnlineCustomerService()
+const promotionsStore = usePromotionsStore()
+const {
+  items: promotions,
+  close: closePromotion,
+  markImageFailed
+} = useHomeFloatingPromotions(isMobile)
 
 const floatingPositionStyle = computed(() => {
   // 固定在视口 65% 处，矮屏上避开底部导航和安全区。
   const bottomSpace = isMobile.value ? 'var(--mobile-bottom-tab-space, 0px)' : '0px'
   return {
-    right: isMobile.value ? '8px' : undefined,
+    right: isMobile.value ? (promotions.value.length ? '18px' : '8px') : undefined,
     top: '65%',
     transform: `translateY(min(-50%, 35vh - 100% - ${bottomSpace} - 8px))`,
     maxHeight: `calc(100vh - ${bottomSpace} - 16px)`
@@ -74,6 +96,15 @@ const { items } = useHomeFloatingContacts({ enabled })
 const installSheetReady = computed(
   () => Boolean(props.downloadLogoUrl?.trim()) && Boolean(props.downloadSiteName?.trim())
 )
+
+const openPromotion = ({ activity }: HomePromotionEntry) => {
+  if (!props.active || activity.rowId == null) return
+  promotionsStore.saveActivityItem(activity)
+  const groupCode =
+    resolvePromotionActivityGroupRouteKey(activity, promotionsStore.groups) ||
+    PROMOTION_COMPREHENSIVE_GROUP_CODE
+  void navigateTo(`/promotions/${groupCode}/${activity.rowId}`)
+}
 
 const handleClick = (item: HomeFloatingContactView) => {
   handleHomeFloatingJump(item, {

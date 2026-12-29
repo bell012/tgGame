@@ -40,7 +40,7 @@
                   :alt="`slide-${index + 1}`"
                   class="max-h-full w-full max-w-[100vw] cursor-pointer select-none object-contain"
                   draggable="false"
-                  @click="handleImageJump(item)"
+                  @click="handleImageJump(item, $event)"
                   @dragstart.prevent
                 />
                 <!-- 文本 -->
@@ -140,6 +140,7 @@ import { useI18n } from 'vue-i18n'
 import type { SwipeInstance } from 'vant'
 import { Swipe, SwipeItem } from 'vant'
 import { executeConfiguredJump, type ContentJumpSource } from '@/utils/contentJump'
+import { captureGameCardAnchor } from '@/utils/gameCardTransition'
 import CloseIcon from '@/static/svg/close.svg?component'
 import LeftIcon from '@/static/svg/left-icon.svg?component'
 import RightIcon from '@/static/svg/right-icon.svg?component'
@@ -265,8 +266,9 @@ const sortNoticeRecords = (records: QueryNoticeMsgItem[]) => {
   })
 }
 
-const handleImageJump = (item: HomePopItem) =>
+const handleImageJump = (item: HomePopItem, event: MouseEvent) =>
   executeConfiguredJump(item, {
+    gameCardAnchor: captureGameCardAnchor(event),
     openLoginModal: () => authModalStore.openLoginModal(),
     loadGameData: () => gameStore.ensureGameData()
   })

@@ -70,7 +70,7 @@
           class="size-full sm:hover:after:absolute sm:hover:after:inset-x-0 sm:hover:after:top-full sm:hover:after:h-2"
           :game="value"
           :hover-lift="false"
-          @click="handleGameClick(value)"
+          @click="handleGameClick(value, $event)"
         />
       </div>
       <button
@@ -211,13 +211,13 @@ const handleAllClick = () => {
   emit('all-click')
 }
 
-const handleGameClick = (item: GameDataItem) => {
+const handleGameClick = (item: GameDataItem, event: MouseEvent) => {
   const rowId = String(item.rowId ?? '').trim()
   if (!rowId) {
     return
   }
 
-  void openGameFromCard({ rowId, platformCode: item.platformCode })
+  void openGameFromCard({ rowId, platformCode: item.platformCode }, event)
 }
 </script>
 

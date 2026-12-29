@@ -6,11 +6,12 @@ import { useIsMobile } from './useMediaQuery'
 export const PC_GAME_GRID_CLASS_WITHOUT_SIDEBAR =
   'sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 xl:grid-cols-8 2xl:grid-cols-8'
 
-export const PC_FIXED_GAME_GRID_CLASS = 'grid-cols-[repeat(auto-fill,160px)] auto-rows-[213px]'
+// 厂商卡片以 80px 为最小参考宽度。每列至少占 1/8，加上列间距后最多排 7 列。
+export const PROVIDER_GRID_CLASS =
+  'grid w-full grid-cols-2 gap-2.5 sm:grid-cols-[repeat(auto-fill,minmax(min(100%,max(80px,12.5%)),1fr))]'
 
-/** 收藏 / 最近游玩 PC：8 列居中（8×160 + 7×gap-2.5 = 1350px） */
+/** 独立列表的最大内容宽度（8×160 + 7×gap-2.5 = 1350px） */
 export const PC_EIGHT_COL_CENTERED_WRAP_CLASS = 'mx-auto w-full max-w-[1350px]'
-export const PC_EIGHT_COL_GRID_CLASS = 'grid w-full grid-cols-8 gap-2.5 auto-rows-[213px]'
 
 const gridClasses = {
   expanded: 'sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-8 2xl:grid-cols-8',
@@ -31,7 +32,6 @@ export function usePcGameCardLayout() {
   const menuState = computed(() => (collapsed.value ? 'collapsed' : 'expanded'))
 
   return {
-    // 640px 仍由项目判定为 H5，不挂载 PC 的 sm 响应式类。
     gridClass: computed(() => (isMobile.value ? '' : gridClasses[menuState.value])),
     railClass: computed(() => (isMobile.value ? '' : railClasses[menuState.value])),
     titleClass: computed(() =>

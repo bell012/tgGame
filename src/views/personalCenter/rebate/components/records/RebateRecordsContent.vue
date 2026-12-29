@@ -106,6 +106,7 @@
 
 <script setup lang="ts">
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { navigateTo } from '@/utils/router'
 import noDataDarkImg from '@/static/img/personalCenter/noData.png'
@@ -148,6 +149,14 @@ const isMouseDragging = ref(false)
 let suppressTabClickTimer: number | null = null
 const showTurnoverDeductionPopup = ref(false)
 const showRebateAmountPopup = ref(false)
+
+usePageScrollLock(
+  () =>
+    isMobile.value &&
+    !props.panelMode &&
+    (showTurnoverDeductionPopup.value || showRebateAmountPopup.value),
+  { preventTouchMove: true }
+)
 
 const setTabButtonRef = (key: RebateRecordsPeriodKey, element: unknown) => {
   const targetElement =

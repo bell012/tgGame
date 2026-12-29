@@ -175,6 +175,7 @@ import { useUserStore } from '@/stores/user'
 import { ApiBusinessError, ensureApiBusinessSuccess } from '@/utils/apiBusiness'
 import { copyTextWithFallback } from '@/utils/clipboard'
 import { executeConfiguredJump } from '@/utils/contentJump'
+import { captureGameCardAnchor } from '@/utils/gameCardTransition'
 import {
   formatBalance,
   getCurrencySymbol,
@@ -594,9 +595,10 @@ const handleOpenRules = () => {
 /**
  * 处理推荐页横幅点击跳转。
  */
-const handleBannerClick = async (slide: ReferralBannerSlide) => {
+const handleBannerClick = async (slide: ReferralBannerSlide, event: MouseEvent) => {
   if (
     !(await executeConfiguredJump(slide, {
+      gameCardAnchor: captureGameCardAnchor(event),
       openLoginModal: () => authModalStore.openLoginModal(),
       loadGameData: () => gameStore.ensureGameData()
     }))

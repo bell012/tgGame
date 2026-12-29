@@ -1,10 +1,11 @@
 <template>
+  <!-- 仅用窄锚点固定位置，避免 Safari 在页面返回时将整条底栏用于工具栏取色。 -->
   <div
-    class="bottom-tab-bar pointer-events-none fixed inset-x-[calc(var(--mobile-bottom-tab-unit)*12)] bottom-[var(--mobile-bottom-tab-offset)] z-50 h-[var(--mobile-bottom-tab-height)] rounded-full"
+    class="pointer-events-none fixed bottom-[var(--mobile-bottom-tab-offset)] left-[calc(var(--mobile-bottom-tab-unit)*12)] z-50 h-[var(--mobile-bottom-tab-height)] w-px"
   >
     <div
       ref="track"
-      class="tab-track pointer-events-auto relative h-full touch-pan-y touch-pinch-zoom select-none rounded-full"
+      class="bottom-tab-bar tab-track pointer-events-auto relative h-full w-[calc(100vw-var(--mobile-bottom-tab-unit)*24)] touch-pan-y touch-pinch-zoom select-none rounded-full"
       @pointerdown="startPointer"
       @pointermove="movePointer"
       @pointerup="endPointer"
@@ -30,7 +31,7 @@
           :aria-current="menu.active ? 'page' : undefined"
           @pointerdown.passive="prepareTab(menu)"
           @focus="prepareTab(menu)"
-          @click="handleTabClick(menu, $event.detail === 0)"
+          @click="handleTabClick(menu)"
         >
           <span class="sr-only">{{ menu.name }}</span>
         </button>
@@ -49,17 +50,28 @@ import depositIcon from '@/static/svg/bottom_tab_bar/nav-deposit.svg?component'
 import inboxIcon from '@/static/svg/bottom_tab_bar/nav-inbox.svg?component'
 import meIcon from '@/static/svg/bottom_tab_bar/nav-me.svg?component'
 import BottomNavMaterial from './components/BottomNavMaterial.vue'
-import { tabWidth, useBottomNavMotion } from './components/useBottomNavMotion'
+import { firstTabCenter, tabWidth, useBottomNavMotion } from './components/useBottomNavMotion'
 import { openByOnlineCustomerMode } from '@/composables/useOnlineCustomerService'
 import { navigateMainTab } from '@/composables/useMainTabNavigation'
 import { navigateBottomTab, preloadBottomTabRoute } from '@/utils/bottomTabTransition'
 import { stripLocalePrefix } from '@/utils/locale'
+import { usePromotionsStore } from '@/stores/promotions'
+import { PROMOTION_COMPREHENSIVE_GROUP_CODE } from '@/views/activity/promotions/shared'
 
+const props = defineProps<{ previewPath?: string }>()
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const promotionsStore = usePromotionsStore()
+const promotionsPath = computed(() => {
+  const groupCode = promotionsStore.h5ListGroupCode
+  const currentCode = promotionsStore.groupsLoaded
+    ? promotionsStore.resolveCurrentGroupRouteKey(groupCode)
+    : groupCode
+  return `/promotions/${currentCode || PROMOTION_COMPREHENSIVE_GROUP_CODE}`
+})
 // 图标与文字共用同一份路由选中态，避免各自计算和切换颜色。
-const currentPath = computed(() => stripLocalePrefix(route.path))
+const currentPath = computed(() => stripLocalePrefix(props.previewPath ?? route.path))
 
 // 空闲时逐个预取 Tab 页的代码，减少首次点击时等待路由模块下载的时间。
 // 这里只加载模块，不挂载页面，也不主动请求页面业务数据。
@@ -71,7 +83,7 @@ let preloadResumeAt = 0
 const pendingPreloadPaths = [
   '/chat-public',
   '/',
-  '/promotions/comprehensive',
+  promotionsPath.value,
   '/deposit',
   '/personal-center'
 ].filter(path => path !== currentPath.value)
@@ -138,7 +150,7 @@ const menus = computed(() => [
     id: 'offers',
     name: t('bottom_tab_bar.offers'),
     icon: offersIcon,
-    route: '/promotions/comprehensive',
+    route: promotionsPath.value,
     active: isActive('/promotions')
   },
   {
@@ -167,15 +179,19 @@ const track = ref<HTMLElement | null>(null)
 const activeIndex = computed(() => menus.value.findIndex(menu => menu.active))
 const motion = useBottomNavMotion()
 const { x: currentX, progress, aspect, glassAlpha } = motion
+const longPressMs = 250
+const dragThreshold = 4
+let pressTimer: ReturnType<typeof setTimeout> | undefined
 let pointer:
   | {
       id: number
+      startedAt: number
       x: number
       y: number
       firstCenterX: number
       unit: number
-      tapIndex: number | null
-      dragging: boolean
+      index: number
+      phase: 'pending' | 'holding' | 'dragging'
       button: HTMLButtonElement
     }
   | undefined
@@ -204,36 +220,44 @@ function startPointer(event: PointerEvent) {
   suppressClick = false
   const rect = track.value.getBoundingClientRect()
   const unit = rect.width / 351
-  const firstCenterX = rect.left + (6 + tabWidth / 2) * unit
+  const firstCenterX = rect.left + firstTabCenter * unit
   const position = pointerPosition(event.clientX, firstCenterX, unit)
   const index = Math.round(position / tabWidth)
-  const tabs = Math.abs(index - Math.max(0, activeIndex.value))
   pointer = {
     id: event.pointerId,
+    startedAt: event.timeStamp,
     button,
     x: event.clientX,
     y: event.clientY,
     firstCenterX,
     unit,
-    tapIndex: tabs ? index : null,
-    dragging: false
+    index,
+    phase: 'pending'
   }
-  motion.down(tabs ? index * tabWidth : position, tabs)
+  // 短按只走原生点击，长按才在当前按钮原地展开水滴。
+  pressTimer = setTimeout(() => {
+    if (pointer?.phase !== 'pending') return
+    pointer.phase = 'holding'
+    motion.down(index * tabWidth)
+  }, longPressMs)
 }
 
 function movePointer(event: PointerEvent) {
   if (!pointer || event.pointerId !== pointer.id) return
   const dx = event.clientX - pointer.x
   const dy = event.clientY - pointer.y
-  if (!pointer.dragging) {
+  if (pointer.phase !== 'dragging') {
     if (Math.abs(dy) > Math.abs(dx)) {
       if (Math.abs(dy) >= 6) cancelPointer()
       return
     }
-    // 只有跨 Tab 的点击保留 4 CSS px 容差，当前 Tab 从首次横移就跟随手指。
-    if (dx === 0 || (pointer.tapIndex !== null && Math.abs(dx) <= 4)) return
-    pointer.dragging = true
-    pointer.tapIndex = null
+    if (Math.abs(dx) <= dragThreshold) return
+    if (pointer.phase === 'pending') {
+      clearTimeout(pressTimer)
+      const elapsedMs = Math.min(event.timeStamp - pointer.startedAt, longPressMs)
+      motion.down(pointerPosition(pointer.x, pointer.firstCenterX, pointer.unit), elapsedMs)
+    }
+    pointer.phase = 'dragging'
     if (event.type === 'pointermove') track.value?.setPointerCapture(event.pointerId)
   }
   motion.move(pointerPosition(event.clientX, pointer.firstCenterX, pointer.unit))
@@ -248,6 +272,7 @@ function blockNextClick() {
 }
 
 function resetPointer() {
+  clearTimeout(pressTimer)
   const id = pointer?.id
   pointer = undefined
   if (id !== undefined && track.value?.hasPointerCapture(id)) track.value.releasePointerCapture(id)
@@ -255,30 +280,33 @@ function resetPointer() {
 
 function endPointer(event: PointerEvent) {
   if (!pointer || event.pointerId !== pointer.id) return
-  if (pointer.dragging || Math.abs(event.clientX - pointer.x) > 4) {
+  if (pointer.phase === 'dragging' || Math.abs(event.clientX - pointer.x) > dragThreshold) {
     movePointer(event)
     if (!pointer) return
   }
-  const position = pointerPosition(event.clientX, pointer.firstCenterX, pointer.unit)
-  const index = pointer.tapIndex ?? Math.round(position / tabWidth)
+  const dragging = pointer.phase === 'dragging'
+  const index = dragging
+    ? Math.round(pointerPosition(event.clientX, pointer.firstCenterX, pointer.unit) / tabWidth)
+    : pointer.index
   const releasedOn = document.elementFromPoint(event.clientX, event.clientY)?.closest('button')
-  if (!pointer.dragging && (!releasedOn || !track.value?.contains(releasedOn))) {
+  if (!dragging && (!releasedOn || !track.value?.contains(releasedOn))) {
     cancelPointer()
     return
   }
   // 点击容差内越过按钮边界时，仍落在按下时选定的 Tab，避免浏览器再派发一次点击。
-  const target = pointer.dragging || releasedOn !== pointer.button ? menus.value[index] : undefined
+  const target =
+    pointer.phase !== 'pending' || releasedOn !== pointer.button ? menus.value[index] : undefined
   if (target) blockNextClick()
+  if (pointer.phase !== 'pending') motion.release(index * tabWidth)
   resetPointer()
-  motion.release(index * tabWidth)
   if (target) handleTabClick(target)
 }
 
 function cancelPointer() {
   if (!pointer) return
   blockNextClick()
+  if (pointer.phase !== 'pending') motion.release(destinationX(), true)
   resetPointer()
-  motion.release(destinationX(), true)
 }
 
 function handleLostCapture(event: PointerEvent) {
@@ -307,11 +335,12 @@ function syncMotionPreference() {
 
 watch(currentPath, path => {
   // 上一次底栏导航确认时，手指可能已经按在下一个 Tab 上。
-  if (path !== pendingNavigation?.path) {
+  const fromTab = path === pendingNavigation?.path
+  if (!fromTab) {
     navigationId++
     cancelPointer()
   }
-  if (!pointer) motion.sync(destinationX())
+  if (!pointer || pointer.phase === 'pending') motion.sync(destinationX(), fromTab)
 })
 onMounted(() => {
   motionPreference = window.matchMedia(
@@ -348,15 +377,10 @@ function prepareTab(menu: (typeof menus.value)[number]) {
   void preloadBottomTabRoute(menu.route).catch(() => {})
 }
 
-async function handleTabClick(menu: (typeof menus.value)[number], keyboard = false) {
+async function handleTabClick(menu: (typeof menus.value)[number]) {
   const id = ++navigationId
   // 重复点击当前 Tab 不再导航，也不重复触发路由守卫。
   if (menu.active && !pendingNavigation) return
-  const index = menus.value.indexOf(menu)
-  if (keyboard) {
-    motion.down(index * tabWidth, Math.abs(index - Math.max(0, activeIndex.value)))
-    motion.release(index * tabWidth)
-  }
   prepareTab(menu)
   const navigate = () => {
     pendingNavigation = { id, path: menu.route }
@@ -374,7 +398,8 @@ async function handleTabClick(menu: (typeof menus.value)[number], keyboard = fal
     }
   } finally {
     if (pendingNavigation?.id === id) pendingNavigation = undefined
-    if (id === navigationId && !pointer) motion.sync(destinationX())
+    if (id === navigationId && (!pointer || pointer.phase === 'pending'))
+      motion.sync(destinationX())
   }
 }
 

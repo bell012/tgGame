@@ -203,7 +203,7 @@
               class="mt-[30px] flex h-10 w-full items-center justify-center rounded-lg text-[14px] font-[700] leading-[17px]"
               :class="getTaskActionButtonClass(taskData.action, props.claimRestricted)"
               :disabled="isTaskActionDisabled(taskData.action)"
-              @click="handleTaskAction(taskData)"
+              @click="handleTaskAction(taskData, $event)"
             >
               <span
                 v-if="taskData.action === 'claim' && props.claimLoading"
@@ -388,7 +388,7 @@
               class="box-border flex h-12 w-full shrink-0 items-center justify-center rounded-lg p-2 text-center text-[14px] font-[700] leading-[17px]"
               :class="getTaskActionButtonClass(taskData.action, props.claimRestricted)"
               :disabled="isTaskActionDisabled(taskData.action)"
-              @click="handleTaskAction(taskData)"
+              @click="handleTaskAction(taskData, $event)"
             >
               <span
                 v-if="taskData.action === 'claim' && props.claimLoading"
@@ -429,7 +429,7 @@ const { t } = useI18n()
 
 const emit = defineEmits<{
   'update:visible': [value: boolean]
-  'go-task': [task: TaskInfoPopupData]
+  'go-task': [task: TaskInfoPopupData, event: MouseEvent]
   claim: [task: TaskInfoPopupData]
 }>()
 
@@ -499,9 +499,9 @@ const isTaskActionDisabled = (action: TaskActionState) =>
   isDisabledAction(action) || (action === 'claim' && props.claimActionsDisabled)
 
 /** 按当前任务操作状态分别上抛跳转或领取事件。 */
-const handleTaskAction = (task: TaskInfoPopupData) => {
+const handleTaskAction = (task: TaskInfoPopupData, event: MouseEvent) => {
   if (task.action === 'go-to-task') {
-    emit('go-task', task)
+    emit('go-task', task, event)
     return
   }
 

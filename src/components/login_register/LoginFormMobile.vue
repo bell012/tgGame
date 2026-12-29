@@ -751,7 +751,7 @@ usePageScrollLock(
 
 const freezeLeavingDrawer = (element: Element) => {
   if (!props.documentScroll || !(element instanceof HTMLElement)) return
-  Object.assign(element.style, { position: 'fixed', top: `${-window.scrollY}px`, width: '100%' })
+  Object.assign(element.style, { position: 'absolute', top: `${-window.scrollY}px`, width: '100%' })
 }
 
 const prepareDrawerEnter = (element: Element) => {

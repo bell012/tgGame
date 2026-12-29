@@ -21,6 +21,40 @@
   }
 }
 
+@media (min-width: 640px) {
+  /* PC 外壳固定在视口内，由右侧内容区承接滚动和边界回弹。 */
+  html:has(.desktop-layout-viewport),
+  body:has(.desktop-layout-viewport) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior-y: none;
+  }
+
+  #app:has(.desktop-layout-viewport),
+  .desktop-layout-viewport {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .desktop-layout-viewport > .main-layout-content {
+    min-height: 0;
+    overscroll-behavior-y: contain;
+  }
+
+  .desktop-layout-viewport > .main-layout-content.trackpad-footer-background {
+    background-color: var(--color-background-level-6);
+  }
+}
+
+@media (max-width: 639px) {
+  /* 仅滚轮输入期间匹配页面画布；触屏时恢复 Safari 顶部与地址栏的取色。 */
+  html.trackpad-bounce-canvas {
+    background-color: var(--color-background-level-1) !important;
+  }
+}
+
 @layer base {
   :root {
     --home-download-bar-height: 60px;
@@ -31,7 +65,12 @@
     --app-shell-payment-tabs-gap: 0px;
     --mobile-bottom-tab-unit: calc(1rem / 16);
     --mobile-bottom-tab-height: calc(var(--mobile-bottom-tab-unit) * 184 / 3);
-    --mobile-bottom-tab-offset: max(calc(70px / 3), env(safe-area-inset-bottom, 0px));
+    /* 用 0rem 保留长度单位，避免 pxtorem 将 0px 转为无单位的 0。 */
+    --mobile-bottom-tab-gap: max(0rem, env(safe-area-inset-bottom, 0rem) - 30px);
+    /* 保持固定的 10px 上移距离，并同步更新页面底部预留空间。 */
+    /* prettier-ignore */
+    --mobile-bottom-tab-lift: 10PX;
+    --mobile-bottom-tab-offset: calc(var(--mobile-bottom-tab-gap) + var(--mobile-bottom-tab-lift));
     --mobile-bottom-tab-space: calc(
       var(--mobile-bottom-tab-height) + var(--mobile-bottom-tab-offset)
     );
@@ -47,7 +86,6 @@
   @media not all and (min-width: 640px) {
     :root {
       --mobile-bottom-tab-unit: calc(100vw / 375);
-      --mobile-bottom-tab-height: calc(var(--mobile-bottom-tab-unit) * 54);
     }
   }
 
@@ -56,11 +94,9 @@
     --app-shell-auth-top-safe-offset: 8px;
     --app-shell-bottom-safe-offset: 12px;
     --app-shell-payment-tabs-gap: 8px;
-    /* 只在套壳下合并该偏移，避免普通浏览器的无单位 0 使 max() 失效。 */
-    --mobile-bottom-tab-offset: max(
-      calc(70px / 3),
-      env(safe-area-inset-bottom, 0px),
-      var(--app-shell-bottom-safe-offset)
+    --mobile-bottom-tab-offset: calc(
+      max(var(--mobile-bottom-tab-gap), var(--app-shell-bottom-safe-offset)) +
+        var(--mobile-bottom-tab-lift)
     );
     --mobile-bottom-tab-space: calc(
       var(--mobile-bottom-tab-height) + var(--mobile-bottom-tab-offset)
@@ -125,7 +161,6 @@
 
   html.android-app-shell .h5-header-spacer,
   html.android-app-shell .h5-header-bar,
-  html.android-app-shell .personal-center-mobile-header,
   html.android-app-shell .chat-public-h5-list-header,
   html.android-app-shell .chat-header-h5,
   html.android-app-shell .chat-search-header-h5 {
@@ -133,7 +168,6 @@
   }
 
   html.android-app-shell .h5-header-bar,
-  html.android-app-shell .personal-center-mobile-header,
   html.android-app-shell .chat-public-h5-list-header,
   html.android-app-shell .chat-header-h5,
   html.android-app-shell .chat-search-header-h5 {

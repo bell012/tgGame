@@ -1,5 +1,5 @@
 <template>
-  <div class="fixed inset-0 flex min-h-0 flex-col overflow-hidden bg-bg-1">
+  <div class="min-h-svh bg-bg-1">
     <H5Header
       :title="$t('betDetails.title')"
       :show-sort="true"
@@ -7,7 +7,7 @@
       @sort="openKefuPopup"
     />
 
-    <div class="bet-details-scroll-root flex-1 min-h-0 overflow-y-auto overscroll-contain">
+    <div>
       <div class="py-3.5 px-3.5">
         <div class="bg-bg-2 rounded-lg px-3.5 pb-3.5 pt-[30px] flex flex-col items-center">
           <div class="w-[49px] h-[65px] rounded-lg overflow-hidden mb-2">
@@ -179,9 +179,3 @@ const openKefuPopup = () => {
   openOnlineCustomer()
 }
 </script>
-
-<style scoped lang="scss">
-.bet-details-scroll-root {
-  -webkit-overflow-scrolling: touch;
-}
-</style>

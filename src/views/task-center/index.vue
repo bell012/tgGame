@@ -137,6 +137,7 @@ import {
   type TaskViewItem
 } from './shared'
 import { executeTaskCenterGoToTask } from './taskCenterNavigation'
+import { captureGameCardAnchor } from '@/utils/gameCardTransition'
 
 const isMobile = useIsMobile()
 const localeStore = useLocaleStore()
@@ -380,15 +381,16 @@ const showTrialAccountTaskToast = () => {
 }
 
 /** 根据当前设备形态执行任务中心“去完成”的专用跳转。 */
-const handleGoToTask = (task: TaskViewItem | TaskInfoPopupData) => {
+const handleGoToTask = (task: TaskViewItem | TaskInfoPopupData, event: MouseEvent) => {
   if (userStore.isTrialAccount) {
     showTrialAccountTaskToast()
     return
   }
 
   // 任务说明弹窗与注册弹窗共用遮罩层时，必须先关闭前者避免覆盖目标页面。
+  const gameCardAnchor = captureGameCardAnchor(event)
   showTaskInfoPopup.value = false
-  void executeTaskCenterGoToTask(task, { isMobile: isMobile.value })
+  void executeTaskCenterGoToTask(task, { isMobile: isMobile.value, gameCardAnchor })
 }
 
 /** 更新指定单领按钮的 loading 集合，确保 Vue 能追踪 Set 的替换。 */

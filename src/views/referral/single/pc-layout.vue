@@ -44,7 +44,7 @@
       @copy-message="$emit('copy-message')"
       @claim="$emit('claim')"
       @task-details="$emit('task-details')"
-      @banner-click="$emit('banner-click', $event)"
+      @banner-click="(slide, event) => $emit('banner-click', slide, event)"
       @change-commission-boost-period-tab="$emit('change-commission-boost-period-tab', $event)"
       @open-rules="$emit('open-rules')"
     />
@@ -111,7 +111,7 @@ defineEmits<{
   'copy-message': []
   claim: []
   'task-details': []
-  'banner-click': [value: ReferralBannerSlide]
+  'banner-click': [value: ReferralBannerSlide, event: MouseEvent]
   'change-commission-boost-period-tab': [value: ReferralCommissionBoostPeriodTabKey]
   'open-rules': []
 }>()
