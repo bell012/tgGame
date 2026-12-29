@@ -541,7 +541,14 @@ const isGameListBackground = (currentRoute: RouteLocationNormalizedLoaded | null
   )
 }
 
+const chatSourcePath = computed(() => {
+  if (!isMobile.value || stripLocalePrefix(route.path) !== '/chat-public') return ''
+  const back = router.options.history.state.back
+  return typeof back === 'string' ? stripLocalePrefix(router.resolve(back).path) : ''
+})
+
 const getDrawerTransition = (currentRoute: RouteLocationNormalizedLoaded) => {
+  if (chatSourcePath.value === '/referral/multi/rewards') return 'drawer-slide'
   const mobile = currentRoute.meta?.mobile as MobileRouteMeta | undefined
   return (
     mobile?.transition ?? (currentRoute.meta?.slideTransition === true ? 'drawer-slide' : undefined)
@@ -874,6 +881,7 @@ const getDocumentDrawerStyle = (item: SlideRouteItem, index: number): CSSPropert
   const mobile = item.route.meta.mobile as MobileRouteMeta | undefined
   return {
     top,
+    '--mobile-bottom-tab-space': getMainTabPath(item.route) === '/chat-public' ? '0px' : undefined,
     height: visible ? getTransitionHeight() : undefined,
     // 只有仍参与文档滚动的前景页需要补偿，绝对定位层已对齐视口。
     '--drawer-viewport-top':
@@ -1253,11 +1261,9 @@ const showHomeFloatingContacts = computed(
     !(isDesktopOverlayRoute.value && !isMobile.value)
 )
 
-const isReferralChat = computed(() => {
-  if (!isMobile.value || getMainTabPath(route) !== '/chat-public') return false
-  const back = router.options.history.state.back
-  return typeof back === 'string' && stripLocalePrefix(router.resolve(back).path) === '/referral'
-})
+const isReferralChat = computed(
+  () => chatSourcePath.value === '/referral' || chatSourcePath.value.startsWith('/referral/')
+)
 
 const hideBottomBar = computed(() => {
   if (isReferralChat.value || (globalTicketToastState.visible && isMobile.value)) {
@@ -1268,7 +1274,7 @@ const hideBottomBar = computed(() => {
 })
 
 const showBottomTabBar = computed(() => {
-  if (!isMobile.value) return false
+  if (!isMobile.value || isReferralChat.value) return false
   if (previewBottomPath.value) return true
   if (hideBottomBar.value) return false
   if (!slideRouteStack.value.length || !isIosBrowser.value) {
