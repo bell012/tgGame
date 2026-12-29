@@ -56,7 +56,10 @@ const { busy, sendEmoji } = useHashChatEmojiSend(
 )
 
 async function send(id: HashChatEmojiId) {
-  if (await sendEmoji(id)) emit('sent')
+  if (await sendEmoji(id)) {
+    open.value = false
+    emit('sent')
+  }
 }
 
 function closeOutside(event: PointerEvent) {

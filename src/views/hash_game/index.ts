@@ -1,39 +1,40 @@
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { storeToRefs } from 'pinia'
-import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
-import { normalizeDisplayCurrencyCode, useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import Api from '@/api'
 import type {
   HashGameLotteryGame,
   HashGameLotteryInfo,
   HashGameLotteryIssue
 } from '@/api/interface/hash_game.interface'
+import { queryHashChatConfig } from '@/api/modules/hash-game-chat'
+import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useIosInnerDrawer } from '@/composables/useIosInnerDrawer'
 import { useUserBalancePolling } from '@/composables/useUserBalancePolling'
+import backgroundMusicUrl from '@/static/mp3/hash/beijing.mp3?url'
+import betSoundUrl from '@/static/mp3/hash/xiazhu.mp3?url'
 import { useAuthModalStore } from '@/stores/authModal'
+import { useLocaleStore } from '@/stores/locale'
 import { useUserStore } from '@/stores/user'
-import { navigateTo } from '@/utils/router'
-import { globalShowToast } from '@/utils/toast'
 import { getDeviceTraceId } from '@/utils/deviceId'
 import {
   HASH_GAME_BACKGROUND_MUSIC_STORAGE_KEY,
   HASH_GAME_QUICK_BET_STORAGE_KEY,
-  HASH_GAME_SOUND_EFFECTS_STORAGE_KEY,
   HASH_GAME_SELECTED_GAME_STORAGE_KEY,
+  HASH_GAME_SOUND_EFFECTS_STORAGE_KEY,
   hashGameChipsStorageKey,
   syncHashGamePreferencesOwner
 } from '@/utils/hash-game-preferences'
+import { navigateTo } from '@/utils/router'
+import { globalShowToast } from '@/utils/toast'
+import { storeToRefs } from 'pinia'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { type HashChatConfig } from './chat/config'
 import { useHashGameChat } from './chat/useHashGameChat'
 import { useHashGameSockets } from './chat/useHashGameSockets'
-import { type HashChatConfig } from './chat/config'
-import { queryHashChatConfig } from '@/api/modules/hash-game-chat'
+import { getChipOptions, type ChipOption } from './chips'
 import { requestHashGames } from './gameList'
-import { useHashGameBetting } from './useHashGameBetting'
-import { getBetAmountLimitError } from './betAmountLimits'
-import { CUSTOM_CHIP_COLOR, CUSTOM_CHIP_IDS, getPresetChips, type ChipOption } from './chips'
 import {
   BET_COLORS,
   BET_KEYS,
@@ -50,11 +51,8 @@ import {
   type RecentBetSummary,
   type RoadmapMode
 } from './lotteryDisplay'
-import backgroundMusicUrl from '@/static/mp3/hash/beijing.mp3?url'
-import betSoundUrl from '@/static/mp3/hash/xiazhu.mp3?url'
+import { useHashGameBetting } from './useHashGameBetting'
 
-type ChipDraft = ChipOption & { enabled: boolean }
-type CustomChipDraft = { id: number; value: number | undefined }
 export type HashGameHistoryRecord = {
   id: number
   block: string
@@ -89,8 +87,9 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     return traceId ? String(memberId || userStore.userInfo?.memberId || traceId) : ''
   })
   const { isRefreshingBalance } = storeToRefs(userStore)
-  const currencyOverride = ref<string>()
-  const currency = useDisplayCurrency(currencyOverride)
+  // PC 顶栏与 H5 币种弹窗都写入同一展示币种。
+  const { selectedDisplayCurrency } = storeToRefs(useLocaleStore())
+  const currency = useDisplayCurrency(selectedDisplayCurrency)
   const hashGames = ref<HashGameLotteryGame[]>([])
   const selectedHashGameCode = ref('')
   const initialRequestedGameCode = requestedGameCode()
@@ -111,8 +110,10 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     : (initialRequestedGameCode ?? savedGameCode ?? undefined)
   const hashGameInfo = ref<HashGameLotteryInfo | null>(null)
   const hashGameInfoCurrency = ref('')
+  const availableChips = ref<ChipOption[]>([])
   const roadmapIssues = ref<HashGameLotteryIssue[]>([])
   const socketIssues = ref<HashGameLotteryIssue[]>([])
+  const liveDrawBlock = ref<number>()
   const roadmapStatus = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const recentBets = ref<RecentBetRecord[]>([])
   const recentBetSummary = ref<RecentBetSummary>(EMPTY_BET_SUMMARY)
@@ -147,11 +148,13 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   /** 清空上一玩法的详情、走势和投注记录。 */
   const clearHashGameDisplay = () => {
     hashGameInfo.value = null
+    availableChips.value = []
     lastSocketBlock = 0
     socketClockAnchor = 0
     hashGameInfoCurrency.value = ''
     roadmapIssues.value = []
     socketIssues.value = []
+    liveDrawBlock.value = undefined
     roadmapStatus.value = 'idle'
     clearRecentBets()
   }
@@ -220,6 +223,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
                 }
               : result
           hashGameInfoCurrency.value = currencyCode
+          availableChips.value = getChipOptions(result.chips)
           if (refreshRoundOnly && roundChanged) await loadHashGameRoadmap(gameCode, requestId)
         }),
       refreshRoundOnly ? undefined : loadHashGameRoadmap(gameCode, requestId)
@@ -248,7 +252,9 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     selectedHashGameCode.value = ''
     const requestedCurrency = currency.currentCurrencyCode.value
     try {
-      const games = await requestHashGames(requestedCurrency, locale.value, { refresh: true })
+      const games = await requestHashGames(requestedCurrency, locale.value, {
+        refresh: true
+      })
       if (requestId !== gameListRequestId) return
       hashGames.value = games
       const game = games.find(item => item.gameCode === preferredGameCode) ?? games[0]
@@ -271,7 +277,10 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
       window.history.replaceState(
         {
           ...window.history.state,
-          hashGameSelection: { gameCode, requestedGameCode: requestedGameCode() ?? null }
+          hashGameSelection: {
+            gameCode,
+            requestedGameCode: requestedGameCode() ?? null
+          }
         },
         ''
       )
@@ -340,6 +349,14 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const acceptDraw = (issue: HashGameLotteryIssue) => {
     if (!Number.isSafeInteger(issue.anchorBlockNum) || issue.anchorBlockNum <= 0) return
     const previous = socketIssues.value.find(item => item.anchorBlockNum === issue.anchorBlockNum)
+    // 路单可能先包含当前投注期，同一期实时开奖仍只播放一次。
+    if (
+      !previous &&
+      (issue.anchorBlockNum === hashGameInfo.value?.anchorBlockNum ||
+        issue.anchorBlockNum > (latestIssue.value?.anchorBlockNum ?? 0))
+    ) {
+      liveDrawBlock.value = issue.anchorBlockNum
+    }
     socketIssues.value = [
       {
         ...issue,
@@ -528,15 +545,23 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const currencyPopupOpen = ref(false)
   const roadmapVisible = ref(true)
   const roadmapMode = ref<RoadmapMode>('size')
-  const presetChips = computed(() => getPresetChips(currency.currentCurrencyCode.value))
-  const savedChips = ref<ChipOption[]>()
-  const chipOptions = computed(() => savedChips.value ?? presetChips.value)
-  const selectedChipId = ref<number | undefined>(0)
-  const activeChip = computed(
-    () => chipOptions.value.find(chip => chip.id === selectedChipId.value) ?? chipOptions.value[0]
+  const hiddenChipIds = ref(new Set<string>())
+  const chipOptions = computed(() =>
+    availableChips.value.filter(chip => !hiddenChipIds.value.has(chip.id))
   )
-  const selectedChip = computed(() => activeChip.value?.value)
-  const chipEditorOpen = ref(false)
+  const preferredChipId = ref<string>()
+  const activeChip = computed(
+    () => chipOptions.value.find(chip => chip.id === preferredChipId.value) ?? chipOptions.value[0]
+  )
+  const activeChipId = computed(() => activeChip.value?.id)
+  const chipSettingsOpen = ref(false)
+  const draftHiddenChipIds = ref(new Set<string>())
+  const chipSettingsItems = computed(() =>
+    availableChips.value.map(chip => ({
+      ...chip,
+      enabled: !draftHiddenChipIds.value.has(chip.id)
+    }))
+  )
   const quickBetEnabled = ref(false)
   watch(
     account,
@@ -570,47 +595,29 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const backgroundMusicEnabled = ref(readAudioPreference(HASH_GAME_BACKGROUND_MUSIC_STORAGE_KEY))
   const musicEnabled = ref(readAudioPreference(HASH_GAME_SOUND_EFFECTS_STORAGE_KEY))
   let backgroundAudio: HTMLAudioElement | undefined
-  const chipEditorItems = ref<ChipDraft[]>([])
-  const customChipItems = ref<CustomChipDraft[]>([])
-  const editingChipId = ref(0)
-  const keypadOpen = ref(false)
-  const keypadValue = ref('')
-  const chipEditorError = ref('')
   const chatVisible = ref(true)
   watch(
     [selectedHashGameCode, currency.currentCurrencyCode, account],
     ([gameCode, currencyCode]) => {
-      savedChips.value = undefined
-      if (gameCode && currencyCode) {
-        try {
-          const raw = window.localStorage.getItem(hashGameChipsStorageKey(gameCode, currencyCode))
-          if (raw) {
-            const data = JSON.parse(raw) as { enabled?: unknown; custom?: unknown }
-            if (Array.isArray(data.enabled) && Array.isArray(data.custom)) {
-              const enabled = new Set(data.enabled)
-              const customChips: ChipOption[] = data.custom.flatMap((entry: unknown) => {
-                if (!Array.isArray(entry) || entry.length !== 2) return []
-                const [id, value] = entry
-                if (!CUSTOM_CHIP_IDS.includes(id) || !Number.isSafeInteger(value) || value < 1)
-                  return []
-                return [{ id, value, color: CUSTOM_CHIP_COLOR }]
-              })
-              savedChips.value = [
-                ...customChips,
-                ...presetChips.value.filter(chip => enabled.has(chip.id))
-              ]
-            }
-          }
-        } catch (error) {
-          console.error(error)
+      hiddenChipIds.value = new Set()
+      preferredChipId.value = undefined
+      chipSettingsOpen.value = false
+      if (!gameCode || !currencyCode) return
+      try {
+        const raw = window.localStorage.getItem(hashGameChipsStorageKey(gameCode, currencyCode))
+        const hidden = raw ? JSON.parse(raw)?.hidden : undefined
+        if (Array.isArray(hidden)) {
+          hiddenChipIds.value = new Set(hidden.filter(id => typeof id === 'string'))
         }
+      } catch (error) {
+        console.error(error)
       }
-      selectedChipId.value = chipOptions.value[0]?.id
-      chipEditorOpen.value = false
-      keypadOpen.value = false
     },
     { flush: 'sync', immediate: true }
   )
+  watch(availableChips, chips => {
+    if (!chips.length) chipSettingsOpen.value = false
+  })
 
   const algorithm = computed(
     () => hashGameInfo.value?.algorithm ?? selectedHashGame.value?.algorithm
@@ -658,6 +665,12 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     if (chip) return betting.addChips([{ option, amount: chip.value, color: chip.color }])
   }
   const hasBetAmount = (key: BetKey) => (betting.betTotals.value[key] ?? 0) > 0
+  const currentBetRoundDrawn = computed(() => {
+    const anchorBlockNum = currentGameInfo.value?.anchorBlockNum
+    return socketIssues.value.some(issue => issue.anchorBlockNum === anchorBlockNum)
+  })
+  const hasBetHighlight = (key: BetKey) =>
+    betting.selectedOptions.value.has(key) && !currentBetRoundDrawn.value
   const roadmapModes = computed<RoadmapMode[]>(() => {
     if (algorithm.value === 'PARITY') return ['size', 'parity']
     if (algorithm.value === 'SUM') return ['parity']
@@ -785,6 +798,15 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const getIssueOutcomes = (issue: HashGameLotteryIssue) =>
     [...roadmapModes.value].reverse().flatMap(mode => issueOutcome(issue.result, mode) ?? [])
 
+  const betResultFlash = computed(() => {
+    const issue = latestIssue.value
+    if (!issue || issue.anchorBlockNum !== liveDrawBlock.value) return null
+    return {
+      anchorBlockNum: issue.anchorBlockNum,
+      options: getIssueOutcomes(issue)
+    }
+  })
+
   const roundOutcomes = computed(() =>
     latestIssue.value ? getIssueOutcomes(latestIssue.value) : []
   )
@@ -816,9 +838,8 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const closeOverlays = () => {
     periodsOpen.value = false
     historyPopupOpen.value = false
-    chipEditorOpen.value = false
+    chipSettingsOpen.value = false
     quickBetPopupOpen.value = false
-    keypadOpen.value = false
     currencyPopupOpen.value = false
   }
 
@@ -987,7 +1008,6 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
 
   /** 设置展示币种，并清除当前投注选择。 */
   const selectCurrency = (code: string) => {
-    currencyOverride.value = normalizeDisplayCurrencyCode(code)
     currency.setDisplayCurrency(code)
     currencyPopupOpen.value = false
   }
@@ -1009,124 +1029,40 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     historyPopupOpen.value = false
   }
 
-  /** 选择筹码金额并关闭筹码设置面板。 */
-  const chooseChip = (id: number) => {
-    selectedChipId.value = id
-    chipEditorOpen.value = false
+  const chooseChip = (id: string) => {
+    preferredChipId.value = id
   }
 
-  /** 根据当前启用状态初始化筹码设置面板。 */
-  const openChipEditor = () => {
+  const openChipSettings = () => {
+    if (!availableChips.value.length) return
     periodsOpen.value = false
-    chipEditorItems.value = presetChips.value.map(chip => ({
-      ...chip,
-      enabled: chipOptions.value.some(option => option.id === chip.id)
-    }))
-    customChipItems.value = CUSTOM_CHIP_IDS.map(id => ({
-      id,
-      value: chipOptions.value.find(chip => chip.id === id)?.value
-    }))
-    chipEditorError.value = ''
-    keypadOpen.value = false
-    chipEditorOpen.value = true
+    draftHiddenChipIds.value = new Set(hiddenChipIds.value)
+    chipSettingsOpen.value = true
   }
 
-  /** 打开指定自定义筹码的金额键盘。 */
-  const editCustomChip = (chip: CustomChipDraft) => {
-    editingChipId.value = chip.id
-    keypadValue.value = ''
-    chipEditorError.value = ''
-    keypadOpen.value = true
+  const toggleChipSetting = (id: string) => {
+    const hidden = draftHiddenChipIds.value
+    if (hidden.has(id)) hidden.delete(id)
+    else hidden.add(id)
   }
 
-  /** 切换预设筹码是否显示。 */
-  const togglePresetChip = (id: number) => {
-    const chip = chipEditorItems.value.find(item => item.id === id)
-    if (chip) chip.enabled = !chip.enabled
-  }
-
-  /** 在自定义筹码金额中输入数字或删除末位。 */
-  const appendKeypadValue = (key: string) => {
-    if (key === 'delete') keypadValue.value = keypadValue.value.slice(0, -1)
-    else if (keypadValue.value.length < String(Number.MAX_SAFE_INTEGER).length)
-      keypadValue.value += key
-    chipEditorError.value = ''
-  }
-
-  const customChipLimitMessage = (amount: number) => {
-    const info = currentGameInfo.value
-    if (!info) return t('common.requestError')
-    const error = getBetAmountLimitError(info, amount)
-    return error ? t(error.key, error.params) : ''
-  }
-
-  /** 校验并保存自定义筹码金额。 */
-  const confirmKeypadValue = () => {
-    const custom = customChipItems.value.find(chip => chip.id === editingChipId.value)
-    if (!custom) return
-    const value = Number(keypadValue.value)
-    if (!/^\d+$/.test(keypadValue.value) || !Number.isSafeInteger(value)) {
-      chipEditorError.value = t('hashGame.invalidChipAmount')
-      return
-    }
-    chipEditorError.value = customChipLimitMessage(value)
-    if (chipEditorError.value) return
-    if (value < 1) {
-      chipEditorError.value = t('hashGame.invalidChipAmount')
-      return
-    }
-    const duplicatePreset = chipEditorItems.value.some(chip => chip.value === value)
-    const duplicateCustom = customChipItems.value.some(
-      chip => chip.id !== custom.id && chip.value === value
-    )
-    if (duplicatePreset || duplicateCustom) {
-      chipEditorError.value = t('hashGame.duplicateChipAmount')
-      return
-    }
-    custom.value = value
-    keypadOpen.value = false
-    chipEditorError.value = ''
-  }
-
-  /** 保存筹码设置，并同步更新当前选中的筹码。 */
-  const saveChipEditor = () => {
-    const customChips: ChipOption[] = []
-    for (const chip of customChipItems.value) {
-      if (chip.value === undefined) continue
-      const saved = chipOptions.value.find(option => option.id === chip.id)
-      if (saved?.value !== chip.value) {
-        const message = customChipLimitMessage(chip.value)
-        if (message) {
-          editCustomChip(chip)
-          keypadValue.value = String(chip.value)
-          chipEditorError.value = message
-          return
-        }
-      }
-      customChips.push({ id: chip.id, value: chip.value, color: CUSTOM_CHIP_COLOR })
-    }
-    const enabledPresets = chipEditorItems.value
-      .filter(chip => chip.enabled)
-      .map(({ id, value, color }) => ({ id, value, color }))
+  const saveChipSettings = () => {
     const gameCode = selectedHashGameCode.value
     const currencyCode = currency.currentCurrencyCode.value
-    if (!gameCode || !currencyCode) return
+    if (!gameCode || !currencyCode || !availableChips.value.length) return
+
+    // 本地只记录隐藏项。接口新增的面额默认显示，旧的自定义面额不再读取。
+    hiddenChipIds.value = new Set(draftHiddenChipIds.value)
+    preferredChipId.value = activeChipId.value
+    chipSettingsOpen.value = false
     try {
       window.localStorage.setItem(
         hashGameChipsStorageKey(gameCode, currencyCode),
-        JSON.stringify({
-          enabled: enabledPresets.map(chip => chip.id),
-          custom: customChips.map(chip => [chip.id, chip.value])
-        })
+        JSON.stringify({ hidden: [...hiddenChipIds.value] })
       )
     } catch (error) {
       console.error(error)
-      globalShowToast({ message: t('common.requestError'), type: 'fail' })
-      return
     }
-    savedChips.value = [...customChips, ...enabledPresets]
-    selectedChipId.value = activeChip.value?.id
-    chipEditorOpen.value = false
   }
 
   return {
@@ -1146,23 +1082,16 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     currencyPopupOpen,
     roadmapVisible,
     roadmapMode,
+    availableChips,
     chipOptions,
-    selectedChip,
-    chipEditorOpen,
+    activeChipId,
+    chipSettingsOpen,
     quickBetEnabled,
     quickBetPopupOpen,
     backgroundMusicEnabled,
     musicEnabled,
-    chipEditorItems,
-    customChipItems,
-    editingChipId,
-    keypadOpen,
-    keypadValue,
-    appendKeypadValue,
-    confirmKeypadValue,
-    editCustomChip,
-    togglePresetChip,
-    chipEditorError,
+    chipSettingsItems,
+    toggleChipSetting,
     chatVisible,
     chatMessages,
     chatConfig,
@@ -1177,11 +1106,13 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     betChips: betting.chips,
     betTotals: betting.betTotals,
     betBusy: betting.busy,
-    canAddBetChip: betting.canAddChip,
+    canAddBetChip: computed(() => !!activeChip.value && betting.canAddChip.value),
     canCancelBet: betting.canCancel,
     canRepeatBet: betting.canRepeat,
     canConfirmBet: betting.canConfirm,
     hasBetAmount,
+    hasBetHighlight,
+    betResultFlash,
     round,
     roundOutcome,
     roundOutcomes,
@@ -1210,8 +1141,8 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     closeQuickBetPopup,
     toggleBackgroundMusic,
     toggleMusic,
-    openChipEditor,
-    saveChipEditor,
+    openChipSettings,
+    saveChipSettings,
     closeOverlays,
     handlePeriodOutsidePointerDown
   }

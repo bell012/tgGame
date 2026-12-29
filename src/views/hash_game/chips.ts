@@ -1,15 +1,5 @@
 import chipSvg from '@/static/svg/hash_game/chouma_bianji.svg?raw'
 
-// 多币种筹码金额和筹码颜色
-const PRESET_AMOUNTS = {
-  CNY: [1, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000],
-  PHP: [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 500000, 1000000],
-  VND: [
-    10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000, 5000000, 10000000, 20000000,
-    50000000, 100000000, 200000000, 500000000
-  ]
-}
-
 // 每个配色依次定义外圈的顶部、底部和中央圆面，米色边块沿用原图。
 export const CHIP_COLORS = {
   blue: ['#2469b5', '#183c76', '#164587'],
@@ -27,7 +17,7 @@ export const CHIP_COLORS = {
 } as const
 
 export type ChipColor = keyof typeof CHIP_COLORS
-export type ChipOption = { id: number; value: number; color: ChipColor }
+export type ChipOption = { id: string; value: number; color: ChipColor }
 
 const PRESET_COLORS: readonly ChipColor[] = [
   'blue',
@@ -46,13 +36,24 @@ const PRESET_COLORS: readonly ChipColor[] = [
   'green',
   'deepPurple'
 ]
-export const CUSTOM_CHIP_COLOR = 'teal'
-export const CUSTOM_CHIP_IDS = Array.from({ length: 5 }, (_, index) => PRESET_COLORS.length + index)
+export function getChipOptions(chips: readonly number[] | null | undefined): ChipOption[] {
+  if (!Array.isArray(chips)) return []
 
-export function getPresetChips(currency: string): ChipOption[] {
-  const amounts =
-    currency === 'PHP' || currency === 'VND' ? PRESET_AMOUNTS[currency] : PRESET_AMOUNTS.CNY
-  return amounts.map((value, id) => ({ id, value, color: PRESET_COLORS[id] }))
+  const occurrences = new Map<number, number>()
+  return chips
+    .filter(value => Number.isFinite(value) && value > 0)
+    .sort((a, b) => a - b)
+    .slice(0, PRESET_COLORS.length)
+    .map((value, index) => {
+      // 以面额和出现次数标识筹码，新增面额后仍可恢复之前的勾选。
+      const occurrence = (occurrences.get(value) ?? 0) + 1
+      occurrences.set(value, occurrence)
+      return {
+        id: `${value}:${occurrence}`,
+        value,
+        color: PRESET_COLORS[index]
+      }
+    })
 }
 
 const chipImages = new Map<ChipColor, string>()

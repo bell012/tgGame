@@ -1,5 +1,6 @@
 <template>
   <PcStickyNavigation v-if="!isMobile" @height-change="pcNavigationHeight = $event">
+    <TabletPageHeader class="px-4 pt-4" :title="t('sports.eventDetails.title')" />
     <SportsNavigation
       standalone
       class="!px-5"
@@ -108,6 +109,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'

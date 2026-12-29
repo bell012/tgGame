@@ -377,9 +377,9 @@
               :key="option.key"
               :data-bet-option="option.key"
               type="button"
-              class="relative flex min-w-0 flex-col rounded-[8px] border bg-bg-2 px-1.5"
+              class="relative flex min-w-0 flex-col rounded-[8px] border border-solid bg-bg-2 px-1.5"
               :class="[
-                hasBetAmount(option.key) ? 'border-theme-primary' : 'border-input-1',
+                hasBetHighlight(option.key) ? 'border-theme-primary' : 'border-input-1',
                 expandedBetGrid
                   ? 'min-h-[129px] items-center justify-center gap-[15px] py-2'
                   : 'items-start justify-between gap-1.5 pb-2 pt-1.5'
@@ -389,6 +389,10 @@
               :disabled="!canAddBetChip"
               @click="selectBet(option.key)"
             >
+              <HashBetResultGlow
+                v-if="betResultFlash?.options.includes(option.key)"
+                :key="betResultFlash.anchorBlockNum"
+              />
               <span
                 class="absolute grid size-[21px] place-items-center rounded-full border bg-bg-3 text-[9px] font-semibold leading-none tracking-tight text-text-1"
                 :class="expandedBetGrid ? 'right-2 top-2' : 'right-[3px] top-[3px]'"
@@ -494,24 +498,12 @@
         :class="{ 'relative touch-pan-x': iosInnerDrawer }"
         class="shrink-0 rounded-t-[13px] bg-bg-2 px-[12px] pt-[11px] pb-[calc(12px+env(safe-area-inset-bottom,0px))]"
       >
-        <div class="flex items-center gap-[20px]">
-          <button
-            type="button"
-            class="relative flex size-[35px] shrink-0 items-center justify-center rounded-full bg-bg-3 brightness-[0.7]"
-            :aria-label="t('hashGame.editChips')"
-            @click="openChipEditor"
-          >
-            <img :src="chipEditorImage" alt="" class="size-full object-contain" />
-            <span
-              class="absolute inset-0 grid place-items-center pt-[1px] text-[9px] font-bold text-[#eee]"
-              >{{ t('hashGame.edit') }}</span
-            >
-          </button>
+        <div v-if="availableChips.length" class="mb-[12px] flex items-center gap-[7px]">
           <div
             ref="chipTrackRef"
-            class="scrollbar-none flex h-[45px] min-w-0 flex-1 select-none items-center gap-[13px] overflow-x-auto overscroll-x-contain"
+            class="scrollbar-none flex h-[45px] min-w-0 flex-1 touch-pan-x select-none items-center gap-[5px] overflow-x-auto overflow-y-hidden overscroll-x-contain"
             role="group"
-            :aria-label="t('hashGame.editChips')"
+            :aria-label="t('hashGame.chipSettings')"
           >
             <button
               v-for="chip in chipOptions"
@@ -519,16 +511,27 @@
               :data-chip-value="chip.value"
               data-scroll-center
               type="button"
-              class="relative size-[35px] shrink-0 brightness-[0.7] transition-[filter] duration-[180ms] aria-pressed:brightness-100 motion-reduce:transition-none"
+              class="grid size-[45px] shrink-0 place-items-center opacity-70 transition-opacity duration-[180ms] aria-pressed:opacity-100 motion-reduce:transition-none"
               :aria-label="String(chip.value)"
-              :aria-pressed="selectedChip === chip.value"
+              :aria-pressed="activeChipId === chip.id"
               @click="chooseChip(chip.id)"
             >
-              <ChipFace :color="chip.color" :value="chip.value" class="size-full text-[14px]" />
+              <ChipFace :color="chip.color" :value="chip.value" class="size-[37px] text-[14px]" />
             </button>
           </div>
+          <button
+            type="button"
+            class="relative grid h-[40px] w-[16px] shrink-0 place-items-center rounded-[4px] bg-bg-3"
+            :aria-label="t('hashGame.chipSettings')"
+            :aria-expanded="chipSettingsOpen"
+            :aria-controls="chipSettingsOpen ? 'hash-chip-settings' : undefined"
+            aria-haspopup="dialog"
+            @click="openChipSettings"
+          >
+            <img :src="chipSettingsArrow" alt="" class="absolute max-w-none scale-[0.333333]" />
+          </button>
         </div>
-        <div class="mt-[7px] flex items-center justify-between">
+        <div class="flex items-center justify-between">
           <button
             type="button"
             class="flex h-[34px] shrink-0 items-center justify-center rounded-[8px] px-[9px] bg-bg-3 mr-[10px]"
@@ -636,8 +639,7 @@
       @send="sendChatMessage"
     />
 
-    <!-- 筹码设置 -->
-    <ChipEditorPopup :page="props.page" />
+    <ChipSettingsPopup :page="props.page" />
 
     <!-- 飞筹码动画 -->
     <Teleport to="body">
@@ -665,7 +667,7 @@ import expandedAmountIcon from '@/static/svg/hash_game/bet-amount-large-h5.svg?u
 import peopleIcon from '@/static/svg/hash_game/bet-people-h5.svg?url'
 import expandedPeopleIcon from '@/static/svg/hash_game/bet-people-large-h5.svg?url'
 import CancelIcon from '@/static/svg/hash_game/cancel.svg?component'
-import chipEditorImage from '@/static/svg/hash_game/chouma_bianji.svg?url'
+import chipSettingsArrow from '@/static/svg/hash_game/chip-settings-arrow-h5.svg?url'
 import ConfirmIcon from '@/static/svg/hash_game/confirm.svg?component'
 import expandBetsIcon from '@/static/svg/hash_game/expand-bets-h5.svg?url'
 import fairnessIcon from '@/static/svg/hash_game/fairness-h5.svg?url'
@@ -687,13 +689,14 @@ import RecordsIcon from '@/static/svg/sift.svg?component'
 import { navigateTo } from '@/utils/router'
 import CurrencyPopup from '@/views/settings/preferences/currency-popup.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import BetChip from './components/BetChip.vue'
-import ChipEditorPopup from './components/ChipEditorPopup.vue'
-import ChipFace from './components/ChipFace.vue'
-import FlyingChip from './components/FlyingChip.vue'
-import HashGameChat from './components/HashGameChat.vue'
 import type { HashChatEmojiId } from './chat/emojis'
 import { useHashChatEmojiSend } from './chat/useHashChatEmojiSend'
+import BetChip from './components/BetChip.vue'
+import ChipFace from './components/ChipFace.vue'
+import ChipSettingsPopup from './components/ChipSettingsPopup.vue'
+import FlyingChip from './components/FlyingChip.vue'
+import HashBetResultGlow from './components/HashBetResultGlow.vue'
+import HashGameChat from './components/HashGameChat.vue'
 import HashH5ChatComposerPopup from './components/HashH5ChatComposerPopup.vue'
 import HashSettlementPopup from './components/HashSettlementPopup.vue'
 import HistoryPopup from './components/HistoryPopup.vue'
@@ -760,8 +763,10 @@ const {
   currencyPopupOpen,
   roadmapVisible,
   roadmapMode,
+  availableChips,
   chipOptions,
-  selectedChip,
+  activeChipId,
+  chipSettingsOpen,
   quickBetEnabled,
   quickBetPopupOpen,
   chatMessages,
@@ -790,6 +795,8 @@ const {
   betTotals,
   canAddBetChip,
   hasBetAmount,
+  hasBetHighlight,
+  betResultFlash,
   canCancelBet,
   canRepeatBet,
   canConfirmBet,
@@ -801,7 +808,7 @@ const {
   chooseChip,
   toggleQuickBet,
   toggleQuickBetPopup,
-  openChipEditor,
+  openChipSettings,
   closeOverlays,
   closeQuickBetPopup,
   handlePeriodOutsidePointerDown

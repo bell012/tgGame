@@ -835,6 +835,7 @@
     "view_all": "Xem tất cả"
   },
   "gameDetail": {
+    "title": "Chi tiết trò chơi",
     "liveRtp": "Live RTP",
     "realRtp": "Real RTP",
     "volatility": "Biến động",
@@ -3076,6 +3077,7 @@
       "filter": "Lọc"
     },
     "eventDetails": {
+      "title": "Chi tiết trận đấu",
       "filterAll": "Tất cả",
       "betSlipFab": "Phiếu cược",
       "oddsFormatLabel": "Định dạng tỷ lệ cược",

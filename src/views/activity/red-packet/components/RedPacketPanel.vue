@@ -3,9 +3,7 @@
     class="flex flex-col bg-bg-5 font-inter"
     :class="[
       { 'overflow-hidden': !iosInnerDrawer },
-      props.displayMode === 'pc'
-        ? 'w-[400px] rounded-[20px] shadow-[0_0_20px_0_var(--color-mask-20)]'
-        : 'size-full'
+      props.displayMode === 'pc' ? 'w-[400px]' : 'size-full'
     ]"
   >
     <RedPacketHistory
@@ -23,40 +21,58 @@
 
     <div v-show="view === 'list'" class="relative flex min-h-0 flex-1 flex-col">
       <!-- PC 头部；H5 由页面使用公共头部 -->
-      <div
+      <header
         v-if="props.displayMode === 'pc'"
-        class="relative flex h-[58px] shrink-0 items-center justify-center bg-bg-2"
+        class="flex h-[58px] shrink-0 items-center justify-between gap-3 bg-bg-2 px-4"
       >
-        <span class="text-[18px] font-[700] leading-[22px] text-text-1">{{
-          t('menu.red-packet')
-        }}</span>
+        <h1 class="min-w-0 text-[18px] font-bold leading-tight text-text-1">
+          {{ t('menu.red-packet') }}
+        </h1>
         <button
           type="button"
-          aria-label="close"
-          class="absolute right-[10px] top-[14px] size-[30px]"
+          :aria-label="t('chatPublic.close')"
+          class="size-[30px] shrink-0"
           @click="emit('close')"
         >
           <CloseIcon class="size-full" />
         </button>
-      </div>
+      </header>
 
       <div
         ref="listRef"
         :data-ios-drawer-list="iosInnerDrawer ? '' : undefined"
-        :class="{ '[--list-bottom:20px]': iosInnerDrawer }"
-        class="red-packet-scrollbar flex min-h-0 flex-1 flex-col gap-[20px] overflow-y-auto p-[20px_10px] bg-bg-1"
+        :class="[
+          { '[--list-bottom:20px]': iosInnerDrawer },
+          props.displayMode === 'pc'
+            ? 'red-packet-drawer-list gap-2.5 overscroll-contain bg-bg-4 py-3 pl-4 pr-8'
+            : 'gap-[20px] bg-bg-1 p-[20px_10px]'
+        ]"
+        class="red-packet-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto"
       >
-        <div ref="sentinelRef" class="h-px shrink-0 -mb-5" />
+        <div
+          ref="sentinelRef"
+          class="h-px shrink-0"
+          :class="props.displayMode === 'pc' ? '-mb-2.5' : '-mb-5'"
+        />
         <RedPacketCard
           v-for="item in displayList"
           :key="item.redEnvelopeId"
           :item="item"
+          :display-mode="props.displayMode"
           @click="handleRedPacketClick"
         />
 
         <div v-if="showEmptyMessage" class="flex w-full gap-[5px]">
-          <img :src="tgAvatar" alt="" class="size-[50px] shrink-0" />
-          <div class="flex w-[260px] flex-col gap-[4px]">
+          <img
+            :src="tgAvatar"
+            alt=""
+            class="shrink-0"
+            :class="props.displayMode === 'pc' ? 'size-10' : 'size-[50px]'"
+          />
+          <div
+            class="flex flex-col gap-[4px]"
+            :class="props.displayMode === 'pc' ? 'min-w-0 flex-1' : 'w-[260px]'"
+          >
             <div
               class="flex items-center justify-between pl-[6px] text-[14px] leading-[20px] text-text-3"
             >
@@ -66,7 +82,8 @@
             <div class="relative">
               <EmptyBubbleEar class="absolute left-0 top-[9.5px] h-[13px] w-[9px]" />
               <p
-                class="ml-[8px] w-[232px] rounded-[6px] bg-bg-3 px-[10px] py-[6px] text-[14px] leading-[20px] text-text-1"
+                class="ml-[8px] rounded-[6px] bg-bg-3 px-[10px] py-[6px] text-[14px] leading-[20px] text-text-1"
+                :class="{ 'w-[232px]': props.displayMode === 'h5' }"
               >
                 {{ t('redPacketPanel.emptyMessage') }}
               </p>
@@ -78,7 +95,7 @@
       </div>
 
       <!-- 底部输入栏仅展示，不可交互 -->
-      <div
+      <footer
         class="flex shrink-0 items-center gap-[10px] bg-bg-2 p-[10px]"
         :class="{ 'relative touch-pan-x': iosInnerDrawer }"
       >
@@ -87,7 +104,8 @@
           readonly
           tabindex="-1"
           :placeholder="t('redPacketPanel.muted')"
-          class="pointer-events-none min-w-0 flex-1 rounded-[10px] bg-opacity-5 px-[12px] py-[10px] text-[14px] leading-[20px] text-text-3 outline-none placeholder:text-text-3"
+          class="pointer-events-none min-w-0 flex-1 rounded-[10px] px-[12px] py-[10px] text-[14px] leading-[20px] text-text-3 outline-none placeholder:text-text-3"
+          :class="props.displayMode === 'pc' ? 'bg-bg-3' : 'bg-opacity-5'"
         />
         <button
           type="button"
@@ -98,7 +116,7 @@
         >
           <SendIcon class="size-full" />
         </button>
-      </div>
+      </footer>
 
       <RedPacketPopup
         v-if="popupState"
@@ -260,3 +278,9 @@ const handleNavigate = (path: string) => {
   navigateTo(path)
 }
 </script>
+
+<style scoped>
+.red-packet-drawer-list::-webkit-scrollbar-thumb {
+  background: var(--color-opacity-15);
+}
+</style>

@@ -5,8 +5,14 @@
     </h5-header>
     <div
       ref="detailPageRef"
-      class="detail-page w-full max-w-[1248px] mx-auto pt-[14px] sm:pt-[20px] px-[12px] pb-[20px] sm:pb-[24px]"
+      class="detail-page w-full max-w-[1248px] mx-auto pt-[14px] sm:pt-4 lg:pt-[20px] px-[12px] pb-[20px] sm:pb-[24px]"
     >
+      <TabletPageHeader
+        v-if="!isMobile"
+        class="mx-1 mb-4"
+        :class="{ invisible: isGameFullscreen }"
+        :title="currentGameDetail?.itemName || t('gameDetail.title')"
+      />
       <!-- Loading -->
       <div
         v-if="isGameDataLoading"
@@ -37,6 +43,7 @@
   <CommonFooter class="hidden sm:block mt-[40px]" />
 </template>
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import '@/views/game/detail/styles/colors.css'
 import Api from '@/api'
 import { readIsCollections } from '@/api/interface/game'

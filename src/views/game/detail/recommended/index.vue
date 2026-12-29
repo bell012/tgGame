@@ -40,8 +40,18 @@
 
   <div v-else class="recommended-page-pc">
     <div class="recommended-page-pc__container">
+      <TabletPageHeader
+        class="sticky top-0 z-[2] w-full px-4 pt-4 pb-1"
+        :title="pageTitle"
+        :back-action="handleBack"
+      />
       <div class="recommended-page-pc__header">
-        <button type="button" class="recommended-page-pc__back-btn" @click="handleBack">
+        <button
+          :aria-label="t('hashGame.back')"
+          type="button"
+          class="recommended-page-pc__back-btn"
+          @click="handleBack"
+        >
           <ArrowLeftIcon class="h-3.5 w-3.5 text-text-1" />
         </button>
         <h1 class="recommended-page-pc__title">{{ pageTitle }}</h1>
@@ -91,6 +101,7 @@
 </template>
 
 <script setup lang="ts">
+import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import '@/views/game/detail/styles/colors.css'
 import Api from '@/api'
 import H5Header from '@/components/common/H5Header.vue'
@@ -361,7 +372,7 @@ watch(
   top: 0;
   z-index: 2;
   height: 48px;
-  display: flex;
+  @apply hidden lg:flex;
   align-items: center;
   justify-content: flex-start;
   gap: 10px;
