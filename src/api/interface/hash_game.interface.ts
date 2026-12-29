@@ -48,6 +48,8 @@ export interface HashGameLotteryGame {
 export interface HashGameLotteryInfo extends HashGameLotteryGame {
   algorithm: HashGameAlgorithm
   periodBlocks: number
+  /** 当前请求币种的筹码面额。 */
+  chips?: number[] | null
   /** 通用赔率，或按投注项配置的赔率表。 */
   oddsConfig?: number | string | Record<string, unknown> | null
   betAmountMin: number | string // 筹码最小投注金额

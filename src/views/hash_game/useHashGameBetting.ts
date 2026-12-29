@@ -1,11 +1,11 @@
-import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
-import { v4 as uuidv4 } from 'uuid'
-import { cancelHashGameBet, placeHashGameBet } from '@/api/modules/hash_game'
 import type {
   HashGameLotteryInfo,
   HashGamePlaceBetParams,
   HashGamePlaceBetResult
 } from '@/api/interface/hash_game.interface'
+import { cancelHashGameBet, placeHashGameBet } from '@/api/modules/hash_game'
+import { v4 as uuidv4 } from 'uuid'
+import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
 import { getBetAmountLimitError } from './betAmountLimits'
 import type { ChipColor } from './chips'
 import { BET_KEYS, timestampMillis, type BetKey } from './lotteryDisplay'
@@ -14,7 +14,11 @@ type Stake = { option: BetKey; amount: number; color: ChipColor }
 export type HashGameBetChip = Stake & { id: number }
 
 type Round = Pick<HashGamePlaceBetParams, 'gameCode' | 'currency' | 'anchorBlockNum'>
-type PlacedBet = Round & { orderNo?: string; chips: HashGameBetChip[]; showChips: boolean }
+type PlacedBet = Round & {
+  orderNo?: string
+  chips: HashGameBetChip[]
+  showChips: boolean
+}
 type Value<T> = Readonly<Ref<T>>
 
 const sumChips = (chips: readonly Stake[]) => chips.reduce((total, chip) => total + chip.amount, 0)
@@ -78,7 +82,11 @@ export function useHashGameBetting(options: {
       anchorBlockNum <= 0
     )
       return null
-    return { gameCode: info.gameCode, currency: options.currency.value, anchorBlockNum }
+    return {
+      gameCode: info.gameCode,
+      currency: options.currency.value,
+      anchorBlockNum
+    }
   })
   const roundKey = (value: Round | null) =>
     value ? `${value.gameCode}:${value.currency}:${value.anchorBlockNum}` : ''
@@ -92,6 +100,10 @@ export function useHashGameBetting(options: {
   const activeBets = computed(() =>
     placed.value.filter(bet => roundKey(bet) === currentRoundKey.value)
   )
+  const selectedOptions = computed(() => {
+    const confirmedChips = activeBets.value.flatMap(bet => bet.chips)
+    return new Set([...draft.value, ...confirmedChips].map(chip => chip.option))
+  })
   const cancellableBets = computed(() => activeBets.value.filter(bet => bet.orderNo))
   const visibleChips = computed(() => [
     ...activeBets.value.filter(bet => bet.showChips).flatMap(bet => bet.chips),
@@ -450,6 +462,7 @@ export function useHashGameBetting(options: {
   return {
     chips: visibleChips,
     betTotals,
+    selectedOptions,
     busy,
     canAddChip,
     canCancel,

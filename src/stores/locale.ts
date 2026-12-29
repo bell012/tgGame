@@ -43,6 +43,8 @@ export const useLocaleStore = defineStore('locale', () => {
 
   // 当前货币（none、USD、CNY）
   const currentCurrency = ref<string>(localStorage.getItem('currency') || 'none')
+  // 记录本次会话中用户主动选择的展示币种，余额同步仍可更新账户币种。
+  const selectedDisplayCurrency = ref<string>()
 
   // 同步语言
   watch(
@@ -151,6 +153,7 @@ export const useLocaleStore = defineStore('locale', () => {
   }
 
   const selectCurrency = (code: string) => {
+    selectedDisplayCurrency.value = code
     setCurrency(code)
   }
 
@@ -159,6 +162,7 @@ export const useLocaleStore = defineStore('locale', () => {
     languageOptions,
     isSiteDefaultsReady,
     currentCurrency,
+    selectedDisplayCurrency,
     actualCurrency,
     initLanguage,
     applySiteDefaults,

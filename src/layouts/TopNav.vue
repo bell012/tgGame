@@ -729,7 +729,11 @@ const {
   currentCompactBalanceText,
   currencyOptions,
   setDisplayCurrency
-} = useDisplayCurrency()
+} = useDisplayCurrency(
+  computed(() =>
+    stripLocalePrefix(route.path) === '/hash-game' ? localeStore.selectedDisplayCurrency : undefined
+  )
+)
 
 // 同步同账号在其他标签页更新后的本地用户信息。
 const handleStorageChange = () => {
