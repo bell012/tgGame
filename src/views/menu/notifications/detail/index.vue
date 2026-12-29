@@ -17,15 +17,14 @@
       style="font-family: Inter, sans-serif"
     >
       <!-- 页面头部 -->
-      <H5Header
+      <NotificationPanelHeader
+        v-if="props.panelMode"
         :title="$t('notifications.detail')"
-        :show-sort="props.panelMode"
-        :right-icon="props.panelMode ? CloseIcon : undefined"
-        :fixed-top="!props.panelMode"
-        :disable-default-back="props.panelMode"
+        show-back
         @back="handleBack"
-        @sort="handlePanelClose"
+        @close="handlePanelClose"
       />
+      <H5Header v-else :title="$t('notifications.detail')" @back="handleBack" />
 
       <!-- 页面主体 -->
       <main
@@ -75,7 +74,7 @@
 
 <script setup lang="ts">
 import H5Header from '@/components/common/H5Header.vue'
-import CloseIcon from '@/static/svg/close.svg?component'
+import NotificationPanelHeader from '../NotificationPanelHeader.vue'
 import { formatDisplayTime } from '@/utils/date'
 import { resolveGameImageUrl } from '@/utils/image'
 import { markNotificationAsRead } from '@/utils/notification-cache'

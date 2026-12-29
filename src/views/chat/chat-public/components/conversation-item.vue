@@ -1,81 +1,66 @@
 <template>
   <!-- PC 单个客服会话卡片。 -->
-  <div
+  <button
     v-if="props.displayMode === 'pc'"
-    class="flex h-[60px] w-[356px] items-center justify-between overflow-hidden rounded-[10px] bg-bg-2 pl-[10px]"
+    type="button"
+    class="flex h-[60px] w-full shrink-0 cursor-pointer items-center justify-between gap-3 overflow-hidden rounded-[10px] bg-bg-2 p-[10px] text-left active:opacity-80 motion-safe:transition-transform motion-safe:duration-150 motion-safe:hover:scale-[1.02]"
+    @click="$emit('select', conversation)"
   >
-    <!-- PC 消息主体。 -->
-    <button
-      type="button"
-      class="flex h-[40px] w-[310px] items-center justify-between text-left active:opacity-80"
-      @click="$emit('select', conversation)"
-    >
-      <!-- PC 左侧头像、昵称与消息。 -->
-      <div class="flex h-[40px] w-[263px] items-center gap-[10px]">
-        <!-- PC 客服头像与在线圆点。 -->
-        <div class="relative size-[40px] shrink-0">
-          <img :src="avatarUrl" alt="" class="size-[40px] rounded-full object-cover" />
-          <OfflineIcon v-if="!isOnline" class="absolute bottom-[2px] right-[2px] size-[7px]" />
-          <OnlineIcon v-else class="absolute bottom-[2px] right-[2px] size-[7px]" />
-        </div>
+    <!-- PC 左侧头像、昵称与消息。 -->
+    <div class="flex h-[40px] min-w-0 flex-1 items-center gap-[10px]">
+      <!-- PC 客服头像与在线圆点。 -->
+      <div class="relative size-[40px] shrink-0">
+        <img :src="avatarUrl" alt="" class="size-[40px] rounded-full object-cover" />
+        <OfflineIcon v-if="!isOnline" class="absolute bottom-[2px] right-[2px] size-[7px]" />
+        <OnlineIcon v-else class="absolute bottom-[2px] right-[2px] size-[7px]" />
+      </div>
 
-        <!-- PC 昵称、状态与最后消息。 -->
-        <div class="relative h-[36px] min-w-0 w-[213px]">
-          <!-- 昵称、状态和最后消息分别使用固定槽位，空值不会影响其他元素坐标。 -->
-          <div class="absolute inset-x-0 top-0 flex h-[17px] items-center gap-[6px]">
-            <span
-              class="min-w-0 max-w-[159px] truncate text-[14px] font-[700] leading-[17px] text-text-1"
-            >
-              {{ displayName }}
-            </span>
-            <span
-              class="flex h-4 shrink-0 items-center justify-center rounded-[4px] px-[4px] text-[10px] font-[400] leading-3"
-              :class="isOnline ? 'bg-theme-3 text-theme-primary' : 'bg-opacity-10   text-text-2'"
-            >
-              {{ t(getConversationStatusKey(conversationStatus)) }}
-            </span>
-          </div>
+      <!-- PC 昵称、状态与最后消息。 -->
+      <div class="relative h-[36px] min-w-0 flex-1">
+        <!-- 昵称、状态和最后消息分别使用固定槽位，空值不会影响其他元素坐标。 -->
+        <div class="absolute inset-x-0 top-0 flex h-[17px] items-center gap-[6px]">
           <span
-            class="absolute inset-x-0 bottom-0 truncate text-[13px] font-[400] leading-4 text-text-2"
+            class="min-w-0 max-w-[159px] truncate text-[14px] font-[700] leading-[17px] text-text-1"
           >
-            {{ lastMessagePreview }}
+            {{ displayName }}
+          </span>
+          <span
+            class="flex h-4 shrink-0 items-center justify-center rounded-[4px] px-[4px] text-[10px] font-[400] leading-3"
+            :class="isOnline ? 'bg-theme-3 text-theme-primary' : 'bg-opacity-10   text-text-2'"
+          >
+            {{ t(getConversationStatusKey(conversationStatus)) }}
           </span>
         </div>
-      </div>
-
-      <!-- PC 未读数量与最后消息时间。 -->
-      <div class="relative h-[36px] w-[35px] shrink-0">
         <span
-          v-if="unreadCount > 0"
-          class="absolute right-0 top-[2px] flex h-[14px] items-center justify-center rounded-full bg-secondary-2 text-[10px] font-[400] leading-3 text-common-100"
-          :class="
-            unreadCount > 99
-              ? 'min-w-[27px] px-[4px]'
-              : unreadCount > 9
-                ? 'min-w-[21px] px-[4px]'
-                : 'w-[14px]'
-          "
+          class="absolute inset-x-0 bottom-0 truncate text-[13px] font-[400] leading-4 text-text-2"
         >
-          {{ unreadCount > 99 ? '99+' : unreadCount }}
-        </span>
-        <span
-          class="absolute bottom-0 right-0 w-[35px] text-right text-[13px] font-[400] leading-[16px] text-text-3"
-        >
-          {{ lastMessageTime }}
+          {{ lastMessagePreview }}
         </span>
       </div>
-    </button>
+    </div>
 
-    <!-- PC 右侧进入会话按钮。 -->
-    <button
-      type="button"
-      class="flex h-[60px] w-5 shrink-0 items-center justify-center bg-bg-3"
-      :aria-label="t('chatPublic.customerServiceName', { name: displayName })"
-      @click="$emit('select', conversation)"
-    >
-      <ArrowDownIcon class="size-4 -rotate-90 text-text-3 [&>path]:fill-text-3" />
-    </button>
-  </div>
+    <!-- PC 未读数量与最后消息时间。 -->
+    <div class="relative h-[36px] w-[35px] shrink-0">
+      <span
+        v-if="unreadCount > 0"
+        class="absolute right-0 top-[2px] flex h-[14px] items-center justify-center rounded-full bg-secondary-2 text-[10px] font-[400] leading-3 text-common-100"
+        :class="
+          unreadCount > 99
+            ? 'min-w-[27px] px-[4px]'
+            : unreadCount > 9
+              ? 'min-w-[21px] px-[4px]'
+              : 'w-[14px]'
+        "
+      >
+        {{ unreadCount > 99 ? '99+' : unreadCount }}
+      </span>
+      <span
+        class="absolute bottom-0 right-0 w-[35px] text-right text-[13px] font-[400] leading-[16px] text-text-3"
+      >
+        {{ lastMessageTime }}
+      </span>
+    </div>
+  </button>
 
   <!-- H5 单个客服会话入口。 -->
   <button
@@ -142,7 +127,6 @@
 </template>
 
 <script setup lang="ts">
-import ArrowDownIcon from '@/static/svg/arrow_down.svg?component'
 import OfflineIcon from '@/static/svg/chat/public/offline.svg?component'
 import OnlineIcon from '@/static/svg/chat/public/online.svg?component'
 import { computed } from 'vue'

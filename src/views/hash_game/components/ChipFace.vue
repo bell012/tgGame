@@ -19,8 +19,12 @@
 import { computed } from 'vue'
 import { formatChipAmount, getChipImage, type ChipColor } from '../chips'
 
-const props = defineProps<{ color: ChipColor; value: number | string; intrinsicHeight?: boolean }>()
+const props = defineProps<{
+  color: ChipColor
+  value: number
+  intrinsicHeight?: boolean
+}>()
 const label = computed(() =>
-  typeof props.value === 'number' ? formatChipAmount(props.value) : props.value
+  props.value < 10000 ? String(props.value) : formatChipAmount(props.value)
 )
 </script>

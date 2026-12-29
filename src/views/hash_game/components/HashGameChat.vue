@@ -5,7 +5,7 @@
     :scroll-request="scrollRequest"
     :class="
       variant === 'pc'
-        ? 'text-[14px] [&>div]:!top-1 [&>div>div]:!gap-[10px] [&>div>div]:!pt-0'
+        ? 'text-[14px] [&>div:first-child]:!top-1 [&>div>div]:!gap-[10px] [&>div>div]:!pt-0'
         : '[&>div>div]:!pt-0'
     "
   >
