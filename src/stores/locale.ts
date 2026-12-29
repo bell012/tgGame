@@ -23,9 +23,7 @@ export const useLocaleStore = defineStore('locale', () => {
   const router = useRouter()
   const siteConfigStore = useSiteConfigStore()
   const siteDefaultLanguage = computed(() => {
-    const code = String(
-      siteConfigStore.config?.baseSiteConfig?.defaultLanguageCode ?? ''
-    )
+    const code = String(siteConfigStore.config?.baseSiteConfig?.defaultLanguageCode ?? '')
       .trim()
       .toLowerCase()
     return isSupportedLocale(code) ? code : undefined
@@ -44,9 +42,7 @@ export const useLocaleStore = defineStore('locale', () => {
   const isSiteDefaultsReady = ref(false)
 
   // 当前货币（none、USD、CNY）
-  const currentCurrency = ref<string>(
-    localStorage.getItem('currency') || 'none'
-  )
+  const currentCurrency = ref<string>(localStorage.getItem('currency') || 'none')
   // 记录本次会话中用户主动选择的展示币种，余额同步仍可更新账户币种。
   const selectedDisplayCurrency = ref<string>()
 
@@ -54,9 +50,7 @@ export const useLocaleStore = defineStore('locale', () => {
   watch(
     () => router.currentRoute.value.params.locale,
     newLocale => {
-      const routeLocale = getLocaleFromRouteParam(
-        newLocale as string | undefined
-      )
+      const routeLocale = getLocaleFromRouteParam(newLocale as string | undefined)
       const activeLocale = routeLocale ?? DEFAULT_LOCALE
       const languageCode = getStorageLanguageCode(activeLocale) as Locale
 
@@ -80,9 +74,7 @@ export const useLocaleStore = defineStore('locale', () => {
   // 初始化语言
   const initLanguage = () => {
     const route = router.currentRoute.value
-    const routeLocale = getLocaleFromRouteParam(
-      route.params.locale as string | undefined
-    )
+    const routeLocale = getLocaleFromRouteParam(route.params.locale as string | undefined)
 
     console.log('[LocaleStore] initLanguage - routeLocale:', routeLocale)
 
@@ -114,15 +106,9 @@ export const useLocaleStore = defineStore('locale', () => {
   const applySiteDefaults = async () => {
     const baseSiteConfig = siteConfigStore.config?.baseSiteConfig
     const options = languageOptions.value
-    const defaultLanguage = options.find(
-      option => option.code === siteDefaultLanguage.value
-    )?.code
-    const currentEnabled = options.some(
-      option => option.code === currentLanguage.value
-    )
-    const defaultCurrency = normalizeSiteDefaultCurrency(
-      baseSiteConfig?.defaultCurrency
-    )
+    const defaultLanguage = options.find(option => option.code === siteDefaultLanguage.value)?.code
+    const currentEnabled = options.some(option => option.code === currentLanguage.value)
+    const defaultCurrency = normalizeSiteDefaultCurrency(baseSiteConfig?.defaultCurrency)
 
     if (defaultCurrency && currentCurrency.value === 'none') {
       setCurrency(defaultCurrency)

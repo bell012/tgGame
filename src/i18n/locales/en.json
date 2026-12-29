@@ -1664,6 +1664,7 @@
     "view_all": "View All"
   },
   "gameDetail": {
+    "title": "Game Details",
     "liveRtp": "Live RTP",
     "realRtp": "Real RTP",
     "volatility": "Volatility",
@@ -2206,6 +2207,15 @@
     "account": "Account",
     "account_placeholder": "Please enter your account",
     "e_wallet_notice": "Please ensure that the e-wallet information you fill in is correct, otherwise you will be responsible for compensating for any losses caused!",
+    "e_wallet_name_label": "Wallet Name",
+    "e_wallet_address_input_label": "Wallet Address",
+    "e_wallet_address_input_placeholder": "Please enter your wallet address",
+    "bank_card_address": "Bank Card",
+    "bank_card_title": "Bank Card",
+    "add_bank_card": "Add Bank Card",
+    "bank_card_account": "Bank Card Account",
+    "bank_card_account_placeholder": "Please enter your bank card account",
+    "bank_card_notice": "Please ensure that the bank card information you fill in is correct, otherwise you will be responsible for any losses caused!",
     "phone_number": "Phone Number",
     "phone_placeholder": "Please enter your phone number",
     "name": "Name",
@@ -3089,6 +3099,7 @@
       "filter": "Filter"
     },
     "eventDetails": {
+      "title": "Event Details",
       "filterAll": "All",
       "betSlipFab": "Bet slip",
       "oddsFormatLabel": "Odds Format",

@@ -38,7 +38,11 @@
     </div>
     <div class="mt-4 lg:mt-6">
       <div class="text-sm font-bold leading-normal max-lg:leading-5">
-        {{ t('withdraw.e_wallet_address') }}
+        {{
+          isBankCardChannelType(selectMethodsOption)
+            ? t('withdraw.bank_card_address')
+            : t('withdraw.e_wallet_address')
+        }}
       </div>
       <div
         ref="accountCardsRef"
@@ -66,7 +70,11 @@
           @click="emit('openAddAcountCard')"
         >
           <AddPlusIcon class="mb-3 h-4 w-4 text-current" />
-          {{ t('withdraw.add_e_wallet') }}
+          {{
+            isBankCardChannelType(selectMethodsOption)
+              ? t('withdraw.add_bank_card')
+              : t('withdraw.add_e_wallet')
+          }}
         </button>
       </div>
     </div>
@@ -175,9 +183,10 @@ import { useI18n } from 'vue-i18n'
 import type { FastAmountItem } from '@/api/interface/withdraw'
 import { useWalletTablet, WITHDRAW_ADD_CARD_CLASS } from '@/views/wallet/shared'
 import { usePresetGrid } from '@/views/wallet/deposit/components/shared/usePresetGrid'
-import type {
-  AccountCardOption,
-  PaymentMethodsOption
+import {
+  isBankCardChannelType,
+  type AccountCardOption,
+  type PaymentMethodsOption
 } from '@/components/paymentMethods/shared/usePaymentMethodsService'
 
 interface Props {

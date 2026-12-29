@@ -47,7 +47,11 @@
         <div
           class="flex items-center justify-between text-xs sm:text-sm font-normal leading-normal"
         >
-          <span>{{ t('withdraw.e_wallet_address') }}</span>
+          <span>{{
+            isBankCardChannelType(selectMethodsOption)
+              ? t('withdraw.bank_card_address')
+              : t('withdraw.e_wallet_address')
+          }}</span>
           <button
             v-if="hasSelectedReceiveAddress"
             type="button"
@@ -65,7 +69,11 @@
           @click="emit('handleOpenAcountListPop')"
         >
           <AddPlusIcon class="mr-2 h-4 w-4 text-current" />
-          {{ t('withdraw.add_e_wallet') }}
+          {{
+            isBankCardChannelType(selectMethodsOption)
+              ? t('withdraw.add_bank_card')
+              : t('withdraw.add_e_wallet')
+          }}
         </button>
         <button
           v-else
@@ -171,9 +179,10 @@ import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 
-import type {
-  AccountCardOption,
-  PaymentMethodsOption
+import {
+  isBankCardChannelType,
+  type AccountCardOption,
+  type PaymentMethodsOption
 } from '@/components/paymentMethods/shared/usePaymentMethodsService'
 
 interface Props {

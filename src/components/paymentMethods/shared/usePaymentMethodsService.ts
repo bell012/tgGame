@@ -36,16 +36,120 @@ export interface AccountCardOption extends AccountOption {
   customRoundIcon: string
   label: string
   kind: string
+  channelType?: number
 }
 
 export const isVisibleWithdrawManagerItem = (item: WithdrawManagerItem) => {
   return Number(item.status ?? 0) === 1
 }
 
+/** 收款管理 Tab 门控项：type=2 且 status=1（虚拟钱包开关，本身不出现在 Tab 列表） */
+export const isVirtualWalletTabGateEntry = (item: WithdrawManagerItem) =>
+  Number(item.type) === 2 && Number(item.status ?? 0) === 1
+
+/** 原始接口数组是否存在门控项，决定收款管理顶部 Tab 横滑是否展示 */
+export const hasVirtualWalletTabRow = (raw: WithdrawManagerItem[]) =>
+  raw.some(isVirtualWalletTabGateEntry)
+
+/** 渠道类型 4：银行卡（仅看 channelType，与绑卡解析分离） */
+export const isBankCardChannelType = (
+  option: Pick<WithdrawManagerItem, 'channelType'> | null | undefined
+): boolean => Number(option?.channelType) === 4
+
+/** 渠道类型 6：电子钱包（仅看 channelType） */
+export const isEWalletChannelType = (
+  option: Pick<WithdrawManagerItem, 'channelType'> | null | undefined
+): boolean => Number(option?.channelType) === 6
+
+/** addMemberCard.type：4 银行卡 5 虚拟账号 6 电子钱包 7 快捷提现 */
+const ADD_MEMBER_CARD_CHANNEL_TYPES = new Set([4, 5, 6, 7])
+
+const parseMemberCardChannelTypeValue = (raw: unknown): number | undefined => {
+  if (raw === undefined || raw === null || String(raw).trim() === '') {
+    return undefined
+  }
+
+  const value = Number(raw)
+  if (!Number.isFinite(value) || !ADD_MEMBER_CARD_CHANNEL_TYPES.has(value)) {
+    return undefined
+  }
+
+  return value
+}
+
+type AddMemberCardChannelTypeSource = Pick<
+  WithdrawManagerItem,
+  'channelType' | 'type' | 'subType'
+> & {
+  kind?: string
+}
+
+/** 解析新增收款账号的 channel type（兼容 channelType / type / subType，并按 kind 回退） */
+export const resolveAddMemberCardChannelType = (
+  source: AddMemberCardChannelTypeSource | null | undefined
+): number | undefined => {
+  for (const key of ['channelType', 'type', 'subType'] as const) {
+    const parsed = parseMemberCardChannelTypeValue(source?.[key])
+    if (parsed != null) {
+      return parsed
+    }
+  }
+
+  if (source?.kind === 'crypto') {
+    return 5
+  }
+
+  if (source?.kind === 'fiat') {
+    return 6
+  }
+
+  return undefined
+}
+
+type AddMemberCardPaymentCodeSource = Pick<WithdrawManagerItem, 'paymentCode' | 'cardType'>
+
+/** 解析 addMemberCard.cardType（paymentCode，缺失时尝试非通道类型的 cardType） */
+export const resolveAddMemberCardPaymentCode = (
+  source: AddMemberCardPaymentCodeSource | string | number | null | undefined
+): number | undefined => {
+  const paymentCode =
+    source != null && typeof source === 'object'
+      ? source.paymentCode
+      : (source as string | number | null | undefined)
+  const altCardType = source != null && typeof source === 'object' ? source.cardType : undefined
+
+  const candidates = [paymentCode, altCardType]
+
+  for (const raw of candidates) {
+    if (raw === undefined || raw === null || String(raw).trim() === '') {
+      continue
+    }
+
+    const value = Number(raw)
+    if (!Number.isFinite(value)) {
+      continue
+    }
+
+    // cardType 也可能是通道大类 4–7；这种不能当 paymentCode。
+    if (candidates.indexOf(raw) === 1 && ADD_MEMBER_CARD_CHANNEL_TYPES.has(value)) {
+      continue
+    }
+
+    return value
+  }
+
+  return undefined
+}
+
+/** 渠道展示图：与 Tab 一致优先 logo，避免 defaultOrderIcon 404 时圆角图裂图 */
+export const resolvePaymentMethodsChannelIcon = (
+  option: Pick<PaymentMethodsOption, 'customIcon' | 'customRoundIcon'> | null | undefined
+): string => option?.customIcon || option?.customRoundIcon || ''
+
 export const normalizePaymentMethodsOption = (item: WithdrawManagerItem): PaymentMethodsOption => ({
   ...item,
   customIcon: toImageUrl(item.logo ?? item.logoSelect ?? ''),
-  customRoundIcon: toImageUrl(item.defaultOrderIcon ?? item.logo ?? ''),
+  customRoundIcon: toImageUrl(item.logo ?? item.logoSelect ?? item.defaultOrderIcon ?? ''),
   label: cryptoPaymentCodes.includes(Number(item.paymentCode ?? 0))
     ? 'USDT'
     : String(item.paymentName ?? ''),
@@ -86,6 +190,23 @@ export function usePaymentMethodsService() {
   const paymentMethodsOptions = ref<PaymentMethodsOption[]>()
   /**收款方式是否加载成功 */
   const hasLoadedPaymentMethodsOptions = ref(false)
+  /** queryWithdrawManager 原始 result，供收款管理 Tab 门控 */
+  const withdrawManagerRawResult = ref<WithdrawManagerItem[]>([])
+  /** 收款管理：是否展示顶部 Tab 横滑 */
+  const paymentMethodTabsRowVisible = computed(() =>
+    hasVirtualWalletTabRow(withdrawManagerRawResult.value)
+  )
+  /** 收款管理 Tab 列表（门控关则为空；门控开则去掉 type=2 status=1 条目） */
+  const paymentMethodTabOptions = computed<PaymentMethodsOption[]>(() => {
+    if (!paymentMethodTabsRowVisible.value) {
+      return []
+    }
+
+    return withdrawManagerRawResult.value
+      .filter(isVisibleWithdrawManagerItem)
+      .filter(item => !isVirtualWalletTabGateEntry(item))
+      .map(normalizePaymentMethodsOption)
+  })
   /**加密货币收款方式集合 */
   const cryptoPaymentMethodsOptions = computed<PaymentMethodsOption[]>(() => {
     return (
@@ -113,12 +234,14 @@ export function usePaymentMethodsService() {
       hasLoadedPaymentMethodsOptions.value = false
       const response = await Api.withdraw.queryWithdrawManager()
       const result = Array.isArray(response.result) ? response.result : []
+      withdrawManagerRawResult.value = result
       paymentMethodsOptions.value = result
         .filter(isVisibleWithdrawManagerItem)
         .map(normalizePaymentMethodsOption)
       hasLoadedPaymentMethodsOptions.value = true
     } catch (error) {
       console.error(error)
+      withdrawManagerRawResult.value = []
       hasLoadedPaymentMethodsOptions.value = false
     }
   }
@@ -173,8 +296,7 @@ export function usePaymentMethodsService() {
       }
 
       return true
-    } catch (error) {
-      console.log(error)
+    } catch {
       globalShowToast({
         message: t('withdraw.add_account_failed'),
         type: 'fail'
@@ -248,6 +370,8 @@ export function usePaymentMethodsService() {
 
   return {
     paymentMethodsOptions,
+    paymentMethodTabsRowVisible,
+    paymentMethodTabOptions,
     cryptoPaymentMethodsOptions,
     fiatPaymentMethodsOptions,
     accountOptions,

@@ -833,6 +833,7 @@
     "view_all": "查看全部"
   },
   "gameDetail": {
+    "title": "游戏详情",
     "liveRtp": "实时 RTP",
     "realRtp": "实际 RTP",
     "volatility": "波动性",
@@ -2191,6 +2192,15 @@
     "account": "账号",
     "account_placeholder": "请输入您的账号",
     "e_wallet_notice": "请确保您填写的电子钱包信息正确无误，否则由此造成的任何损失需由您自行承担！",
+    "e_wallet_name_label": "钱包名称",
+    "e_wallet_address_input_label": "钱包地址",
+    "e_wallet_address_input_placeholder": "请输入您的钱包地址",
+    "bank_card_address": "银行卡",
+    "bank_card_title": "银行卡",
+    "add_bank_card": "新增银行卡",
+    "bank_card_account": "银行卡账号",
+    "bank_card_account_placeholder": "请输入您的银行卡账号",
+    "bank_card_notice": "请确保您填写的银行卡信息正确无误，否则由此造成的任何损失需由您自行承担！",
     "phone_number": "手机号码",
     "phone_placeholder": "请输入您的手机号",
     "name": "姓名",
@@ -3070,6 +3080,7 @@
       "filter": "筛选"
     },
     "eventDetails": {
+      "title": "赛事详情",
       "filterAll": "全部",
       "betSlipFab": "投注单",
       "oddsFormatLabel": "盘口格式",

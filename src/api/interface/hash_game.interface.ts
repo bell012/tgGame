@@ -1,31 +1,15 @@
 /** Hash 彩票游戏支持的开奖算法。 */
-export type HashGameAlgorithm =
-  'PARITY' | 'SUM' | 'LUCKY' | 'BANKER_PLAYER' | 'NIUNIU' | 'NIUNIU5'
+export type HashGameAlgorithm = 'PARITY' | 'SUM' | 'LUCKY' | 'BANKER_PLAYER' | 'NIUNIU' | 'NIUNIU5'
 // 开奖算法：`PARITY` 单双大小、`SUM` 和值单双、`LUCKY` 幸运哈希、`BANKER_PLAYER` 幸运庄闲、`NIUNIU` 牛牛、`NIUNIU5` 五张牛牛
 
 /** Hash 彩票支持的投注选项。 */
 export type HashGameBetOption =
-  | 'ODD'
-  | 'EVEN'
-  | 'BIG'
-  | 'SMALL'
-  | 'WIN'
-  | 'LOSE'
-  | 'BANKER'
-  | 'PLAYER'
-  | 'TIE'
+  'ODD' | 'EVEN' | 'BIG' | 'SMALL' | 'WIN' | 'LOSE' | 'BANKER' | 'PLAYER' | 'TIE'
 //  `ODD` / `EVEN` / `BIG` / `SMALL` | 单 / 双 / 大 / 小 | `WIN` / `LOSE` | 赢 / 输 |  `BANKER` / `PLAYER` / `TIE` | 庄 / 闲 / 和 |
 
 /** 投注单状态。 */
 export type HashGameBetStatus =
-  | 'CONFIRMING'
-  | 'VOIDED'
-  | 'PENDING'
-  | 'WIN'
-  | 'LOSE'
-  | 'REFUND'
-  | 'ERROR'
-  | 'CANCEL'
+  'CONFIRMING' | 'VOIDED' | 'PENDING' | 'WIN' | 'LOSE' | 'REFUND' | 'ERROR' | 'CANCEL'
 // `CONFIRMING` 确认中、`VOIDED` 已作废（自动退款）、`PENDING` 待开奖、 `WIN` 中奖、`LOSE` 未中奖、`REFUND` 退款、`ERROR` 结算异常、`CANCEL` 已取消 |
 
 /** 由算法决定结构的开奖结果。 */
@@ -123,10 +107,7 @@ export interface HashGameLotteryBet {
 }
 
 /** 投注详情接口返回的数据。 */
-export interface HashGameLotteryBetDetail extends Omit<
-  HashGameLotteryBet,
-  'amount'
-> {
+export interface HashGameLotteryBetDetail extends Omit<HashGameLotteryBet, 'amount'> {
   betAmount: number | string
   appliedOdds?: number | string | null
 }

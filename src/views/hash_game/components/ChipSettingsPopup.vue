@@ -30,9 +30,7 @@
             <h2
               id="hash-chip-settings-title"
               :class="
-                variant === 'pc'
-                  ? 'text-[20px]/[24px] font-bold'
-                  : 'text-[19px] font-semibold'
+                variant === 'pc' ? 'text-[20px]/[24px] font-bold' : 'text-[19px] font-semibold'
               "
             >
               {{ t('hashGame.chipSettings') }}
@@ -61,9 +59,7 @@
               :key="chip.id"
               type="button"
               class="relative flex min-w-0 justify-center"
-              :class="
-                variant === 'pc' ? 'pb-[8px]' : 'px-[4px] pb-[8px] pt-[8px]'
-              "
+              :class="variant === 'pc' ? 'pb-[8px]' : 'px-[4px] pb-[8px] pt-[8px]'"
               :aria-label="String(chip.value)"
               :aria-pressed="chip.enabled"
               @click="toggleChipSetting(chip.id)"
@@ -89,11 +85,7 @@
               >
                 <img
                   :src="variant === 'pc' ? checkIconPc : checkIconH5"
-                  :class="
-                    variant === 'h5'
-                      ? 'absolute max-w-none scale-[0.333333]'
-                      : undefined
-                  "
+                  :class="variant === 'h5' ? 'absolute max-w-none scale-[0.333333]' : undefined"
                   alt=""
                 />
               </span>
@@ -124,19 +116,10 @@ import { ref, watch } from 'vue'
 import type { HashGamePageState } from '../index'
 import ChipFace from './ChipFace.vue'
 
-const props = withDefaults(
-  defineProps<{ page: HashGamePageState; variant?: 'h5' | 'pc' }>(),
-  {
-    variant: 'h5'
-  }
-)
-const {
-  t,
-  chipSettingsOpen,
-  chipSettingsItems,
-  toggleChipSetting,
-  saveChipSettings
-} = props.page
+const props = withDefaults(defineProps<{ page: HashGamePageState; variant?: 'h5' | 'pc' }>(), {
+  variant: 'h5'
+})
+const { t, chipSettingsOpen, chipSettingsItems, toggleChipSetting, saveChipSettings } = props.page
 
 const settingsDialog = ref<HTMLFormElement>()
 watch(settingsDialog, (dialog, _, onCleanup) => {
