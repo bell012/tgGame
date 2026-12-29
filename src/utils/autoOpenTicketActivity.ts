@@ -1,5 +1,6 @@
 import { useUserStore } from '@/stores/user'
 import { getPopupContext, isPopupContextCurrent } from './popupContext'
+import { homePopVisitState } from './homePopVisit'
 import { setUserTicketInventoryRecords } from '@/views/activity/ticket/shared/userTicketInventory'
 import { fetchMbTicketListRecords } from '@/views/activity/ticket/shared/mappers/mbTicketMapper'
 import { getLanguageCode } from './locale'
@@ -30,12 +31,18 @@ export const maybeAutoOpenTicketActivity = async (): Promise<void> => {
   if (!isLoggedIn) return
   const context = getPopupContext()
   if (!context.memberId || !isPopupContextCurrent(context)) return
+  const overlayVersion = homePopVisitState.overlayVersion
 
   isAutoOpenRunning = true
   try {
     // 自动弹出必须基于本次成功响应，不能用库存工具失败时返回的旧账号缓存。
     const records = await fetchMbTicketListRecords(getLanguageCode())
-    if (!isPopupContextCurrent(context) || globalTicketToastState.visible) return
+    if (
+      !isPopupContextCurrent(context) ||
+      overlayVersion !== homePopVisitState.overlayVersion ||
+      globalTicketToastState.visible
+    )
+      return
     setUserTicketInventoryRecords(records)
 
     const { sortedRecords, topRecord, gameId, shouldAutoPop } = resolveTicketAutoPop(

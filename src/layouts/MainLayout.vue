@@ -126,13 +126,19 @@
               </template>
             </router-view>
           </section>
+        </div>
+      </main>
 
-          <!-- PC 端通知侧边面板 -->
-          <transition name="notification-panel">
+      <Teleport v-if="!isMobile" to="body">
+        <div
+          ref="desktopDrawerLayer"
+          class="desktop-drawer-layer pointer-events-none fixed inset-0 z-[100200] [&>*]:pointer-events-auto"
+        >
+          <transition name="notification-panel" mode="out-in">
             <aside
-              v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
-              class="floating-drawer fixed right-[22px] w-[312px] bg-bg-4 lg:w-[364px]"
-              :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-[60]'"
+              v-if="activeDesktopDrawer === 'notification'"
+              key="notification"
+              class="floating-drawer fixed right-[22px] w-[400px] bg-bg-4"
               :style="{ top: floatingDrawerStyle.top, bottom: floatingDrawerStyle.bottom }"
             >
               <NotificationDetailPage
@@ -145,24 +151,32 @@
               <NotificationListPage
                 v-else
                 panel-mode
+                :panel-overlay-target="desktopDrawerLayer"
                 @open-detail="handleNotificationDetailOpen"
                 @close="handleNotificationPanelClose"
               />
             </aside>
+
+            <aside
+              v-else-if="activeDesktopDrawer === 'chat'"
+              key="chat"
+              class="floating-drawer fixed w-[400px] bg-bg-4"
+              :style="floatingDrawerStyle"
+            >
+              <router-view :route="desktopChatRoute" />
+            </aside>
+
+            <RedPacketPanel
+              v-else-if="activeDesktopDrawer === 'red-packet'"
+              key="red-packet"
+              display-mode="pc"
+              class="floating-drawer fixed"
+              :style="floatingDrawerStyle"
+              @close="redPacketPanelStore.close()"
+            />
           </transition>
         </div>
-      </main>
-
-      <!-- PC 客服独立占据页面最右侧，不参与主内容区的文档流。 -->
-      <transition name="notification-panel">
-        <aside
-          v-if="isDesktopOverlayRoute && !isFullscreenRoute"
-          class="floating-drawer fixed z-40 w-[380px] bg-bg-4"
-          :style="floatingDrawerStyle"
-        >
-          <router-view :route="route" />
-        </aside>
-      </transition>
+      </Teleport>
 
       <!-- 滑动路由层  -->
       <teleport to="body" v-if="isMobile && slideRouteStack.length > 0">
@@ -246,17 +260,6 @@
       </Teleport>
 
       <CheckInPopup v-model="checkInVisible" auto-popup-only />
-
-      <!-- PC 红包活动抽屉 -->
-      <transition name="notification-panel">
-        <RedPacketPanel
-          v-if="redPacketPanelVisible && !isMobile"
-          display-mode="pc"
-          class="floating-drawer fixed z-40"
-          :style="floatingDrawerStyle"
-          @close="redPacketPanelStore.close()"
-        />
-      </transition>
     </div>
   </div>
 </template>
@@ -1344,8 +1347,44 @@ const floatingDrawerStyle = computed(() => ({
 
 // 通知面板与导航事件转发。
 const showNotificationPanel = ref(false)
+const desktopDrawerLayer = ref<HTMLElement | null>(null)
 
 const activeNotificationDetail = ref<NotificationPanelDetail | null>(null)
+const desktopChatRoute = computed<RouteLocationNormalizedLoaded | undefined>(previous =>
+  isDesktopOverlayRoute.value ? resolveRouteSnapshot(route.fullPath) : previous
+)
+const activeDesktopDrawer = computed(() => {
+  if (isMobile.value) return null
+  if (redPacketPanelVisible.value) return 'red-packet'
+  if (isFullscreenRoute.value) return null
+  if (showNotificationPanel.value) return 'notification'
+  return isDesktopOverlayRoute.value ? 'chat' : null
+})
+
+let returningFromDesktopChat = false
+const leaveDesktopChat = () => {
+  if (!isDesktopOverlayRoute.value || returningFromDesktopChat) return
+  const locale = getLocaleFromRouteParam(route.params.locale as string | undefined)
+  const backgroundPath = backgroundRouteSnapshot.value?.fullPath
+  const target =
+    backgroundPath && backgroundPath !== route.fullPath
+      ? backgroundPath
+      : withLocalePrefix('/', locale)
+
+  returningFromDesktopChat = true
+  if (router.options.history.state.back === target) {
+    router.back()
+    return
+  }
+  void router.replace(target).then(
+    failure => {
+      if (failure) returningFromDesktopChat = false
+    },
+    () => {
+      returningFromDesktopChat = false
+    }
+  )
+}
 
 // 处理顶部导航通知按钮点击。
 const handleNotificationClick = () => {
@@ -1355,12 +1394,14 @@ const handleNotificationClick = () => {
   }
 
   if (showNotificationPanel.value) {
-    activeNotificationDetail.value = null
-  } else {
-    clearNotificationListState()
+    handleNotificationPanelClose()
+    return
   }
 
-  showNotificationPanel.value = !showNotificationPanel.value
+  redPacketPanelStore.close()
+  clearNotificationListState()
+  showNotificationPanel.value = true
+  leaveDesktopChat()
 }
 
 // 打开通知面板详情视图。
@@ -1378,6 +1419,27 @@ const handleNotificationPanelClose = () => {
   showNotificationPanel.value = false
   activeNotificationDetail.value = null
 }
+
+watch(
+  isDesktopOverlayRoute,
+  visible => {
+    returningFromDesktopChat = false
+    if (!visible) return
+    handleNotificationPanelClose()
+    redPacketPanelStore.close()
+  },
+  { immediate: true, flush: 'sync' }
+)
+
+watch(
+  redPacketPanelVisible,
+  visible => {
+    if (!visible || isMobile.value) return
+    handleNotificationPanelClose()
+    leaveDesktopChat()
+  },
+  { flush: 'sync' }
+)
 
 const toggleSidebar = () => {
   if (sidebarRef.value) {
