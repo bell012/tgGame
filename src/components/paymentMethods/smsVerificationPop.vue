@@ -55,7 +55,7 @@
         type="button"
         class="mt-5 w-full text-center text-sm font-bold text-text-2 sm:mt-8 sm:text-[13px]"
         :class="canResend ? 'text-theme-primary' : ''"
-        :disabled="!canResend"
+        :disabled="!canResend || sending || loading"
         @click="handleResend"
       >
         {{
@@ -68,7 +68,7 @@
       <button
         type="button"
         class="mt-8 hidden h-12 w-full items-center justify-center rounded-lg btn-primary text-base font-bold text-common-900 disabled:cursor-not-allowed disabled:opacity-60 sm:flex"
-        :disabled="loading || codeValue.length !== 6"
+        :disabled="loading || sending || codeValue.length !== 6"
         @click="handleConfirmClick"
       >
         {{ resolvedConfirmText }}
@@ -81,6 +81,7 @@
         inputmode="numeric"
         pattern="[0-9]*"
         maxlength="6"
+        :readonly="loading"
         autocomplete="one-time-code"
         class="sr-only"
       />
@@ -170,7 +171,7 @@ const handleClose = () => {
 }
 
 const handleResend = () => {
-  if (!canResend.value || props.sending) {
+  if (!canResend.value || props.sending || props.loading) {
     return
   }
 
@@ -214,7 +215,7 @@ watch(
   }
 )
 
-watch(codeValue, value => {
+watch([codeValue, () => props.sending], ([value, sending]) => {
   const normalized = value.replace(/\D/g, '').slice(0, 6)
 
   if (normalized !== value) {
@@ -222,7 +223,7 @@ watch(codeValue, value => {
     return
   }
 
-  if (normalized.length === 6) {
+  if (!sending && normalized.length === 6) {
     if (!isMobile.value) {
       return
     }
