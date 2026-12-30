@@ -131,7 +131,7 @@
         </div>
         <!-- 上传凭证按钮 -->
         <button
-          class="mt-6 w-full h-10 sm:h-12 rounded-lg text-text-4 text-sm font-bold flex items-center justify-center btn-primary"
+          class="mt-6 flex h-10 w-full items-center justify-center rounded-lg bg-theme-primary text-sm font-bold text-text-4 sm:h-12"
           @click.stop="openUploadPop"
         >
           {{ t('deposit.upload_proof') }}
@@ -184,7 +184,7 @@
         </div>
         <!-- 重新上传按钮 -->
         <button
-          class="mt-6 w-full h-10 sm:h-12 rounded-lg text-text-4 text-sm font-bold flex items-center justify-center btn-primary"
+          class="mt-6 flex h-10 w-full items-center justify-center rounded-lg bg-theme-primary text-sm font-bold text-text-4 sm:h-12"
           @click.stop="openUploadPop"
         >
           {{ t('deposit.upload_proof_again_btn_text') }}

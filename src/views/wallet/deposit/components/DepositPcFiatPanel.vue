@@ -56,7 +56,7 @@
               mode="radio"
               list-class="max-h-[280px] overflow-y-auto"
               item-class="flex h-[42px] w-full items-center justify-between rounded-lg px-2.5 text-left lg:hover:bg-opacity-6"
-              selected-item-class="bg-opacity-10"
+              selected-item-class="bg-bg-4"
               @select="handleCurrencySelect"
             />
           </div>
@@ -87,7 +87,7 @@
               isTablet ? 'h-auto min-w-[calc((100%-14px)/3)] shrink-0 flex-col gap-[3px] p-2' : '',
               methods.length === 1 && !isTablet ? 'h-12 w-[180px]' : '',
               selectedMethod?.rowId === item.rowId
-                ? 'is-selected border-theme-primary bg-theme-3 font-bold text-text-1'
+                ? 'is-selected'
                 : isTablet
                   ? 'border-opacity-10 text-text-1'
                   : 'border-opacity-10 bg-opacity-6 text-text-2 lg:hover:text-text-1'
@@ -119,8 +119,8 @@
       <div class="flex flex-col gap-2">
         <p class="text-sm font-bold leading-5 text-text-1">{{ t('deposit.deposit_amount') }}</p>
         <div
-          class="flex h-12 w-full items-center gap-2 rounded-[8px] border px-3 focus-within:border-theme-primary"
-          :class="isTablet ? 'border-opacity-10 bg-input-3' : 'border-transparent bg-opacity-6'"
+          class="flex h-12 w-full items-center gap-2 rounded-[8px] px-3"
+          :class="isTablet ? 'bg-input-3' : 'bg-opacity-6'"
         >
           <span
             class="inline-flex size-6 shrink-0 items-center text-xl leading-6 text-theme-primary"
@@ -133,8 +133,11 @@
             :readonly="!isManualAmountAllowed"
             :inputmode="isManualAmountAllowed ? 'decimal' : 'none'"
             :placeholder="amountPlaceholder"
-            class="min-w-0 flex-1 bg-transparent text-sm text-text-1 outline-none placeholder:text-sm placeholder:text-text-3 focus:outline-none focus:ring-0"
-            :class="{ 'cursor-not-allowed': !isManualAmountAllowed }"
+            class="min-w-0 flex-1 bg-transparent text-text-1 outline-none placeholder:text-sm placeholder:font-normal placeholder:text-text-3 focus:outline-none focus:ring-0"
+            :class="[
+              { 'cursor-not-allowed': !isManualAmountAllowed },
+              hasDepositAmount ? 'text-[18px] font-bold leading-[22px]' : 'text-sm'
+            ]"
           />
           <button
             v-show="hasDepositAmount"
@@ -237,7 +240,7 @@
 
         <button
           type="button"
-          class="deposit-submit flex h-12 w-full items-center justify-center rounded-[8px] text-sm font-bold leading-5 text-text-4"
+          class="deposit-submit flex h-12 w-full items-center justify-center rounded-[8px] border-0 text-sm font-bold leading-5 text-text-4"
           :class="!isDepositDisabled ? 'bg-theme-primary' : 'cursor-not-allowed bg-theme-2'"
           :disabled="isDepositDisabled"
           @click="doDeposit"
@@ -387,6 +390,13 @@ button.deposit-pc-method-tile {
   border-style: solid;
   border-width: 1px;
   background: none;
+
+  &.is-selected {
+    border-color: var(--color-theme-level-1);
+    background-color: var(--color-theme-level-1);
+    color: var(--color-text-level-4);
+    font-weight: 700;
+  }
 }
 
 .deposit-submit {
