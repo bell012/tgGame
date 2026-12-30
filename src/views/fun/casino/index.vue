@@ -4,7 +4,7 @@
     class="casino-page mx-auto py-3 sm:py-4 w-full font-['Inter']"
     :class="[
       { 'casino-page--mobile': isMobile },
-      !isMobile && getPageStyle === pageStyle3 ? 'max-w-[1382px]' : 'max-w-[1340px]'
+      !isMobile && getPageStyle !== pageStyle4 ? 'max-w-[1382px]' : 'max-w-[1340px]'
     ]"
     :style="casinoPageStyle"
   >
@@ -31,6 +31,7 @@
         <div
           ref="stickyTabRef"
           class="order-2 min-w-0 w-full lg:order-1 lg:flex-1"
+          :data-route-swipe-exclude="isMobile ? '' : undefined"
           :class="{
             relative: !isMobile,
             'casino-sticky-tabs--pinned': isMobile && tabsPinned,
@@ -675,7 +676,7 @@ const onTabButton = async (tab: CasinoTabButtonItem) => {
     }
 
     if (isMobile.value) {
-      await navigateTo('/casino')
+      await navigateTo('/casino', { replace: true })
       return
     }
 
@@ -687,7 +688,7 @@ const onTabButton = async (tab: CasinoTabButtonItem) => {
     return
   }
 
-  navigateTo(`/casino/${tab.sysGameTypeCode}`)
+  navigateTo(`/casino/${tab.sysGameTypeCode}`, { replace: isMobile.value })
 }
 
 let slideshowRequestToken = 0
