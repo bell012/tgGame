@@ -170,7 +170,12 @@ const isFullScreenMask = (element: Element): element is HTMLElement => {
   }
 
   const style = getComputedStyle(element)
-  if (style.position !== 'fixed' || style.display === 'none' || style.visibility === 'hidden') {
+  const isDocumentMask = style.position === 'absolute' && element.hasAttribute('data-ios-mask')
+  if (
+    (!isDocumentMask && style.position !== 'fixed') ||
+    style.display === 'none' ||
+    style.visibility === 'hidden'
+  ) {
     return false
   }
   if (Number(style.opacity) === 0) {

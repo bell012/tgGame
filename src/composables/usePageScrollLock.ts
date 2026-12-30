@@ -12,10 +12,12 @@ import {
 
 interface ScrollLockOptions {
   preventTouchMove?: boolean
+  /** 全屏层随文档定位时，仅锁根节点，保留 body 的文档坐标。 */
+  rootOnly?: boolean
 }
 
 // 每个实例只释放自己的锁，最后一个实例关闭后恢复页面。
-const owners = new Map<symbol, boolean>()
+const owners = new Map<symbol, ScrollLockOptions>()
 let touchGuardAttached = false
 let lockedScrollY = 0
 
@@ -52,7 +54,7 @@ const stopTouchMove = (event: TouchEvent) => {
 }
 
 const syncTouchGuard = () => {
-  const needed = [...owners.values()].some(Boolean)
+  const needed = [...owners.values()].some(options => options.preventTouchMove)
   if (needed === touchGuardAttached) return
   if (needed) {
     document.addEventListener('touchmove', stopTouchMove, { passive: false })
@@ -62,7 +64,30 @@ const syncTouchGuard = () => {
   touchGuardAttached = needed
 }
 
-const lockPageScroll = (owner: symbol, preventTouchMove: boolean) => {
+let bodyFixed = false
+const syncBodyLock = () => {
+  // 嵌套全屏层关闭后，仍在显示的普通弹窗继续使用原来的固定锁。
+  const shouldFix = owners.size > 0 && ![...owners.values()].some(options => options.rootOnly)
+  if (bodyFixed === shouldFix) return
+  bodyFixed = shouldFix
+  const body = document.body
+  if (shouldFix) {
+    body.style.overflow = 'hidden'
+    body.style.position = 'fixed'
+    body.style.top = `-${lockedScrollY}px`
+    body.style.width = '100%'
+    body.style.overscrollBehavior = 'none'
+  } else {
+    body.style.overflow = previousBodyOverflow
+    body.style.position = previousBodyPosition
+    body.style.top = previousBodyTop
+    body.style.width = previousBodyWidth
+    body.style.overscrollBehavior = previousBodyOverscrollBehavior
+    if (owners.size) window.scrollTo(0, lockedScrollY)
+  }
+}
+
+const lockPageScroll = (owner: symbol, options: ScrollLockOptions) => {
   if (typeof window === 'undefined' || typeof document === 'undefined') return
   if (owners.has(owner)) return
 
@@ -79,14 +104,10 @@ const lockPageScroll = (owner: symbol, preventTouchMove: boolean) => {
     previousBodyOverscrollBehavior = body.style.overscrollBehavior
     html.style.overflow = 'hidden'
     html.style.overscrollBehavior = 'none'
-    body.style.overflow = 'hidden'
-    body.style.position = 'fixed'
-    body.style.top = `-${lockedScrollY}px`
-    body.style.width = '100%'
-    body.style.overscrollBehavior = 'none'
   }
 
-  owners.set(owner, preventTouchMove)
+  owners.set(owner, options)
+  syncBodyLock()
   syncTouchGuard()
   if (owners.size === 1) {
     scrollLockState.value = { isLocked: true, scrollTop: lockedScrollY }
@@ -95,18 +116,13 @@ const lockPageScroll = (owner: symbol, preventTouchMove: boolean) => {
 
 const unlockPageScroll = (owner: symbol) => {
   if (!owners.delete(owner)) return
+  syncBodyLock()
   syncTouchGuard()
   if (owners.size > 0) return
 
   const html = document.documentElement
-  const body = document.body
   html.style.overflow = previousHtmlOverflow
   html.style.overscrollBehavior = previousHtmlOverscrollBehavior
-  body.style.overflow = previousBodyOverflow
-  body.style.position = previousBodyPosition
-  body.style.top = previousBodyTop
-  body.style.width = previousBodyWidth
-  body.style.overscrollBehavior = previousBodyOverscrollBehavior
   window.scrollTo(0, lockedScrollY)
   // 样式和位置恢复后再通知使用方，避免布局恢复被解锁流程覆盖。
   scrollLockState.value = { isLocked: false, scrollTop: lockedScrollY }
@@ -123,7 +139,7 @@ export const usePageScrollLock = (
 
   const syncLockState = (shouldLock: boolean) => {
     if (shouldLock && active && !disposed) {
-      lockPageScroll(owner, options.preventTouchMove === true)
+      lockPageScroll(owner, options)
     } else {
       unlockPageScroll(owner)
     }

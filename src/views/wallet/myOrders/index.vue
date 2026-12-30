@@ -1,13 +1,16 @@
 <template>
   <div>
     <!-- H5 端页面容器 -->
-    <div v-if="isReady && isMobile" class="min-h-svh overflow-x-clip bg-bg-1 sm:hidden">
+    <div
+      v-if="isReady && isMobile"
+      class="min-h-svh overflow-x-clip bg-bg-1 sm:hidden [[data-ios-browser]_&]:relative"
+    >
       <!-- H5 订单详情页面 -->
       <Transition :name="mobileOrderTransitionName" @leave="freezeLeavingOrderPage">
         <div
           v-if="selectedMobileOrder"
           key="mobile-order-detail"
-          class="relative z-10 min-h-dvh bg-bg-1"
+          class="relative z-10 min-h-dvh bg-bg-1 [[data-ios-browser]_&]:min-h-screen"
         >
           <!-- H5 详情头部 -->
           <H5Header
@@ -289,8 +292,11 @@ usePageScrollLock(() => isMobile.value && showMobileFilterPopup.value, { prevent
 let mobileListScrollTop = 0
 let leavingScrollTop = 0
 
-// 退场页固定在视口内，保留当前可见的订单；新页面独占文档高度和滚动位置。
+// iOS 退场层随文档定位，需对齐新页面恢复滚动后的位置。
 const freezeLeavingOrderPage = (element: Element) => {
+  if (element instanceof HTMLElement && element.closest('[data-ios-browser]')) {
+    element.style.top = `${selectedMobileOrder.value ? 0 : mobileListScrollTop}px`
+  }
   element.scrollTop = leavingScrollTop
 }
 
@@ -550,6 +556,19 @@ onMounted(() => {
   min-height: 0;
   overflow: hidden;
   pointer-events: none;
+}
+
+[data-ios-browser] .order-detail-forward-leave-active,
+[data-ios-browser] .order-detail-back-leave-active {
+  position: absolute;
+  bottom: auto;
+  height: 100dvh;
+}
+
+/* 与路由抽屉一样，转场时向下补绘底色，不增加滚动距离。 */
+[data-ios-browser] .order-detail-forward-leave-active,
+[data-ios-browser] .order-detail-back-enter-active {
+  box-shadow: 0 160px 0 var(--color-background-level-1);
 }
 
 .order-detail-forward-enter-active,
