@@ -8,7 +8,7 @@ const MAIN_TAB_EDGE_WIDTH = 14
 const INTERACTIVE_SELECTOR =
   'button, a, input, textarea, select, label, [role="button"], [role="checkbox"], [role="switch"], [contenteditable]'
 const SWIPE_EXCLUDED_SELECTOR =
-  'input, textarea, select, label, [role="checkbox"], [role="switch"], [role="slider"], [contenteditable], [role="dialog"], .van-popup, .van-overlay'
+  'input, textarea, select, label, [role="checkbox"], [role="switch"], [role="slider"], [contenteditable], [role="dialog"], [data-route-swipe-exclude], .van-popup, .van-overlay'
 
 const hasHorizontalGestureOwner = (target: Element | null, drawer: HTMLElement) => {
   for (let element = target; element && element !== drawer; element = element.parentElement) {
