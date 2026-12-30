@@ -265,12 +265,12 @@ onMounted(async () => {
   height: 62px;
   color: var(--color-text-level-1);
   border-radius: 12px;
-  border: 1px solid var(--color-opacity-10);
+  border: none;
   opacity: 0.96;
   background: var(--color-background-level-4);
 }
 .payment-method-tab[aria-pressed='true'] {
-  border: 1px solid var(--color-theme-level-1);
-  background: var(--color-theme-level-3);
+  color: var(--color-text-level-4);
+  background: var(--color-theme-level-1);
 }
 </style>
