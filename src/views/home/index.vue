@@ -42,7 +42,11 @@
                 class="absolute left-[6%] top-[10%] flex flex-col sm:inset-y-0 sm:left-0 sm:w-2/3 sm:items-center sm:justify-center lg:w-[58%]"
               >
                 <div class="flex items-center gap-[2.6cqw] sm:gap-[1.3cqw]">
-                  <img :src="card.icon" alt="" class="size-[10.5cqw] sm:size-[4.8cqw]" />
+                  <img
+                    :src="card.icon"
+                    alt=""
+                    class="size-[10.5cqw] sm:size-[4.8cqw] lg:size-[5.32cqw]"
+                  />
                   <h2 class="text-[7.2cqw] font-bold leading-none sm:text-[5cqw] lg:text-[4.3cqw]">
                     {{ card.name }}
                   </h2>
@@ -79,7 +83,7 @@
               <div
                 class="absolute inset-x-0 bottom-[11%] flex flex-col items-center sm:bottom-[12%] lg:inset-y-0 lg:right-auto lg:w-[48%] lg:justify-center lg:gap-[3.2cqw]"
               >
-                <img :src="card.icon" alt="" class="hidden size-[14.8cqw] lg:block" />
+                <img :src="card.icon" alt="" class="hidden lg:block lg:size-[17.92cqw]" />
                 <h2
                   class="whitespace-nowrap text-[16cqw] font-bold leading-none sm:text-[10.1cqw] lg:text-[6.55cqw]"
                 >
