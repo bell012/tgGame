@@ -1,11 +1,17 @@
 <template>
   <teleport :to="teleportTarget ?? 'body'">
-    <transition :name="props.transitionType">
+    <transition :name="props.transitionType" @after-leave="afterLeave">
       <div
         v-if="modelValue"
         v-show="!isHidden"
         class="modal-overlay"
-        :class="[withMask ? 'bg-mask-60-1' : 'bg-transparent']"
+        :data-ios-mask="overlayStyle && withMask ? '' : undefined"
+        :class="[
+          withMask ? 'bg-mask-60-1' : 'bg-transparent',
+          overlayStyle &&
+            '[&>.modal-container>.overflow-y-auto]:overscroll-contain [&>.modal-container>.overflow-y-auto]:pb-[calc(14px+var(--ios-overlay-tail))]'
+        ]"
+        :style="overlayStyle"
         @click.self="handleOverlayClick"
       >
         <slot />
@@ -15,6 +21,8 @@
 </template>
 
 <script setup lang="ts">
+import { useIosTransitionOverlay } from '@/composables/useIosFullscreenOverlay'
+
 interface Props {
   teleportTarget?: HTMLElement | null
   modelValue: boolean
@@ -32,6 +40,12 @@ const props = withDefaults(defineProps<Props>(), {
   closeOnOverlayClick: true,
   transitionType: 'modal'
 })
+
+const { overlayStyle, afterLeave } = useIosTransitionOverlay(
+  () => props.modelValue,
+  () => props.transitionType === 'drawer-slide',
+  () => !!props.teleportTarget
+)
 
 const emit = defineEmits<{
   'overlay-close': []

@@ -1,6 +1,7 @@
 <template>
   <PopShell
     v-model="visible"
+    v-slot="{ iosFullscreen }"
     :transition-type="isMobile ? 'drawer-slide' : 'modal'"
     :full-height="isMobile"
     @close="handleClose"
@@ -43,6 +44,7 @@
 
       <div
         class="w-full flex-1 min-h-0 overflow-y-auto bg-bg-1 p-3 sm:max-h-[548px] sm:rounded-bl-xl sm:rounded-br-xl"
+        :class="iosFullscreen && 'overscroll-contain pb-[calc(0.75rem+var(--ios-overlay-tail))]'"
       >
         <withdrawOrderContent :orderItem="orderItem" />
       </div>

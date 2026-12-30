@@ -38,6 +38,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import ClaimSuccessPopup from '@/components/common/ClaimSuccessPopup.vue'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
+import { isIosWebBrowser } from '@/composables/useIosFullscreenOverlay'
 import { useRewardCenterClaim } from '@/composables/useRewardCenterClaim'
 import { useRewardCenterStore } from '@/stores/rewardCenter'
 import { getCurrentCurrency } from '@/utils/locale'
@@ -96,7 +97,11 @@ const panelClass = computed(() =>
 
 const close = () => emit('update:visible', false)
 
-usePageScrollLock(() => props.inline && props.visible)
+const lockRootOnly = props.inline && isIosWebBrowser()
+usePageScrollLock(() => props.inline && props.visible, {
+  rootOnly: lockRootOnly,
+  preventTouchMove: lockRootOnly
+})
 
 // 弹窗列表与角标共用 store；币种切换由 TopNav 统一刷新，此处不再重复请求
 

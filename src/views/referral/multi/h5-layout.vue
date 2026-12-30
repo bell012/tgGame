@@ -1,7 +1,10 @@
 <template>
-  <div class="mx-auto min-h-svh min-w-0 bg-bg-1 pb-8 font-inter text-text-1">
+  <div
+    class="mx-auto min-h-[calc(100svh-var(--mobile-bottom-tab-space))] min-w-0 bg-bg-1 pb-8 font-inter text-text-1"
+  >
     <H5Header
       :title="t('referral.multi.title')"
+      :show-back="false"
       :show-sort="true"
       :right-icon="CustomerServiceIcon"
       @sort="openOnlineCustomer"

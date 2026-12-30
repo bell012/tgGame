@@ -1,7 +1,12 @@
 <template>
   <teleport to="body">
-    <transition :name="props.transitionType">
-      <div v-if="modelValue" class="withdraw-overlay" @click="handleOverlayClose">
+    <transition :name="props.transitionType" @after-leave="afterLeave">
+      <div
+        v-if="modelValue"
+        class="withdraw-overlay"
+        :style="overlayStyle"
+        @click="handleOverlayClose"
+      >
         <div
           class="withdraw-shell"
           :class="{
@@ -10,7 +15,7 @@
           }"
           @click.stop
         >
-          <slot />
+          <slot :ios-fullscreen="!!overlayStyle" />
         </div>
       </div>
     </transition>
@@ -18,6 +23,8 @@
 </template>
 
 <script setup lang="ts">
+import { useIosTransitionOverlay } from '@/composables/useIosFullscreenOverlay'
+
 interface Props {
   modelValue: boolean
   transitionType?: 'modal' | 'drawer-slide' | 'bottom-sheet'
@@ -28,6 +35,11 @@ const props = withDefaults(defineProps<Props>(), {
   transitionType: 'modal',
   fullHeight: false
 })
+
+const { overlayStyle, afterLeave } = useIosTransitionOverlay(
+  () => props.modelValue,
+  () => props.fullHeight
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]

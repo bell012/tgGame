@@ -126,13 +126,19 @@
               </template>
             </router-view>
           </section>
+        </div>
+      </main>
 
-          <!-- PC 端通知侧边面板 -->
-          <transition name="notification-panel">
+      <Teleport v-if="!isMobile" to="body">
+        <div
+          ref="desktopDrawerLayer"
+          class="desktop-drawer-layer pointer-events-none fixed inset-0 z-[100200] [&>*]:pointer-events-auto"
+        >
+          <transition name="notification-panel" mode="out-in">
             <aside
-              v-if="showNotificationPanel && !isMobile && !isFullscreenRoute"
-              class="floating-drawer fixed right-[22px] w-[312px] bg-bg-4 lg:w-[364px]"
-              :class="topNavRef?.isExploreOpen ? 'z-[998]' : 'z-[60]'"
+              v-if="activeDesktopDrawer === 'notification'"
+              key="notification"
+              class="floating-drawer fixed right-[22px] w-[400px] bg-bg-4"
               :style="{ top: floatingDrawerStyle.top, bottom: floatingDrawerStyle.bottom }"
             >
               <NotificationDetailPage
@@ -145,24 +151,32 @@
               <NotificationListPage
                 v-else
                 panel-mode
+                :panel-overlay-target="desktopDrawerLayer"
                 @open-detail="handleNotificationDetailOpen"
                 @close="handleNotificationPanelClose"
               />
             </aside>
+
+            <aside
+              v-else-if="activeDesktopDrawer === 'chat'"
+              key="chat"
+              class="floating-drawer fixed w-[400px] bg-bg-4"
+              :style="floatingDrawerStyle"
+            >
+              <router-view :route="desktopChatRoute" />
+            </aside>
+
+            <RedPacketPanel
+              v-else-if="activeDesktopDrawer === 'red-packet'"
+              key="red-packet"
+              display-mode="pc"
+              class="floating-drawer fixed"
+              :style="floatingDrawerStyle"
+              @close="redPacketPanelStore.close()"
+            />
           </transition>
         </div>
-      </main>
-
-      <!-- PC 客服独立占据页面最右侧，不参与主内容区的文档流。 -->
-      <transition name="notification-panel">
-        <aside
-          v-if="isDesktopOverlayRoute && !isFullscreenRoute"
-          class="floating-drawer fixed z-40 w-[380px] bg-bg-4"
-          :style="floatingDrawerStyle"
-        >
-          <router-view :route="route" />
-        </aside>
-      </transition>
+      </Teleport>
 
       <!-- 滑动路由层  -->
       <teleport to="body" v-if="isMobile && slideRouteStack.length > 0">
@@ -246,34 +260,26 @@
       </Teleport>
 
       <CheckInPopup v-model="checkInVisible" auto-popup-only />
-
-      <!-- PC 红包活动抽屉 -->
-      <transition name="notification-panel">
-        <RedPacketPanel
-          v-if="redPacketPanelVisible && !isMobile"
-          display-mode="pc"
-          class="floating-drawer fixed z-40"
-          :style="floatingDrawerStyle"
-          @close="redPacketPanelStore.close()"
-        />
-      </transition>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import HomeDownloadBar from '@/components/HomeDownloadBar.vue'
+import HomeFloatingContacts from '@/components/HomeFloatingContacts.vue'
+import { iosInnerDrawerKey } from '@/composables/useIosInnerDrawer'
 import { isPwaAppViewport, useIsMobile, useMediaQuery } from '@/composables/useMediaQuery'
-import { usePageScrollLockState } from '@/composables/usePageScrollLock'
 import {
   useNativeHistoryTransition,
   type InteractiveDrawerPreview
 } from '@/composables/useNativeHistoryTransition'
+import { usePageScrollLockState } from '@/composables/usePageScrollLock'
 import { useCheckInModalStore } from '@/stores/checkInModal'
 import { useLayoutStore } from '@/stores/layout'
 import { useLocaleStore } from '@/stores/locale'
-import { useSiteConfigStore } from '@/stores/siteConfig'
 import { usePromotionsStore } from '@/stores/promotions'
 import { useRedPacketPanelStore } from '@/stores/redPacketPanel'
+import { useSiteConfigStore } from '@/stores/siteConfig'
 import { useUserStore } from '@/stores/user'
 import { isAppShell } from '@/utils/app-shell'
 import {
@@ -281,21 +287,21 @@ import {
   takeGameCardAnchor,
   type GameCardAnchor
 } from '@/utils/gameCardTransition'
+import { resolveGameImageUrl } from '@/utils/image'
 import {
   DEFAULT_LOCALE,
   getLocaleFromRouteParam,
   stripLocalePrefix,
   withLocalePrefix
 } from '@/utils/locale'
+import { clearNotificationListState } from '@/utils/notification-cache'
 import { navigateTo } from '@/utils/router'
 import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
-import { iosInnerDrawerKey } from '@/composables/useIosInnerDrawer'
-import { resolveGameImageUrl } from '@/utils/image'
-import HomeDownloadBar from '@/components/HomeDownloadBar.vue'
-import HomeFloatingContacts from '@/components/HomeFloatingContacts.vue'
+import { CheckInPopup, useCheckInAutoPopup } from '@/views/activity/check-in'
+import { RedPacketPanel } from '@/views/activity/red-packet'
+import { globalTicketToastState } from '@/views/activity/ticket/shell/ticketToast'
 import NotificationDetailPage from '@/views/menu/notifications/detail/index.vue'
 import NotificationListPage from '@/views/menu/notifications/index.vue'
-import { clearNotificationListState } from '@/utils/notification-cache'
 import { storeToRefs } from 'pinia'
 import {
   computed,
@@ -308,8 +314,8 @@ import {
   shallowRef,
   watch,
   type CSSProperties,
-  type WatchCallback,
-  type Component as VueComponent
+  type Component as VueComponent,
+  type WatchCallback
 } from 'vue'
 import {
   isNavigationFailure,
@@ -323,9 +329,6 @@ import {
 import BottomTabBar from './BottomTabBar.vue'
 import Sidebar from './Sidebar.vue'
 import TopNav from './TopNav.vue'
-import { CheckInPopup, useCheckInAutoPopup } from '@/views/activity/check-in'
-import { RedPacketPanel } from '@/views/activity/red-packet'
-import { globalTicketToastState } from '@/views/activity/ticket/shell/ticketToast'
 
 // 布局类型。
 interface SlideRouteItem {
@@ -541,7 +544,16 @@ const isGameListBackground = (currentRoute: RouteLocationNormalizedLoaded | null
   )
 }
 
+const chatSourcePath = computed(() => {
+  if (!isMobile.value || stripLocalePrefix(route.path) !== '/chat-public') return ''
+  const back = router.options.history.state.back
+  return typeof back === 'string' ? stripLocalePrefix(router.resolve(back).path) : ''
+})
+
 const getDrawerTransition = (currentRoute: RouteLocationNormalizedLoaded) => {
+  if (chatSourcePath.value === '/referral' || chatSourcePath.value === '/referral/multi/rewards') {
+    return 'drawer-slide'
+  }
   const mobile = currentRoute.meta?.mobile as MobileRouteMeta | undefined
   return (
     mobile?.transition ?? (currentRoute.meta?.slideTransition === true ? 'drawer-slide' : undefined)
@@ -588,7 +600,8 @@ const BOTTOM_TAB_ROUTE_NAMES = [
   'deposit',
   'personal-center'
 ]
-const mainTabPaths = new Set(['/', '/deposit', '/chat-public', '/personal-center'])
+// 代理首页按一级 Tab 导航，重新切入时重新挂载以获取最新佣金和团队数据。
+const mainTabPaths = new Set(['/', '/deposit', '/referral', '/personal-center'])
 
 const getMainTabPath = (currentRoute: RouteLocationNormalizedLoaded) =>
   stripLocalePrefix(currentRoute.path).replace(/\/+$/, '') || '/'
@@ -873,6 +886,7 @@ const getDocumentDrawerStyle = (item: SlideRouteItem, index: number): CSSPropert
   const mobile = item.route.meta.mobile as MobileRouteMeta | undefined
   return {
     top,
+    '--mobile-bottom-tab-space': getMainTabPath(item.route) === '/chat-public' ? '0px' : undefined,
     height: visible ? getTransitionHeight() : undefined,
     // 只有仍参与文档滚动的前景页需要补偿，绝对定位层已对齐视口。
     '--drawer-viewport-top':
@@ -1252,8 +1266,12 @@ const showHomeFloatingContacts = computed(
     !(isDesktopOverlayRoute.value && !isMobile.value)
 )
 
+const isReferralChat = computed(
+  () => chatSourcePath.value === '/referral' || chatSourcePath.value.startsWith('/referral/')
+)
+
 const hideBottomBar = computed(() => {
-  if (globalTicketToastState.visible && isMobile.value) {
+  if (isReferralChat.value || (globalTicketToastState.visible && isMobile.value)) {
     return true
   }
 
@@ -1261,7 +1279,7 @@ const hideBottomBar = computed(() => {
 })
 
 const showBottomTabBar = computed(() => {
-  if (!isMobile.value) return false
+  if (!isMobile.value || isReferralChat.value) return false
   if (previewBottomPath.value) return true
   if (hideBottomBar.value) return false
   if (!slideRouteStack.value.length || !isIosBrowser.value) {
@@ -1308,6 +1326,7 @@ const mainStyle = computed(() => {
   if (isMobile.value) {
     if (isDocumentScrollRoute(mainAreaRoute.value)) {
       return {
+        '--mobile-bottom-tab-space': isReferralChat.value ? '0px' : undefined,
         marginTop: showHomeDownloadBar.value ? 'var(--home-download-bar-height)' : undefined,
         paddingBottom:
           hideBottomBar.value && !isEnteringMain.value ? '0px' : 'var(--mobile-bottom-tab-space)'
@@ -1344,8 +1363,44 @@ const floatingDrawerStyle = computed(() => ({
 
 // 通知面板与导航事件转发。
 const showNotificationPanel = ref(false)
+const desktopDrawerLayer = ref<HTMLElement | null>(null)
 
 const activeNotificationDetail = ref<NotificationPanelDetail | null>(null)
+const desktopChatRoute = computed<RouteLocationNormalizedLoaded | undefined>(previous =>
+  isDesktopOverlayRoute.value ? resolveRouteSnapshot(route.fullPath) : previous
+)
+const activeDesktopDrawer = computed(() => {
+  if (isMobile.value) return null
+  if (redPacketPanelVisible.value) return 'red-packet'
+  if (isFullscreenRoute.value) return null
+  if (showNotificationPanel.value) return 'notification'
+  return isDesktopOverlayRoute.value ? 'chat' : null
+})
+
+let returningFromDesktopChat = false
+const leaveDesktopChat = () => {
+  if (!isDesktopOverlayRoute.value || returningFromDesktopChat) return
+  const locale = getLocaleFromRouteParam(route.params.locale as string | undefined)
+  const backgroundPath = backgroundRouteSnapshot.value?.fullPath
+  const target =
+    backgroundPath && backgroundPath !== route.fullPath
+      ? backgroundPath
+      : withLocalePrefix('/', locale)
+
+  returningFromDesktopChat = true
+  if (router.options.history.state.back === target) {
+    router.back()
+    return
+  }
+  void router.replace(target).then(
+    failure => {
+      if (failure) returningFromDesktopChat = false
+    },
+    () => {
+      returningFromDesktopChat = false
+    }
+  )
+}
 
 // 处理顶部导航通知按钮点击。
 const handleNotificationClick = () => {
@@ -1355,12 +1410,14 @@ const handleNotificationClick = () => {
   }
 
   if (showNotificationPanel.value) {
-    activeNotificationDetail.value = null
-  } else {
-    clearNotificationListState()
+    handleNotificationPanelClose()
+    return
   }
 
-  showNotificationPanel.value = !showNotificationPanel.value
+  redPacketPanelStore.close()
+  clearNotificationListState()
+  showNotificationPanel.value = true
+  leaveDesktopChat()
 }
 
 // 打开通知面板详情视图。
@@ -1378,6 +1435,27 @@ const handleNotificationPanelClose = () => {
   showNotificationPanel.value = false
   activeNotificationDetail.value = null
 }
+
+watch(
+  isDesktopOverlayRoute,
+  visible => {
+    returningFromDesktopChat = false
+    if (!visible) return
+    handleNotificationPanelClose()
+    redPacketPanelStore.close()
+  },
+  { immediate: true, flush: 'sync' }
+)
+
+watch(
+  redPacketPanelVisible,
+  visible => {
+    if (!visible || isMobile.value) return
+    handleNotificationPanelClose()
+    leaveDesktopChat()
+  },
+  { flush: 'sync' }
+)
 
 const toggleSidebar = () => {
   if (sidebarRef.value) {

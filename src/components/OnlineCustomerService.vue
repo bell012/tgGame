@@ -1,6 +1,9 @@
 <template>
   <Teleport to="body">
-    <Transition name="online-customer" @after-leave="handleAfterLeave">
+    <Transition
+      :name="showReferralBack || fromRewards ? 'drawer-slide' : 'online-customer'"
+      @after-leave="handleAfterLeave"
+    >
       <section
         v-if="visible"
         class="online-customer-panel"
@@ -12,6 +15,9 @@
         @keydown.esc="close"
       >
         <div class="online-customer-content" :aria-busy="isPending">
+          <div v-if="showReferralBack" class="absolute left-[10px] top-2 z-[2] rounded-md bg-bg-2">
+            <H5BackButton @click="close" />
+          </div>
           <button
             ref="closeButton"
             class="online-customer-close"
@@ -68,14 +74,25 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import LottiePlayer from '@/components/LottiePlayer.vue'
+import H5BackButton from '@/components/common/H5BackButton.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useIosFullscreenOverlay } from '@/composables/useIosFullscreenOverlay'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import loadingSpadeSrc from '@/static/img/online-customer/loading-spade.png'
+import { stripLocalePrefix } from '@/utils/locale'
 
 const { t } = useI18n()
 const isMobile = useIsMobile()
+const route = useRoute()
+const fromRewards = computed(
+  () => isMobile.value && stripLocalePrefix(route.path) === '/referral/multi/rewards'
+)
+const showReferralBack = computed(
+  () => isMobile.value && stripLocalePrefix(route.path) === '/referral'
+)
 const {
   visible,
   loading,
@@ -107,10 +124,12 @@ const closeButtonStyle = {
   '--close-offset': '6px'
 }
 
+const overlayStyle = useIosFullscreenOverlay(() => visible.value || leaving.value)
+
 // Inline pixel sizes stay fixed even when the application's rem scale changes.
 const panelStyle = computed(() =>
   isMobile.value
-    ? undefined
+    ? overlayStyle.value
     : {
         width: '400px',
         height: '640px',
@@ -194,8 +213,8 @@ const handleAfterLeave = () => {
   height: 100dvh;
   border-radius: 0;
   clip-path: none;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    calc(env(safe-area-inset-bottom) + var(--ios-overlay-tail, 0px)) env(safe-area-inset-left);
 }
 .online-customer-close {
   --close-background: #3185ff;
