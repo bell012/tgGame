@@ -20,115 +20,69 @@
         />
         <RecentBigWins />
 
-        <div class="overflow-hidden px-4 sm:rounded-xl sm:bg-layer3 sm:px-3">
-          <div class="-mx-4 bg-layer2 sm:-mx-3">
-            <div class="flex w-full flex-col items-stretch gap-2 sm:mt-4 lg:!gap-4 xl:!gap-3">
-              <div class="flex gap-2 sm:grid sm:grid-cols-2 lg:!gap-4 xl:!gap-3">
-                <button
-                  v-for="card in featureCards"
-                  :key="card.path"
-                  class="relative aspect-[507/333] flex-1 overflow-hidden rounded-xl bg-[image:var(--home-card-bg-h5)] bg-cover bg-center text-white sm:min-w-0 sm:aspect-[364/111] sm:bg-right sm:[container-type:inline-size] sm:bg-[image:var(--home-card-bg-md)] lg:aspect-[662/176] sm:max-lg:rounded-lg lg:bg-[image:var(--home-card-bg-pc)] xl:aspect-[662/176] xl:bg-[image:var(--home-card-bg-xl)] 2xl:aspect-[662/176]"
-                  :style="getCardBgStyle(card)"
-                  type="button"
-                  @click="navigateToCasinoCategory(card.path)"
-                >
-                  <img
-                    :src="card.art"
-                    alt=""
-                    class="pointer-events-none absolute right-0 top-0 hidden h-full w-[39.652%] object-contain sm:max-lg:block"
-                  />
-                  <img
-                    :src="card.art"
-                    alt=""
-                    class="pointer-events-none absolute top-0 hidden h-full object-contain xl:right-[0.3021%] xl:block"
-                    :class="card.xlArtClass"
-                  />
-                  <div
-                    class="absolute left-3 top-3 flex flex-col sm:inset-y-0 sm:left-0 sm:top-0 sm:w-[61%] sm:items-center sm:justify-center sm:px-[2.4169cqw] sm:text-center sm:max-lg:left-[10.989%] sm:max-lg:w-[49%] sm:max-lg:items-start sm:max-lg:px-0 sm:max-lg:text-left xl:left-[15.1057%] xl:w-[30.0604%] xl:px-0"
-                  >
-                    <div
-                      class="flex items-center gap-1.5 sm:max-w-full sm:gap-[1.2085cqw] sm:max-lg:gap-1 xl:gap-2"
-                    >
-                      <img
-                        :src="card.icon"
-                        alt=""
-                        class="w-[19px] brightness-0 invert sm:shrink-0 sm:max-lg:w-5 lg:max-xl:w-[4.8338cqw] xl:hidden"
-                      />
-                      <img
-                        :src="card.xlIcon"
-                        alt=""
-                        class="hidden shrink-0 xl:block xl:w-[4.8338cqw] 2xl:w-[4.8338cqw]"
-                      />
-                      <h2
-                        class="text-sm font-extrabold uppercase sm:min-w-0 sm:break-words sm:max-lg:text-lg sm:max-lg:font-bold sm:max-lg:leading-[22px] xl:whitespace-nowrap xl:text-2xl xl:font-bold xl:leading-[29px] 2xl:text-2xl 2xl:leading-[29px]"
-                        :class="entryLgClasses.featureTitle"
-                      >
-                        {{ card.name }}
-                      </h2>
-                    </div>
-                    <p
-                      :title="card.desc"
-                      class="mt-2 hidden max-w-[200px] text-sm leading-[18px] text-white/90 sm:mt-[1.2085cqw] sm:w-full sm:max-w-[30.2115cqw] sm:break-words sm:text-sm sm:leading-[18px] xl:mt-1 xl:line-clamp-4 xl:max-w-none xl:text-sm xl:leading-5 xl:text-white 2xl:text-sm 2xl:leading-5"
-                      :class="{ 'lg:max-xl:block': sidebarCollapsed }"
-                    >
-                      {{ card.desc }}
-                    </p>
-                  </div>
-                </button>
-              </div>
-
+        <div class="mt-2 grid gap-2.5 sm:mt-4 lg:gap-4">
+          <div class="grid grid-cols-2 gap-2.5 lg:gap-4">
+            <button
+              v-for="card in featureCards"
+              :key="card.path"
+              class="relative aspect-[507/333] min-w-0 overflow-hidden text-white [container-type:inline-size] sm:aspect-[459/157] lg:aspect-[660/220]"
+              type="button"
+              @click="navigateToCasinoCategory(card.path)"
+            >
+              <picture class="pointer-events-none absolute inset-0">
+                <source media="(min-width: 640px)" :srcset="card.pcImage" />
+                <img :src="card.h5Image" alt="" class="block size-full" draggable="false" />
+              </picture>
               <div
-                class="flex flex-nowrap gap-2 overflow-x-auto sm:grid sm:grid-cols-5 sm:overflow-visible lg:!gap-4 xl:!gap-3"
+                class="absolute left-[6%] top-[10%] flex flex-col sm:inset-y-0 sm:left-0 sm:w-2/3 sm:items-center sm:justify-center lg:w-[58%]"
               >
-                <button
-                  v-for="value in listImg"
-                  :key="value.path"
-                  class="relative aspect-[189/246] w-[calc((100%-2rem)/5)] shrink-0 overflow-hidden rounded-xl bg-[image:var(--home-card-bg-h5)] bg-cover bg-center text-white sm:min-w-0 sm:w-full sm:aspect-[140.8/82] sm:bg-right sm:[container-type:inline-size] sm:bg-[image:var(--home-card-bg-md)] lg:aspect-[257/120] sm:max-lg:rounded-lg lg:bg-[image:var(--home-card-bg-pc)] xl:aspect-[257/120] xl:bg-[image:var(--home-card-bg-xl)] 2xl:aspect-[257/120]"
-                  :style="getCardBgStyle(value)"
-                  type="button"
-                  @click="navigateToCasinoCategory(value.path)"
+                <div class="flex items-center gap-[2.6cqw] sm:gap-[1.3cqw]">
+                  <img :src="card.icon" alt="" class="size-[10.5cqw] sm:size-[4.8cqw]" />
+                  <h2 class="text-[7.2cqw] font-bold leading-none sm:text-[5cqw] lg:text-[4.3cqw]">
+                    {{ card.name }}
+                  </h2>
+                </div>
+                <p
+                  class="mt-[2.1cqw] hidden whitespace-nowrap text-[3.25cqw] leading-tight sm:block lg:text-[2.45cqw]"
                 >
-                  <img
-                    :src="value.art"
-                    alt=""
-                    class="pointer-events-none absolute left-1/2 top-[9.7561%] hidden aspect-square w-[33.3807%] -translate-x-1/2 object-contain sm:max-lg:block"
-                  />
-                  <img
-                    :src="value.art"
-                    alt=""
-                    class="pointer-events-none absolute hidden h-auto xl:block"
-                    :class="value.xlArtClass"
-                  />
-                  <div
-                    class="absolute inset-y-0 left-0 hidden w-[58%] flex-col items-center justify-center gap-1.5 sm:flex sm:gap-[2.3346cqw] sm:max-lg:bottom-[10.9756%] sm:max-lg:top-auto sm:max-lg:w-full sm:max-lg:px-1 lg:inset-y-auto lg:top-[20%] lg:justify-start"
-                    :class="value.xlContentClass"
-                  >
-                    <img
-                      :src="value.icon"
-                      alt=""
-                      class="w-7 brightness-0 invert sm:shrink-0 sm:max-lg:hidden lg:max-xl:w-[16.3424cqw] xl:hidden"
-                    />
-                    <img
-                      :src="value.xlIcon"
-                      alt=""
-                      class="hidden shrink-0 xl:block xl:w-[16.3424cqw] 2xl:w-[16.3424cqw]"
-                    />
-                    <h2
-                      :title="value.name"
-                      :class="[value.lgTitleClass, value.xlTitleClass]"
-                      class="text-base font-extrabold uppercase sm:w-full sm:break-words sm:max-lg:truncate sm:max-lg:text-sm sm:max-lg:font-bold sm:max-lg:leading-[17px] xl:font-bold"
-                    >
-                      {{ value.name }}
-                    </h2>
-                  </div>
-                  <div class="absolute bottom-2 left-0 w-full px-0.5 text-center sm:hidden">
-                    <span class="block truncate text-[0.625rem] font-extrabold uppercase">
-                      {{ value.h5Name }}
-                    </span>
-                  </div>
-                </button>
+                  {{ card.description }}
+                </p>
               </div>
-            </div>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-5 gap-2 sm:gap-2.5 lg:gap-3">
+            <button
+              v-for="card in categoryCards"
+              :key="card.path"
+              class="relative aspect-[189/246] min-w-0 overflow-hidden text-white [container-type:inline-size] sm:aspect-[178/134] sm:max-lg:rounded-[10px] lg:aspect-[258/146]"
+              type="button"
+              @click="navigateToCasinoCategory(card.path)"
+            >
+              <picture class="pointer-events-none absolute inset-0 sm:max-lg:hidden">
+                <source media="(min-width: 1024px)" :srcset="card.pcImage" />
+                <img :src="card.h5Image" alt="" class="block size-full" draggable="false" />
+              </picture>
+              <span
+                aria-hidden="true"
+                class="home-tablet-card-art pointer-events-none absolute inset-0 hidden sm:block lg:hidden"
+                :style="{
+                  borderImageSource: `url('${card.h5Image}')`,
+                  backgroundImage: card.tabletBackground
+                }"
+              />
+              <div
+                class="absolute inset-x-0 bottom-[11%] flex flex-col items-center sm:bottom-[12%] lg:inset-y-0 lg:right-auto lg:w-[48%] lg:justify-center lg:gap-[3.2cqw]"
+              >
+                <img :src="card.icon" alt="" class="hidden size-[14.8cqw] lg:block" />
+                <h2
+                  class="whitespace-nowrap text-[16cqw] font-bold leading-none sm:text-[10.1cqw] lg:text-[6.55cqw]"
+                >
+                  <span class="lg:hidden">{{ card.compactName ?? card.name }}</span>
+                  <span class="hidden lg:inline">{{ card.name }}</span>
+                </h2>
+              </div>
+            </button>
           </div>
         </div>
 
@@ -331,7 +285,6 @@ import type { GameBrandItem, GameDataItem } from '@/api/interface/game'
 import type { CasinoLobbyButtonItem } from '@/composables/useCasinoTabButtons'
 import type { QuerySlideshowItem } from '@/api/interface/home.interface'
 import { useIsMobile } from '@/composables/useMediaQuery'
-import { useLayoutStore } from '@/stores/layout'
 import { useCasinoTabsStore } from '@/stores/casinoTabs'
 import { useGameStore, type HomeCollectionDisplayItem } from '@/stores/game'
 import { useLocaleStore } from '@/stores/locale'
@@ -359,14 +312,6 @@ import GameList from './components/gameList.vue'
 import LazySection from './components/LazySection.vue'
 import RecentBigWins from './components/RecentBigWins.vue'
 
-import slotsIcon from './img/Image.svg?url'
-import fishingIcon from './img/Image1.svg?url'
-import liveIcon from './img/Image2.svg?url'
-import lotteryIcon from './img/Image3.svg?url'
-import casinoIcon from './img/Image5.svg?url'
-import sportsIcon from './img/Image6.svg?url'
-import contractIcon from './img/pokerIcon.svg?url'
-
 import ADA from '@/static/svg/coin/ADA.black.svg?url'
 import BNB from '@/static/svg/coin/BNB.black.svg?url'
 import BTC from '@/static/svg/coin/BTC.black.svg?url'
@@ -385,47 +330,27 @@ import USDT from '@/static/svg/coin/USDT.black.svg?url'
 import VISA from '@/static/svg/coin/VISA.svg?url'
 import XRP from '@/static/svg/coin/XRP.black.svg?url'
 
-import casinoCardImg from '@/static/img/home/casino.png'
-import sportsCardImg from '@/static/img/home/sports.png'
-import slotsCardImg from '@/static/img/home/slots.png'
-import contractCardImg from '@/static/img/home/contract.png'
-import fishingCardImg from '@/static/img/home/fishing.png'
-import liveCardImg from '@/static/img/home/live-casino.png'
-import casinoCardMdImg from '@/static/img/home/md/casino.png'
-import sportsCardMdImg from '@/static/img/home/md/sports.png'
-import slotsCardMdImg from '@/static/img/home/md/slots.png'
-import contractCardMdImg from '@/static/img/home/md/contract.png'
-import fishingCardMdImg from '@/static/img/home/md/fishing.png'
-import liveCardMdImg from '@/static/img/home/md/live.png'
-import casinoCardXlImg from '@/static/img/home/xl/casino.png'
-import sportsCardXlImg from '@/static/img/home/xl/sports.png'
-import slotsCardXlImg from '@/static/img/home/xl/slots.png'
-import contractCardXlImg from '@/static/img/home/xl/contract.png'
-import fishingCardXlImg from '@/static/img/home/xl/fishing.png'
-import liveCardXlImg from '@/static/img/home/xl/live.png'
-import casinoCardArt from '@/static/img/home/casino-art.png'
-import sportsCardArt from '@/static/img/home/sports-art.png'
-import slotsCardArt from '@/static/img/home/slots-art.png'
-import contractCardArt from '@/static/img/home/contract-art.png'
-import fishingCardArt from '@/static/img/home/fishing-art.png'
-import liveCardArt from '@/static/img/home/live-art.png'
-import casinoCardXlIcon from '@/static/img/home/xl/casino-icon.svg?url'
-import sportsCardXlIcon from '@/static/img/home/xl/sports-icon.svg?url'
-import slotsCardXlIcon from '@/static/img/home/xl/slots-icon.svg?url'
-import contractCardXlIcon from '@/static/img/home/xl/contract-icon.svg?url'
-import fishingCardXlIcon from '@/static/img/home/xl/fishing-icon.svg?url'
-import liveCardXlIcon from '@/static/img/home/xl/live-icon.svg?url'
-import lotteryCardImg from '@/static/img/home/lottery.png'
-import hashCardBg from '@/static/img/home/hash-bg.png'
-import hashCardArt from '@/static/img/home/hash-art.png'
-import casinoCardH5Img from '@/static/img/home/h5/casino.png'
-import sportsCardH5Img from '@/static/img/home/h5/sports.png'
-import slotsCardH5Img from '@/static/img/home/h5/slots.png'
-import contractCardH5Img from '@/static/img/home/h5/contract.png'
-// h5 目录下 FISHING / LIVE / Lottery 三张图的文件名与内容错位，按图片内容引用
-import fishingCardH5Img from '@/static/img/home/h5/lottery.png'
-import liveCardH5Img from '@/static/img/home/h5/fishing.png'
-import lotteryCardH5Img from '@/static/img/home/h5/live.png'
+import casinoH5Image from '@/static/img/home/new-card/h5/casino.png'
+import sportsH5Image from '@/static/img/home/new-card/h5/sports.png'
+import slotsH5Image from '@/static/img/home/new-card/h5/slots.png'
+import contractH5Image from '@/static/img/home/new-card/h5/contract.png'
+import fishingH5Image from '@/static/img/home/new-card/h5/fishing.png'
+import liveH5Image from '@/static/img/home/new-card/h5/live.png'
+import hashH5Image from '@/static/img/home/new-card/h5/hash.png'
+import casinoPcImage from '@/static/img/home/new-card/pc/casino.png'
+import sportsPcImage from '@/static/img/home/new-card/pc/sports.png'
+import slotsPcImage from '@/static/img/home/new-card/pc/slots.png'
+import contractPcImage from '@/static/img/home/new-card/pc/contract.png'
+import fishingPcImage from '@/static/img/home/new-card/pc/fishing.png'
+import livePcImage from '@/static/img/home/new-card/pc/live-casino.png'
+import hashPcImage from '@/static/img/home/new-card/pc/hash.png'
+import casinoIcon from '@/static/img/home/xl/casino-icon.svg?url'
+import sportsIcon from '@/static/img/home/xl/sports-icon.svg?url'
+import slotsIcon from '@/static/img/home/xl/slots-icon.svg?url'
+import contractIcon from '@/static/img/home/xl/contract-icon.svg?url'
+import fishingIcon from '@/static/img/home/xl/fishing-icon.svg?url'
+import liveIcon from '@/static/img/home/xl/live-icon.svg?url'
+import hashIcon from './img/Image3.svg?url'
 
 interface HomeGameSection {
   sysGameTypeCode: string
@@ -446,20 +371,6 @@ const { homeCollectionsData, isHomeCollectionsLoading } = storeToRefs(gameStore)
 const { t, locale } = useI18n()
 const isMobile = useIsMobile()
 const { isSiteDefaultsReady } = storeToRefs(useLocaleStore())
-const { isSidebarCollapsed: sidebarCollapsed } = storeToRefs(useLayoutStore())
-const entryLgClasses = computed(() =>
-  sidebarCollapsed.value
-    ? {
-        featureTitle: 'lg:max-xl:text-[18.75449px] lg:max-xl:leading-[23px]',
-        categoryTitle: 'lg:max-xl:text-[15.62874px] lg:max-xl:leading-[19px]',
-        compactCategoryTitle: 'lg:max-xl:text-[14.06587px] lg:max-xl:leading-[17px]'
-      }
-    : {
-        featureTitle: 'lg:max-xl:text-[16.52695px] lg:max-xl:leading-[20px]',
-        categoryTitle: 'lg:max-xl:text-[13.77245px] lg:max-xl:leading-[17px]',
-        compactCategoryTitle: 'lg:max-xl:text-[12.39521px] lg:max-xl:leading-[15px]'
-      }
-)
 
 const showH5HomePop = ref(true)
 const homePopupScope = computed(() => JSON.stringify(getPopupContext()))
@@ -484,117 +395,68 @@ const closeH5HomePop = () => {
   showH5HomePop.value = false
 }
 
-const featureCards = computed(() => [
+const featureCards = [
   {
-    name: t('home.Casino'),
-    desc: t('home.labelLabel'),
-    img: casinoCardImg,
-    mdImg: casinoCardMdImg,
-    art: casinoCardArt,
-    xlImg: casinoCardXlImg,
-    xlIcon: casinoCardXlIcon,
-    xlArtClass: 'xl:w-[34.2900%]',
-    h5Img: casinoCardH5Img,
+    name: 'CASINO',
+    description: 'Explore slots and live casino games',
+    h5Image: casinoH5Image,
+    pcImage: casinoPcImage,
     icon: casinoIcon,
     path: '/casino'
   },
   {
-    name: t('home.Sports'),
-    desc: t('home.SportsLabel'),
-    img: sportsCardImg,
-    mdImg: sportsCardMdImg,
-    art: sportsCardArt,
-    xlImg: sportsCardXlImg,
-    xlIcon: sportsCardXlIcon,
-    xlArtClass: 'xl:w-[34.7432%]',
-    h5Img: sportsCardH5Img,
+    name: 'SPORTS',
+    description: 'Explore top football matches worldwide',
+    h5Image: sportsH5Image,
+    pcImage: sportsPcImage,
     icon: sportsIcon,
     path: '/casino/TY'
   }
-])
+]
 
-const listImg = computed(() => [
+const categoryCards = [
   {
-    name: t('home.slots'),
-    lgTitleClass: entryLgClasses.value.categoryTitle,
-    h5Name: t('home.slots'),
-    xlTitleClass: 'xl:text-xl xl:leading-6 2xl:text-xl 2xl:leading-6',
-    xlContentClass: 'xl:left-[5.4047%] xl:w-[46%] xl:min-w-[66px] xl:gap-0',
-    xlArtClass: 'xl:left-[53.1524%] xl:top-[10.8333%] xl:w-[37.3541%]',
-    img: slotsCardImg,
-    mdImg: slotsCardMdImg,
-    art: slotsCardArt,
-    xlImg: slotsCardXlImg,
-    xlIcon: slotsCardXlIcon,
-    h5Img: slotsCardH5Img,
+    name: 'SLOTS',
+    h5Image: slotsH5Image,
+    pcImage: slotsPcImage,
+    tabletBackground: 'linear-gradient(135deg, #fa9e2f, #923710 75%, #c75815)',
     icon: slotsIcon,
     path: '/casino/DZ'
   },
   {
-    name: t('home.table'),
-    lgTitleClass: entryLgClasses.value.compactCategoryTitle,
-    h5Name: t('home.table'),
-    xlTitleClass: 'xl:text-lg xl:leading-[22px] 2xl:text-lg 2xl:leading-[22px]',
-    xlContentClass: 'xl:left-[7.9371%] xl:w-[40.4669%] xl:min-w-[104px] xl:gap-[1.5564cqw]',
-    xlArtClass: 'xl:left-[54.4747%] xl:top-[9.7518%] xl:w-[36.1868%]',
-    img: contractCardImg,
-    mdImg: contractCardMdImg,
-    art: contractCardArt,
-    xlImg: contractCardXlImg,
-    xlIcon: contractCardXlIcon,
-    h5Img: contractCardH5Img,
+    name: 'CONTRACT',
+    h5Image: contractH5Image,
+    pcImage: contractPcImage,
+    tabletBackground: 'linear-gradient(135deg, #c875e8, #53236c 75%, #923ea5)',
     icon: contractIcon,
     path: '/casino/QP'
   },
   {
-    name: t('home.fishing'),
-    lgTitleClass: entryLgClasses.value.categoryTitle,
-    h5Name: t('home.fishing'),
-    xlTitleClass: 'xl:text-xl xl:leading-6 2xl:text-xl 2xl:leading-6',
-    xlContentClass: 'xl:left-[7.9371%] xl:w-[40.4669%] xl:min-w-[104px] xl:gap-[1.5564cqw]',
-    xlArtClass: 'xl:left-[56.3412%] xl:top-[10.8333%] xl:w-[35.4086%]',
-    img: fishingCardImg,
-    mdImg: fishingCardMdImg,
-    art: fishingCardArt,
-    xlImg: fishingCardXlImg,
-    xlIcon: fishingCardXlIcon,
-    h5Img: fishingCardH5Img,
+    name: 'FISHING',
+    h5Image: fishingH5Image,
+    pcImage: fishingPcImage,
+    tabletBackground: 'linear-gradient(135deg, #28aadb, #0b405c 75%, #08759b)',
     icon: fishingIcon,
     path: '/casino/BY'
   },
   {
-    name: t('home.live'),
-    lgTitleClass: entryLgClasses.value.compactCategoryTitle,
-    h5Name: t('home.live'),
-    xlTitleClass: 'xl:text-lg xl:leading-[22px] 2xl:text-lg 2xl:leading-[22px]',
-    xlContentClass: 'xl:left-[7.7821%] xl:w-[44.7471%] xl:min-w-[115px] xl:gap-[1.5564cqw]',
-    xlArtClass: 'xl:left-[54.5537%] xl:top-[12.5%] xl:w-[36.5759%]',
-    img: liveCardImg,
-    mdImg: liveCardMdImg,
-    art: liveCardArt,
-    xlImg: liveCardXlImg,
-    xlIcon: liveCardXlIcon,
-    h5Img: liveCardH5Img,
+    name: 'LIVE CASINO',
+    compactName: 'LIVE',
+    h5Image: liveH5Image,
+    pcImage: livePcImage,
+    tabletBackground: 'linear-gradient(135deg, #ec545b, #8a2132 75%, #c12834)',
     icon: liveIcon,
     path: '/casino/live'
   },
   {
-    name: t('home.hash'),
-    h5Name: t('home.hash'),
-    lgTitleClass: entryLgClasses.value.categoryTitle,
-    xlTitleClass: 'xl:text-xl xl:leading-6 2xl:text-xl 2xl:leading-6',
-    xlContentClass: 'xl:left-[19.6154%] xl:w-[22.3077%] xl:min-w-[58px] xl:gap-[1.5385cqw]',
-    xlArtClass: 'xl:left-[57.1544%] xl:top-[13.3333%] xl:w-[35.3846%]',
-    img: lotteryCardImg,
-    mdImg: hashCardBg,
-    art: hashCardArt,
-    xlImg: hashCardBg,
-    xlIcon: lotteryIcon,
-    h5Img: lotteryCardH5Img,
-    icon: lotteryIcon,
+    name: 'HASH',
+    h5Image: hashH5Image,
+    pcImage: hashPcImage,
+    tabletBackground: 'linear-gradient(135deg, #e6569b, #7c1d45 75%, #ae2869)',
+    icon: hashIcon,
     path: `/casino/${HASH_CASINO_TAB_CODE}`
   }
-])
+]
 
 const navigateToCasinoCategory = (path: string) => {
   if (path === '/casino') {
@@ -609,13 +471,6 @@ const navigateToCasinoCategory = (path: string) => {
   if (!tab) return
   navigateTo(`/casino/${tab.sysGameTypeCode}`)
 }
-
-const getCardBgStyle = (card: { img: string; h5Img: string; mdImg: string; xlImg: string }) => ({
-  '--home-card-bg-h5': `url('${card.h5Img}')`,
-  '--home-card-bg-md': `url('${card.mdImg}')`,
-  '--home-card-bg-xl': `url('${card.xlImg}')`,
-  '--home-card-bg-pc': `url('${card.img}')`
-})
 
 const homeGameSkeletonCount = computed(() => (isMobile.value ? 2 : 3))
 
@@ -769,3 +624,15 @@ watch(
   { immediate: true, flush: 'pre' }
 )
 </script>
+
+<style scoped>
+.home-tablet-card-art {
+  /* 延展素材两侧的背景，保持中间插画的比例。 */
+  border-style: solid;
+  border-color: transparent;
+  border-width: 0 1px;
+  border-image-slice: 0 19 fill;
+  border-image-width: 0 27%;
+  border-image-repeat: stretch;
+}
+</style>
