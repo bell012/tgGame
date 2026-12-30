@@ -11,7 +11,7 @@
       </div>
       <div
         class="grid grid-flow-col overflow-hidden pt-3"
-        :class="mobileLobbyProviders ? providerRailClasses : ['gap-2', desktopGameColumns]"
+        :class="mobileLobbyProviders ? providerRailClasses : [gameRailGap, desktopGameColumns]"
       >
         <div
           v-for="cardIndex in mobileLobbyProviders
@@ -121,8 +121,9 @@
         <div
           v-else-if="props.module.items && props.module.items.length > 0"
           ref="scrollRef"
-          class="relative -mx-[14px] grid snap-x snap-mandatory grid-flow-col gap-2 overflow-x-scroll overflow-y-hidden scroll-smooth px-[14px] pt-2.5 hide-scroll [scroll-padding-inline:14px] sm:mx-0 sm:px-0 sm:[scroll-padding-inline:0]"
+          class="relative -mx-[14px] grid snap-x snap-mandatory grid-flow-col overflow-x-scroll overflow-y-hidden scroll-smooth px-[14px] pt-2.5 hide-scroll [scroll-padding-inline:14px] sm:mx-0 sm:px-0 sm:[scroll-padding-inline:0]"
           :class="[
+            gameRailGap,
             desktopGameColumns,
             { 'sm:!-mr-4 sm:!pr-4': isMobile && props.viewAllMode === 'casino' }
           ]"
@@ -177,10 +178,7 @@ const props = withDefaults(
 
 const { t } = useI18n()
 const isMobile = useIsMobile()
-const { railClass, titleClass, allClass } = usePcGameCardLayout()
-const desktopGameColumns = computed(() =>
-  !isMobile.value ? railClass.value : 'auto-cols-[31.2%] sm:auto-cols-[11.82%]'
-)
+const { railClass, casinoGameRailClass, titleClass, allClass } = usePcGameCardLayout()
 const providerRailClasses = '-mr-3.5 auto-cols-[47.3333px] gap-[5px] pr-3.5 sm:-mr-4 sm:pr-4'
 const mobileLobbyProviders = computed(
   () =>
@@ -191,6 +189,18 @@ const mobileLobbyProviders = computed(
 const isCasinoProviderModule = computed(
   () => props.viewAllMode === 'casino' && props.module?.sysGameTypeCode === 'providers'
 )
+const isCasinoGameModule = computed(
+  () => props.viewAllMode === 'casino' && !isCasinoProviderModule.value
+)
+const gameRailGap = computed(() => (isCasinoGameModule.value ? 'gap-2.5' : 'gap-2'))
+const desktopGameColumns = computed(() => {
+  if (isMobile.value) {
+    return isCasinoGameModule.value
+      ? 'auto-cols-[calc((100%-1.25rem)/3)]'
+      : 'auto-cols-[31.2%] sm:auto-cols-[11.82%]'
+  }
+  return isCasinoGameModule.value ? casinoGameRailClass.value : railClass.value
+})
 const skeletonCardCount = computed(() => (isMobile.value ? 4 : 8))
 const closeDesktopModalFlag = inject<Ref<boolean> | null>('search-close-desktop-modal', null)
 const scrollRef = ref<HTMLElement | null>(null)
