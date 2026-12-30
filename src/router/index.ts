@@ -389,10 +389,8 @@ const baseRoutes: RouteRecordRaw[] = [
     meta: {
       title: '代理',
       requiresAuth: true,
-      slideTransition: true, // 启用滑动动画
       mobile: {
         documentScroll: true,
-        hideBottomBar: true,
         hideTopNav: true
       }
     }

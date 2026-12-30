@@ -1,6 +1,9 @@
 <template>
   <Teleport to="body">
-    <Transition name="online-customer" @after-leave="handleAfterLeave">
+    <Transition
+      :name="showReferralBack || fromRewards ? 'drawer-slide' : 'online-customer'"
+      @after-leave="handleAfterLeave"
+    >
       <section
         v-if="visible"
         class="online-customer-panel"
@@ -12,6 +15,9 @@
         @keydown.esc="close"
       >
         <div class="online-customer-content" :aria-busy="isPending">
+          <div v-if="showReferralBack" class="absolute left-[10px] top-2 z-[2] rounded-md bg-bg-2">
+            <H5BackButton @click="close" />
+          </div>
           <button
             ref="closeButton"
             class="online-customer-close"
@@ -68,14 +74,24 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import LottiePlayer from '@/components/LottiePlayer.vue'
+import H5BackButton from '@/components/common/H5BackButton.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import loadingSpadeSrc from '@/static/img/online-customer/loading-spade.png'
+import { stripLocalePrefix } from '@/utils/locale'
 
 const { t } = useI18n()
 const isMobile = useIsMobile()
+const route = useRoute()
+const fromRewards = computed(
+  () => isMobile.value && stripLocalePrefix(route.path) === '/referral/multi/rewards'
+)
+const showReferralBack = computed(
+  () => isMobile.value && stripLocalePrefix(route.path) === '/referral'
+)
 const {
   visible,
   loading,

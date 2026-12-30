@@ -41,22 +41,21 @@
 </template>
 
 <script setup lang="ts">
-import { useRoute, useRouter } from 'vue-router'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import homeIcon from '@/static/svg/bottom_tab_bar/nav-home.svg?component'
-import offersIcon from '@/static/svg/bottom_tab_bar/nav-offers.svg?component'
-import depositIcon from '@/static/svg/bottom_tab_bar/nav-deposit.svg?component'
-import inboxIcon from '@/static/svg/bottom_tab_bar/nav-inbox.svg?component'
-import meIcon from '@/static/svg/bottom_tab_bar/nav-me.svg?component'
-import BottomNavMaterial from './components/BottomNavMaterial.vue'
-import { firstTabCenter, tabWidth, useBottomNavMotion } from './components/useBottomNavMotion'
-import { openByOnlineCustomerMode } from '@/composables/useOnlineCustomerService'
 import { navigateMainTab } from '@/composables/useMainTabNavigation'
+import depositIcon from '@/static/svg/bottom_tab_bar/nav-deposit.svg?component'
+import homeIcon from '@/static/svg/bottom_tab_bar/nav-home.svg?component'
+import meIcon from '@/static/svg/bottom_tab_bar/nav-me.svg?component'
+import offersIcon from '@/static/svg/bottom_tab_bar/nav-offers.svg?component'
+import referralIcon from '@/static/svg/bottom_tab_bar/nav-referral.svg?component'
+import { usePromotionsStore } from '@/stores/promotions'
 import { navigateBottomTab, preloadBottomTabRoute } from '@/utils/bottomTabTransition'
 import { stripLocalePrefix } from '@/utils/locale'
-import { usePromotionsStore } from '@/stores/promotions'
 import { PROMOTION_COMPREHENSIVE_GROUP_CODE } from '@/views/activity/promotions/shared'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import BottomNavMaterial from './components/BottomNavMaterial.vue'
+import { firstTabCenter, tabWidth, useBottomNavMotion } from './components/useBottomNavMotion'
 
 const props = defineProps<{ previewPath?: string }>()
 const { t } = useI18n()
@@ -79,9 +78,8 @@ let stopPreloading = false
 let cancelScheduledPreload: (() => void) | undefined
 let preloadInFlight = false
 let preloadResumeAt = 0
-// 优先预加载聊天路由，避免首次点击时等待组件模块加载。
 const pendingPreloadPaths = [
-  '/chat-public',
+  '/referral',
   '/',
   promotionsPath.value,
   '/deposit',
@@ -161,11 +159,11 @@ const menus = computed(() => [
     active: isActive('/deposit', true)
   },
   {
-    id: 'inbox',
-    name: t('bottom_tab_bar.inbox'),
-    icon: inboxIcon,
-    route: '/chat-public',
-    active: isActive('/chat-public', true)
+    id: 'referral',
+    name: t('referral.title'),
+    icon: referralIcon,
+    route: '/referral',
+    active: isActive('/referral', true)
   },
   {
     id: 'me',
@@ -382,20 +380,13 @@ async function handleTabClick(menu: (typeof menus.value)[number]) {
   // 重复点击当前 Tab 不再导航，也不重复触发路由守卫。
   if (menu.active && !pendingNavigation) return
   prepareTab(menu)
-  const navigate = () => {
-    pendingNavigation = { id, path: menu.route }
-    return navigateMainTab(
+  pendingNavigation = { id, path: menu.route }
+  try {
+    await navigateMainTab(
       router,
       () => navigateBottomTab(menu.route),
       () => id === navigationId
     )
-  }
-  try {
-    if (menu.id === 'inbox') {
-      await openByOnlineCustomerMode(() => id === navigationId, navigate)
-    } else {
-      await navigate()
-    }
   } finally {
     if (pendingNavigation?.id === id) pendingNavigation = undefined
     if (id === navigationId && (!pointer || pointer.phase === 'pending'))
