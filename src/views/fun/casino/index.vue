@@ -31,6 +31,7 @@
         <div
           ref="stickyTabRef"
           class="order-2 min-w-0 w-full lg:order-1 lg:flex-1"
+          :data-route-swipe-exclude="isMobile ? '' : undefined"
           :class="{
             relative: !isMobile,
             'casino-sticky-tabs--pinned': isMobile && tabsPinned,
@@ -675,7 +676,7 @@ const onTabButton = async (tab: CasinoTabButtonItem) => {
     }
 
     if (isMobile.value) {
-      await navigateTo('/casino')
+      await navigateTo('/casino', { replace: true })
       return
     }
 
@@ -687,7 +688,7 @@ const onTabButton = async (tab: CasinoTabButtonItem) => {
     return
   }
 
-  navigateTo(`/casino/${tab.sysGameTypeCode}`)
+  navigateTo(`/casino/${tab.sysGameTypeCode}`, { replace: isMobile.value })
 }
 
 let slideshowRequestToken = 0

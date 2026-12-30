@@ -682,6 +682,15 @@ const isMobileCasino = (currentRoute: RouteLocationNormalizedLoaded | null) => {
   return isMobile.value && (name === 'casino' || name === 'casinoTabKey')
 }
 
+const isCasinoTabChange = (
+  previous: RouteLocationNormalizedLoaded | null,
+  current: RouteLocationNormalizedLoaded | null
+) =>
+  isMobileCasino(previous) &&
+  isMobileCasino(current) &&
+  previous?.path !== current?.path &&
+  previous?.params.locale === current?.params.locale
+
 const isMobileMenu = (currentRoute: RouteLocationNormalizedLoaded | null) =>
   isMobile.value && String(currentRoute?.name || '').replace(/^Locale/, '') === 'menu'
 
@@ -1773,6 +1782,22 @@ watch(
       return
     }
 
+    // 娱乐城分类共用同一个页面和抽屉，让页面内的 filter-slide 负责切换。
+    if (isCasinoTabChange(previousRouteSnapshot, currentRouteSnapshot)) {
+      const currentItem = slideRouteStack.value.find(
+        item => item.path === previousRouteSnapshot?.fullPath && item.showDrawer
+      )
+      if (currentItem) {
+        currentItem.path = currentRouteSnapshot.fullPath
+        currentItem.route = currentRouteSnapshot
+        return
+      }
+      if (backgroundRouteSnapshot.value?.fullPath === previousRouteSnapshot?.fullPath) {
+        backgroundRouteSnapshot.value = currentRouteSnapshot
+        return
+      }
+    }
+
     // 筛选和搜索只更新当前页面的查询参数，不重新挂载或增加抽屉层。
     if (
       previousRouteSnapshot &&
@@ -1863,6 +1888,13 @@ watch(
     )
       return
     if (!state.owner) return
+    if (previous && isCasinoTabChange(previous.owner ?? null, state.owner)) {
+      // 分类页自行将滚动位置对齐到 Tab，避免外层恢复覆盖该位置。
+      documentRestorePending = false
+      documentNavigationPending = false
+      documentScrollOwnerKey = getDocumentPositionKey(state.owner)
+      return
+    }
     documentRestorePending = true
     manageDocumentHistoryScroll()
     const ownerKey = getDocumentPositionKey(state.owner)
