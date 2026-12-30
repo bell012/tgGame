@@ -55,7 +55,7 @@
       @update:model-value="$emit('update:draft', $event)"
       @send="$emit('send')"
       @emoji="$emit('emoji')"
-      @media="$emit('media')"
+      @media="handleMediaOpen"
       @keyboard-intent="$emit('composer-keyboard-intent')"
       @focus="$emit('composer-focus')"
       @interact="$emit('composer-interact')"
@@ -69,6 +69,7 @@
     <div
       class="chat-composer-panel"
       :class="{
+        'relative z-10 bg-bg-1': props.displayMode === 'h5',
         'chat-composer-panel--emoji': mode === 'emoji',
         'chat-composer-panel--media': mode === 'media'
       }"
@@ -87,7 +88,8 @@
       </Transition>
       <!-- 图片选择面板。 -->
       <ImagePickerPanel
-        v-if="mode === 'media'"
+        v-if="props.displayMode === 'pc' || mode === 'media'"
+        ref="imagePickerRef"
         :display-mode="props.displayMode"
         @photo="$emit('photo', $event)"
         @camera="$emit('camera', $event)"
@@ -166,7 +168,7 @@ const hasEmoji = computed(() =>
   /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(props.draft)
 )
 
-defineEmits<{
+const emit = defineEmits<{
   back: []
   search: []
   reply: [target: ChatReplyTarget]
@@ -193,6 +195,12 @@ defineEmits<{
 }>()
 
 const messageListRef = ref<InstanceType<typeof MessageList> | null>(null)
+const imagePickerRef = ref<InstanceType<typeof ImagePickerPanel> | null>(null)
+
+const handleMediaOpen = () => {
+  emit('media')
+  if (props.displayMode === 'pc') imagePickerRef.value?.openPhotoPicker()
+}
 
 defineExpose({
   /** 向父级暴露消息区滚动能力，避免父级直接依赖内部 DOM。 */

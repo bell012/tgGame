@@ -57,7 +57,7 @@
       @send="handleSend"
       @emoji="toggleEmoji"
       @emoji-close="handleEmojiPanelClose"
-      @media="toggleMedia"
+      @media="handleComposerFocus"
       @composer-focus="handleComposerFocus"
       @composer-interact="closeQuickIssue"
       @cancel-reply="cancelReply"
@@ -183,17 +183,8 @@ const {
   sendAutoReplyMessage,
   sendMediaFile
 } = useChatRuntime()
-const {
-  draft,
-  mode,
-  replyTarget,
-  setDraft,
-  toggleEmoji,
-  toggleMedia,
-  startReply,
-  cancelReply,
-  resetAfterSend
-} = useChatComposer()
+const { draft, mode, replyTarget, setDraft, toggleEmoji, startReply, cancelReply, resetAfterSend } =
+  useChatComposer()
 
 const quickIssueVisible = ref(false)
 const activeIssue = ref<QuickIssue | null>(null)

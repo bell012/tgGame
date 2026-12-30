@@ -1,6 +1,6 @@
 <template>
   <!-- 图片、视频与相机操作面板。 -->
-  <section class="h-[239px] shrink-0 bg-bg-1 px-[12px] pt-[18px]">
+  <section v-if="props.displayMode === 'h5'" class="h-[239px] shrink-0 bg-bg-1 px-[12px] pt-[18px]">
     <!-- 本地相册和相机入口，均允许选择图片或视频。 -->
     <div class="flex gap-[36px]">
       <button
@@ -14,7 +14,6 @@
         <span class="whitespace-nowrap text-[12px] text-text-1">{{ t('chatPublic.photo') }}</span>
       </button>
       <button
-        v-if="props.displayMode === 'h5'"
         type="button"
         class="flex w-[60px] flex-col items-center gap-[10px]"
         @click="openCamera"
@@ -28,15 +27,7 @@
       </button>
     </div>
 
-    <!-- 相册允许选择多张图片或视频；相机回退入口仅接收单张照片。 -->
-    <input
-      ref="photoInputRef"
-      class="hidden"
-      type="file"
-      accept="image/*,video/*"
-      multiple
-      @change="handlePhotoChange"
-    />
+    <!-- 相机回退入口仅接收单张照片。 -->
     <input
       ref="cameraInputRef"
       class="hidden"
@@ -46,6 +37,15 @@
       @change="handleCameraChange"
     />
   </section>
+
+  <input
+    ref="photoInputRef"
+    class="hidden"
+    type="file"
+    accept="image/*,video/*"
+    multiple
+    @change="handlePhotoChange"
+  />
 
   <!-- 所有端优先通过浏览器媒体设备接口展示实时相机画面并拍照。 -->
   <Teleport to="body">
@@ -189,6 +189,8 @@ const handleCameraChange = (event: Event) => {
 const openPhotoPicker = () => {
   photoInputRef.value?.click()
 }
+
+defineExpose({ openPhotoPicker })
 
 /** 在浏览器无法使用摄像头时，使用原生拍照文件入口作为回退。 */
 const openNativeCameraPicker = () => {
