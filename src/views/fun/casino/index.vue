@@ -4,7 +4,7 @@
     class="casino-page mx-auto py-3 sm:py-4 w-full font-['Inter']"
     :class="[
       { 'casino-page--mobile': isMobile },
-      !isMobile && getPageStyle === pageStyle3 ? 'max-w-[1382px]' : 'max-w-[1340px]'
+      !isMobile && getPageStyle !== pageStyle4 ? 'max-w-[1382px]' : 'max-w-[1340px]'
     ]"
     :style="casinoPageStyle"
   >
