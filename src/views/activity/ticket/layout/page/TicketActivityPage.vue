@@ -1,9 +1,11 @@
 <template>
-  <transition name="ticket-toast-fade">
+  <transition name="ticket-toast-fade" @after-leave="emit('afterLeave')">
     <div
       v-show="visible"
       class="ticket-toast-modal fixed inset-0 overscroll-contain"
+      :data-ios-mask="overlayStyle ? '' : undefined"
       :class="[
+        overlayStyle && 'pb-[var(--ios-overlay-tail)]',
         isMobile ? LUCKY_SPIN_TOKENS.modalMaskClass : TICKET_PC_LAYOUT.overlayMaskClass,
         isMobile
           ? 'flex h-[100dvh] min-h-0 flex-col overflow-hidden'
@@ -12,7 +14,7 @@
               isTicketPcModalScaled ? 'overflow-hidden' : 'overflow-y-auto'
             ]
       ]"
-      :style="modalOverlayStyle"
+      :style="[modalOverlayStyle, overlayStyle]"
     >
       <component
         :is="isMobile ? TicketActivityMobileLayout : TicketActivityDesktopLayout"
@@ -39,10 +41,11 @@ import { useTicketPcViewport } from '../composables/useTicketDesktopPanelStyle'
 import type { TicketActivityCoreEmits } from './activity-props'
 import TicketActivityDesktopLayout from './TicketActivityDesktopLayout.vue'
 import TicketActivityMobileLayout from './TicketActivityMobileLayout.vue'
-import { computed, toRefs } from 'vue'
+import { computed, toRefs, type CSSProperties } from 'vue'
 
 interface Props {
   visible: boolean
+  overlayStyle?: CSSProperties
   isLoading: boolean
   loadError: boolean
   isInteractionLocked: boolean
@@ -57,7 +60,7 @@ const props = withDefaults(defineProps<Props>(), {
   winnerRecords: () => []
 })
 
-const emit = defineEmits<TicketActivityCoreEmits>()
+const emit = defineEmits<TicketActivityCoreEmits & { afterLeave: [] }>()
 
 const isMobile = useIsMobile()
 const { isTicketPcModalScaled } = useTicketPcViewport()
