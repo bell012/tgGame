@@ -78,6 +78,7 @@ import { useRoute } from 'vue-router'
 import LottiePlayer from '@/components/LottiePlayer.vue'
 import H5BackButton from '@/components/common/H5BackButton.vue'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useIosFullscreenOverlay } from '@/composables/useIosFullscreenOverlay'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import loadingSpadeSrc from '@/static/img/online-customer/loading-spade.png'
@@ -123,10 +124,12 @@ const closeButtonStyle = {
   '--close-offset': '6px'
 }
 
+const overlayStyle = useIosFullscreenOverlay(() => visible.value || leaving.value)
+
 // Inline pixel sizes stay fixed even when the application's rem scale changes.
 const panelStyle = computed(() =>
   isMobile.value
-    ? undefined
+    ? overlayStyle.value
     : {
         width: '400px',
         height: '640px',
@@ -210,8 +213,8 @@ const handleAfterLeave = () => {
   height: 100dvh;
   border-radius: 0;
   clip-path: none;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    calc(env(safe-area-inset-bottom) + var(--ios-overlay-tail, 0px)) env(safe-area-inset-left);
 }
 .online-customer-close {
   --close-background: #3185ff;

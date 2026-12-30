@@ -1,6 +1,9 @@
 <template>
   <div>
-    <section v-if="isMobile" class="min-h-svh bg-bg-1">
+    <section
+      v-if="isMobile"
+      class="min-h-svh bg-bg-1 [[data-ios-browser]_&]:shadow-[0_160px_0_var(--color-background-level-1)]"
+    >
       <div>
         <H5Header :title="pageTitle" />
 
