@@ -68,15 +68,13 @@
               type="button"
               @click="navigateToCasinoCategory(card.path)"
             >
-              <picture
-                class="pointer-events-none absolute inset-0 sm:max-lg:flex sm:max-lg:justify-center sm:max-lg:[background-image:var(--tablet-background)]"
-                :style="{ '--tablet-background': card.tabletBackground }"
-              >
+              <picture class="pointer-events-none absolute inset-0">
                 <source media="(min-width: 1024px)" :srcset="card.pcImage" />
+                <source media="(min-width: 640px)" :srcset="card.ipadImage" />
                 <img
                   :src="card.h5Image"
                   alt=""
-                  class="block size-full object-contain sm:max-lg:w-auto sm:max-lg:[mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]"
+                  class="block size-full object-contain"
                   draggable="false"
                 />
               </picture>
@@ -85,7 +83,7 @@
               >
                 <img :src="card.icon" alt="" class="hidden lg:block lg:size-[17.92cqw]" />
                 <h2
-                  class="whitespace-nowrap text-[16cqw] font-bold leading-none sm:text-[10.1cqw] lg:text-[6.55cqw]"
+                  class="whitespace-nowrap text-[16cqw] font-bold leading-none sm:text-[11.1cqw] lg:text-[6.55cqw]"
                 >
                   <span class="lg:hidden">{{ card.compactName ?? card.name }}</span>
                   <span class="hidden lg:inline">{{ card.name }}</span>
@@ -346,6 +344,11 @@ import contractH5Image from '@/static/img/home/new-card/h5/contract.png'
 import fishingH5Image from '@/static/img/home/new-card/h5/fishing.png'
 import liveH5Image from '@/static/img/home/new-card/h5/live.png'
 import hashH5Image from '@/static/img/home/new-card/h5/hash.png'
+import slotsIpadImage from '@/static/img/home/new-card/ipad/slots.png'
+import contractIpadImage from '@/static/img/home/new-card/ipad/contract.png'
+import fishingIpadImage from '@/static/img/home/new-card/ipad/fishing.png'
+import liveIpadImage from '@/static/img/home/new-card/ipad/live.png'
+import hashIpadImage from '@/static/img/home/new-card/ipad/hash.png'
 import casinoPcImage from '@/static/img/home/new-card/pc/casino.png'
 import sportsPcImage from '@/static/img/home/new-card/pc/sports.png'
 import slotsPcImage from '@/static/img/home/new-card/pc/slots.png'
@@ -427,24 +430,24 @@ const categoryCards = [
   {
     name: 'SLOTS',
     h5Image: slotsH5Image,
+    ipadImage: slotsIpadImage,
     pcImage: slotsPcImage,
-    tabletBackground: 'linear-gradient(135deg, #fa9e2f, #923710 75%, #c75815)',
     icon: slotsIcon,
     path: '/casino/DZ'
   },
   {
     name: 'CONTRACT',
     h5Image: contractH5Image,
+    ipadImage: contractIpadImage,
     pcImage: contractPcImage,
-    tabletBackground: 'linear-gradient(135deg, #c875e8, #53236c 75%, #923ea5)',
     icon: contractIcon,
     path: '/casino/QP'
   },
   {
     name: 'FISHING',
     h5Image: fishingH5Image,
+    ipadImage: fishingIpadImage,
     pcImage: fishingPcImage,
-    tabletBackground: 'linear-gradient(135deg, #28aadb, #0b405c 75%, #08759b)',
     icon: fishingIcon,
     path: '/casino/BY'
   },
@@ -452,16 +455,16 @@ const categoryCards = [
     name: 'LIVE CASINO',
     compactName: 'LIVE',
     h5Image: liveH5Image,
+    ipadImage: liveIpadImage,
     pcImage: livePcImage,
-    tabletBackground: 'linear-gradient(135deg, #ec545b, #8a2132 75%, #c12834)',
     icon: liveIcon,
     path: '/casino/live'
   },
   {
     name: 'HASH',
     h5Image: hashH5Image,
+    ipadImage: hashIpadImage,
     pcImage: hashPcImage,
-    tabletBackground: 'linear-gradient(135deg, #e6569b, #7c1d45 75%, #ae2869)',
     icon: hashIcon,
     path: `/casino/${HASH_CASINO_TAB_CODE}`
   }
