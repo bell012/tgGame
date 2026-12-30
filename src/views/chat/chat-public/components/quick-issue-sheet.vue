@@ -66,7 +66,9 @@
             <button
               type="button"
               class="shrink-0 rounded-[7px] bg-theme-primary text-[14px] font-bold text-text-4"
-              :class="props.displayMode === 'pc' ? 'h-[30px] w-[60px]' : 'h-[40px] w-[101px]'"
+              :class="
+                props.displayMode === 'pc' ? 'ml-auto h-[30px] w-[60px]' : 'h-[40px] w-[101px]'
+              "
               @click="$emit('send', item)"
             >
               {{ t('chatPublic.send') }}

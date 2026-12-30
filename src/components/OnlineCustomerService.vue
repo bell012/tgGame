@@ -1,6 +1,9 @@
 <template>
   <Teleport to="body">
-    <Transition name="online-customer" @after-leave="handleAfterLeave">
+    <Transition
+      :name="showReferralBack || fromRewards ? 'drawer-slide' : 'online-customer'"
+      @after-leave="handleAfterLeave"
+    >
       <section
         v-if="visible"
         class="online-customer-panel"
@@ -83,6 +86,9 @@ import { stripLocalePrefix } from '@/utils/locale'
 const { t } = useI18n()
 const isMobile = useIsMobile()
 const route = useRoute()
+const fromRewards = computed(
+  () => isMobile.value && stripLocalePrefix(route.path) === '/referral/multi/rewards'
+)
 const showReferralBack = computed(
   () => isMobile.value && stripLocalePrefix(route.path) === '/referral'
 )
