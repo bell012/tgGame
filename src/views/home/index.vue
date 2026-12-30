@@ -25,13 +25,18 @@
             <button
               v-for="card in featureCards"
               :key="card.path"
-              class="relative aspect-[507/333] min-w-0 overflow-hidden text-white [container-type:inline-size] sm:aspect-[459/157] lg:aspect-[660/220]"
+              class="relative aspect-[507/333] min-w-0 overflow-hidden text-white [container-type:inline-size] sm:aspect-[660/220]"
               type="button"
               @click="navigateToCasinoCategory(card.path)"
             >
               <picture class="pointer-events-none absolute inset-0">
                 <source media="(min-width: 640px)" :srcset="card.pcImage" />
-                <img :src="card.h5Image" alt="" class="block size-full" draggable="false" />
+                <img
+                  :src="card.h5Image"
+                  alt=""
+                  class="block size-full object-contain"
+                  draggable="false"
+                />
               </picture>
               <div
                 class="absolute left-[6%] top-[10%] flex flex-col sm:inset-y-0 sm:left-0 sm:w-2/3 sm:items-center sm:justify-center lg:w-[58%]"
@@ -59,18 +64,18 @@
               type="button"
               @click="navigateToCasinoCategory(card.path)"
             >
-              <picture class="pointer-events-none absolute inset-0 sm:max-lg:hidden">
+              <picture
+                class="pointer-events-none absolute inset-0 sm:max-lg:flex sm:max-lg:justify-center sm:max-lg:[background-image:var(--tablet-background)]"
+                :style="{ '--tablet-background': card.tabletBackground }"
+              >
                 <source media="(min-width: 1024px)" :srcset="card.pcImage" />
-                <img :src="card.h5Image" alt="" class="block size-full" draggable="false" />
+                <img
+                  :src="card.h5Image"
+                  alt=""
+                  class="block size-full object-contain sm:max-lg:w-auto sm:max-lg:[mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]"
+                  draggable="false"
+                />
               </picture>
-              <span
-                aria-hidden="true"
-                class="home-tablet-card-art pointer-events-none absolute inset-0 hidden sm:block lg:hidden"
-                :style="{
-                  borderImageSource: `url('${card.h5Image}')`,
-                  backgroundImage: card.tabletBackground
-                }"
-              />
               <div
                 class="absolute inset-x-0 bottom-[11%] flex flex-col items-center sm:bottom-[12%] lg:inset-y-0 lg:right-auto lg:w-[48%] lg:justify-center lg:gap-[3.2cqw]"
               >
@@ -624,15 +629,3 @@ watch(
   { immediate: true, flush: 'pre' }
 )
 </script>
-
-<style scoped>
-.home-tablet-card-art {
-  /* 延展素材两侧的背景，保持中间插画的比例。 */
-  border-style: solid;
-  border-color: transparent;
-  border-width: 0 1px;
-  border-image-slice: 0 19 fill;
-  border-image-width: 0 27%;
-  border-image-repeat: stretch;
-}
-</style>
