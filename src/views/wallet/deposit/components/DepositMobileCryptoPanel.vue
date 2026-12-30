@@ -188,8 +188,8 @@
 
     <!-- 立即充值按钮 -->
     <button
-      class="mt-5 w-full h-[47px] flex items-center justify-center lg:hover:btn-primary rounded-lg text-base font-bold text-text-4"
-      :class="[!isDepositDisabled ? 'btn-primary' : 'bg-theme-2 cursor-not-allowed']"
+      class="mt-5 flex h-[47px] w-full items-center justify-center rounded-lg text-base font-bold text-text-4 lg:hover:bg-theme-primary"
+      :class="[!isDepositDisabled ? 'bg-theme-primary' : 'cursor-not-allowed bg-theme-2']"
       :disabled="isDepositDisabled"
       @click="doDeposit"
     >

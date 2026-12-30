@@ -214,7 +214,7 @@
   <button
     v-if="!isInitialLoading && hasPanelContent"
     type="button"
-    class="btn-primary mt-5 flex h-[47px] w-full items-center justify-center rounded-[8px] text-base font-bold leading-[19px] text-text-4"
+    class="mt-5 flex h-[47px] w-full items-center justify-center rounded-[8px] bg-theme-primary text-base font-bold leading-[19px] text-text-4"
     :class="{ 'cursor-not-allowed opacity-60': isDepositDisabled }"
     :disabled="isDepositDisabled"
     @click="doDeposit"
@@ -384,7 +384,8 @@ button.wallet-method-tile {
 
   &.is-selected {
     border-color: var(--color-theme-level-1);
-    background-color: var(--color-theme-level-3);
+    background-color: var(--color-theme-level-1);
+    color: var(--color-text-level-4);
     font-weight: 700;
   }
 }
