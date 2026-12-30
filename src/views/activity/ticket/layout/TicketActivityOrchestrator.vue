@@ -2,6 +2,8 @@
   <LuckySpinRuntimeProvider v-if="shouldMountSpinProvider" />
   <TicketActivityPage
     :visible="toastState.visible"
+    :overlay-style="overlayStyle"
+    @after-leave="afterLeave"
     :is-loading="shell.isLoading.value"
     :load-error="shell.loadError.value"
     :is-interaction-locked="isInteractionLocked"
@@ -24,6 +26,7 @@
 import LuckySpinRuntimeProvider from '../components/lucky-spin/LuckySpinRuntimeProvider.vue'
 import type { LuckySpinRuntimeExpose } from '../components/lucky-spin/useLuckySpinRuntime'
 import { useLockBodyScroll } from '@/composables/useLockBodyScroll'
+import { useIosTransitionOverlay } from '@/composables/useIosFullscreenOverlay'
 import { navigateTo } from '@/utils/router'
 import TicketActivityPage from './page/TicketActivityPage.vue'
 import { computed, provide, shallowRef, toRef } from 'vue'
@@ -46,7 +49,11 @@ const { t } = useI18n()
 const toastState = globalTicketToastState
 
 const visible = computed(() => toastState.visible)
-useLockBodyScroll(visible)
+const { overlayStyle, afterLeave } = useIosTransitionOverlay(
+  () => visible.value,
+  () => toastState.gameId === 'lucky_spin' || toastState.gameId === 'lucky_red_envelope'
+)
+useLockBodyScroll(() => visible.value && !overlayStyle.value)
 
 const { winnerRecords } = useTicketMarquee(visible)
 

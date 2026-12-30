@@ -1,15 +1,21 @@
 <template>
   <!-- app 下载 详情弹窗 -->
   <Teleport to="body">
-    <Transition name="bottom-sheet">
+    <Transition name="bottom-sheet" @after-leave="afterLeave">
       <div
         v-if="modelValue"
         class="fixed inset-0 z-[9999] flex items-end justify-center bg-mask-60-1"
+        :data-ios-mask="overlayStyle ? '' : undefined"
+        :style="overlayStyle"
+        :class="overlayStyle && 'pb-[var(--ios-overlay-tail)]'"
         @click.self="close"
         @keydown.esc="close"
       >
         <section
           class="bottom-sheet-panel flex max-h-[85vh] min-h-[70vh] w-full flex-col overflow-hidden rounded-t-[12px] bg-bg-1 text-text-1"
+          :class="
+            overlayStyle && 'shadow-[0_var(--ios-overlay-tail)_0_var(--color-background-level-1)]'
+          "
           role="dialog"
           aria-modal="true"
           :aria-label="t('app_install.title')"
@@ -30,6 +36,7 @@
 
           <div
             class="overflow-y-auto px-[14px] pt-[14px] pb-[max(1.875rem,env(safe-area-inset-bottom))]"
+            :class="overlayStyle && 'overscroll-contain'"
           >
             <div class="mb-[14px] flex h-[39px] rounded-[8px] bg-bg-8" role="tablist">
               <button
@@ -143,11 +150,17 @@
       <div
         v-if="modelValue && guideVisible"
         class="fixed inset-0 z-[10000] flex items-end justify-center bg-mask-60-1"
+        :data-ios-mask="overlayStyle ? '' : undefined"
+        :style="overlayStyle"
+        :class="overlayStyle && 'pb-[var(--ios-overlay-tail)]'"
         @click.self="guideVisible = false"
         @keydown.esc.stop="guideVisible = false"
       >
         <section
           class="bottom-sheet-panel flex max-h-[85vh] w-full flex-col overflow-hidden rounded-t-[12px] bg-bg-1 text-text-1"
+          :class="
+            overlayStyle && 'shadow-[0_var(--ios-overlay-tail)_0_var(--color-background-level-1)]'
+          "
           role="dialog"
           aria-modal="true"
           :aria-label="t('app_install.add_to_home')"
@@ -190,6 +203,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
+import { useIosTransitionOverlay } from '@/composables/useIosFullscreenOverlay'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useSiteConfigStore } from '@/stores/siteConfig'
 import { getAppDownloadTemplatePage } from '@/api/modules/home'
@@ -309,7 +323,8 @@ watch(
   },
   { immediate: true }
 )
-usePageScrollLock(() => props.modelValue, { preventTouchMove: true })
+const { overlayStyle, afterLeave } = useIosTransitionOverlay(() => props.modelValue)
+usePageScrollLock(() => props.modelValue && !overlayStyle.value, { preventTouchMove: true })
 
 const instructionKey = computed(() => `${platform}_${activeTab.value}`)
 const openShareKey = computed(

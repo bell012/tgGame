@@ -1,12 +1,16 @@
 <template>
   <PopShell
     v-model="visible"
+    v-slot="{ iosFullscreen }"
     transition-type="drawer-slide"
     @close="handleClose"
     :fullHeight="true"
   >
-    <section class="fixed inset-0 overflow-y-auto bg-bg-1">
-      <div class="min-h-screen bg-bg-1">
+    <section
+      class="inset-0 overflow-y-auto bg-bg-1"
+      :class="iosFullscreen ? 'absolute overscroll-contain pb-[var(--ios-overlay-tail)]' : 'fixed'"
+    >
+      <div class="bg-bg-1" :class="iosFullscreen ? 'min-h-full' : 'min-h-screen'">
         <H5Header
           :title="t('payment_methods.account_detail_title')"
           :disableDefaultBack="true"

@@ -202,7 +202,11 @@
           </section>
         </main>
 
-        <BenefitExplainPopup v-if="showBenefitExplainPopup" @close="closeBenefitExplainPopup" />
+        <BenefitExplainPopup
+          v-if="showBenefitExplainPopup"
+          :overlay-style="benefitOverlayStyle"
+          @close="closeBenefitExplainPopup"
+        />
 
         <LevelUpConfirmationPopup
           v-model="showLevelUpConfirmationPopup"
@@ -230,6 +234,7 @@ import { computed, nextTick, onMounted, ref, watch, type ComponentPublicInstance
 import { useI18n } from 'vue-i18n'
 import H5Header from '@/components/common/H5Header.vue'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
+import { useIosFullscreenOverlay } from '@/composables/useIosFullscreenOverlay'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import { useVipStore } from '@/stores/vip'
 import KefuIcon from '@/static/svg/vip/kefu.svg?component'
@@ -254,9 +259,14 @@ const { open: openOnlineCustomer } = useOnlineCustomerService()
 const showBenefitExplainPopup = ref(false)
 const showLevelUpConfirmationPopup = ref(false)
 const showClaimSuccessPopup = ref(false)
+const benefitOverlayStyle = useIosFullscreenOverlay(
+  () => showBenefitExplainPopup.value,
+  undefined,
+  true
+)
 usePageScrollLock(
   () =>
-    showBenefitExplainPopup.value ||
+    (showBenefitExplainPopup.value && !benefitOverlayStyle.value) ||
     showLevelUpConfirmationPopup.value ||
     showClaimSuccessPopup.value,
   { preventTouchMove: true }

@@ -1,7 +1,12 @@
 <!-- 专属权益说明弹窗 -->
 <template>
   <Teleport to="body">
-    <div class="fixed inset-0 z-[10010] flex items-center justify-center bg-mask-60-1">
+    <div
+      class="fixed inset-0 z-[10010] flex items-center justify-center bg-mask-60-1"
+      :style="overlayStyle"
+      :data-ios-mask="overlayStyle ? '' : undefined"
+      :class="overlayStyle && 'pb-[var(--ios-overlay-tail)]'"
+    >
       <div
         class="w-full max-w-[300px] rounded-[14px] bg-bg-1 px-[20px] pb-[37px] pt-[20px] sm:max-w-[490px] sm:rounded-[24px] sm:p-[32px]"
       >
@@ -49,9 +54,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, type CSSProperties } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CloseIcon from '@/static/svg/close.svg?component'
+
+defineProps<{ overlayStyle?: CSSProperties }>()
 
 defineEmits<{
   close: []

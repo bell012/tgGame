@@ -1,15 +1,21 @@
 <template>
   <Teleport to="body">
-    <transition name="popup-fade">
+    <transition name="popup-fade" @after-leave="afterLeave">
       <div
         v-show="visible"
         class="fixed inset-0 z-[10010] flex items-end justify-center bg-mask-60-1 sm:items-center"
+        :data-ios-mask="overlayStyle ? '' : undefined"
+        :style="overlayStyle"
+        :class="overlayStyle && 'pb-[var(--ios-overlay-tail)]'"
         @click.self="handleClose"
       >
         <transition name="popup-scale">
           <div
             v-show="visible"
             class="task-pop__dialog relative flex w-full max-h-[90dvh] flex-col overflow-hidden rounded-t-xl bg-bg-1 sm:mx-auto sm:max-h-[560px] sm:max-w-[400px] sm:rounded-xl"
+            :class="
+              overlayStyle && 'shadow-[0_var(--ios-overlay-tail)_0_var(--color-background-level-1)]'
+            "
           >
             <div class="flex shrink-0 items-center justify-between gap-3 px-4 pb-3 pt-5">
               <h3
@@ -126,6 +132,7 @@
 
 <script setup lang="ts">
 import CloseIcon from '@/static/svg/close.svg?component'
+import { useIosTransitionOverlay } from '@/composables/useIosFullscreenOverlay'
 import ModalHelpIcon from '@/static/img/lucky-spin/modal-help-icon.svg?component'
 import { globalTicketToastState } from '../ticket/shell/ticketToast'
 import {
@@ -147,6 +154,7 @@ interface Props {
 
 const props = defineProps<Props>()
 const visible = defineModel<boolean>('visible', { default: false })
+const { overlayStyle, afterLeave } = useIosTransitionOverlay(() => visible.value)
 const { t } = useI18n()
 
 const ticketId = computed(() => globalTicketToastState.activeTicketRecord?.ticketId)

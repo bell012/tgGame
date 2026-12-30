@@ -3,7 +3,14 @@
     <div
       ref="overlayRoot"
       class="fixed inset-0 z-[10004] flex items-center justify-center sm:p-4"
-      :class="isMobile ? 'bg-bg-2' : 'bg-mask-60-1'"
+      :class="
+        overlayStyle
+          ? 'bg-bg-1 pb-[var(--ios-overlay-tail)]'
+          : isMobile
+            ? 'bg-bg-2'
+            : 'bg-mask-60-1'
+      "
+      :style="overlayStyle"
       @keydown.esc.stop.prevent="handleBack"
     >
       <section
@@ -55,12 +62,14 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useIsMobile } from '@/composables/useMediaQuery'
+import { useIosFullscreenOverlay } from '@/composables/useIosFullscreenOverlay'
 import BackIcon from '@/static/svg/left-icon.svg?component'
 import DepositPageContent from '@/views/wallet/deposit/components/DepositPageContent.vue'
 import { DEFAULT_DEPOSIT_TAB, type DepositTabType } from '@/views/wallet/deposit/shared'
 
 const { t } = useI18n()
 const isMobile = useIsMobile()
+const overlayStyle = useIosFullscreenOverlay(() => isMobile.value)
 const emit = defineEmits<{ close: [] }>()
 const overlayRoot = ref<HTMLElement | null>(null)
 const content = ref<InstanceType<typeof DepositPageContent>>()
