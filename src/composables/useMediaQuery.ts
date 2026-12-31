@@ -1,5 +1,18 @@
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useLayoutStore } from '@/stores/layout'
+
+/**
+ * 项目响应式断点（CSS 视口宽度，与 Tailwind 默认断点一致）：
+ * max-sm：< 640px           H5
+ * sm：    640px ~ < 768px   Pad（小屏）
+ * md：    768px ~ < 1024px  Pad
+ * lg：    1024px ~ < 1280px PC（小屏）
+ * xl：    1280px ~ < 1536px PC
+ * 2xl：   >= 1536px         PC（大屏）
+ *
+ * sm、md 等最小宽度断点会继续作用于更宽的视口；例如 sm:max-lg 限定 Pad 区间。
+ * 这里识别的是视口宽度对应的布局，不是物理设备型号。
+ */
 
 function isMediaQueryMatched(query: string) {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -80,8 +93,22 @@ export function useMediaQuery(query: string) {
 }
 
 /**
- * 检测是否为移动端
+ * 检测是否为移动端:639px <= 视口宽带 < 640px (max-sm）
  */
 export function useIsMobile() {
   return useMediaQuery(getMobileMediaQuery())
+}
+
+/** 检测是否为 Pad 布局：640px <= 视口宽度 < 1024px（sm、md）。 */
+export function useIsTablet() {
+  const layoutStore = useLayoutStore()
+  const isSmUp = useMediaQuery(`(min-width: ${layoutStore.MOBILE_BREAKPOINT}px)`)
+  const isDesktop = useIsDesktop()
+  return computed(() => isSmUp.value && !isDesktop.value)
+}
+
+/** 检测是否为 PC 布局：视口宽度 >= 1024px（lg、xl、2xl）。 */
+export function useIsDesktop() {
+  const layoutStore = useLayoutStore()
+  return useMediaQuery(`(min-width: ${layoutStore.PC_BREAKPOINT}px)`)
 }

@@ -338,6 +338,14 @@ const baseRoutes: RouteRecordRaw[] = [
   //     }
   //   }
   // },
+  // {
+  //   path: 'test2',
+  //   name: 'test2',
+  //   component: () => import('@/views/test2/index.vue'),
+  //   meta: {
+  //     title: '响应式测试'
+  //   }
+  // },
   {
     path: 'legal',
     name: 'legal',
