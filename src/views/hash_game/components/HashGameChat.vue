@@ -27,8 +27,24 @@
       <p
         v-else-if="message.kind === 'USER'"
         class="m-0 flex flex-wrap items-center gap-x-[5px] gap-y-0.5"
+        :class="
+          message.own
+            ? [
+                'w-fit max-w-full rounded-full px-[10px] py-0.5',
+                variant === 'pc' ? 'bg-bg-3' : 'bg-bg-2'
+              ]
+            : undefined
+        "
       >
-        <span class="text-text-3">{{ message.nickname }}：</span>
+        <span
+          :class="
+            message.own
+              ? 'text-center font-inter text-[13px] font-normal not-italic leading-[normal] text-secondary-7'
+              : 'text-text-3'
+          "
+        >
+          {{ message.own ? t('hashGame.chatMe') : message.nickname }}：
+        </span>
         <HashChatUserContent :content="message.content" />
       </p>
 

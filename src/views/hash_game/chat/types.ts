@@ -239,6 +239,7 @@ export type HashChatMessage =
       nickname: string
       content: string
       robot: boolean
+      own?: boolean
     }
   | {
       id: string

@@ -1,7 +1,9 @@
 import type { HashGamePlaceBetResult } from '@/api/interface/hash_game.interface'
 import { queryHashChatHistory } from '@/api/modules/hash-game-chat'
 import { useGameChatFeed } from '@/composables/useGameChatFeed'
+import { useUserStore } from '@/stores/user'
 import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
+import { hasOwnMessageTime } from './ownMessageTimes'
 import type {
   HashBetStatsSnapshot,
   HashChatHistoryItem,
@@ -42,6 +44,17 @@ export function useHashGameChat(gameCode: Ref<string>) {
   const betBroadcastMode = ref('INDIVIDUAL')
   const feed = useGameChatFeed<HashChatMessage>()
   const activeRoom = ref('')
+  const user = useUserStore()
+  const messages = computed(() => {
+    const traceId = user.userInfo?.traceId
+    const code = gameCode.value
+    if (!traceId || activeRoom.value !== `CHAT:${code}`) return feed.messages.value
+
+    return feed.messages.value.map(message => {
+      if (message.kind !== 'USER' || message.robot || message.own) return message
+      return hasOwnMessageTime(traceId, code, message.time) ? { ...message, own: true } : message
+    })
+  })
   const onlineCount = ref<number>()
   const betStats = shallowRef(new Map<number, HashBetStatsSnapshot>())
   const settlementQueue = shallowRef<HashSettlementNotice[]>([])
@@ -468,7 +481,8 @@ export function useHashGameChat(gameCode: Ref<string>) {
       time: Date.now(),
       nickname: 'Me',
       content: content.trim(),
-      robot: false
+      robot: false,
+      own: true
     })
   }
 
@@ -620,7 +634,7 @@ export function useHashGameChat(gameCode: Ref<string>) {
   onScopeDispose(closeRoom)
 
   return {
-    messages: feed.messages,
+    messages,
     betBroadcastMode,
     activeRoom,
     onlineCount,
