@@ -29,6 +29,7 @@ dev-dist
 .env.local
 .env.*.local
 .cursor/
+.codex/
 openspec/
 .codegraph/
 .agents/
