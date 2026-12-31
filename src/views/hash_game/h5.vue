@@ -273,8 +273,7 @@
                     <i
                       class="flex size-[18px] shrink-0 items-center justify-center rounded-full text-[11px] not-italic text-text-1"
                       :style="{ background: entry.color }"
-                      >{{ entry.label }}</i
-                    >{{ entry.count }}
+                      >{{ entry.label }}</i>{{ entry.count }}
                   </span>
                 </div>
                 <span class="ml-auto min-w-0 whitespace-nowrap text-[11px] text-secondary-8">{{
@@ -489,6 +488,8 @@
               :key="selectedHashGameCode"
               :messages="chatMessages"
               :scroll-request="chatScrollRequest"
+              :played-join-batches="playedJoinBatches"
+              @join-start="playedJoinBatches.add($event)"
             />
           </div>
         </div>
@@ -711,6 +712,7 @@ const gameListRef = ref<HTMLElement | null>(null)
 const iosInnerDrawer = useIosDrawerList(gameListRef)
 const chatComposerOpen = ref(false)
 const chatScrollRequest = ref(0)
+const playedJoinBatches = new Set<string>()
 const chatEmojiEnabled = computed(
   () => !!props.page.chatConfig.value?.enabled && !props.page.chatConfigError.value
 )
@@ -722,6 +724,7 @@ watch(
   () => props.page.selectedHashGameCode.value,
   () => {
     chatComposerOpen.value = false
+    playedJoinBatches.clear()
   }
 )
 

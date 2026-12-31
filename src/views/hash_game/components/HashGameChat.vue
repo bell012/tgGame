@@ -294,6 +294,10 @@ const props = defineProps<{
   luckyOnly?: boolean
   variant?: 'pc' | 'h5'
   scrollRequest?: number
+  playedJoinBatches?: ReadonlySet<string>
+}>()
+const emit = defineEmits<{
+  joinStart: [batchId: string]
 }>()
 const { locale, t } = useI18n()
 const themeStore = useThemeStore()
@@ -310,7 +314,9 @@ const joinQueue: JoinMessage[] = []
 const seenJoins = new Set<string>()
 const seenJoinBatches = new Set<string>()
 function finishJoin() {
-  currentJoin.value = joinQueue.shift() ?? null
+  const message = joinQueue.shift() ?? null
+  currentJoin.value = message
+  if (message) emit('joinStart', message.joinBatchId || message.id)
 }
 watch(
   () => props.messages,
@@ -325,7 +331,7 @@ watch(
       if (message.kind !== 'JOIN' || message.source !== 'ws' || seenJoins.has(message.id)) continue
       seenJoins.add(message.id)
       const batchId = message.joinBatchId || message.id
-      if (seenJoinBatches.has(batchId)) continue
+      if (seenJoinBatches.has(batchId) || props.playedJoinBatches?.has(batchId)) continue
       seenJoinBatches.add(batchId)
       joinQueue.push(message)
     }
