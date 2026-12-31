@@ -162,9 +162,10 @@
         </Transition>
       </div>
 
+      <!-- 聊天打开时，滚动区在投注栏上方结束，避免消息滚到投注栏后面。 -->
       <main
         ref="gameListRef"
-        :data-ios-drawer-list="iosInnerDrawer ? '' : undefined"
+        :data-ios-drawer-list="iosInnerDrawer && !chatVisible ? '' : undefined"
         :class="{ isolate: iosInnerDrawer }"
         class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-3 pt-3"
       >
@@ -481,8 +482,8 @@
           </div>
         </section>
 
-        <!-- 紧凑布局保留聊天区占位，切换时避免投注卡随滚动位置变化。 -->
-        <div v-if="!expandedBetGrid" class="relative mt-2 min-h-[180px] flex-[1_0_180px]">
+        <!-- 聊天区填满剩余空间，短屏仍可通过页面滚动查看消息。 -->
+        <div v-if="!expandedBetGrid" class="relative mt-2 min-h-[min(72px,25%)] flex-1">
           <div v-if="chatVisible" class="absolute inset-0">
             <HashGameChat
               :key="selectedHashGameCode"
