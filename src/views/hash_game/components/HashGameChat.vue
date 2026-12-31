@@ -173,25 +173,30 @@
       <div
         v-if="currentJoin"
         :key="currentJoin.id"
-        class="absolute left-0 bottom-[8px] z-[2] flex max-w-full items-center gap-[3px] whitespace-nowrap rounded-[13px] bg-gradient-to-r from-[#e2a033] to-[#e2a033cc] py-[2px] pl-[2px] pr-[15px] text-[14px] text-white animate-[join-slide_3s_both]"
-        @animationend="finishJoin"
+        class="pointer-events-none absolute bottom-2 left-0 z-[2] flex max-w-full items-center gap-[2px] whitespace-nowrap rounded-full border-[0.667px] border-opacity-10 bg-opacity-6 py-0.5 pl-0.5 pr-2.5 font-inter text-[13px] font-normal leading-[normal] animate-[hash-chat-join-slide_3s_both] backdrop-blur-[4px]"
+        @animationend.self="finishJoin"
       >
         <img
-          :src="resolveJoinAvatarUrl(currentJoin)"
+          v-if="joinAvatarUrl && !joinAvatarFailed"
+          :src="joinAvatarUrl"
           alt=""
-          class="size-[20px] rounded-full border border-white object-cover"
-          @error="useDefaultJoinAvatar"
+          class="size-5 shrink-0 rounded-full object-cover"
+          @error="joinAvatarFailed = true"
         />
         <span
-          >{{ t('hashGame.chatWelcome') }}
-          <strong class="text-yellow-300">{{
-            currentJoin.joinBatchNickname || currentJoin.nickname
-          }}</strong>
-          {{ t('hashGame.chatToRoom')
-          }}<span v-if="(currentJoin.joinBatchCount ?? 1) > 1">
-            ×{{ currentJoin.joinBatchCount }}</span
-          ></span
+          v-else
+          aria-hidden="true"
+          class="inline-grid size-5 shrink-0 place-items-center overflow-hidden rounded-full font-pingfang text-[14px] font-semibold leading-none"
+          :style="joinAvatarColors"
+          >{{ joinInitial }}</span
         >
+        <span class="inline-flex min-w-0 items-center gap-[5px]">
+          <span class="truncate text-text-2">{{ joinNickname }}</span>
+          <span class="shrink-0 text-text-1">{{ t('hashGame.chatJoinArrival') }}</span>
+          <span v-if="(currentJoin.joinBatchCount ?? 1) > 1" class="shrink-0 text-text-1">
+            ×{{ currentJoin.joinBatchCount }}
+          </span>
+        </span>
       </div>
       <!-- 顶部渐隐蒙层。 -->
       <img
@@ -217,14 +222,14 @@
 
 <script setup lang="ts">
 import GameChatList from '@/components/game-chat/GameChatList.vue'
-import joinAvatar from '@/static/img/hash_game/join-avatar.png'
 import topFadeLightIcon from '@/static/svg/hash_game/chat/top-fade-light.svg?url'
 import topFadeIcon from '@/static/svg/hash_game/chat/top-fade.svg?url'
 import { useThemeStore } from '@/stores/theme'
 import { resolveGameImageUrl } from '@/utils/image'
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { I18nT, useI18n } from 'vue-i18n'
 import { chatOptionColor, chatOptionMarkKey } from '../betOptions'
+import { getJoinAvatarColors } from '../chat/joinAvatarColors'
 import type { HashChatMessage, HashHttpDraw } from '../chat/types'
 import HashChatBetMessage from './HashChatBetMessage.vue'
 import HashChatJackpotMessage from './HashChatJackpotMessage.vue'
@@ -247,19 +252,24 @@ const emit = defineEmits<{
 const { locale, t } = useI18n()
 const themeStore = useThemeStore()
 type JoinMessage = Extract<HashChatMessage, { kind: 'JOIN' | 'LEAVE' }>
-function resolveJoinAvatarUrl(message: JoinMessage) {
-  return resolveGameImageUrl(message.joinBatchAvatarUrl || message.avatarUrl) || joinAvatar
-}
-function useDefaultJoinAvatar(event: Event) {
-  const image = event.target as HTMLImageElement
-  if (image.src !== joinAvatar) image.src = joinAvatar
-}
 const currentJoin = ref<JoinMessage | null>(null)
+const joinAvatarFailed = ref(false)
+const joinNickname = computed(
+  () => currentJoin.value?.joinBatchNickname?.trim() || currentJoin.value?.nickname.trim() || ''
+)
+const joinInitial = computed(() => Array.from(joinNickname.value)[0] ?? '')
+const joinAvatarColors = computed(() => getJoinAvatarColors(joinNickname.value))
+const joinAvatarUrl = computed(
+  () =>
+    resolveGameImageUrl(currentJoin.value?.joinBatchAvatarUrl) ||
+    resolveGameImageUrl(currentJoin.value?.avatarUrl)
+)
 const joinQueue: JoinMessage[] = []
 const seenJoins = new Set<string>()
 const seenJoinBatches = new Set<string>()
 function finishJoin() {
   const message = joinQueue.shift() ?? null
+  joinAvatarFailed.value = false
   currentJoin.value = message
   if (message) emit('joinStart', message.joinBatchId || message.id)
 }
@@ -367,7 +377,7 @@ function optionShortLabel(option: string) {
 .hash-chat-user-streak-count {
   color: var(--streak-count-color);
 }
-@keyframes join-slide {
+@keyframes hash-chat-join-slide {
   0% {
     transform: translateX(-110%);
     opacity: 0;
