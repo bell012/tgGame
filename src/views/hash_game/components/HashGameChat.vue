@@ -87,45 +87,11 @@
           <span aria-hidden="true" class="ml-0.5 text-[16px] font-normal leading-none">🔥</span>
         </span>
       </p>
-      <p
-        v-else-if="message.kind === 'TEXT_NOTICE'"
-        class="m-0"
-        :class="
-          message.noticeKind === 'BIG_WIN'
-            ? 'hash-chat-streak flex max-w-full flex-wrap items-center gap-x-[5px] gap-y-1 px-2 py-1 text-[13px] leading-[18px] text-text-1'
-            : ''
-        "
-      >
-        <HashChatFormattedContent
-          v-if="message.noticeKind === 'BIG_WIN' && !bigWinParts(message)"
-          :content="message.content"
-        />
-        <template v-else-if="message.noticeKind === 'BIG_WIN' && bigWinParts(message)">
-          <span
-            class="hash-chat-streak-badge shrink-0 rounded-[4px] px-1 py-0.5 font-bold text-common-100"
-            >{{ t('hashGame.chatJackpot') }}</span
-          >
-          <span>{{ message.nickname }}</span>
-          <span>{{ t('hashGame.chatHasBet') }}</span>
-          <span
-            v-for="option in message.betOptions?.length
-              ? message.betOptions
-              : [bigWinParts(message)!.option]"
-            :key="option"
-            class="inline-grid size-4 shrink-0 place-items-center rounded-[4px] text-common-100"
-            :style="{ backgroundColor: chatOptionColor(option) }"
-            >{{ optionShortLabel(option) }}</span
-          >
-          <span>{{ t('hashGame.chatWinVerb') }}</span>
-          <strong class="font-semibold">{{
-            formatBetAmount(
-              bigWinParts(message)!.amount,
-              message.currency || bigWinParts(message)!.currency
-            )
-          }}</strong>
-        </template>
-        <template v-else>{{ message.content }}</template>
-      </p>
+      <HashChatJackpotMessage
+        v-else-if="message.kind === 'TEXT_NOTICE' && message.noticeKind === 'BIG_WIN'"
+        :message="message"
+      />
+      <p v-else-if="message.kind === 'TEXT_NOTICE'" class="m-0">{{ message.content }}</p>
       <HashChatPayoutMessage
         v-else-if="message.kind === 'PRIVATE' && message.privateKind === 'PAYOUT'"
         :content="message.content"
@@ -256,13 +222,12 @@ import topFadeLightIcon from '@/static/svg/hash_game/chat/top-fade-light.svg?url
 import topFadeIcon from '@/static/svg/hash_game/chat/top-fade.svg?url'
 import { useThemeStore } from '@/stores/theme'
 import { resolveGameImageUrl } from '@/utils/image'
-import { getCurrencySymbol } from '@/utils/locale'
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { I18nT, useI18n } from 'vue-i18n'
-import { chatOptionCode, chatOptionColor, chatOptionMarkKey } from '../betOptions'
+import { chatOptionColor, chatOptionMarkKey } from '../betOptions'
 import type { HashChatMessage, HashHttpDraw } from '../chat/types'
 import HashChatBetMessage from './HashChatBetMessage.vue'
-import HashChatFormattedContent from './HashChatFormattedContent.vue'
+import HashChatJackpotMessage from './HashChatJackpotMessage.vue'
 import HashChatPayoutMessage from './HashChatPayoutMessage.vue'
 import HashChatUserContent from './HashChatUserContent.vue'
 
@@ -350,23 +315,6 @@ function formatAmount(amount: number, currency?: string) {
   return currency ? `${number} ${currency}` : number
 }
 
-function formatBetAmount(amount: number, currency: string) {
-  const symbol = getCurrencySymbol(currency).trim()
-  return `${symbol} ${amount.toLocaleString('en-US', { maximumFractionDigits: 8 })}`
-}
-
-function bigWinParts(message: Extract<HashChatMessage, { kind: 'TEXT_NOTICE' }>) {
-  if (!message.nickname) return null
-  const match =
-    /押\s*(单|双|大|小|赢|输|庄|闲|和|ODD|EVEN|BIG|SMALL|WIN|LOSE|BANKER|PLAYER|TIE).*?盈利\s*([\d,.]+)\s*([A-Za-z]{2,8})/iu.exec(
-      message.content
-    )
-  const option = message.betOptions?.[0] || (match ? chatOptionCode(match[1]) : undefined)
-  const amount = match ? Number(match[2].replace(/,/g, '')) : NaN
-  if (!option || !Number.isFinite(amount)) return null
-  return { option, amount, currency: match?.[3] || '' }
-}
-
 /** 将哈希游戏投注选项缩写为聊天里的标记。 */
 function optionShortLabel(option: string) {
   const key = chatOptionMarkKey(option)
@@ -418,15 +366,6 @@ function optionShortLabel(option: string) {
 }
 .hash-chat-user-streak-count {
   color: var(--streak-count-color);
-}
-.hash-chat-streak {
-  border: 1px solid #ff3c00;
-  border-radius: 5px;
-  background: linear-gradient(270deg, rgba(255, 60, 0, 0.09), rgba(255, 168, 80, 0.3));
-}
-.hash-chat-streak-badge {
-  border-radius: 4px;
-  background: linear-gradient(270deg, #ff3c00, #ffa850);
 }
 @keyframes join-slide {
   0% {
