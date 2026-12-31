@@ -224,6 +224,7 @@ export function useHashGameChat(gameCode: Ref<string>) {
       kind: 'BROADCAST_BET',
       source,
       time: Number(data.time),
+      nickname: typeof data.nickname === 'string' ? data.nickname : undefined,
       content: typeof data.content === 'string' ? data.content : ''
     }
   }

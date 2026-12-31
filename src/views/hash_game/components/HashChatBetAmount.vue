@@ -1,10 +1,11 @@
 <template>
-  <span class="relative inline-block tabular-nums text-secondary-7">
-    <span>{{ displayAmount }}</span>
+  <span class="relative inline-block whitespace-nowrap tabular-nums">
+    <strong class="font-semibold">{{ displayAmount }}</strong>
+    {{ currencyLabel }}
     <span
       v-if="floatingDelta"
       :key="floatingDelta.key"
-      class="hash-bet-delta pointer-events-none absolute left-0 top-0 whitespace-nowrap"
+      class="hash-bet-delta pointer-events-none absolute left-0 top-0 font-semibold text-secondary-7"
       aria-hidden="true"
       >+{{ formatNumber(floatingDelta.amount, floatingDelta.amount) }}</span
     >
@@ -12,7 +13,6 @@
 </template>
 
 <script setup lang="ts">
-import { getCurrencySymbol } from '@/utils/locale'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 const props = withDefaults(
@@ -42,9 +42,10 @@ function formatNumber(amount: number, precisionSource: number) {
   })
 }
 
-const displayAmount = computed(() => {
-  const symbol = getCurrencySymbol(props.currency).trim()
-  return `${symbol} ${formatNumber(displayedValue.value, props.amount)}`
+const displayAmount = computed(() => formatNumber(displayedValue.value, props.amount))
+const currencyLabel = computed(() => {
+  const currency = props.currency.trim().toUpperCase()
+  return currency
 })
 
 function stopAnimation() {

@@ -32,10 +32,11 @@
         <HashChatUserContent :content="message.content" />
       </p>
 
-      <!-- WS 用户进入或离开提示。 -->
-      <p v-else-if="message.kind === 'BROADCAST_BET'" class="m-0">
-        <HashChatFormattedContent :content="message.content" />
-      </p>
+      <HashChatBetMessage
+        v-else-if="message.kind === 'BROADCAST_BET'"
+        :nickname="message.nickname"
+        :content="message.content"
+      />
       <p
         v-else-if="
           message.kind === 'TEXT_NOTICE' &&
@@ -113,62 +114,25 @@
         v-else-if="message.kind === 'PRIVATE' && message.privateKind === 'PAYOUT'"
         :content="message.content"
       />
-      <p
+      <HashChatBetMessage
         v-else-if="message.kind === 'PRIVATE'"
-        class="m-0 flex flex-wrap items-center gap-x-[5px] gap-y-0.5"
-      >
-        <span
-          v-if="message.privateKind === 'BET'"
-          class="shrink-0 font-inter text-[13px] font-normal leading-[16px] text-[#2AEE88] sm:max-lg:text-[14px]"
-          >{{ t('hashGame.chatMe') }}：</span
-        >
-        <template v-if="privateBetParts(message.content)">
-          <span>{{ t('hashGame.chatBet') }}</span>
-          <strong class="font-semibold">{{ privateBetParts(message.content)?.amount }}</strong>
-          <span>{{ t('hashGame.chatOn') }}</span>
-          <i
-            class="inline-grid min-w-4 h-4 shrink-0 place-items-center rounded px-0.5 leading-none text-white not-italic"
-            :style="{
-              backgroundColor: chatOptionColor(privateBetParts(message.content)?.option ?? '')
-            }"
-            >{{ optionShortLabel(privateBetParts(message.content)?.option ?? '') }}</i
-          >
-        </template>
-        <HashChatFormattedContent v-else :content="ownBetText(message.content)" />
-      </p>
+        own
+        :variant="variant"
+        :content="message.content"
+      />
       <p v-else-if="message.kind === 'JOIN' || message.kind === 'LEAVE'" class="m-0 text-text-3">
         {{ message.nickname }}
         {{ t(message.kind === 'JOIN' ? 'hashGame.chatEntered' : 'hashGame.chatLeft') }}
       </p>
 
-      <!-- 成功投注后由本地追加的消息。 -->
-      <p
+      <HashChatBetMessage
         v-else-if="message.kind === 'BET'"
-        class="m-0 flex flex-wrap items-center gap-x-[5px] gap-y-0.5"
+        :own="!message.mergeKey"
+        :variant="variant"
+        :nickname="message.nickname"
+        :bet="message.bet"
+        :animate="Boolean(message.revision && !message.history)"
       >
-        <span
-          :class="
-            message.mergeKey
-              ? 'text-text-3'
-              : 'shrink-0 font-inter text-[13px] font-normal leading-[16px] text-[#2AEE88] sm:max-lg:text-[14px]'
-          "
-          >{{ message.mergeKey ? message.nickname : t('hashGame.chatMe') }}：</span
-        >
-        <span
-          >{{ t('hashGame.chatBet') }}
-          <strong class="font-semibold"
-            ><HashChatBetAmount
-              :amount="message.bet.amount"
-              :currency="message.bet.currency"
-              :animate="Boolean(message.revision && !message.history)"
-          /></strong>
-          {{ t('hashGame.chatOn') }}</span
-        >
-        <span
-          class="inline-grid min-w-4 h-4 shrink-0 place-items-center rounded px-0.5 leading-none text-white"
-          :style="{ backgroundColor: chatOptionColor(message.bet.betOption) }"
-          >{{ optionShortLabel(message.bet.betOption) }}</span
-        >
         <!-- 暂时隐藏合并投注次数。
         <span
           v-if="(message.count ?? 1) > 1"
@@ -180,7 +144,7 @@
           >x{{ message.count }}</span
         >
         -->
-      </p>
+      </HashChatBetMessage>
 
       <!-- 历史与实时开奖采用同一张结果卡片。 -->
       <div
@@ -281,7 +245,7 @@ import { onBeforeUnmount, ref, watch } from 'vue'
 import { I18nT, useI18n } from 'vue-i18n'
 import { chatOptionCode, chatOptionColor, chatOptionMarkKey } from '../betOptions'
 import type { HashChatMessage, HashHttpDraw } from '../chat/types'
-import HashChatBetAmount from './HashChatBetAmount.vue'
+import HashChatBetMessage from './HashChatBetMessage.vue'
 import HashChatFormattedContent from './HashChatFormattedContent.vue'
 import HashChatPayoutMessage from './HashChatPayoutMessage.vue'
 import HashChatUserContent from './HashChatUserContent.vue'
@@ -385,22 +349,6 @@ function bigWinParts(message: Extract<HashChatMessage, { kind: 'TEXT_NOTICE' }>)
   const amount = match ? Number(match[2].replace(/,/g, '')) : NaN
   if (!option || !Number.isFinite(amount)) return null
   return { option, amount, currency: match?.[3] || '' }
-}
-
-function privateBetParts(content: string) {
-  const match =
-    /押\s*(单|双|大|小|赢|输|庄|闲|和|ODD|EVEN|BIG|SMALL|WIN|LOSE|BANKER|PLAYER|TIE)\s*([\d,.]+)\s*([A-Za-z]{2,8})/iu.exec(
-      content
-    )
-  const option = match && chatOptionCode(match[1])
-  const amount = match ? Number(match[2].replace(/,/g, '')) : NaN
-  if (!option || !Number.isFinite(amount)) return null
-  return { option, amount: formatBetAmount(amount, match[3]) }
-}
-
-/** 服务端私信文案可能自带“我”，展示前去掉以免和固定前缀重复。 */
-function ownBetText(content: string) {
-  return content.replace(/^\s*(?:我|Me)(?=\s|[:：])\s*[:：]?\s*/iu, '')
 }
 
 /** 将哈希游戏投注选项缩写为聊天里的标记。 */
