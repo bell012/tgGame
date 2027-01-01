@@ -162,9 +162,10 @@
         </Transition>
       </div>
 
+      <!-- 聊天打开时，滚动区在投注栏上方结束，避免消息滚到投注栏后面。 -->
       <main
         ref="gameListRef"
-        :data-ios-drawer-list="iosInnerDrawer ? '' : undefined"
+        :data-ios-drawer-list="iosInnerDrawer && !chatVisible ? '' : undefined"
         :class="{ isolate: iosInnerDrawer }"
         class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-3 pt-3"
       >
@@ -273,8 +274,7 @@
                     <i
                       class="flex size-[18px] shrink-0 items-center justify-center rounded-full text-[11px] not-italic text-text-1"
                       :style="{ background: entry.color }"
-                      >{{ entry.label }}</i
-                    >{{ entry.count }}
+                      >{{ entry.label }}</i>{{ entry.count }}
                   </span>
                 </div>
                 <span class="ml-auto min-w-0 whitespace-nowrap text-[11px] text-secondary-8">{{
@@ -369,7 +369,10 @@
           <div
             ref="betGridRef"
             class="grid"
-            :class="expandedBetGrid ? 'grid-cols-2 gap-2.5' : 'gap-[7px]'"
+            :class="[
+              expandedBetGrid ? 'grid-cols-2 gap-2.5' : 'gap-[7px]',
+              { '[--chip-offset-y:10px]': betOptions.length === 1 || betOptions.length === 2 }
+            ]"
             :style="expandedBetGrid ? undefined : betGridStyle"
           >
             <button
@@ -380,15 +383,18 @@
               class="relative flex min-w-0 flex-col rounded-[8px] border border-solid bg-bg-2 px-1.5"
               :class="[
                 hasBetHighlight(option.key) ? 'border-theme-primary' : 'border-input-1',
-                expandedBetGrid
-                  ? 'min-h-[129px] items-center justify-center gap-[15px] py-2'
-                  : 'items-start justify-between gap-1.5 pb-2 pt-1.5'
+                drawHighlight === 'lucky'
+                  ? 'min-h-[68px] items-center justify-center gap-1.5 py-2'
+                  : expandedBetGrid
+                    ? 'min-h-[129px] items-center justify-center gap-[15px] py-2'
+                    : 'items-start justify-between gap-1.5 pb-2 pt-1.5'
               ]"
               :style="{ '--bet-color': option.color }"
               :aria-pressed="hasBetAmount(option.key)"
               :disabled="!canAddBetChip"
               @click="selectBet(option.key)"
             >
+              <!-- 只高亮本轮命中的选项，区块号变化时重新播放动画。 -->
               <HashBetResultGlow
                 v-if="betResultFlash?.options.includes(option.key)"
                 :key="betResultFlash.anchorBlockNum"
@@ -405,17 +411,18 @@
                 }"
                 >{{ option.progress }}%</span
               >
+              <!-- 随筹码堆叠高度上移金额标签，避免遮住筹码。 -->
               <span
                 v-if="hasBetAmount(option.key)"
                 class="absolute right-[4px] z-[2] flex items-center justify-center rounded-[12px] bg-theme-primary px-[8px] text-[12px] font-[500] text-text-4"
                 :style="{
-                  top: `calc(48% - 14px - ${getChipStackOffset(option.key)}px)`
+                  top: `calc(48% + var(--chip-offset-y, 0px) - 14px - ${getChipStackOffset(option.key)}px)`
                 }"
               >
                 {{ betTotals[option.key] }}
               </span>
               <span
-                class="pointer-events-none absolute right-[5px] top-[48%] z-[1] size-[25px] text-[9px]"
+                class="pointer-events-none absolute right-[5px] top-[calc(48%+var(--chip-offset-y,0px))] z-[1] size-[25px] text-[9px]"
                 data-chip-stack
                 aria-hidden="true"
               >
@@ -434,12 +441,22 @@
               <span
                 class="flex w-full min-w-0 flex-col leading-tight"
                 :class="
-                  expandedBetGrid
-                    ? 'items-center gap-0.5 text-center'
-                    : 'items-start pr-[21px] text-left'
+                  drawHighlight === 'lucky'
+                    ? 'items-center gap-[3px] px-6 text-center'
+                    : expandedBetGrid
+                      ? 'items-center gap-0.5 text-center'
+                      : 'items-start pr-[21px] text-left'
                 "
               >
+                <!-- 幸运哈希只有一个投注入口，标题和赔率按 H5 设计居中。 -->
+                <img
+                  v-if="drawHighlight === 'lucky'"
+                  :src="luckyHashTitle"
+                  :alt="hashGameName"
+                  class="w-[157px] max-w-full"
+                />
                 <strong
+                  v-else
                   class="max-w-full break-words font-bold text-[color:var(--bet-color)]"
                   :class="expandedBetGrid ? 'text-[27px]' : 'text-base'"
                   >{{ option.label }}</strong
@@ -482,18 +499,22 @@
           </div>
         </section>
 
-        <!-- 紧凑布局保留聊天区占位，切换时避免投注卡随滚动位置变化。 -->
-        <div v-if="!expandedBetGrid" class="relative mt-2 min-h-[180px] flex-[1_0_180px]">
+        <!-- 聊天区填满剩余空间，短屏仍可通过页面滚动查看消息。 -->
+        <div v-if="!expandedBetGrid" class="relative mt-2 min-h-[min(72px,25%)] flex-1">
           <div v-if="chatVisible" class="absolute inset-0">
             <HashGameChat
               :key="selectedHashGameCode"
               :messages="chatMessages"
+              :draw-modes="roadmapModes"
+              :draw-highlight="drawHighlight"
               :scroll-request="chatScrollRequest"
+              :played-join-batches="playedJoinBatches"
+              @join-start="playedJoinBatches.add($event)"
             />
           </div>
         </div>
       </main>
-      <!-- 投注区 -->
+      <!-- 底部筹码栏和投注操作区，底部留出设备安全区。 -->
       <footer
         :class="{ 'relative touch-pan-x': iosInnerDrawer }"
         class="shrink-0 rounded-t-[13px] bg-bg-2 px-[12px] pt-[11px] pb-[calc(12px+env(safe-area-inset-bottom,0px))]"
@@ -671,6 +692,7 @@ import chipSettingsArrow from '@/static/svg/hash_game/chip-settings-arrow-h5.svg
 import ConfirmIcon from '@/static/svg/hash_game/confirm.svg?component'
 import expandBetsIcon from '@/static/svg/hash_game/expand-bets-h5.svg?url'
 import fairnessIcon from '@/static/svg/hash_game/fairness-h5.svg?url'
+import luckyHashTitle from '@/static/svg/hash_game/lucky-hash-title.svg?url'
 import HideArrowIcon from '@/static/svg/hash_game/jiantou_shang.svg?component'
 import CollapseIcon from '@/static/svg/hash_game/jiantou_shang2.svg?component'
 import ArrowDownIcon from '@/static/svg/hash_game/jiantou_xia.svg?component'
@@ -708,9 +730,12 @@ import type { HashGamePageState } from './index'
 
 const props = defineProps<{ page: HashGamePageState }>()
 const gameListRef = ref<HTMLElement | null>(null)
+// 将主滚动区接入 iOS 内嵌抽屉的手势处理。
 const iosInnerDrawer = useIosDrawerList(gameListRef)
 const chatComposerOpen = ref(false)
 const chatScrollRequest = ref(0)
+// 在页面层记录已播放的入场批次，避免聊天组件重新挂载时重复播放。
+const playedJoinBatches = new Set<string>()
 const chatEmojiEnabled = computed(
   () => !!props.page.chatConfig.value?.enabled && !props.page.chatConfigError.value
 )
@@ -718,14 +743,17 @@ const { busy: chatSendBusy, sendEmoji } = useHashChatEmojiSend(
   () => props.page.selectedHashGameCode.value,
   () => chatEmojiEnabled.value
 )
+// 切换游戏时收起表情弹窗，并重置入场动画记录。
 watch(
   () => props.page.selectedHashGameCode.value,
   () => {
     chatComposerOpen.value = false
+    playedJoinBatches.clear()
   }
 )
 
 async function sendChatMessage(id: HashChatEmojiId) {
+  // 发送成功后才关闭弹窗，并请求聊天列表滚动到最新消息。
   if (await sendEmoji(id)) {
     chatComposerOpen.value = false
     chatScrollRequest.value++
@@ -744,6 +772,7 @@ const recordsMenuRef = ref<HTMLElement | null>(null)
 const recordsTriggerRef = ref<HTMLElement | null>(null)
 const quickBetPopupRef = ref<HTMLElement | null>(null)
 const quickBetTriggerRef = ref<HTMLElement | null>(null)
+// H5 和 PC 共用页面状态，H5 在本组件管理自己的布局和浮层交互。
 const {
   t,
   currentCurrencyCode,
@@ -779,6 +808,7 @@ const {
   recentBets,
   historyPopupOpen,
   historyRecords,
+  drawHighlight,
   recentBetSummary,
   roadmap,
   roadmapModes,
@@ -818,6 +848,7 @@ const gameTitleRef = ref<HTMLElement | null>(null)
 const gameTitleTextRef = ref<HTMLElement | null>(null)
 let gameTitleResizeObserver: ResizeObserver | undefined
 
+// 保留标题旁的下拉箭头，游戏名放不下时逐级缩小字号，达到下限后由省略号处理。
 const fitGameTitle = () => {
   const title = gameTitleRef.value
   const text = gameTitleTextRef.value
@@ -829,6 +860,7 @@ const fitGameTitle = () => {
   }
 }
 
+// 等新标题渲染到 DOM 后再测量文字宽度。
 watch(hashGameName, fitGameTitle, { flush: 'post' })
 
 onMounted(() => {
@@ -849,13 +881,16 @@ onBeforeUnmount(() => {
 })
 
 const chatVisible = ref(true)
+// 隐藏聊天时，四选项切为两列大卡片，其余选项数量沿用原网格。
 const expandedBetGrid = computed(() => !chatVisible.value && betOptions.value.length === 4)
 
 const { viewport: chipTrackRef } = useHorizontalScroll({ centerOnClick: true })
+// 路单列更新后滚动到末尾，优先显示最近的结果。
 const { viewport: roadmapViewport } = useHorizontalScroll({
   endOnChange: () => roadmap.value.columns
 })
 const betGridRef = ref<HTMLElement | null>(null)
+// 根据筹码栏和投注卡片的位置计算飞行动画，落地后在对应选项内堆叠筹码。
 const { chipStackStep, landedChips, chipFlights, getChipStackOffset, finishChipFlight } =
   useBetChipAnimation({
     chips: betChips,

@@ -164,6 +164,7 @@ export type HashHttpDraw = {
     bigSmall?: string
     sum?: number
     lastTwo?: string | number
+    win?: boolean
     winner?: string
   }
   time: number
@@ -239,6 +240,7 @@ export type HashChatMessage =
       nickname: string
       content: string
       robot: boolean
+      own?: boolean
     }
   | {
       id: string
@@ -253,7 +255,14 @@ export type HashChatMessage =
       joinBatchAvatarUrl?: string
     }
   | { id: string; kind: 'DRAW'; source: 'http' | 'ws'; time: number; draw: HashHttpDraw }
-  | { id: string; kind: 'BROADCAST_BET'; source: 'ws' | 'http'; time: number; content: string }
+  | {
+      id: string
+      kind: 'BROADCAST_BET'
+      source: 'ws' | 'http'
+      time: number
+      content: string
+      nickname?: string
+    }
   | {
       id: string
       kind: 'TEXT_NOTICE'

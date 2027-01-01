@@ -184,8 +184,7 @@
                     '[@container_hash-game_(width<41rem)]:text-[11px] [@container_hash-game_(width<41rem)]:leading-[18px]'
                   ]"
                   :style="{ background: entry.color }"
-                  >{{ entry.label }}</i
-                >{{ entry.count }}
+                  >{{ entry.label }}</i>{{ entry.count }}
               </span>
             </div>
             <div
@@ -312,6 +311,10 @@
           <div
             ref="betGridRef"
             class="grid gap-[10px] [@container_hash-game_(width<41rem)]:gap-x-[5px]"
+            :class="{
+              'lg:[--chip-offset-x:20px]': betOptions.length === 2,
+              'lg:[--chip-offset-x:40px]': betOptions.length === 1
+            }"
             :style="betGridStyle"
           >
             <button
@@ -320,7 +323,10 @@
               :data-bet-option="option.key"
               type="button"
               class="group/bet relative cursor-pointer rounded-lg border border-solid bg-bg-3 pb-3 pt-4 text-left max-lg:[container:hash-option/inline-size] lg:font-inter lg:[container:hash-option-pc/inline-size]"
-              :class="hasBetHighlight(option.key) ? 'border-theme-primary' : 'border-input-1'"
+              :class="[
+                hasBetHighlight(option.key) ? 'border-theme-primary' : 'border-input-1',
+                drawHighlight === 'lucky' && 'flex min-h-[108px] flex-col justify-center'
+              ]"
               :aria-pressed="hasBetAmount(option.key)"
               :disabled="!canAddBetChip"
               @click="selectBet(option.key)"
@@ -330,7 +336,8 @@
                 :key="betResultFlash.anchorBlockNum"
               />
               <span
-                class="absolute right-2 top-2 hidden size-9 place-items-center rounded-full border text-xs font-bold leading-none text-text-1 lg:grid"
+                class="absolute right-2 top-2 size-9 place-items-center rounded-full border text-xs font-bold leading-none text-text-1 lg:grid"
+                :class="drawHighlight === 'lucky' ? 'grid' : 'hidden'"
                 :style="{
                   borderColor: option.color,
                   backgroundImage: `conic-gradient(color-mix(in srgb, ${option.color} 50%, transparent) ${option.progress}%, transparent 0)`
@@ -364,7 +371,7 @@
                   ]"
                 >
                   <span
-                    class="absolute top-[3px] left-[7px] text-[12px] leading-[15px] lg:text-text-1"
+                    class="absolute top-[3px] left-[7px] text-[12px] leading-[15px]"
                     :class="[
                       'max-lg:group-aria-pressed/bet:static max-lg:group-aria-pressed/bet:col-start-1',
                       'max-lg:group-aria-pressed/bet:row-start-1 max-lg:group-aria-pressed/bet:-mt-[9px]',
@@ -372,17 +379,22 @@
                       '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:mt-0',
                       '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:ml-0.5',
                       '[@container_hash-option_(width<9.5rem)]:group-aria-pressed/bet:[overflow-wrap:anywhere]',
-                      hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'
+                      drawHighlight === 'lucky'
+                        ? 'text-text-2'
+                        : hasBetAmount(option.key)
+                          ? 'text-text-1'
+                          : 'text-text-2 lg:text-text-1'
                     ]"
                     >{{ option.odds }}</span
                   >
+                  <!-- 桌面端金额徽标与飞码落点共用横向偏移。 -->
                   <span
                     v-if="hasBetAmount(option.key)"
                     class="pointer-events-none z-[2] flex w-max items-center justify-center rounded-[36px] bg-theme-primary px-2"
                     :class="[
                       'text-[10px] font-bold text-text-4 max-lg:relative max-lg:top-[13px] max-lg:col-start-3',
                       'max-lg:row-start-1 max-lg:block max-lg:max-w-[48cqw] max-lg:break-words max-lg:min-w-[35px]',
-                      'max-lg:py-0.5 max-lg:text-center max-lg:font-inter max-lg:leading-3 lg:absolute lg:left-[6px] lg:top-8 lg:py-0.5 lg:leading-3',
+                      'max-lg:py-0.5 max-lg:text-center max-lg:font-inter max-lg:leading-3 lg:absolute lg:left-[calc(6px+var(--chip-offset-x,0px))] lg:top-8 lg:py-0.5 lg:leading-3',
                       '[@container_hash-option_(width<9.5rem)]:static [@container_hash-option_(width<9.5rem)]:ml-auto',
                       '[@container_hash-option_(width<9.5rem)]:max-w-full',
                       '[@container_hash-option_(width<6rem)]:px-1'
@@ -392,7 +404,7 @@
                   </span>
                 </span>
                 <span
-                  class="pointer-events-none absolute right-3 top-1/2 z-[1] h-[23px] w-6 lg:left-[10px] lg:right-auto lg:top-[42px] lg:h-9"
+                  class="pointer-events-none absolute right-3 top-1/2 z-[1] h-[23px] w-6 lg:left-[calc(10px+var(--chip-offset-x,0px))] lg:right-auto lg:top-[42px] lg:h-9"
                   :class="[
                     'max-lg:group-aria-pressed/bet:relative max-lg:group-aria-pressed/bet:inset-auto',
                     'max-lg:group-aria-pressed/bet:col-start-3 max-lg:group-aria-pressed/bet:row-start-2',
@@ -416,7 +428,15 @@
                     />
                   </span>
                 </span>
+                <!-- PC 的幸运哈希保持单张宽卡片，金额与筹码仍沿用投注状态。 -->
+                <img
+                  v-if="drawHighlight === 'lucky'"
+                  :src="luckyHashTitle"
+                  :alt="hashGameName"
+                  class="mx-auto mb-3 block w-[242px] max-w-[70%]"
+                />
                 <strong
+                  v-else
                   class="mb-3 block text-center text-[24px] font-bold leading-[29px] [overflow-wrap:anywhere] lg:px-10"
                   :class="[
                     'max-lg:group-aria-pressed/bet:col-start-2 max-lg:group-aria-pressed/bet:row-span-2',
@@ -438,33 +458,44 @@
                 class="flex items-center justify-center gap-2.5 text-[12px] max-lg:flex-wrap max-lg:gap-y-1 max-lg:leading-[15px] max-lg:[overflow-wrap:anywhere] max-lg:[&>span]:max-w-full lg:mx-auto lg:max-w-max lg:flex-wrap lg:gap-y-1 lg:leading-[15px] [@container_hash-option-pc_(width<11rem)]:group-aria-pressed/bet:pl-9 [@container_hash-option_(width<9.5rem)]:gap-[3px] [@container_hash-option_(width<9.5rem)]:text-[10px]"
               >
                 <span
-                  class="flex items-center gap-[6px] rounded-[4px] bg-opacity-6 px-[6px] py-[4px] lg:text-text-1 [@container_hash-option-pc_(width<10rem)]:gap-1 [@container_hash-option-pc_(width<10rem)]:px-1"
+                  class="flex items-center gap-[6px] rounded-[4px] bg-opacity-6 px-[6px] py-[4px] [@container_hash-option-pc_(width<10rem)]:gap-1 [@container_hash-option-pc_(width<10rem)]:px-1"
                   :class="[
                     '[@container_hash-option_(width<9.5rem)]:gap-0.5 [@container_hash-option_(width<9.5rem)]:py-0.5',
                     '[@container_hash-option_(6rem<=width<9.5rem)]:px-0.5',
                     '[@container_hash-option_(width<6rem)]:bg-transparent [@container_hash-option_(width<6rem)]:px-0',
-                    hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'
+                    drawHighlight === 'lucky'
+                      ? 'text-text-2'
+                      : hasBetAmount(option.key)
+                        ? 'text-text-1'
+                        : 'text-text-2 lg:text-text-1'
                   ]"
-                  ><PeopleIcon
+                >
+                  <PeopleIcon
                     class="size-[14px] lg:text-icon-1 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
                     :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
                   />{{ option.people }}</span
                 >
                 <span
-                  class="flex items-center gap-[6px] rounded-[4px] bg-opacity-6 px-[6px] py-[4px] lg:text-text-1 [@container_hash-option-pc_(width<10rem)]:gap-1 [@container_hash-option-pc_(width<10rem)]:px-1"
+                  class="flex items-center gap-[6px] rounded-[4px] bg-opacity-6 px-[6px] py-[4px] [@container_hash-option-pc_(width<10rem)]:gap-1 [@container_hash-option-pc_(width<10rem)]:px-1"
                   :class="[
                     '[@container_hash-option_(width<9.5rem)]:gap-0.5 [@container_hash-option_(width<9.5rem)]:py-0.5',
                     '[@container_hash-option_(6rem<=width<9.5rem)]:px-0.5',
                     '[@container_hash-option_(width<6rem)]:bg-transparent [@container_hash-option_(width<6rem)]:px-0',
-                    hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'
+                    drawHighlight === 'lucky'
+                      ? 'text-text-2'
+                      : hasBetAmount(option.key)
+                        ? 'text-text-1'
+                        : 'text-text-2 lg:text-text-1'
                   ]"
-                  ><AmountIcon
+                >
+                  <AmountIcon
                     class="size-[14px] lg:text-icon-1 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
                     :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
                   />{{ option.amount }}</span
                 >
               </span>
               <span
+                v-if="drawHighlight !== 'lucky'"
                 class="mt-[10px] block h-[4px] overflow-hidden rounded bg-opacity-6 max-lg:mx-[15px] lg:mx-auto lg:w-[min(164px,calc(100%_-_24px))] [@container_hash-option_(width<9.5rem)]:mx-1.5 [@container_hash-option_(width<9.5rem)]:mt-[7px] [@container_hash-option_(width<9.5rem)]:h-[3px]"
               >
                 <i
@@ -561,6 +592,8 @@
             v-if="chatVisible"
             :key="selectedHashGameCode"
             :messages="props.page.chatMessages.value"
+            :draw-modes="roadmapModes"
+            :draw-highlight="drawHighlight"
             :scroll-request="chatScrollRequest"
             variant="pc"
             class="mx-[6px]"
@@ -639,6 +672,7 @@ import ConfirmIcon from '@/static/svg/hash_game/confirm.svg?component'
 import pcFairnessIcon from '@/static/svg/hash_game/fairness-pc.svg?url'
 import HistoryArrowIcon from '@/static/svg/hash_game/jiantou_you.svg?component'
 import AmountIcon from '@/static/svg/hash_game/jine.svg?component'
+import luckyHashTitle from '@/static/svg/hash_game/lucky-hash-title.svg?url'
 import RecentIcon from '@/static/svg/hash_game/recent.svg?component'
 import PeopleIcon from '@/static/svg/hash_game/renshu.svg?component'
 import RepeatIcon from '@/static/svg/hash_game/repeat.svg?component'
@@ -700,6 +734,7 @@ const {
   recentBetSummary,
   historyPopupOpen,
   historyRecords,
+  drawHighlight,
   loadRecentBets,
   openRecords,
   selectBet,

@@ -3,6 +3,7 @@ import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
 import { ref, watch } from 'vue'
 import { hashChatEmojiContent, type HashChatEmojiId } from './emojis'
+import { recordOwnMessageTime } from './ownMessageTimes'
 
 export function useHashChatEmojiSend(gameCode: () => string, canSend: () => boolean) {
   const auth = useAuthModalStore()
@@ -15,7 +16,8 @@ export function useHashChatEmojiSend(gameCode: () => string, canSend: () => bool
   async function sendEmoji(id: HashChatEmojiId) {
     const code = gameCode()
     if (!code || !canSend() || busy.value) return false
-    if (!user.userInfo?.traceId) {
+    const traceId = user.userInfo?.traceId
+    if (!traceId) {
       auth.openLoginModal()
       return false
     }
@@ -28,7 +30,10 @@ export function useHashChatEmojiSend(gameCode: () => string, canSend: () => bool
         content: hashChatEmojiContent(id),
         custom: false
       })
-      return generation === roomGeneration && response.code === 'C2' && response.success
+      if (response.code !== 'C2' || !response.success) return false
+
+      recordOwnMessageTime(traceId, code, response.result?.time)
+      return generation === roomGeneration && traceId === user.userInfo?.traceId
     } catch {
       return false
     } finally {

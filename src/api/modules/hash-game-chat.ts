@@ -6,7 +6,12 @@ import type { HashChatHistoryResponse } from '@/views/hash_game/chat/types'
 const CHAT_SEND_INTERVAL_MS = 1000
 const FREQUENT_MESSAGE = '发言过于频繁'
 let lastChatSendAt = 0
-type HashChatSendResponse = { code?: string; success: boolean; message?: string }
+type HashChatSendResponse = {
+  code?: string
+  success: boolean
+  message?: string
+  result?: { time?: number }
+}
 
 /** 发送成功后等待 CHAT_MESSAGE 广播，本地不重复插入消息。 */
 export async function sendHashChatMessage(data: {
