@@ -38,10 +38,13 @@ import { requestHashGames } from './gameList'
 import {
   BET_COLORS,
   BET_KEYS,
-  MARKET_OPTIONS,
   buildRoadColumns,
   formatOdds,
   formatStakeAmount,
+  hashGameDrawOutcomes,
+  hashGameDrawValue,
+  hashGamePlay,
+  isHashGameUnavailable,
   issueExplorerUrl,
   issueOutcome,
   recentGameBets,
@@ -257,7 +260,12 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
       })
       if (requestId !== gameListRequestId) return
       hashGames.value = games
-      const game = games.find(item => item.gameCode === preferredGameCode) ?? games[0]
+      if (preferredGameCode && isHashGameUnavailable(preferredGameCode)) {
+        showUnavailableGame()
+      }
+      const availableGames = games.filter(item => !isHashGameUnavailable(item.gameCode))
+      const game =
+        availableGames.find(item => item.gameCode === preferredGameCode) ?? availableGames[0]
       if (!game) return
       preferredGameCode = game.gameCode
       selectedHashGameCode.value = game.gameCode
@@ -267,9 +275,16 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     }
   }
 
-  /** H5 和 PC 均按真实游戏编码切换玩法。 */
+  const showUnavailableGame = () =>
+    globalShowToast({ message: t('hashGame.gameUnavailable'), type: 'fail' })
+
+  /** 未开放的游戏仍可在列表中点击，提示后停留在当前玩法。 */
   const selectHashGame = async (gameCode: string) => {
     periodsOpen.value = false
+    if (isHashGameUnavailable(gameCode)) {
+      showUnavailableGame()
+      return
+    }
     if (!hashGames.value.some(game => game.gameCode === gameCode)) return
     preferredGameCode = gameCode
     try {
@@ -622,9 +637,9 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   const algorithm = computed(
     () => hashGameInfo.value?.algorithm ?? selectedHashGame.value?.algorithm
   )
-  const marketOptions = computed(() =>
-    algorithm.value ? (MARKET_OPTIONS[algorithm.value] ?? []) : []
-  )
+  const gamePlay = computed(() => hashGamePlay(gameCode.value, algorithm.value))
+  const marketOptions = computed(() => gamePlay.value.markets)
+  const drawHighlight = computed(() => gamePlay.value.highlight)
   const currentGameInfo = computed(() =>
     hashGameInfoCurrency.value === currency.currentCurrencyCode.value &&
     hashGameInfo.value?.gameCode === gameCode.value
@@ -671,11 +686,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
   })
   const hasBetHighlight = (key: BetKey) =>
     betting.selectedOptions.value.has(key) && !currentBetRoundDrawn.value
-  const roadmapModes = computed<RoadmapMode[]>(() => {
-    if (algorithm.value === 'PARITY') return ['size', 'parity']
-    if (algorithm.value === 'SUM') return ['parity']
-    return algorithm.value ? ['winner'] : []
-  })
+  const roadmapModes = computed(() => gamePlay.value.modes)
   watch(
     roadmapModes,
     modes => {
@@ -779,12 +790,12 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     const digits = [...hash.matchAll(/[0-9]/g)]
     const lastDigit = digits[digits.length - 1]?.index
     const first =
-      algorithm.value === 'LUCKY'
+      drawHighlight.value === 'lucky'
         ? hash.length - 2
-        : algorithm.value === 'SUM'
+        : drawHighlight.value === 'sum'
           ? digits[Math.max(0, digits.length - 3)]?.index
           : lastDigit
-    const end = algorithm.value === 'LUCKY' ? hash.length : (lastDigit ?? -1) + 1
+    const end = drawHighlight.value === 'lucky' ? hash.length : (lastDigit ?? -1) + 1
     if (first === undefined || first < 0)
       return { before: `…${hash.slice(-6)}`, digit: '', after: '' }
     return {
@@ -794,9 +805,9 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     }
   })
 
-  /** 从接口结果中提取与当前算法对应的开奖方向。 */
+  /** 开奖高亮和历史弹窗都只读取当前玩法的结果。 */
   const getIssueOutcomes = (issue: HashGameLotteryIssue) =>
-    [...roadmapModes.value].reverse().flatMap(mode => issueOutcome(issue.result, mode) ?? [])
+    hashGameDrawOutcomes(issue.result, roadmapModes.value)
 
   const betResultFlash = computed(() => {
     const issue = latestIssue.value
@@ -814,20 +825,15 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     roundOutcomes.value.map(key => t(`hashGame.${key}`)).join(t('hashGame.outcomeSeparator'))
   )
   const historyRecords = computed<HashGameHistoryRecord[]>(() => {
-    const hashHighlight =
-      algorithm.value === 'SUM' ? 'sum' : algorithm.value === 'LUCKY' ? 'lucky' : 'digit'
-    const colorMode =
-      hashHighlight === 'lucky'
-        ? 'winner'
-        : selectedHashGameCode.value === 'CL_TAIL_BS'
-          ? 'size'
-          : 'parity'
+    const hashHighlight = drawHighlight.value
+    const modes = roadmapModes.value
+    const colorMode = modes[modes.length - 1]
     return issues.value.map(issue => ({
       id: issue.anchorBlockNum,
       block: String(issue.anchorBlockNum),
-      digit: String(issue.result.sum ?? issue.result.digit ?? issue.result.lastTwo ?? '—'),
+      digit: String(hashGameDrawValue(issue.result, hashHighlight, issue.blockHash)),
       outcomes: getIssueOutcomes(issue),
-      colorOutcome: issueOutcome(issue.result, colorMode),
+      colorOutcome: colorMode && issueOutcome(issue.result, colorMode),
       hashHighlight,
       blockHash: issue.blockHash,
       explorerUrl: issueExplorerUrl(issue.explorerUrl, issue.anchorBlockNum)
@@ -868,7 +874,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
         ? ['big', 'small']
         : mode === 'parity'
           ? ['odd', 'even']
-          : algorithm.value === 'LUCKY'
+          : drawHighlight.value === 'lucky'
             ? ['win', 'lose']
             : marketOptions.value.map(option => BET_KEYS[option])
     const latest = history[history.length - 1]
@@ -1077,6 +1083,7 @@ const createHashGamePageState = (requestedGameCode: () => string | undefined) =>
     periodsOpen,
     historyPopupOpen,
     historyRecords,
+    drawHighlight,
     periodTriggerRef,
     periodMenuRef,
     currencyPopupOpen,

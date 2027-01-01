@@ -164,6 +164,7 @@ export type HashHttpDraw = {
     bigSmall?: string
     sum?: number
     lastTwo?: string | number
+    win?: boolean
     winner?: string
   }
   time: number

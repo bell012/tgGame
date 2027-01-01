@@ -51,6 +51,7 @@
     "close": "Đóng"
   },
   "hashGame": {
+    "gameUnavailable": "Trò chơi này chưa mở.",
     "games": "Trò chơi Hash",
     "online": "Trực tuyến",
     "collapse": "Thu gọn",

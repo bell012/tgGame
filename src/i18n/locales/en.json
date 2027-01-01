@@ -51,6 +51,7 @@
     "close": "Close"
   },
   "hashGame": {
+    "gameUnavailable": "This game is not available yet.",
     "games": "Hash Games",
     "online": "online",
     "collapse": "Collapse",

@@ -145,8 +145,8 @@
             v-for="option in resultBadges(message.draw)"
             :key="option"
             class="inline-grid min-w-4 h-4 place-items-center rounded px-0.5 leading-none text-white"
-            :style="{ backgroundColor: chatOptionColor(option) }"
-            >{{ optionShortLabel(option) }}</span
+            :style="{ backgroundColor: BET_COLORS[option] }"
+            >{{ t(`hashGame.${option}Mark`) }}</span
           >
         </p>
         <!-- 后续 HTTP 若返回总中奖人数与派彩金额，则展示汇总行。 -->
@@ -228,9 +228,15 @@ import { useThemeStore } from '@/stores/theme'
 import { resolveGameImageUrl } from '@/utils/image'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { I18nT, useI18n } from 'vue-i18n'
-import { chatOptionColor, chatOptionMarkKey } from '../betOptions'
 import { getJoinAvatarColors } from '../chat/joinAvatarColors'
 import type { HashChatMessage, HashHttpDraw } from '../chat/types'
+import {
+  BET_COLORS,
+  hashGameDrawOutcomes,
+  hashGameDrawValue,
+  type HashHighlight,
+  type RoadmapMode
+} from '../lotteryDisplay'
 import HashChatBetMessage from './HashChatBetMessage.vue'
 import HashChatJackpotMessage from './HashChatJackpotMessage.vue'
 import HashChatPayoutMessage from './HashChatPayoutMessage.vue'
@@ -238,10 +244,8 @@ import HashChatUserContent from './HashChatUserContent.vue'
 
 const props = defineProps<{
   messages: HashChatMessage[]
-  parityOnly?: boolean
-  sizeOnly?: boolean
-  sumParityOnly?: boolean
-  luckyOnly?: boolean
+  drawModes: readonly RoadmapMode[]
+  drawHighlight: HashHighlight
   variant?: 'pc' | 'h5'
   scrollRequest?: number
   playedJoinBatches?: ReadonlySet<string>
@@ -298,37 +302,18 @@ onBeforeUnmount(() => {
   joinQueue.length = 0
 })
 function resultValue(draw: HashHttpDraw) {
-  if (props.luckyOnly) return draw.result.lastTwo ?? (draw.blockHash?.slice(-2) || '—')
-  if (props.sumParityOnly)
-    return (
-      draw.result.sum ??
-      (draw.blockHash
-        ? [...draw.blockHash].reduce(
-            (sum, digit) => sum + (/\d/.test(digit) ? Number(digit) : 0),
-            0
-          )
-        : '—')
-    )
-  return draw.result.digit ?? '—'
+  return hashGameDrawValue(draw.result, props.drawHighlight, draw.blockHash)
 }
+
+// 聊天历史和实时开奖走同一套玩法过滤，结果徽标与历史弹窗一致。
 function resultBadges(draw: HashHttpDraw) {
-  if (props.luckyOnly) return draw.result.winner ? [draw.result.winner] : []
-  return [
-    !props.sizeOnly ? draw.result.oddEven : undefined,
-    !props.parityOnly && !props.sumParityOnly ? draw.result.bigSmall : undefined
-  ].filter((value): value is string => !!value)
+  return hashGameDrawOutcomes(draw.result, props.drawModes)
 }
 
 /** 将金额与币种组合为可读的聊天文案。 */
 function formatAmount(amount: number, currency?: string) {
   const number = amount.toLocaleString('en-US', { maximumFractionDigits: 8 })
   return currency ? `${number} ${currency}` : number
-}
-
-/** 将哈希游戏投注选项缩写为聊天里的标记。 */
-function optionShortLabel(option: string) {
-  const key = chatOptionMarkKey(option)
-  return key ? t(`hashGame.${key}`) : option
 }
 </script>
 

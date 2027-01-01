@@ -51,6 +51,7 @@
     "close": "Isara"
   },
   "hashGame": {
+    "gameUnavailable": "Hindi pa available ang larong ito.",
     "games": "Hash Games",
     "online": "Online",
     "collapse": "Itago",

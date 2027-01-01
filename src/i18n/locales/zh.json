@@ -51,6 +51,7 @@
     "close": "关闭"
   },
   "hashGame": {
+    "gameUnavailable": "该游戏暂未开放",
     "games": "哈希游戏",
     "online": "在线",
     "collapse": "收起",

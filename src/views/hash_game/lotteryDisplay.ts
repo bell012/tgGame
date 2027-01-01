@@ -6,7 +6,7 @@ import type {
   HashGameLotteryInfo,
   HashGameLotteryResult
 } from '@/api/interface/hash_game.interface'
-import { BET_KEYS } from './betOptions'
+import { BET_KEYS, chatOptionCode } from './betOptions'
 export { BET_KEYS, BET_COLORS } from './betOptions'
 export type { BetKey } from './betOptions'
 import type { BetKey } from './betOptions'
@@ -128,6 +128,53 @@ export const MARKET_OPTIONS: Record<HashGameAlgorithm, readonly HashGameBetOptio
   NIUNIU5: ['BANKER', 'PLAYER']
 }
 
+const PARITY_ONLY_GAMES = new Set(['CL1F', 'CL3F', 'CL5F', 'CL_TAIL_OE'])
+const SIZE_AND_PARITY_GAMES = new Set(['CL6', 'CL9', 'CL15', 'CL18', 'CL30'])
+const UNAVAILABLE_GAMES = new Set(['CL_BP', 'CL_NIU', 'CL_NIU5'])
+
+export const isHashGameUnavailable = (gameCode: string) => UNAVAILABLE_GAMES.has(gameCode)
+
+/** 同一算法可服务多个玩法。已知游戏优先按编码确定投注项和开奖维度。 */
+export function hashGamePlay(
+  gameCode: string,
+  algorithm?: HashGameAlgorithm
+): { markets: readonly HashGameBetOption[]; modes: RoadmapMode[]; highlight: HashHighlight } {
+  const markets: readonly HashGameBetOption[] = algorithm ? (MARKET_OPTIONS[algorithm] ?? []) : []
+  if (isHashGameUnavailable(gameCode)) return { markets: [], modes: [], highlight: 'digit' }
+  if (gameCode === 'CL_LUCKY')
+    return { markets: MARKET_OPTIONS.LUCKY, modes: ['winner'], highlight: 'lucky' }
+  if (gameCode === 'CL_TAIL_BS')
+    return { markets: ['BIG', 'SMALL'], modes: ['size'], highlight: 'digit' }
+  if (PARITY_ONLY_GAMES.has(gameCode))
+    return { markets: MARKET_OPTIONS.SUM, modes: ['parity'], highlight: 'digit' }
+  if (SIZE_AND_PARITY_GAMES.has(gameCode))
+    return { markets: MARKET_OPTIONS.PARITY, modes: ['size', 'parity'], highlight: 'digit' }
+  if (gameCode === 'CL_SUM' || algorithm === 'SUM')
+    return { markets: MARKET_OPTIONS.SUM, modes: ['parity'], highlight: 'sum' }
+  if (algorithm === 'PARITY')
+    return { markets: MARKET_OPTIONS.PARITY, modes: ['size', 'parity'], highlight: 'digit' }
+  return {
+    markets,
+    modes: algorithm ? ['winner'] : [],
+    highlight: hashHighlightForAlgorithm(algorithm)
+  }
+}
+
+/** 历史列表和聊天播报使用相同的开奖字段，避免取到其他玩法的判定值。 */
+export function hashGameDrawValue(
+  result: HashGameLotteryResult,
+  highlight: HashHighlight,
+  hash?: string
+) {
+  if (highlight === 'sum') return result.sum ?? '—'
+  if (highlight === 'lucky') return result.lastTwo ?? (hash?.slice(-2) || '—')
+  return result.digit ?? '—'
+}
+
+export function hashGameDrawOutcomes(result: HashGameLotteryResult, modes: readonly RoadmapMode[]) {
+  return [...modes].reverse().flatMap(mode => issueOutcome(result, mode) ?? [])
+}
+
 /** 支持直接返回通用赔率，也支持按投注项或 default 配置的赔率表。 */
 export function formatOdds(config: HashGameLotteryInfo['oddsConfig'], option: HashGameBetOption) {
   const value = typeof config === 'object' ? (config?.[option] ?? config?.default) : config
@@ -161,9 +208,8 @@ export function issueOutcome(result: HashGameLotteryResult, mode: RoadmapMode): 
             ? 'WIN'
             : 'LOSE'
           : result.winner
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(BET_KEYS, value)
-    ? BET_KEYS[value as HashGameBetOption]
-    : undefined
+  const option = typeof value === 'string' ? chatOptionCode(value) : undefined
+  return option && BET_KEYS[option]
 }
 
 /** 延续同一结果时向下排，遇到底部或已有结果时向右延伸。 */
