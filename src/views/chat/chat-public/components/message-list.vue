@@ -2,6 +2,7 @@
   <!-- 可滚动的会话消息历史。 -->
   <div
     ref="scrollRef"
+    data-ios-native-scroll
     data-chat-message-list
     :data-ios-drawer-list="iosInnerDrawer ? '' : undefined"
     class="min-h-0 flex-1 overflow-y-auto"

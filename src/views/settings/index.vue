@@ -5,7 +5,11 @@
       <H5Header :title="resolvedMobileTitle" />
 
       <main class="p-3.5">
-        <section v-if="showMobileMenu" class="rounded-[16px] bg-bg-2 px-[12px]">
+        <section
+          v-if="showMobileMenu"
+          class="rounded-[16px] bg-bg-2 px-[12px]"
+          data-bottom-bounce-surface
+        >
           <nav class="">
             <button
               v-for="item in H5MenuItems"

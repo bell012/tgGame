@@ -296,6 +296,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import {
   PC_SEGMENTED_TABS_CLASS,
@@ -347,7 +349,7 @@ const activeNavKey = ref<NavTabKey>('credit-loan')
 watch(
   activeNavKey,
   () => {
-    if (isMobile.value) window.scrollTo({ top: 0, behavior: 'instant' })
+    if (isMobile.value) scrollPageTo({ top: 0, behavior: 'instant' })
   },
   { flush: 'post' }
 )

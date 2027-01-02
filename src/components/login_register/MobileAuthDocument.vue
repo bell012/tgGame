@@ -1,6 +1,8 @@
 <template>
   <main
-    class="auth-document-surface relative min-h-dvh w-full bg-bg-1 bg-[image:var(--auth-page-gradient)]"
+    class="auth-document-surface relative w-full bg-bg-1 bg-[image:var(--auth-page-gradient)]"
+    :class="iosPageScroll ? 'ios-standalone-scroll' : 'min-h-dvh'"
+    :data-ios-fixed-header-scroll="iosPageScroll ? '' : undefined"
     :style="panel === 'resetPassword' ? undefined : { '--auth-page-gradient': 'none' }"
     @touchstart.capture="startSwipe"
     @touchmove.capture="moveSwipe"
@@ -38,6 +40,9 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+import { useIosStandalonePageScroll } from '@/composables/useIosStandalonePageScroll'
+
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { usePageScrollLockState } from '@/composables/usePageScrollLock'
@@ -54,6 +59,7 @@ import type { QuerySlideshowItem } from '@/api/interface/home.interface'
 import type { LoginSetResult } from '@/api/interface/login_register'
 
 const tabs = ['login', 'register'] as const
+const iosPageScroll = useIosStandalonePageScroll()
 type Panel = (typeof tabs)[number] | 'resetPassword'
 const props = defineProps<{ panel: Panel; loginSetting: LoginSetResult | null }>()
 const emit = defineEmits<{
@@ -126,7 +132,7 @@ const fetchAuthBannerImage = async () => {
 watch(currentLanguage, fetchAuthBannerImage, { immediate: true })
 watch(
   () => props.panel,
-  () => window.scrollTo({ top: 0, behavior: 'instant' }),
+  () => scrollPageTo({ top: 0, behavior: 'instant' }),
   { flush: 'post' }
 )
 

@@ -4,6 +4,12 @@
     class="search-container sm:flex sm:min-h-0 sm:flex-1 sm:flex-col pb-[100px]"
     :style="mobileStyle"
   >
+    <div
+      v-if="isMobile"
+      class="h-px -mb-px shrink-0"
+      aria-hidden="true"
+      data-pull-bounce-anchor="primary"
+    />
     <div class="shrink-0" :class="{ 'search-filter-panel': isMobile }">
       <top-input :data-list="typeList" @change-type="changeTypeHandler" @search="topInputSearch" />
     </div>
@@ -106,6 +112,8 @@
 </template>
 
 <script lang="ts" setup>
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import {
   computed,
   nextTick,
@@ -362,7 +370,7 @@ const scrollPageToTop = () => {
   nextTick(() => {
     scrollScrollableAncestorsToTop(pageRootRef.value)
     scrollElementToTop(document.scrollingElement)
-    window.scrollTo({
+    scrollPageTo({
       top: 0,
       behavior: 'auto'
     })

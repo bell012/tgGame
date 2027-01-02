@@ -13,7 +13,11 @@
         @filter-change="page.handleMatchFilterChange"
       />
     </header>
-    <div :style="{ height: `${navigationHeight}px` }" aria-hidden="true"></div>
+    <div
+      :style="{ height: `${navigationHeight}px` }"
+      aria-hidden="true"
+      data-pull-bounce-anchor="primary"
+    ></div>
 
     <!-- Tab 入场只移动赛事内容，顶部固定导航和投注弹层保持原位。 -->
     <div class="filter-slide-stage">

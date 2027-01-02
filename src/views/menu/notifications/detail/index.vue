@@ -73,6 +73,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import H5Header from '@/components/common/H5Header.vue'
 import NotificationPanelHeader from '../NotificationPanelHeader.vue'
 import { formatDisplayTime } from '@/utils/date'
@@ -259,7 +261,7 @@ onMounted(() => {
     return
   }
 
-  window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  scrollPageTo({ top: 0, left: 0, behavior: 'auto' })
 
   detailItem.value = parseStoredDetail()
   if (!detailItem.value) {

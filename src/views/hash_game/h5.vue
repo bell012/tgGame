@@ -165,6 +165,7 @@
       <!-- 聊天打开时，滚动区在投注栏上方结束，避免消息滚到投注栏后面。 -->
       <main
         ref="gameListRef"
+        data-ios-native-scroll
         :data-ios-drawer-list="iosInnerDrawer && chatVisible ? '' : undefined"
         :class="{ isolate: iosInnerDrawer }"
         class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-3 pt-3"

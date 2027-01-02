@@ -15,6 +15,7 @@ import { initAppShellSafeArea } from './utils/app-shell'
 import { initIosAppShellForegroundRecovery } from './utils/app-shell-ios-resume'
 import { startMobileMaskStatusBar } from './utils/sheetStatusBar'
 import { installIOSPullToRefreshGuard } from './utils/iosPullToRefresh'
+import { installIosNativeDocumentOverscroll } from './utils/iosNativeDocumentOverscroll'
 import { installEdgeTouchScroll } from './utils/edgeTouchScroll'
 import { installPullBounce } from './utils/pullBounce'
 import { installBottomBounce } from './utils/bottomBounce'
@@ -29,9 +30,11 @@ import 'vant/lib/index.css'
 
 initAppShellSafeArea()
 initIosAppShellForegroundRecovery()
+const removeIosNativeDocumentOverscroll = installIosNativeDocumentOverscroll(router)
 const removeIOSPullToRefreshGuard = installIOSPullToRefreshGuard()
 
 if (import.meta.hot) {
+  import.meta.hot.dispose(removeIosNativeDocumentOverscroll)
   import.meta.hot.dispose(removeIOSPullToRefreshGuard)
 }
 

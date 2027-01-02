@@ -595,6 +595,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo, getPageScrollTop } from '@/utils/pageScroll'
+
 import H5BottomAnchor from '@/components/common/H5BottomAnchor.vue'
 import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 
@@ -1088,10 +1090,10 @@ watch(shouldShowMobileTransactionOrderDetail, async (showDetail, _, onCleanup) =
     cancelled = true
   })
   const path = route.fullPath
-  if (showDetail) listScrollTop = window.scrollY
+  if (showDetail) listScrollTop = getPageScrollTop()
   await nextTick()
   if (!cancelled && isMobile.value && route.fullPath === path) {
-    window.scrollTo({ top: showDetail ? 0 : listScrollTop, behavior: 'instant' })
+    scrollPageTo({ top: showDetail ? 0 : listScrollTop, behavior: 'instant' })
   }
 })
 

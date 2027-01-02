@@ -101,6 +101,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import '@/views/game/detail/styles/colors.css'
 import Api from '@/api'
@@ -321,7 +323,7 @@ const handleBack = () => {
 const resetPageScrollTop = async () => {
   await nextTick()
   if (typeof window !== 'undefined') {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+    scrollPageTo({ top: 0, left: 0, behavior: 'auto' })
     document.documentElement.scrollTop = 0
     document.body.scrollTop = 0
   }

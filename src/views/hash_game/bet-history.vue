@@ -214,6 +214,7 @@ import SmartImage from '@/components/common/SmartImage.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
+import { useIosInnerDrawer } from '@/composables/useIosInnerDrawer'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { useHashGameCatalogStore } from '@/stores/hashGameCatalog'
@@ -253,6 +254,7 @@ const requestStatuses: Record<string, HashGameBetStatus[]> = {
 const { t } = useI18n()
 const router = useRouter()
 const isMobile = useIsMobile()
+const iosInnerDrawer = useIosInnerDrawer()
 const documentScroll = computed(() => props.variant === 'h5' && isMobile.value)
 const viewRoute = inject(routerViewLocationKey, router.currentRoute)
 const isCurrentPage = computed(
@@ -330,7 +332,12 @@ const { list, loading, finished, error, refresh, retry, reset } = useInfiniteScr
   HashGameBetPageResult
 >({
   sentinel: () => (documentScroll.value && !isCurrentPage.value ? null : loadMoreSentinel.value),
-  root: () => (documentScroll.value ? null : scrollRoot.value),
+  root: () =>
+    documentScroll.value
+      ? iosInnerDrawer
+        ? scrollRoot.value?.closest('[data-ios-fixed-header-scroll]')
+        : null
+      : scrollRoot.value,
   enabled: isVisible,
   immediate: false,
   pageSize: 20,
@@ -388,7 +395,11 @@ const openFilters = () => {
 
 const scrollListToTop = () => {
   if (documentScroll.value) {
-    if (isCurrentPage.value) window.scrollTo({ top: 0, behavior: 'instant' })
+    if (isCurrentPage.value) {
+      if (iosInnerDrawer)
+        scrollRoot.value?.closest('[data-ios-fixed-header-scroll]')?.scrollTo({ top: 0 })
+      else window.scrollTo({ top: 0, behavior: 'instant' })
+    }
   } else {
     scrollRoot.value?.scrollTo({ top: 0 })
   }

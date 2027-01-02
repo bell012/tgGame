@@ -5,6 +5,7 @@
     :class="[{ 'casino-page--mobile': isMobile }, isMobile ? 'max-w-[1340px]' : 'max-w-[1382px]']"
     :style="casinoPageStyle"
   >
+    <div v-if="isMobile" class="h-px -mb-px" aria-hidden="true" data-pull-bounce-anchor="primary" />
     <HomeCarouselImg
       v-if="isSlideshowLoading || querySlideshowList.length > 0"
       :list="querySlideshowList"
@@ -257,6 +258,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo, getPageScrollTop } from '@/utils/pageScroll'
+
 import {
   computed,
   ref,
@@ -439,7 +442,10 @@ watch(
         const entry = entries[entries.length - 1]
         tabsPinned.value = !entry.isIntersecting && entry.boundingClientRect.top < top
       },
-      { rootMargin: `-${top}px 0px 0px 0px` }
+      {
+        root: sentinel.closest('[data-ios-fixed-header-scroll]'),
+        rootMargin: `-${top}px 0px 0px 0px`
+      }
     )
     observer.observe(sentinel)
     onCleanup(() => observer.disconnect())
@@ -506,7 +512,7 @@ const scrollPageToTop = () => {
       behavior: 'auto'
     })
 
-    window.scrollTo({
+    scrollPageTo({
       top: 0,
       behavior: 'auto'
     })
@@ -525,7 +531,7 @@ const updateTabScrollAfterSwitch = (tabKey: string) => {
 
   const scrollParent = findScrollableParent(pageRootRef.value)
   const viewportTop = scrollParent?.getBoundingClientRect().top ?? 0
-  const scrollTop = scrollParent?.scrollTop ?? window.scrollY
+  const scrollTop = scrollParent?.scrollTop ?? getPageScrollTop()
   // 浏览器可能将滚动位置取整；向上取整并允许 1px 误差，避免连续切换时误判为未吸顶。
   const anchor = Math.ceil(
     Math.max(
@@ -545,7 +551,7 @@ const updateTabScrollAfterSwitch = (tabKey: string) => {
 
   const scrollTo = (top: number) => {
     if (scrollParent) scrollParent.scrollTo({ top, behavior: 'instant' })
-    else window.scrollTo({ top, behavior: 'instant' })
+    else scrollPageTo({ top, behavior: 'instant' })
   }
   // 先回到标签栏的位置，避免继续沿用上一个长列表的深度。
   scrollTo(anchor)
