@@ -15,12 +15,6 @@
         >
         <span class="shrink-0">{{ t('hashGame.chatBet') }}</span>
       </span>
-      <HashChatBetAmount
-        :amount="betDetails.amount"
-        :currency="betDetails.currency"
-        :animate="animate"
-      />
-      <span>{{ t('hashGame.chatOn') }}</span>
       <span
         class="inline-grid h-4 min-w-4 shrink-0 place-items-center rounded px-0.5 leading-none text-common-100"
         :class="betOption === 'EVEN' ? betResultMarkClass('even') : undefined"
@@ -31,6 +25,11 @@
         "
         >{{ optionMark ? t(`hashGame.${optionMark}`) : betDetails.betOption }}</span
       >
+      <HashChatBetAmount
+        :amount="betDetails.amount"
+        :currency="betDetails.currency"
+        :animate="animate"
+      />
       <slot />
     </template>
     <template v-else>

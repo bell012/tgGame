@@ -184,7 +184,8 @@
                     '[@container_hash-game_(width<41rem)]:text-[11px] [@container_hash-game_(width<41rem)]:leading-[18px]'
                   ]"
                   :style="{ background: entry.color }"
-                  >{{ entry.label }}</i>{{ entry.count }}
+                  >{{ entry.label }}</i
+                >{{ entry.count }}
               </span>
             </div>
             <div
@@ -318,14 +319,15 @@
             :style="betGridStyle"
           >
             <button
-              v-for="option in betOptions"
+              v-for="option in pcBetOptions"
               :key="option.key"
               :data-bet-option="option.key"
               type="button"
               class="group/bet relative cursor-pointer rounded-lg border border-solid bg-bg-3 pb-3 pt-4 text-left max-lg:[container:hash-option/inline-size] lg:font-inter lg:[container:hash-option-pc/inline-size]"
               :class="[
                 hasBetHighlight(option.key) ? 'border-theme-primary' : 'border-input-1',
-                drawHighlight === 'lucky' && 'flex min-h-[108px] flex-col justify-center'
+                drawHighlight === 'lucky' && 'flex min-h-[108px] flex-col justify-center',
+                usePcBetDesign && 'lg:min-h-[108px]'
               ]"
               :aria-pressed="hasBetAmount(option.key)"
               :disabled="!canAddBetChip"
@@ -337,7 +339,10 @@
               />
               <span
                 class="absolute right-2 top-2 size-9 place-items-center rounded-full border text-xs font-bold leading-none text-text-1 lg:grid"
-                :class="drawHighlight === 'lucky' ? 'grid' : 'hidden'"
+                :class="[
+                  drawHighlight === 'lucky' ? 'grid' : 'hidden',
+                  usePcBetDesign && 'bg-bg-3'
+                ]"
                 :style="{
                   borderColor: option.color,
                   backgroundImage: `conic-gradient(color-mix(in srgb, ${option.color} 50%, transparent) ${option.progress}%, transparent 0)`
@@ -383,28 +388,31 @@
                         ? 'text-text-2'
                         : hasBetAmount(option.key)
                           ? 'text-text-1'
-                          : 'text-text-2 lg:text-text-1'
+                          : usePcBetDesign
+                            ? 'text-text-2'
+                            : 'text-text-2 lg:text-text-1'
                     ]"
                     >{{ option.odds }}</span
                   >
-                  <!-- 桌面端金额徽标与飞码落点共用横向偏移。 -->
+                  <!-- 金额徽标随已落地的筹码堆叠上移。 -->
                   <span
                     v-if="hasBetAmount(option.key)"
                     class="pointer-events-none z-[2] flex w-max items-center justify-center rounded-[36px] bg-theme-primary px-2"
                     :class="[
                       'text-[10px] font-bold text-text-4 max-lg:relative max-lg:top-[13px] max-lg:col-start-3',
                       'max-lg:row-start-1 max-lg:block max-lg:max-w-[48cqw] max-lg:break-words max-lg:min-w-[35px]',
-                      'max-lg:py-0.5 max-lg:text-center max-lg:font-inter max-lg:leading-3 lg:absolute lg:left-[calc(6px+var(--chip-offset-x,0px))] lg:top-8 lg:py-0.5 lg:leading-3',
-                      '[@container_hash-option_(width<9.5rem)]:static [@container_hash-option_(width<9.5rem)]:ml-auto',
+                      'max-lg:py-0.5 max-lg:text-center max-lg:font-inter max-lg:leading-3 lg:absolute lg:left-[calc(6px+var(--chip-offset-x,0px))] lg:top-9 lg:py-0.5 lg:leading-3',
+                      '[@container_hash-option_(width<9.5rem)]:top-4 [@container_hash-option_(width<9.5rem)]:ml-auto',
                       '[@container_hash-option_(width<9.5rem)]:max-w-full',
                       '[@container_hash-option_(width<6rem)]:px-1'
                     ]"
+                    :style="{ transform: `translateY(${-getChipStackOffset(option.key)}px)` }"
                   >
                     {{ betTotals[option.key] }}
                   </span>
                 </span>
                 <span
-                  class="pointer-events-none absolute right-3 top-1/2 z-[1] h-[23px] w-6 lg:left-[calc(10px+var(--chip-offset-x,0px))] lg:right-auto lg:top-[42px] lg:h-9"
+                  class="pointer-events-none absolute right-3 top-1/2 z-[1] size-6 text-[8px] lg:left-[calc(10px+var(--chip-offset-x,0px))] lg:right-auto lg:top-12"
                   :class="[
                     'max-lg:group-aria-pressed/bet:relative max-lg:group-aria-pressed/bet:inset-auto',
                     'max-lg:group-aria-pressed/bet:col-start-3 max-lg:group-aria-pressed/bet:row-start-2',
@@ -418,14 +426,15 @@
                   aria-hidden="true"
                 >
                   <span
-                    v-if="landedChips[option.key]?.length"
-                    class="relative mx-auto block aspect-[2/3] h-full"
+                    v-for="(chip, layer) in landedChips[option.key] || []"
+                    :key="chip.id"
+                    class="absolute inset-0"
+                    :style="{
+                      transform: `translateY(${-layer * chipStackStep}px)`,
+                      zIndex: layer + 1
+                    }"
                   >
-                    <img :src="chipStackImage" alt="" class="block size-full object-contain" />
-                    <!-- 素材印有固定面额，实际投注金额由上方徽标显示。 -->
-                    <span
-                      class="absolute left-1/2 top-[19%] h-[20%] w-[54%] -translate-x-1/2 rounded-full bg-[#cb5e0f]"
-                    />
+                    <BetChip :amount="chip.amount" :color="chip.color" />
                   </span>
                 </span>
                 <!-- PC 的幸运哈希保持单张宽卡片，金额与筹码仍沿用投注状态。 -->
@@ -467,12 +476,17 @@
                       ? 'text-text-2'
                       : hasBetAmount(option.key)
                         ? 'text-text-1'
-                        : 'text-text-2 lg:text-text-1'
+                        : usePcBetDesign
+                          ? 'text-text-2'
+                          : 'text-text-2 lg:text-text-1'
                   ]"
                 >
                   <PeopleIcon
-                    class="size-[14px] lg:text-icon-1 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
-                    :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
+                    class="size-[14px] shrink-0 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
+                    :class="[
+                      hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2',
+                      !usePcBetDesign && 'lg:text-icon-1'
+                    ]"
                   />{{ option.people }}</span
                 >
                 <span
@@ -485,14 +499,22 @@
                       ? 'text-text-2'
                       : hasBetAmount(option.key)
                         ? 'text-text-1'
-                        : 'text-text-2 lg:text-text-1'
+                        : usePcBetDesign
+                          ? 'text-text-2'
+                          : 'text-text-2 lg:text-text-1'
                   ]"
                 >
                   <AmountIcon
-                    class="size-[14px] lg:text-icon-1 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
-                    :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
-                  />{{ option.amount }}</span
-                >
+                    class="size-[14px] shrink-0 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
+                    :class="[
+                      hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2',
+                      !usePcBetDesign && 'lg:text-icon-1'
+                    ]"
+                  />
+                  <span class="min-w-0 truncate" :title="option.amount">{{
+                    option.displayAmount
+                  }}</span>
+                </span>
               </span>
               <span
                 v-if="drawHighlight !== 'lucky'"
@@ -513,7 +535,7 @@
         <section v-if="availableChips.length" class="mt-2.5 flex items-center gap-[20px] lg:mt-5">
           <div
             ref="chipTrackRef"
-            class="scrollbar-none flex h-[60px] min-w-0 flex-1 touch-pan-x select-none items-center gap-[12px] overflow-x-auto overflow-y-hidden overscroll-x-contain"
+            class="scrollbar-none flex h-[60px] min-w-0 flex-1 touch-pan-x select-none items-center gap-[2px] overflow-x-auto overflow-y-hidden overscroll-x-contain"
             :class="isDraggingChips ? 'cursor-grabbing' : 'cursor-grab'"
             role="group"
             :aria-label="t('hashGame.chipSettings')"
@@ -524,12 +546,12 @@
               :data-chip-value="chip.value"
               data-scroll-center
               type="button"
-              class="relative size-[50px] shrink-0 rounded-full opacity-70 transition-opacity duration-[180ms] aria-pressed:opacity-100 aria-pressed:outline aria-pressed:outline-1 aria-pressed:-outline-offset-1 aria-pressed:outline-theme-primary motion-reduce:transition-none"
+              class="grid size-[60px] shrink-0 place-items-center rounded-full opacity-70 transition-opacity duration-[180ms] aria-pressed:opacity-100 aria-pressed:outline aria-pressed:outline-1 aria-pressed:-outline-offset-1 aria-pressed:outline-theme-primary motion-reduce:transition-none"
               :aria-label="String(chip.value)"
               :aria-pressed="activeChipId === chip.id"
               @click="chooseChip(chip.id)"
             >
-              <ChipFace :color="chip.color" :value="chip.value" class="size-full text-[18px]" />
+              <ChipFace :color="chip.color" :value="chip.value" class="size-[50px] text-[18px]" />
             </button>
           </div>
           <button
@@ -667,7 +689,6 @@ import backgroundMusicOffIcon from '@/static/svg/hash_game/beijing_guan.svg?url'
 import backgroundMusicOnIcon from '@/static/svg/hash_game/beijing_kai.svg?url'
 import CancelIcon from '@/static/svg/hash_game/cancel.svg?component'
 import chipSettingsArrow from '@/static/svg/hash_game/chip-settings-arrow-pc.svg?url'
-import chipStackImage from '@/static/svg/hash_game/chips.svg?url'
 import ConfirmIcon from '@/static/svg/hash_game/confirm.svg?component'
 import pcFairnessIcon from '@/static/svg/hash_game/fairness-pc.svg?url'
 import HistoryArrowIcon from '@/static/svg/hash_game/jiantou_you.svg?component'
@@ -683,9 +704,11 @@ import musicOnIcon from '@/static/svg/hash_game/yinyue_kai.svg?url'
 import ResultArrowIcon2 from '@/static/svg/hash_game/zhixiang2.svg?component'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { BET_COLORS, type BetKey } from './betOptions'
 import HashGameBetDetailPopup from './bet-detail.vue'
 import HashGameBetHistory from './bet-history.vue'
+import BetChip from './components/BetChip.vue'
 import ChipFace from './components/ChipFace.vue'
 import ChipSettingsPopup from './components/ChipSettingsPopup.vue'
 import FlyingChip from './components/FlyingChip.vue'
@@ -704,6 +727,16 @@ import HashGameRules from './rules.vue'
 // PC 视图只保留聊天输入草稿；周期、路单、投注和开关都读写 index.ts 共享状态。
 const props = defineProps<{ page: HashGamePageState }>()
 const chatScrollRequest = ref(0)
+const pcBetColors: Partial<Record<BetKey, string>> = {
+  big: BET_COLORS.odd,
+  small: BET_COLORS.lose,
+  odd: BET_COLORS.odd,
+  even: BET_COLORS.lose
+}
+const compactAmountFormatter = new Intl.NumberFormat('en', {
+  notation: 'compact',
+  maximumFractionDigits: 1
+})
 const {
   t,
   hashGames,
@@ -759,6 +792,23 @@ const {
   toggleMusic
 } = props.page
 
+const usePcBetDesign = computed(
+  () => betOptions.value.length === 2 || betOptions.value.length === 4
+)
+const pcBetOptions = computed(() =>
+  betOptions.value.map(option => {
+    const amount = Number(option.amount.replace(/,/g, ''))
+    return {
+      ...option,
+      color: usePcBetDesign.value ? (pcBetColors[option.key] ?? option.color) : option.color,
+      displayAmount:
+        usePcBetDesign.value && amount >= 1000
+          ? compactAmountFormatter.format(amount).replace(/K$/, 'k')
+          : option.amount
+    }
+  })
+)
+
 const recentBetsOpen = ref(false)
 const betHistoryOpen = ref(false)
 const userStore = useUserStore()
@@ -791,14 +841,14 @@ const { viewport: roadmapViewport, dragging: isDraggingRoadmap } = useHorizontal
   endOnChange: () => roadmap.value.columns
 })
 const betGridRef = ref<HTMLElement | null>(null)
-const { landedChips, chipFlights, finishChipFlight } = useBetChipAnimation({
-  chips: betChips,
-  chipTrack: chipTrackRef,
-  betGrid: betGridRef,
-  soundEnabled: musicEnabled,
-  slotSize: 36,
-  stackStep: 0
-})
+const { chipStackStep, landedChips, chipFlights, getChipStackOffset, finishChipFlight } =
+  useBetChipAnimation({
+    chips: betChips,
+    chipTrack: chipTrackRef,
+    betGrid: betGridRef,
+    soundEnabled: musicEnabled,
+    slotSize: 24
+  })
 const betDetailPopupOpen = ref(false)
 const selectedOrderNo = ref<string>()
 const rulesPopupOpen = ref(false)

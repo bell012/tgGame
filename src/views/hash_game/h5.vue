@@ -166,7 +166,7 @@
       <main
         ref="gameListRef"
         data-ios-native-scroll
-        :data-ios-drawer-list="iosInnerDrawer && !chatVisible ? '' : undefined"
+        :data-ios-drawer-list="iosInnerDrawer && chatVisible ? '' : undefined"
         :class="{ isolate: iosInnerDrawer }"
         class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-3 pt-3"
       >
@@ -250,7 +250,7 @@
               <div class="mb-[10px] flex min-w-0 items-center gap-[10px]">
                 <div
                   v-if="roadmapModes.length > 1"
-                  class="flex shrink-0 rounded-[12px] bg-bg-1 p-[2px]"
+                  class="flex shrink-0 rounded-full bg-bg-1 p-[2px]"
                   role="group"
                   :aria-label="t('hashGame.history')"
                 >
@@ -320,11 +320,21 @@
         </section>
 
         <!-- 哈希投注 -->
-        <section class="mt-3 shrink-0" :aria-label="t('hashGame.betting')">
-          <div class="flex items-center gap-2" :class="expandedBetGrid ? 'mb-2.5' : 'mb-1.5'">
+        <section
+          class="mt-3"
+          :class="[
+            expandedBetGrid ? 'flex flex-1 flex-col' : 'shrink-0',
+            { 'mb-[10px]': chatVisible }
+          ]"
+          :aria-label="t('hashGame.betting')"
+        >
+          <div
+            class="flex shrink-0 items-center gap-2"
+            :class="expandedBetGrid ? 'mb-2.5' : 'mb-1.5'"
+          >
             <h1 class="flex min-w-0 items-center gap-[5px] text-xs font-bold text-text-1">
               <img :src="fairnessIcon" alt="" class="size-[14px] shrink-0" />
-              <span>{{ t('hashGame.fairness') }}</span>
+              <span class="truncate">{{ t('hashGame.fairness') }}</span>
             </h1>
             <div class="ml-auto flex shrink-0 items-center gap-2">
               <button
@@ -355,13 +365,13 @@
               <button
                 type="button"
                 class="grid size-[27px] place-items-center rounded-[8px] bg-bg-4"
-                :aria-label="t(chatVisible ? 'chatPublic.fullscreen' : 'hashGame.chat')"
-                :aria-expanded="chatVisible"
+                :aria-label="t(chatVisible ? 'hashGame.chat' : 'chatPublic.fullscreen')"
+                :aria-expanded="!chatVisible"
                 @click="chatVisible = !chatVisible"
               >
                 <img
-                  :src="chatVisible ? expandBetsIcon : showChatIcon"
-                  :class="{ '-scale-x-100': chatVisible }"
+                  :src="chatVisible ? showChatIcon : expandBetsIcon"
+                  :class="{ '-scale-x-100': !chatVisible }"
                   alt=""
                   class="size-[15px]"
                 />
@@ -372,7 +382,11 @@
             ref="betGridRef"
             class="grid"
             :class="[
-              expandedBetGrid ? 'grid-cols-2 gap-2.5' : 'gap-[7px]',
+              expandedBetGrid
+                ? 'flex-1 grid-cols-2 grid-rows-[repeat(2,minmax(min-content,1fr))] gap-2.5'
+                : compactFourBetGrid
+                  ? 'gap-[6.33px] [container-type:inline-size]'
+                  : 'gap-[7px]',
               { '[--chip-offset-y:10px]': betOptions.length === 1 || betOptions.length === 2 }
             ]"
             :style="expandedBetGrid ? undefined : betGridStyle"
@@ -386,12 +400,25 @@
               :class="[
                 hasBetHighlight(option.key) ? 'border-theme-primary' : 'border-input-1',
                 drawHighlight === 'lucky'
-                  ? 'min-h-[68px] items-center justify-center gap-1.5 py-2'
+                  ? 'min-h-[77px] justify-center gap-1.5 py-2'
                   : expandedBetGrid
-                    ? 'min-h-[129px] items-center justify-center gap-[15px] py-2'
-                    : 'items-start justify-between gap-1.5 pb-2 pt-1.5'
+                    ? 'justify-center gap-[15px] py-2'
+                    : compactBetCards
+                      ? 'min-h-[64px] justify-between gap-1 pb-2 pt-1.5 font-inter'
+                      : 'justify-between gap-1.5 pb-2 pt-1.5',
+                drawHighlight === 'lucky' || expandedBetGrid || twoBetOptions
+                  ? 'items-center'
+                  : 'items-start'
               ]"
-              :style="{ '--bet-color': option.color }"
+              :style="{
+                '--bet-color':
+                  fourBetOptions || twoBetOptions
+                    ? (betCardPalette[option.key]?.color ?? option.color)
+                    : option.color,
+                '--bet-progress-border': compactBetCards
+                  ? betCardPalette[option.key]?.progressBorder
+                  : undefined
+              }"
               :aria-pressed="hasBetAmount(option.key)"
               :disabled="!canAddBetChip"
               @click="selectBet(option.key)"
@@ -402,10 +429,17 @@
                 :key="betResultFlash.anchorBlockNum"
               />
               <span
-                class="absolute grid size-[21px] place-items-center rounded-full border bg-bg-3 text-[9px] font-semibold leading-none tracking-tight text-text-1"
-                :class="expandedBetGrid ? 'right-2 top-2' : 'right-[3px] top-[3px]'"
+                class="absolute grid place-items-center rounded-full border bg-bg-3 font-semibold leading-none text-text-1"
+                :class="[
+                  expandedBetGrid ? 'right-2 top-2' : 'right-[3px] top-[3px]',
+                  compactBetCards ? 'size-[21.33px] border-[0.5px]' : 'size-[21px] tracking-tight',
+                  compactBetCards && option.progress === 100
+                    ? 'text-[8px] tracking-tighter'
+                    : 'text-[9px]'
+                ]"
                 :style="{
-                  borderColor: 'color-mix(in srgb, var(--bet-color) 35%, transparent)',
+                  borderColor:
+                    'var(--bet-progress-border, color-mix(in srgb, var(--bet-color) 35%, transparent))',
                   backgroundImage: `conic-gradient(
                     color-mix(in srgb, var(--bet-color) 50%, transparent) ${option.progress}%,
                     transparent 0
@@ -447,7 +481,11 @@
                     ? 'items-center gap-[3px] px-6 text-center'
                     : expandedBetGrid
                       ? 'items-center gap-0.5 text-center'
-                      : 'items-start pr-[21px] text-left'
+                      : twoBetOptions
+                        ? 'items-center px-[19px] text-center'
+                        : compactFourBetGrid
+                          ? 'items-start pr-[19px] text-left'
+                          : 'items-start pr-[21px] text-left'
                 "
               >
                 <!-- 幸运哈希只有一个投注入口，标题和赔率按 H5 设计居中。 -->
@@ -459,13 +497,22 @@
                 />
                 <strong
                   v-else
-                  class="max-w-full break-words font-bold text-[color:var(--bet-color)]"
-                  :class="expandedBetGrid ? 'text-[27px]' : 'text-base'"
+                  class="max-w-full font-bold text-[color:var(--bet-color)]"
+                  :class="[
+                    expandedBetGrid
+                      ? 'break-words text-[27px]'
+                      : compactFourBetGrid
+                        ? 'truncate text-[clamp(12px,4.56cqw,16px)] leading-[19px]'
+                        : twoBetOptions
+                          ? 'truncate text-base leading-[19px]'
+                          : 'break-words text-base'
+                  ]"
                   >{{ option.label }}</strong
                 >
                 <span
                   :class="[
                     expandedBetGrid ? 'text-base font-bold' : 'text-[11px] font-medium',
+                    { 'leading-[13px]': compactBetCards },
                     hasBetAmount(option.key) ? 'text-text-1' : 'text-text-2'
                   ]"
                   >{{ option.odds }}</span
@@ -474,7 +521,11 @@
               <span
                 class="flex max-w-full items-center"
                 :class="[
-                  expandedBetGrid ? 'gap-[15px] text-[14px]' : 'gap-1 text-[10px]',
+                  expandedBetGrid
+                    ? 'gap-[15px] text-[14px]'
+                    : compactBetCards
+                      ? 'gap-[5px] text-[10px] leading-[12px]'
+                      : 'gap-1 text-[10px]',
                   hasBetAmount(option.key) ? 'text-text-1' : 'text-text-3'
                 ]"
               >
@@ -494,7 +545,9 @@
                     alt=""
                     class="shrink-0"
                   />
-                  <span class="truncate">{{ option.amount }}</span>
+                  <span class="truncate" :title="compactBetCards ? option.amount : undefined">
+                    {{ compactBetCards ? formatCompactBetAmount(option.amount) : option.amount }}
+                  </span>
                 </span>
               </span>
             </button>
@@ -503,7 +556,7 @@
 
         <!-- 聊天区填满剩余空间，短屏仍可通过页面滚动查看消息。 -->
         <div v-if="!expandedBetGrid" class="relative mt-2 min-h-[min(72px,25%)] flex-1">
-          <div v-if="chatVisible" class="absolute inset-0">
+          <div v-if="!chatVisible" class="absolute inset-0">
             <HashGameChat
               :key="selectedHashGameCode"
               :messages="chatMessages"
@@ -534,7 +587,7 @@
               :data-chip-value="chip.value"
               data-scroll-center
               type="button"
-              class="grid size-[45px] shrink-0 place-items-center opacity-70 transition-opacity duration-[180ms] aria-pressed:opacity-100 motion-reduce:transition-none"
+              class="grid size-[45px] shrink-0 place-items-center rounded-full opacity-70 transition-opacity duration-[180ms] aria-pressed:opacity-100 aria-pressed:outline aria-pressed:outline-1 aria-pressed:-outline-offset-1 aria-pressed:outline-theme-primary motion-reduce:transition-none"
               :aria-label="String(chip.value)"
               :aria-pressed="activeChipId === chip.id"
               @click="chooseChip(chip.id)"
@@ -559,7 +612,7 @@
             type="button"
             class="flex h-[34px] shrink-0 items-center justify-center rounded-[8px] px-[9px] bg-bg-3 mr-[10px]"
             :aria-label="t('hashGame.chat')"
-            :aria-pressed="chatVisible"
+            :aria-pressed="!chatVisible"
             @click="openChatComposer"
           >
             <ChatIcon class="w-[16px] h-[16px] text-icon-2" />
@@ -694,12 +747,12 @@ import chipSettingsArrow from '@/static/svg/hash_game/chip-settings-arrow-h5.svg
 import ConfirmIcon from '@/static/svg/hash_game/confirm.svg?component'
 import expandBetsIcon from '@/static/svg/hash_game/expand-bets-h5.svg?url'
 import fairnessIcon from '@/static/svg/hash_game/fairness-h5.svg?url'
-import luckyHashTitle from '@/static/svg/hash_game/lucky-hash-title.svg?url'
 import HideArrowIcon from '@/static/svg/hash_game/jiantou_shang.svg?component'
 import CollapseIcon from '@/static/svg/hash_game/jiantou_shang2.svg?component'
 import ArrowDownIcon from '@/static/svg/hash_game/jiantou_xia.svg?component'
 import HistoryArrowIcon from '@/static/svg/hash_game/jiantou_you.svg?component'
 import ChatIcon from '@/static/svg/hash_game/liaotian.svg?component'
+import luckyHashTitle from '@/static/svg/hash_game/lucky-hash-title.svg?url'
 import RecentIcon from '@/static/svg/hash_game/recent.svg?component'
 import RepeatIcon from '@/static/svg/hash_game/repeat.svg?component'
 import RulesIcon from '@/static/svg/hash_game/rules.svg?component'
@@ -713,6 +766,7 @@ import RecordsIcon from '@/static/svg/sift.svg?component'
 import { navigateTo } from '@/utils/router'
 import CurrencyPopup from '@/views/settings/preferences/currency-popup.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { BET_COLORS, type BetKey } from './betOptions'
 import type { HashChatEmojiId } from './chat/emojis'
 import { useHashChatEmojiSend } from './chat/useHashChatEmojiSend'
 import BetChip from './components/BetChip.vue'
@@ -882,9 +936,31 @@ onBeforeUnmount(() => {
   document.fonts?.removeEventListener('loadingdone', fitGameTitle)
 })
 
-const chatVisible = ref(true)
+// true 表示隐藏聊天室并展开投注区。
+const chatVisible = ref(false)
+const twoBetOptions = computed(() => betOptions.value.length === 2)
+const fourBetOptions = computed(() => betOptions.value.length === 4)
 // 隐藏聊天时，四选项切为两列大卡片，其余选项数量沿用原网格。
-const expandedBetGrid = computed(() => !chatVisible.value && betOptions.value.length === 4)
+const expandedBetGrid = computed(() => chatVisible.value && fourBetOptions.value)
+const compactFourBetGrid = computed(() => !chatVisible.value && fourBetOptions.value)
+const compactBetCards = computed(() => twoBetOptions.value || compactFourBetGrid.value)
+const tealBet = { color: BET_COLORS.odd, progressBorder: '#31897f5c' }
+const redBet = { color: BET_COLORS.lose, progressBorder: '#8f3b3a80' }
+const betCardPalette: Partial<Record<BetKey, typeof tealBet>> = {
+  big: tealBet,
+  small: redBet,
+  odd: tealBet,
+  even: redBet
+}
+const compactBetAmountFormatter = new Intl.NumberFormat('en', {
+  notation: 'compact',
+  maximumFractionDigits: 1
+})
+
+function formatCompactBetAmount(amount: string) {
+  const value = Number(amount.replace(/,/g, ''))
+  return value >= 1000 ? compactBetAmountFormatter.format(value) : amount
+}
 
 const { viewport: chipTrackRef } = useHorizontalScroll({ centerOnClick: true })
 // 路单列更新后滚动到末尾，优先显示最近的结果。

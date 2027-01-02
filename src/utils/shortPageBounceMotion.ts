@@ -1,16 +1,24 @@
+import { getH5BounceOffset } from './h5BounceMotion'
+
 export type ShortPageBounceState = {
   offset: number
   velocity: number
   maxUpOffset: number
 }
 
+/** 短页上拉时允许内容进入固定头部后方，松手时沿同一位移继续。 */
+export function getShortPagePullOffset(pullDistance: number) {
+  return getH5BounceOffset(pullDistance, true)
+}
+
 /** 与拖动阶段使用相同的阻尼位移，松手后从当前位置继续。 */
 export function createShortPageBounceState(pullDistance: number, maxUpOffset: number) {
   const pull = Math.max(0, pullDistance)
   const limit = Math.max(0, maxUpOffset)
+  const offset = Math.min(limit, getShortPagePullOffset(pull))
   return {
-    offset: -Math.min(limit, 96 * (1 - Math.exp(-pull / 180))),
-    velocity: Math.min(1600, pull * 16),
+    offset: -offset,
+    velocity: Math.min(800, pull * 4),
     maxUpOffset: limit
   }
 }
@@ -21,7 +29,7 @@ export function stepShortPageBounce(state: ShortPageBounceState, elapsedMs: numb
   const steps = Math.max(1, Math.ceil(elapsed * 120))
   const dt = elapsed / steps
   for (let index = 0; index < steps; index++) {
-    state.velocity += (-130 * state.offset - 19 * state.velocity) * dt
+    state.velocity += (-180 * state.offset - 27 * state.velocity) * dt
     state.offset += state.velocity * dt
     if (state.offset < -state.maxUpOffset) {
       state.offset = -state.maxUpOffset
