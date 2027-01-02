@@ -206,6 +206,7 @@ const baseRoutes: RouteRecordRaw[] = [
       slideTransition: true, // 启用滑动动画
       mobile: {
         documentScroll: true,
+        iosFixedHeaderScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -245,6 +246,7 @@ const baseRoutes: RouteRecordRaw[] = [
       slideTransition: true,
       mobile: {
         documentScroll: true,
+        iosFixedHeaderScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }
@@ -742,6 +744,7 @@ const baseRoutes: RouteRecordRaw[] = [
       slideTransition: true, // 启用滑动动画
       mobile: {
         documentScroll: true,
+        iosFixedHeaderScroll: true,
         hideBottomBar: true,
         hideTopNav: true
       }

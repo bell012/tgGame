@@ -3,34 +3,37 @@
     <div v-if="isMobile" class="min-h-svh bg-bg-1">
       <H5Header :title="t('menu.recently-played')" />
       <div class="px-[14px] pt-2.5 pb-4">
-        <div
-          v-if="isPlayedLoading && playedGames.length === 0"
-          class="grid w-full grid-cols-3 gap-2.5"
-        >
-          <div
-            v-for="index in 27"
-            :key="`recent-loading-mobile-${index}`"
-            class="aspect-[330/438] animate-pulse rounded-lg bg-bg-2"
-          />
-        </div>
-        <div v-else-if="playedGames.length > 0" class="grid w-full grid-cols-3 gap-2.5">
-          <div
-            v-for="(game, index) in playedGames"
-            :key="game.rowId ?? index"
-            class="aspect-[330/438]"
+        <SkeletonTransition>
+          <SkeletonBlock
+            v-if="isPlayedLoading && playedGames.length === 0"
+            class="grid w-full grid-cols-3 gap-2.5"
           >
-            <CasinoGameCard :game="game" @click="handleClick(game, $event)" />
+            <SkeletonBlock
+              effect="pulse"
+              v-for="index in 27"
+              :key="`recent-loading-mobile-${index}`"
+              class="aspect-[330/438] rounded-lg bg-bg-2"
+            />
+          </SkeletonBlock>
+          <div v-else-if="playedGames.length > 0" class="grid w-full grid-cols-3 gap-2.5">
+            <div
+              v-for="(game, index) in playedGames"
+              :key="game.rowId ?? index"
+              class="aspect-[330/438]"
+            >
+              <CasinoGameCard :game="game" @click="handleClick(game, $event)" />
+            </div>
           </div>
-        </div>
-        <ThemedEmptyState
-          v-else
-          :dark-image="defaultImgDark"
-          :light-image="defaultImgLight"
-          :message="t('search.stay')"
-          container-class="mt-[17px]"
-          image-class="w-[220px] h-[200px] object-contain mb-2.5"
-          text-class="text-xs text-center text-text-1"
-        />
+          <ThemedEmptyState
+            v-else
+            :dark-image="defaultImgDark"
+            :light-image="defaultImgLight"
+            :message="t('search.stay')"
+            container-class="mt-[17px]"
+            image-class="w-[220px] h-[200px] object-contain mb-2.5"
+            text-class="text-xs text-center text-text-1"
+          />
+        </SkeletonTransition>
       </div>
     </div>
 
@@ -38,35 +41,38 @@
       <div :class="PC_EIGHT_COL_CENTERED_WRAP_CLASS">
         <TabletPageHeader class="mb-4" show-on-desktop :title="t('menu.recently-played')" />
 
-        <div
-          v-if="isPlayedLoading && playedGames.length === 0"
-          class="grid w-full gap-2.5"
-          :class="gridClass"
-        >
-          <div
-            v-for="index in 32"
-            :key="`recent-loading-pc-${index}`"
-            class="aspect-[330/438] min-w-0 animate-pulse rounded-lg bg-bg-2"
-          />
-        </div>
-        <div v-else-if="playedGames.length > 0" class="grid w-full gap-2.5" :class="gridClass">
-          <div
-            v-for="(game, index) in playedGames"
-            :key="game.rowId ?? index"
-            class="aspect-[330/438] min-w-0"
+        <SkeletonTransition>
+          <SkeletonBlock
+            v-if="isPlayedLoading && playedGames.length === 0"
+            class="grid w-full gap-2.5"
+            :class="gridClass"
           >
-            <CasinoGameCard responsive-pc :game="game" @click="handleClick(game, $event)" />
+            <SkeletonBlock
+              effect="pulse"
+              v-for="index in 32"
+              :key="`recent-loading-pc-${index}`"
+              class="aspect-[330/438] min-w-0 rounded-lg bg-bg-2"
+            />
+          </SkeletonBlock>
+          <div v-else-if="playedGames.length > 0" class="grid w-full gap-2.5" :class="gridClass">
+            <div
+              v-for="(game, index) in playedGames"
+              :key="game.rowId ?? index"
+              class="aspect-[330/438] min-w-0"
+            >
+              <CasinoGameCard responsive-pc :game="game" @click="handleClick(game, $event)" />
+            </div>
           </div>
-        </div>
-        <ThemedEmptyState
-          v-else
-          :dark-image="defaultImgDark"
-          :light-image="defaultImgLight"
-          :message="t('search.stay')"
-          container-class="mt-[17px]"
-          image-class="w-[220px] h-[200px] object-contain mb-2.5"
-          text-class="text-xs text-center text-text-1"
-        />
+          <ThemedEmptyState
+            v-else
+            :dark-image="defaultImgDark"
+            :light-image="defaultImgLight"
+            :message="t('search.stay')"
+            container-class="mt-[17px]"
+            image-class="w-[220px] h-[200px] object-contain mb-2.5"
+            text-class="text-xs text-center text-text-1"
+          />
+        </SkeletonTransition>
       </div>
       <CommonFooter class="mt-[40px]" />
     </div>
@@ -74,6 +80,10 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { inject, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -123,7 +133,7 @@ const handleClick = (game: GameDataItem, event: MouseEvent) => {
 
 const scrollPageToTop = () => {
   nextTick(() => {
-    window.scrollTo({
+    scrollPageTo({
       top: 0,
       behavior: 'auto'
     })

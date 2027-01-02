@@ -12,93 +12,101 @@
       </h2>
     </div>
 
-    <div
-      v-if="loading"
-      class="mx-[-1rem] my-0 flex gap-3 overflow-hidden px-4 sm:mx-0 sm:rounded-xl sm:bg-layer3 sm:px-3"
-    >
-      <div
-        v-for="index in skeletonCount"
-        :key="index"
-        class="flex h-28 w-14 flex-none flex-col items-center sm:h-[106px] sm:w-13"
+    <SkeletonTransition>
+      <SkeletonBlock
+        v-if="loading"
+        class="mx-[-1rem] my-0 flex gap-3 overflow-hidden px-4 sm:mx-0 sm:rounded-xl sm:bg-layer3 sm:px-3"
       >
-        <div class="mb-1 w-full rounded-lg bg-bg-2 pt-[133%] animate-pulse"></div>
-        <div class="w-[118%] space-y-1">
-          <div class="mx-auto h-3 w-10 rounded bg-bg-2 animate-pulse"></div>
-          <div class="mx-auto h-3 w-12 rounded bg-bg-2 animate-pulse"></div>
-        </div>
-      </div>
-    </div>
-
-    <div
-      v-else
-      ref="marqueeRef"
-      class="marquee my-0 select-none sm:rounded-xl sm:bg-layer3"
-      @mouseenter="marqueeHoverPaused = true"
-      @mouseleave="marqueeHoverPaused = false"
-      @pointerdown="onMarqueePointerDown"
-      @pointermove="onMarqueePointerMove"
-      @pointerup="endMarqueeDrag"
-      @pointercancel="endMarqueeDrag"
-      @pointerleave="onMarqueePointerLeave"
-      @touchmove="onMarqueeTouchMove"
-      @click.capture="onMarqueeClickCapture"
-      @dragstart.prevent
-    >
-      <div
-        ref="marqueeInnerRef"
-        class="marquee-track recent-big-win flex flex-nowrap items-center gap-3 sm:gap-3.5"
-      >
-        <button
-          v-for="(item, idx) in duplicatedList"
-          :key="`win-${idx}`"
-          type="button"
-          class="marquee-item inactive flex h-28 w-14 flex-none cursor-pointer flex-col items-center border-0 bg-transparent p-0 text-xs text-inherit hover:opacity-80 sm:h-[106px] sm:w-13"
-          @click.stop="onRecentBigWinItemClick(idx)"
+        <div
+          v-for="index in skeletonCount"
+          :key="index"
+          class="flex h-28 w-14 flex-none flex-col items-center sm:h-[106px] sm:w-13"
         >
-          <div class="relative mb-1 w-full overflow-hidden rounded-lg pt-[133%]">
-            <img
-              :src="item.src"
-              class="absolute left-0 top-0 h-full w-full rounded-lg object-cover"
-              :alt="item.nickName"
-              loading="lazy"
-              decoding="async"
-              fetchpriority="low"
-            />
-            <div
-              class="absolute inset-x-0 bottom-1 flex w-full min-w-0 flex-col items-center justify-center px-1 text-center"
-            >
-              <GameCoverNameText
-                :name="item.gameName"
-                :typography="getMarqueeNameTypography(item.gameName)"
+          <SkeletonBlock
+            effect="pulse"
+            class="mb-1 w-full rounded-lg bg-bg-2 pt-[133%]"
+          ></SkeletonBlock>
+          <div class="w-[118%] space-y-1">
+            <SkeletonBlock effect="pulse" class="mx-auto h-3 w-10 rounded bg-bg-2"></SkeletonBlock>
+            <SkeletonBlock effect="pulse" class="mx-auto h-3 w-12 rounded bg-bg-2"></SkeletonBlock>
+          </div>
+        </div>
+      </SkeletonBlock>
+
+      <div
+        v-else
+        ref="marqueeRef"
+        class="marquee my-0 select-none sm:rounded-xl sm:bg-layer3"
+        @mouseenter="marqueeHoverPaused = true"
+        @mouseleave="marqueeHoverPaused = false"
+        @pointerdown="onMarqueePointerDown"
+        @pointermove="onMarqueePointerMove"
+        @pointerup="endMarqueeDrag"
+        @pointercancel="endMarqueeDrag"
+        @pointerleave="onMarqueePointerLeave"
+        @touchmove="onMarqueeTouchMove"
+        @click.capture="onMarqueeClickCapture"
+        @dragstart.prevent
+      >
+        <div
+          ref="marqueeInnerRef"
+          class="marquee-track recent-big-win flex flex-nowrap items-center gap-3 sm:gap-3.5"
+        >
+          <button
+            v-for="(item, idx) in duplicatedList"
+            :key="`win-${idx}`"
+            type="button"
+            class="marquee-item inactive flex h-28 w-14 flex-none cursor-pointer flex-col items-center border-0 bg-transparent p-0 text-xs text-inherit hover:opacity-80 sm:h-[106px] sm:w-13"
+            @click.stop="onRecentBigWinItemClick(idx)"
+          >
+            <div class="relative mb-1 w-full overflow-hidden rounded-lg pt-[133%]">
+              <img
+                :src="item.src"
+                class="absolute left-0 top-0 h-full w-full rounded-lg object-cover"
+                :alt="item.nickName"
+                loading="lazy"
+                decoding="async"
+                fetchpriority="low"
               />
-              <div v-if="getPlatformLogo(item)" class="mt-0.5 w-[9px] bg-transparent">
-                <gameRemoteImg
-                  :img="{ maintain: false, src: getPlatformLogo(item), fit: 'contain' }"
-                  :alt="String(item.gameName ?? '')"
-                  class="h-full w-full bg-transparent"
+              <div
+                class="absolute inset-x-0 bottom-1 flex w-full min-w-0 flex-col items-center justify-center px-1 text-center"
+              >
+                <GameCoverNameText
+                  :name="item.gameName"
+                  :typography="getMarqueeNameTypography(item.gameName)"
                 />
+                <div v-if="getPlatformLogo(item)" class="mt-0.5 w-[9px] bg-transparent">
+                  <gameRemoteImg
+                    :img="{ maintain: false, src: getPlatformLogo(item), fit: 'contain' }"
+                    :alt="String(item.gameName ?? '')"
+                    class="h-full w-full bg-transparent"
+                  />
+                </div>
               </div>
             </div>
-          </div>
-          <div class="w-[100%]">
-            <div class="flex items-center justify-center font-bold text-secondary">
-              <img class="size-[0.875rem]" :src="item.icon" alt="" />
-              <span class="ellipsis -ml-0.5 text-xxs">{{ item.nickName }}</span>
+            <div class="w-[100%]">
+              <div class="flex items-center justify-center font-bold text-secondary">
+                <img class="size-[0.875rem]" :src="item.icon" alt="" />
+                <span class="ellipsis -ml-0.5 text-xxs">{{ item.nickName }}</span>
+              </div>
+              <div
+                class="text-xxs whitespace-nowrap text-nowrap text-center font-bold text-brand text-theme-primary"
+              >
+                {{ formatRecentBigWinAmount(item.winAmount) }}
+                {{ resolveRecentBigWinCurrency(item) }}
+              </div>
             </div>
-            <div
-              class="text-xxs whitespace-nowrap text-nowrap text-center font-bold text-brand text-theme-primary"
-            >
-              {{ formatRecentBigWinAmount(item.winAmount) }} {{ resolveRecentBigWinCurrency(item) }}
-            </div>
-          </div>
-        </button>
+          </button>
+        </div>
       </div>
-    </div>
+    </SkeletonTransition>
     <RewardDetailsModal v-model="showRewardDetailsModal" :reward="rewardDetailsPayload" />
   </section>
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import Api from '@/api'
 import type { RecentBigWinsItem } from '@/api/interface/home.interface'
 import placeholderImg from '@/static/img/home/errimg1.png'

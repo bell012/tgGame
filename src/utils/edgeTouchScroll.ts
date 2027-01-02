@@ -3,6 +3,12 @@ import { isMobileViewport } from '@/composables/useMediaQuery'
 import { isAppShell } from '@/utils/app-shell'
 import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
 import { getGestureDirection, isRouteSwipeMoving, isRouteSwipePending } from './gestureDirection'
+import {
+  needsIosDocumentPullGuard,
+  isIosFixedHeaderScrollable,
+  usesIosNativeDocumentOverscroll
+} from './iosNativeDocumentOverscroll'
+import { didPreventIosPullRefresh } from './iosPullToRefresh'
 
 type ScrollTarget = { element: HTMLElement; stopsChain: boolean }
 type EdgeGesture = {
@@ -15,6 +21,7 @@ type EdgeGesture = {
   targets: ScrollTarget[]
   active: boolean
   native: boolean
+  guardedDocument: boolean
   direction: number
   overflow: number
   velocity: number
@@ -29,6 +36,7 @@ export type EdgeMomentumDetail = {
   direction: number
   velocity: number
   edgeLead: number
+  iosNativeHandoff?: boolean
 }
 export const getEdgeBoundaryTolerance = () =>
   getWebRuntimeEnvironment() === 'ios-web' && !isAppShell() ? 3 : 1
@@ -137,11 +145,17 @@ export function installEdgeTouchScroll(router: Router): () => void {
     return remaining
   }
 
-  const emitEdgeBounce = (target: Element, direction: number, velocity: number, edgeLead = 0) => {
+  const emitEdgeBounce = (
+    target: Element,
+    direction: number,
+    velocity: number,
+    edgeLead = 0,
+    iosNativeHandoff = false
+  ) => {
     if (!target.isConnected || Math.abs(velocity) < 0.08) return
     document.dispatchEvent(
       new CustomEvent<EdgeMomentumDetail>(EDGE_MOMENTUM_EVENT, {
-        detail: { target, direction, velocity, edgeLead }
+        detail: { target, direction, velocity, edgeLead, iosNativeHandoff }
       })
     )
   }
@@ -221,14 +235,25 @@ export function installEdgeTouchScroll(router: Router): () => void {
       }
       if (viewportChanged) lastMovement = time
       const advancing = Math.abs(delta) > 0.1 && Math.sign(delta) === direction
-      // 在惯性即将到边界的最后一帧开始衔接，避免滚动停住后才出现回弹。
-      const edgeLead = advancing ? Math.min(10, Math.abs(delta / elapsed) * 12) : 0
+      // 提前约一帧准备回弹，让 Safari 惯性滚动触及边界时动画已经启动。
+      const edgeLead = advancing
+        ? Math.min(
+            useIosNativeScroll ? 20 : 10,
+            Math.abs(delta / elapsed) * (useIosNativeScroll ? 16 : 12)
+          )
+        : 0
       if (
         (advancing ||
           (viewportChanged && (Math.abs(delta) <= 0.1 || Math.sign(delta) === direction))) &&
         getEdgeDistance(targets, direction) <= edgeTolerance + edgeLead
       ) {
-        emitEdgeBounce(target, direction, Math.max(0.08, observedSpeed), edgeLead)
+        emitEdgeBounce(
+          target,
+          direction,
+          Math.max(0.08, observedSpeed),
+          edgeLead,
+          useIosNativeScroll
+        )
         momentumFrame = 0
         return
       }
@@ -246,13 +271,17 @@ export function installEdgeTouchScroll(router: Router): () => void {
     gesture = null
     if (!isMobileViewport() || event.touches.length !== 1 || !(event.target instanceof Element))
       return
+    if (useIosNativeScroll && isIosFixedHeaderScrollable(event.target)) return
+    const touch = event.touches[0]
+    const nativeDocument = useIosNativeScroll && usesIosNativeDocumentOverscroll()
+    const guardedDocument = nativeDocument && needsIosDocumentPullGuard(event.target, touch.clientY)
+    if (nativeDocument && !guardedDocument) return
     const targets = getTargets(event, event.target)
     if (!targets) return
     const scope = event.target.closest(
       '[data-route-drawer], .mobile-tab-stage, .auth-document-surface, #app'
     )
     if (!scope) return
-    const touch = event.touches[0]
     gesture = {
       identifier: touch.identifier,
       target: scope,
@@ -263,6 +292,7 @@ export function installEdgeTouchScroll(router: Router): () => void {
       targets,
       active: false,
       native: false,
+      guardedDocument,
       direction: 0,
       overflow: 0,
       velocity: 0
@@ -270,7 +300,7 @@ export function installEdgeTouchScroll(router: Router): () => void {
   }
 
   const onTouchMove = (event: TouchEvent) => {
-    if (isRouteSwipePending(event.target)) return
+    if (isRouteSwipePending(event.target) && !didPreventIosPullRefresh(event)) return
     if (isRouteSwipeMoving(event.target)) {
       gesture = null
       stopMomentum()
@@ -284,12 +314,31 @@ export function installEdgeTouchScroll(router: Router): () => void {
     if (!touch) return
     const dx = touch.clientX - gesture.startX
     const dy = touch.clientY - gesture.startY
+    if (gesture.guardedDocument && !gesture.active) {
+      if (!didPreventIosPullRefresh(event)) {
+        // 向下浏览仍保留 Safari 原生滚动；无需补充自定义惯性。
+        gesture.previousY = touch.clientY
+        gesture.previousTime = event.timeStamp
+        return
+      }
+      // 刷新拦截器已从本次向顶部的手势起始处阻止原生接管。
+      gesture.active = true
+    }
     if (gesture.native) {
       const delta = gesture.previousY - touch.clientY
       const elapsed = Math.max(1, event.timeStamp - gesture.previousTime)
       if (delta) {
         gesture.direction = Math.sign(delta)
-        gesture.velocity = delta / elapsed
+        const velocity = useIosNativeScroll
+          ? Math.max(-4.5, Math.min(4.5, delta / elapsed))
+          : delta / elapsed
+        // 仅影响边界衔接的速度估计，滚动本身仍由 Safari 原生处理。
+        gesture.velocity =
+          useIosNativeScroll && elapsed < 80 && Math.sign(gesture.velocity) === Math.sign(velocity)
+            ? gesture.velocity * 0.6 + velocity * 0.4
+            : velocity
+      } else if (useIosNativeScroll) {
+        gesture.velocity = 0
       }
       gesture.previousY = touch.clientY
       gesture.previousTime = event.timeStamp
@@ -357,7 +406,7 @@ export function installEdgeTouchScroll(router: Router): () => void {
       const generation = momentumGeneration
       queueMicrotask(() => {
         if (generation !== momentumGeneration || document.hidden) return
-        emitEdgeBounce(current.target, current.direction, current.velocity)
+        emitEdgeBounce(current.target, current.direction, current.velocity, 0, useIosNativeScroll)
       })
     } else {
       watchNativeMomentum(current.targets, current.target, current.direction, current.velocity)
@@ -378,7 +427,7 @@ export function installEdgeTouchScroll(router: Router): () => void {
       if (gesture.active && !gesture.overflow && age < 100) {
         startMomentum(gesture.targets, gesture.target, gesture.velocity)
       } else if (gesture.native) {
-        if (age < 250) {
+        if (age < (useIosNativeScroll ? 100 : 250)) {
           continueNativeGesture(gesture)
         } else if (
           gesture.direction &&

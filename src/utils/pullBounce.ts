@@ -1,6 +1,9 @@
 import type { Router } from 'vue-router'
 import { isMobileViewport } from '@/composables/useMediaQuery'
 import { getGestureDirection, isRouteSwipeMoving, isRouteSwipePending } from './gestureDirection'
+import { usesIosNativeDocumentOverscroll } from './iosNativeDocumentOverscroll'
+import { didPreventIosPullRefresh } from './iosPullToRefresh'
+import { getH5BounceOffset } from './h5BounceMotion'
 import {
   EDGE_MOMENTUM_EVENT,
   getEdgeTouchOverflow,
@@ -15,6 +18,16 @@ type Gesture = {
   baselineY: number
   target: Element
   active: boolean
+  shortPage: boolean
+}
+
+type PullContent = {
+  element: HTMLElement
+  transition: string
+  translate: string
+  transform: string
+  baseTransform: string
+  useTranslate: boolean
 }
 
 /** H5 顶部添加下拉回弹，不触发刷新。 */
@@ -27,6 +40,7 @@ export function installPullBounce(router: Router): () => void {
     flexShrink: string
     base: number
   } | null = null
+  let movingContent: PullContent[] = []
   let releaseTimer: ReturnType<typeof setTimeout> | undefined
   let momentumFrame = 0
 
@@ -40,22 +54,93 @@ export function installPullBounce(router: Router): () => void {
       currentAnchor.style.transition = originalStyle.transition
       currentAnchor.style.flexShrink = originalStyle.flexShrink
     }
+    for (const item of movingContent) {
+      item.element.style.transition = item.transition
+      item.element.style.translate = item.translate
+      item.element.style.transform = item.transform
+    }
+    movingContent = []
     currentAnchor = null
     originalStyle = null
   }
 
   const release = (animate = true) => {
     gesture = null
-    if (!currentAnchor || !originalStyle) return
+    if (!currentAnchor || (!originalStyle && !movingContent.length)) return
     if (!animate || !currentAnchor.isConnected) {
       restore()
       return
     }
     // 快速松手时先提交当前位移，避免位移和复位被合并到同一帧。
     currentAnchor.getBoundingClientRect()
-    currentAnchor.style.transition = 'margin-bottom 280ms cubic-bezier(0.22, 1, 0.36, 1)'
-    currentAnchor.style.marginBottom = `${originalStyle.base}px`
+    setTransition(280)
+    setOffset(0)
     releaseTimer = setTimeout(restore, 300)
+  }
+
+  const prepareAnchor = (anchor: HTMLElement) => {
+    if (anchor.classList.contains('h5-header-spacer')) {
+      const siblings = Array.from(anchor.parentElement?.children ?? [])
+      movingContent = siblings
+        .slice(siblings.indexOf(anchor) + 1)
+        .filter((element): element is HTMLElement => {
+          if (!(element instanceof HTMLElement)) return false
+          const style = window.getComputedStyle(element)
+          return (
+            style.display !== 'none' &&
+            style.visibility !== 'hidden' &&
+            (style.position === 'static' || style.position === 'relative')
+          )
+        })
+        .map(element => {
+          const style = window.getComputedStyle(element)
+          const item: PullContent = {
+            element,
+            transition: element.style.transition,
+            translate: element.style.translate,
+            transform: element.style.transform,
+            baseTransform: style.transform === 'none' ? '' : style.transform,
+            useTranslate:
+              'translate' in element.style && (!style.translate || style.translate === 'none')
+          }
+          element.style.transition = 'none'
+          return item
+        })
+      if (!movingContent.length) return false
+      currentAnchor = anchor
+      return true
+    }
+
+    const base = Number.parseFloat(window.getComputedStyle(anchor).marginBottom) || 0
+    currentAnchor = anchor
+    originalStyle = {
+      margin: anchor.style.marginBottom,
+      transition: anchor.style.transition,
+      flexShrink: anchor.style.flexShrink,
+      base
+    }
+    anchor.style.transition = 'none'
+    anchor.style.flexShrink = '0'
+    return true
+  }
+
+  const setTransition = (duration: number) => {
+    const easing = `${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`
+    if (currentAnchor && originalStyle) currentAnchor.style.transition = `margin-bottom ${easing}`
+    for (const item of movingContent)
+      item.element.style.transition = `${item.useTranslate ? 'translate' : 'transform'} ${easing}`
+  }
+
+  const setOffset = (offset: number) => {
+    if (currentAnchor && originalStyle)
+      currentAnchor.style.marginBottom = `${originalStyle.base + offset}px`
+    for (const item of movingContent) {
+      if (item.useTranslate) item.element.style.translate = `0 ${offset}px`
+      else
+        item.element.style.transform = offset
+          ? `translate3d(0, ${offset}px, 0) ${item.baseTransform}`.trim()
+          : item.baseTransform || 'none'
+    }
   }
 
   const findAnchor = (target: Element) => {
@@ -69,7 +154,10 @@ export function installPullBounce(router: Router): () => void {
       return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden'
     })
     return (
-      visible.find(anchor => anchor.dataset.pullBounceAnchor === 'primary') ?? visible[0] ?? null
+      visible.find(anchor => anchor.dataset.pullBounceAnchor === 'primary') ??
+      visible.find(anchor => anchor.classList.contains('h5-header-spacer')) ??
+      visible[0] ??
+      null
     )
   }
 
@@ -112,11 +200,29 @@ export function installPullBounce(router: Router): () => void {
       previousY: touch.clientY,
       baselineY: touch.clientY,
       target: event.target,
-      active: false
+      active: false,
+      // 视口高度占位在 iOS 地址栏可见时可能产生几十像素的虚假溢出。
+      shortPage: !event.composedPath().some(node => {
+        if (!(node instanceof HTMLElement)) return false
+        const style = window.getComputedStyle(node)
+        return (
+          ['auto', 'scroll', 'overlay'].includes(style.overflowY) &&
+          node.scrollHeight > node.clientHeight + 80
+        )
+      })
     }
   }
 
   const onTouchMove = (event: TouchEvent) => {
+    if (usesIosNativeDocumentOverscroll() && !gesture?.active && !didPreventIosPullRefresh(event)) {
+      // 正常纵向滚动仍由 Safari 负责；记录最近位置以便顶部拖动时平滑接续。
+      const touch = Array.from(event.touches).find(item => item.identifier === gesture?.identifier)
+      if (gesture && touch) {
+        gesture.previousY = touch.clientY
+        gesture.baselineY = touch.clientY
+      }
+      return
+    }
     if (isRouteSwipePending(event.target)) return
     if (isRouteSwipeMoving(event.target)) {
       release(false)
@@ -169,24 +275,16 @@ export function installPullBounce(router: Router): () => void {
         }
         if (target.contains(anchor)) break
       }
-      const base = Number.parseFloat(window.getComputedStyle(anchor).marginBottom) || 0
-      currentAnchor = anchor
-      originalStyle = {
-        margin: anchor.style.marginBottom,
-        transition: anchor.style.transition,
-        flexShrink: anchor.style.flexShrink,
-        base
+      if (!prepareAnchor(anchor)) {
+        gesture = null
+        return
       }
-      anchor.style.transition = 'none'
-      anchor.style.flexShrink = '0'
       if (overflow !== undefined) gesture.baselineY = touch.clientY + overflow
       gesture.active = true
     }
     if (event.cancelable) event.preventDefault()
     const distance = Math.max(0, touch.clientY - gesture.baselineY)
-    const offset = 96 * (1 - Math.exp(-distance / 180))
-    if (currentAnchor && originalStyle)
-      currentAnchor.style.marginBottom = `${originalStyle.base + offset}px`
+    setOffset(getH5BounceOffset(distance, gesture.shortPage))
   }
 
   const onTouchEnd = () => release()
@@ -197,27 +295,23 @@ export function installPullBounce(router: Router): () => void {
     const anchor = findAnchor(detail.target)
     if (!anchor) return
     release(false)
-    const base = Number.parseFloat(window.getComputedStyle(anchor).marginBottom) || 0
-    currentAnchor = anchor
-    originalStyle = {
-      margin: anchor.style.marginBottom,
-      transition: anchor.style.transition,
-      flexShrink: anchor.style.flexShrink,
-      base
-    }
-    anchor.style.transition = 'none'
-    anchor.style.flexShrink = '0'
+    if (!prepareAnchor(anchor)) return
     const distance = Math.min(64, Math.max(18, Math.abs(detail.velocity) * 32))
-    const impact = Math.min(distance / 2, Math.max(2, Math.abs(detail.velocity) * 8))
-    anchor.style.marginBottom = `${base + impact}px`
+    const impact = detail.iosNativeHandoff
+      ? 0
+      : Math.min(distance / 2, Math.max(2, Math.abs(detail.velocity) * 8))
+    setOffset(impact)
     anchor.getBoundingClientRect()
-    momentumFrame = requestAnimationFrame(() => {
+    const startBounce = () => {
       momentumFrame = 0
       if (currentAnchor !== anchor) return
-      anchor.style.transition = 'margin-bottom 120ms cubic-bezier(0.22, 1, 0.36, 1)'
-      anchor.style.marginBottom = `${base + distance}px`
+      setTransition(120)
+      setOffset(distance)
       releaseTimer = setTimeout(() => release(), 120)
-    })
+    }
+    // 原生惯性在上一帧已接近边界，无需再等待一帧才启动。
+    if (detail.iosNativeHandoff) startBounce()
+    else momentumFrame = requestAnimationFrame(startBounce)
   }
   const removeRouteHook = router.afterEach(() => release(false))
   document.addEventListener('touchstart', onTouchStart, { passive: true, capture: true })

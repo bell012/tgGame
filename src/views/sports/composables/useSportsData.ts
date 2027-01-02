@@ -1,3 +1,4 @@
+import { scrollPageTo } from '@/utils/pageScroll'
 import { computed, onActivated, onDeactivated, onMounted, onScopeDispose, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
@@ -352,7 +353,7 @@ export const useSportsData = ({ getTeamLogoUrl, getBetTargets }: SportsDataOptio
     selectedFilterKey,
     () => {
       if (sportsPageDisposed || !sportsPageActive.value || !isHomepageRoute.value) return
-      window.scrollTo({ top: 0, behavior: 'instant' })
+      scrollPageTo({ top: 0, behavior: 'instant' })
     },
     { flush: 'post' }
   )

@@ -225,6 +225,8 @@
 </template>
 
 <script setup lang="ts">
+import { getPageScrollTop } from '@/utils/pageScroll'
+
 import { computed, ref, watch, nextTick } from 'vue'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import CloseIcon from '@/static/svg/close.svg?component'
@@ -265,7 +267,11 @@ usePageScrollLock(() => props.visible && isResetAreaCodeDropdownOpen.value)
 
 const freezeLeavingDrawer = (element: Element) => {
   if (!props.documentScroll || !(element instanceof HTMLElement)) return
-  Object.assign(element.style, { position: 'absolute', top: `${-window.scrollY}px`, width: '100%' })
+  Object.assign(element.style, {
+    position: 'absolute',
+    top: `${-getPageScrollTop(element)}px`,
+    width: '100%'
+  })
 }
 
 const prepareDrawerEnter = (element: Element) => {

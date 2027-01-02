@@ -67,94 +67,96 @@
                 </th>
               </tr>
             </thead>
-            <tbody v-if="isLoading">
-              <tr
-                v-for="index in MAX_VISIBLE_ROWS"
-                :key="`skeleton-${index}`"
-                class="h-[39px] sm:h-12"
-                :class="[index % 2 === 1 ? 'bg-bg-3' : 'bg-bg-2']"
-              >
-                <td class="h-[39px] px-2.5 py-2.5 sm:h-12 sm:px-6 sm:py-0">
-                  <div class="h-3.5 w-24 max-w-full rounded bg-text-2/10" />
-                </td>
-                <td class="h-[39px] px-2.5 py-2.5 sm:h-12 sm:px-6 sm:py-0">
-                  <div class="flex items-center justify-center gap-1">
-                    <div class="h-3.5 w-10 rounded bg-text-2/10" />
-                    <div class="h-3 w-3 shrink-0 rounded-full bg-text-2/10" />
-                  </div>
-                </td>
-                <td class="h-[39px] px-2.5 py-2.5 sm:h-12 sm:px-6 sm:py-0">
-                  <div class="mx-auto h-3.5 w-10 rounded bg-text-2/10" />
-                </td>
-                <td class="h-[39px] px-2.5 py-2.5 sm:h-12 sm:px-6 sm:py-0">
-                  <div class="ml-auto flex w-[73px] items-center justify-end gap-1 sm:w-[88px]">
-                    <div class="h-3.5 w-12 rounded bg-text-2/10 sm:w-16" />
-                    <div class="h-3 w-3 shrink-0 rounded-full bg-text-2/10" />
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-            <tbody v-else-if="rows.length" ref="rowsBody" class="[clip-path:inset(0)]">
-              <tr
-                v-for="(item, index) in rows"
-                :key="item.id"
-                class="h-[39px] sm:h-12"
-                :class="[index % 2 === 0 ? 'bg-bg-3' : 'bg-bg-2']"
-              >
-                <td class="px-2.5 py-2.5 text-text-1 sm:px-6 sm:py-0">
-                  <span class="block truncate">
-                    {{ item.betId }}
-                  </span>
-                </td>
-                <td class="px-2.5 py-2.5 sm:px-0 sm:py-0" role="cell">
-                  <div class="flex items-center justify-center gap-1">
-                    <span class="min-w-0 truncate">{{ item.bet }}</span>
-                    <SmartImage
-                      :src="currentCurrencyIcon"
-                      class="size-3 object-contain shrink-0"
-                      :alt="currentRequestCurrency"
-                    />
-                  </div>
-                </td>
-                <td class="px-2.5 py-2.5 text-center sm:px-0 sm:py-0">
-                  <span class="mx-auto block max-w-[60px] truncate"
-                    >{{ item.payout }}{{ multiplierUnit }}</span
-                  >
-                </td>
-                <td class="px-2.5 py-2.5 text-right sm:px-6 sm:py-0">
-                  <div
-                    class="ml-auto flex w-[73px] max-w-full items-center justify-end gap-1 sm:w-auto"
-                  >
-                    <span
-                      class="order-1"
-                      :class="item.profitNumber >= 0 ? 'text-secondary-4' : 'text-text-2'"
-                    >
-                      {{ item.profitNumber >= 0 ? '+' : '' }}{{ item.profit }}
+            <SkeletonTransition>
+              <SkeletonBlock as="tbody" v-if="isLoading">
+                <tr
+                  v-for="index in MAX_VISIBLE_ROWS"
+                  :key="`skeleton-${index}`"
+                  class="h-[39px] sm:h-12"
+                  :class="[index % 2 === 1 ? 'bg-bg-3' : 'bg-bg-2']"
+                >
+                  <td class="h-[39px] px-2.5 py-2.5 sm:h-12 sm:px-6 sm:py-0">
+                    <div class="h-3.5 w-24 max-w-full rounded bg-text-2/10" />
+                  </td>
+                  <td class="h-[39px] px-2.5 py-2.5 sm:h-12 sm:px-6 sm:py-0">
+                    <div class="flex items-center justify-center gap-1">
+                      <div class="h-3.5 w-10 rounded bg-text-2/10" />
+                      <div class="h-3 w-3 shrink-0 rounded-full bg-text-2/10" />
+                    </div>
+                  </td>
+                  <td class="h-[39px] px-2.5 py-2.5 sm:h-12 sm:px-6 sm:py-0">
+                    <div class="mx-auto h-3.5 w-10 rounded bg-text-2/10" />
+                  </td>
+                  <td class="h-[39px] px-2.5 py-2.5 sm:h-12 sm:px-6 sm:py-0">
+                    <div class="ml-auto flex w-[73px] items-center justify-end gap-1 sm:w-[88px]">
+                      <div class="h-3.5 w-12 rounded bg-text-2/10 sm:w-16" />
+                      <div class="h-3 w-3 shrink-0 rounded-full bg-text-2/10" />
+                    </div>
+                  </td>
+                </tr>
+              </SkeletonBlock>
+              <tbody v-else-if="rows.length" ref="rowsBody" class="[clip-path:inset(0)]">
+                <tr
+                  v-for="(item, index) in rows"
+                  :key="item.id"
+                  class="h-[39px] sm:h-12"
+                  :class="[index % 2 === 0 ? 'bg-bg-3' : 'bg-bg-2']"
+                >
+                  <td class="px-2.5 py-2.5 text-text-1 sm:px-6 sm:py-0">
+                    <span class="block truncate">
+                      {{ item.betId }}
                     </span>
-                    <SmartImage
-                      :src="currentCurrencyIcon"
-                      class="w-3 h-3 object-contain shrink-0 order-2"
-                      :alt="currentRequestCurrency"
+                  </td>
+                  <td class="px-2.5 py-2.5 sm:px-0 sm:py-0" role="cell">
+                    <div class="flex items-center justify-center gap-1">
+                      <span class="min-w-0 truncate">{{ item.bet }}</span>
+                      <SmartImage
+                        :src="currentCurrencyIcon"
+                        class="size-3 object-contain shrink-0"
+                        :alt="currentRequestCurrency"
+                      />
+                    </div>
+                  </td>
+                  <td class="px-2.5 py-2.5 text-center sm:px-0 sm:py-0">
+                    <span class="mx-auto block max-w-[60px] truncate"
+                      >{{ item.payout }}{{ multiplierUnit }}</span
+                    >
+                  </td>
+                  <td class="px-2.5 py-2.5 text-right sm:px-6 sm:py-0">
+                    <div
+                      class="ml-auto flex w-[73px] max-w-full items-center justify-end gap-1 sm:w-auto"
+                    >
+                      <span
+                        class="order-1"
+                        :class="item.profitNumber >= 0 ? 'text-secondary-4' : 'text-text-2'"
+                      >
+                        {{ item.profitNumber >= 0 ? '+' : '' }}{{ item.profit }}
+                      </span>
+                      <SmartImage
+                        :src="currentCurrencyIcon"
+                        class="w-3 h-3 object-contain shrink-0 order-2"
+                        :alt="currentRequestCurrency"
+                      />
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+              <tbody v-else>
+                <tr class="bg-bg-2">
+                  <td colspan="4" class="align-middle">
+                    <ThemedEmptyState
+                      :dark-image="defaultImgDark"
+                      :light-image="defaultImgLight"
+                      :image-alt="t('gameDetail.noData')"
+                      :message="t('gameDetail.stayTunedComingSoon')"
+                      container-class="mt-0"
+                      image-class="h-[120px] w-auto mb-1.5"
+                      text-class="text-center text-[12px] font-[500] leading-[18px] text-text-2"
                     />
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-            <tbody v-else>
-              <tr class="bg-bg-2">
-                <td colspan="4" class="align-middle">
-                  <ThemedEmptyState
-                    :dark-image="defaultImgDark"
-                    :light-image="defaultImgLight"
-                    :image-alt="t('gameDetail.noData')"
-                    :message="t('gameDetail.stayTunedComingSoon')"
-                    container-class="mt-0"
-                    image-class="h-[120px] w-auto mb-1.5"
-                    text-class="text-center text-[12px] font-[500] leading-[18px] text-text-2"
-                  />
-                </td>
-              </tr>
-            </tbody>
+                  </td>
+                </tr>
+              </tbody>
+            </SkeletonTransition>
           </table>
         </div>
         <LatestBetTable
@@ -169,6 +171,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 
 import Api from '@/api'

@@ -83,6 +83,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 import WalletMobileSegmentedTabs from '../../components/WalletMobileSegmentedTabs.vue'
 import { WALLET_TABS_CLASS } from '../../shared'
@@ -165,7 +167,7 @@ const setActiveTab = (tab: DepositTabType) => {
   const resetDocumentScroll = useDocumentScroll.value && tab !== props.modelValue
   emit('update:modelValue', tab)
   if (resetDocumentScroll) {
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    scrollPageTo({ top: 0, behavior: 'instant' })
   }
 }
 

@@ -4,39 +4,46 @@
     class="w-full"
     :data-casino-content-loading="!loaded && !failed ? '' : undefined"
   >
-    <div
-      v-if="loading && !loaded"
-      class="grid w-full grid-cols-3 gap-2.5"
-      :class="gridClass"
-      data-casino-content-loading
-    >
-      <div
-        v-for="index in pageSize"
-        :key="index"
-        class="aspect-[330/438] min-w-0 animate-pulse rounded-lg bg-bg-2"
-      />
-    </div>
-    <div v-else-if="visibleGames.length" class="grid w-full grid-cols-3 gap-2.5" :class="gridClass">
-      <div v-for="game in visibleGames" :key="game.gameCode" class="aspect-[330/438] min-w-0">
-        <CasinoGameCard
-          responsive-pc
-          :game="{ itemName: game.gameName, icon2: game.imageUrl }"
-          :show-platform-logo="false"
-          :show-maintenance="false"
-          :player-count="getPlayerCount(game)"
-          @click="handleGameClick(game)"
+    <SkeletonTransition>
+      <SkeletonBlock
+        v-if="loading && !loaded"
+        class="grid w-full grid-cols-3 gap-2.5"
+        :class="gridClass"
+        data-casino-content-loading
+      >
+        <SkeletonBlock
+          effect="pulse"
+          v-for="index in pageSize"
+          :key="index"
+          class="aspect-[330/438] min-w-0 rounded-lg bg-bg-2"
         />
+      </SkeletonBlock>
+      <div
+        v-else-if="visibleGames.length"
+        class="grid w-full grid-cols-3 gap-2.5"
+        :class="gridClass"
+      >
+        <div v-for="game in visibleGames" :key="game.gameCode" class="aspect-[330/438] min-w-0">
+          <CasinoGameCard
+            responsive-pc
+            :game="{ itemName: game.gameName, icon2: game.imageUrl }"
+            :show-platform-logo="false"
+            :show-maintenance="false"
+            :player-count="getPlayerCount(game)"
+            @click="handleGameClick(game)"
+          />
+        </div>
       </div>
-    </div>
-    <ThemedEmptyState
-      v-else
-      :dark-image="defaultImgDark"
-      :light-image="defaultImgLight"
-      :message="failed && !loaded ? t('common.loadFailed') : t('search.stay')"
-      container-class="mt-[17px]"
-      image-class="w-[220px] h-[200px] object-contain mb-2.5"
-      text-class="text-xs text-center text-text-1"
-    />
+      <ThemedEmptyState
+        v-else
+        :dark-image="defaultImgDark"
+        :light-image="defaultImgLight"
+        :message="failed && !loaded ? t('common.loadFailed') : t('search.stay')"
+        container-class="mt-[17px]"
+        image-class="w-[220px] h-[200px] object-contain mb-2.5"
+        text-class="text-xs text-center text-text-1"
+      />
+    </SkeletonTransition>
     <div v-if="failed" class="mt-4 text-center">
       <button
         type="button"
@@ -87,6 +94,10 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import { computed, nextTick, onActivated, onDeactivated, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
@@ -167,7 +178,7 @@ const changePage = async (nextPage: number) => {
     }
     parent = parent.parentElement
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  scrollPageTo({ top: 0, behavior: 'smooth' })
 }
 
 const activate = () => {

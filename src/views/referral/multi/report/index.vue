@@ -25,29 +25,34 @@
         </button>
       </div>
 
-      <div v-if="error" role="alert" class="text-center text-xs text-text-2">
-        <p>{{ error === 'common.loadFailed' ? t(error) : error }}</p>
-        <button type="button" class="mt-2 text-theme-primary" @click="reload">
-          {{ t('common.retry') }}
-        </button>
-      </div>
-      <MultiAgentReportSkeleton v-else-if="loading" :ariaLabelledby="`report-tab-${activeTeam}`" />
-      <section
-        v-else
-        id="report-stats"
-        role="tabpanel"
-        :aria-labelledby="`report-tab-${activeTeam}`"
-        class="grid grid-cols-2 gap-y-[30px] rounded-[10px] bg-bg-2 py-5 text-center"
-      >
-        <div
-          v-for="stat in stats"
-          :key="stat.key"
-          class="min-w-0 border-r border-opacity-6 px-2 even:border-r-0"
-        >
-          <p class="text-[16px] font-bold leading-5" aria-live="polite">{{ stat.value }}</p>
-          <p class="mt-[5px] text-xs leading-[18px] text-text-2">{{ stat.label }}</p>
+      <SkeletonTransition>
+        <div v-if="error" role="alert" class="text-center text-xs text-text-2">
+          <p>{{ error === 'common.loadFailed' ? t(error) : error }}</p>
+          <button type="button" class="mt-2 text-theme-primary" @click="reload">
+            {{ t('common.retry') }}
+          </button>
         </div>
-      </section>
+        <MultiAgentReportSkeleton
+          v-else-if="loading"
+          :ariaLabelledby="`report-tab-${activeTeam}`"
+        />
+        <section
+          v-else
+          id="report-stats"
+          role="tabpanel"
+          :aria-labelledby="`report-tab-${activeTeam}`"
+          class="grid grid-cols-2 gap-y-[30px] rounded-[10px] bg-bg-2 py-5 text-center"
+        >
+          <div
+            v-for="stat in stats"
+            :key="stat.key"
+            class="min-w-0 border-r border-opacity-6 px-2 even:border-r-0"
+          >
+            <p class="text-[16px] font-bold leading-5" aria-live="polite">{{ stat.value }}</p>
+            <p class="mt-[5px] text-xs leading-[18px] text-text-2">{{ stat.label }}</p>
+          </div>
+        </section>
+      </SkeletonTransition>
     </main>
     <FilterPopup v-model:visible="showFilter" v-model="dateFilter" :filter-groups="filterGroups" />
   </div>
@@ -91,42 +96,45 @@
           @update:model-value="selectPcDate"
         />
       </div>
-      <div v-if="error" role="alert" class="py-8 text-center text-sm text-text-2">
-        <p>{{ error === 'common.loadFailed' ? t(error) : error }}</p>
-        <button type="button" class="mt-2 text-theme-primary" @click="reload">
-          {{ t('common.retry') }}
-        </button>
-      </div>
-      <MultiAgentReportSkeleton v-else-if="loading" ariaLabelledby="pc-report-stats" />
-      <section
-        v-else
-        id="pc-report-stats"
-        role="tabpanel"
-        :aria-labelledby="`pc-report-tab-${activeTeam}`"
-        class="grid grid-cols-3 gap-y-6 rounded-2xl bg-bg-2 py-6 text-center max-lg:[overflow-wrap:anywhere] lg:gap-y-8 lg:rounded-[10px] lg:py-7 [@container_agent-report_(width<660px)]:grid-cols-2 [@container_agent-report_(width<660px)]:gap-y-[30px] [@container_agent-report_(width<660px)]:rounded-[10px] [@container_agent-report_(width<660px)]:py-5"
-      >
-        <div
-          v-for="stat in pcStats"
-          :key="`pc-${stat.key}`"
-          class="min-w-0 px-3 lg:px-4 [@container_agent-report_(width<660px)]:px-2 [@container_agent-report_(width<660px)]:odd:border-r [@container_agent-report_(width<660px)]:odd:border-opacity-6"
-        >
-          <p
-            class="text-xl font-bold leading-6 lg:text-2xl lg:leading-7 [@container_agent-report_(width<660px)]:text-base/5"
-          >
-            {{ stat.value }}
-          </p>
-          <p
-            class="mt-2 text-sm text-text-2 [@container_agent-report_(width<660px)]:mt-[5px] [@container_agent-report_(width<660px)]:text-xs/[18px]"
-          >
-            {{ stat.label }}
-          </p>
+      <SkeletonTransition>
+        <div v-if="error" role="alert" class="py-8 text-center text-sm text-text-2">
+          <p>{{ error === 'common.loadFailed' ? t(error) : error }}</p>
+          <button type="button" class="mt-2 text-theme-primary" @click="reload">
+            {{ t('common.retry') }}
+          </button>
         </div>
-      </section>
+        <MultiAgentReportSkeleton v-else-if="loading" ariaLabelledby="pc-report-stats" />
+        <section
+          v-else
+          id="pc-report-stats"
+          role="tabpanel"
+          :aria-labelledby="`pc-report-tab-${activeTeam}`"
+          class="grid grid-cols-3 gap-y-6 rounded-2xl bg-bg-2 py-6 text-center max-lg:[overflow-wrap:anywhere] lg:gap-y-8 lg:rounded-[10px] lg:py-7 [@container_agent-report_(width<660px)]:grid-cols-2 [@container_agent-report_(width<660px)]:gap-y-[30px] [@container_agent-report_(width<660px)]:rounded-[10px] [@container_agent-report_(width<660px)]:py-5"
+        >
+          <div
+            v-for="stat in pcStats"
+            :key="`pc-${stat.key}`"
+            class="min-w-0 px-3 lg:px-4 [@container_agent-report_(width<660px)]:px-2 [@container_agent-report_(width<660px)]:odd:border-r [@container_agent-report_(width<660px)]:odd:border-opacity-6"
+          >
+            <p
+              class="text-xl font-bold leading-6 lg:text-2xl lg:leading-7 [@container_agent-report_(width<660px)]:text-base/5"
+            >
+              {{ stat.value }}
+            </p>
+            <p
+              class="mt-2 text-sm text-text-2 [@container_agent-report_(width<660px)]:mt-[5px] [@container_agent-report_(width<660px)]:text-xs/[18px]"
+            >
+              {{ stat.label }}
+            </p>
+          </div>
+        </section>
+      </SkeletonTransition>
     </main>
   </PcAgentFrame>
 </template>
 
 <script setup lang="ts">
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import FilterPopup, { type FilterGroup } from '@/components/common/FilterPopup.vue'
 import CustomSelect from '@/components/common/CustomSelect.vue'
 import H5Header from '@/components/common/H5Header.vue'

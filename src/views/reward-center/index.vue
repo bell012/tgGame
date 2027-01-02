@@ -1,7 +1,7 @@
 <template>
   <div>
     <div v-if="isReady && isMobile" class="min-h-svh bg-bg-1 sm:hidden">
-      <div class="fixed inset-x-0 top-0 z-[99] bg-bg-1">
+      <div class="fixed inset-x-0 top-0 z-[99] bg-bg-1" data-short-bounce-header>
         <H5Header
           :fixed-top="false"
           :title="t('rewardCenter.title')"
@@ -37,7 +37,7 @@
         </div>
       </div>
       <div class="h5-header-spacer h-[49px]" />
-      <div class="h-16" />
+      <div class="h-16" data-pull-bounce-anchor="primary" />
 
       <div class="px-[14px] pb-4">
         <RewardCenterTabContent

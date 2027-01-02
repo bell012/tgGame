@@ -11,42 +11,52 @@
         @update:providers="handleProvider"
       />
     </div>
-    <div
-      v-if="isLoading && pageData.length === 0"
-      data-casino-content-loading
-      class="grid w-full grid-cols-3 gap-2.5"
-      :class="gridClass"
-    >
-      <div
-        v-for="index in resolvedPageSize"
-        :key="index"
-        class="aspect-[330/438] rounded-lg bg-bg-2 animate-pulse sm:min-w-0"
-      />
-    </div>
-    <div v-else-if="pageData.length > 0" class="grid w-full grid-cols-3 gap-2.5" :class="gridClass">
-      <div
-        v-for="(game, index) in pageData"
-        :key="game.rowId ?? index"
-        class="aspect-[330/438] sm:min-w-0"
+    <SkeletonTransition>
+      <SkeletonBlock
+        v-if="isLoading && pageData.length === 0"
+        data-casino-content-loading
+        class="grid w-full grid-cols-3 gap-2.5"
+        :class="gridClass"
       >
-        <CasinoGameCard responsive-pc :game="game" @click="handleClick(game, $event)" />
+        <SkeletonBlock
+          effect="pulse"
+          v-for="index in resolvedPageSize"
+          :key="index"
+          class="aspect-[330/438] rounded-lg bg-bg-2 sm:min-w-0"
+        />
+      </SkeletonBlock>
+      <div
+        v-else-if="pageData.length > 0"
+        class="grid w-full grid-cols-3 gap-2.5"
+        :class="gridClass"
+      >
+        <div
+          v-for="(game, index) in pageData"
+          :key="game.rowId ?? index"
+          class="aspect-[330/438] sm:min-w-0"
+        >
+          <CasinoGameCard responsive-pc :game="game" @click="handleClick(game, $event)" />
+        </div>
       </div>
-    </div>
-    <div
-      v-if="isMobile && isLoading && pageData.length > 0"
-      class="mt-2 h-10 rounded-lg bg-bg-2 animate-pulse"
-    />
-    <div v-if="isMobile && hasMore" ref="loadMoreRef" class="h-1 w-full" />
 
-    <ThemedEmptyState
-      v-if="!isLoading && pageData.length === 0"
-      :dark-image="defaultImgDark"
-      :light-image="defaultImgLight"
-      :message="t('search.stay')"
-      container-class="mt-[17px]"
-      image-class="w-[220px] h-[200px] object-contain mb-2.5"
-      text-class="text-xs text-center text-text-1"
-    />
+      <ThemedEmptyState
+        v-else-if="!isLoading && pageData.length === 0"
+        :dark-image="defaultImgDark"
+        :light-image="defaultImgLight"
+        :message="t('search.stay')"
+        container-class="mt-[17px]"
+        image-class="w-[220px] h-[200px] object-contain mb-2.5"
+        text-class="text-xs text-center text-text-1"
+      />
+    </SkeletonTransition>
+    <SkeletonTransition>
+      <SkeletonBlock
+        effect="pulse"
+        v-if="isMobile && isLoading && pageData.length > 0"
+        class="mt-2 h-10 rounded-lg bg-bg-2"
+      />
+    </SkeletonTransition>
+    <div v-if="isMobile && hasMore" ref="loadMoreRef" class="h-1 w-full" />
 
     <div
       v-if="!isMobile && total > 0 && totalPages > 1"
@@ -93,6 +103,10 @@
   </div>
 </template>
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import { computed, inject, nextTick, onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { openGameFromCard } from '@/utils/gameCardTransition'
@@ -329,7 +343,7 @@ const scrollToFirstRow = async () => {
     return
   }
 
-  window.scrollTo({
+  scrollPageTo({
     top: 0,
     behavior: 'smooth'
   })
@@ -406,7 +420,7 @@ const setupLoadMoreObserver = () => {
       page.value += 1
     },
     {
-      root: null,
+      root: loadMoreRef.value.closest('[data-ios-fixed-header-scroll]'),
       rootMargin: '200px 0px 200px 0px'
     }
   )

@@ -66,7 +66,9 @@
       <main
         ref="mainContentRef"
         class="main-layout-content flex-1 bg-bg-1 sm:bg-bg-1"
+        :data-ios-fixed-header-scroll="isIosBrowser ? '' : undefined"
         :class="{
+          'ios-fixed-header-scroll': isIosBrowser,
           'overflow-y-auto':
             !isDocumentScrollRoute(mainAreaRoute) && !isMobileCasino(mainAreaRoute),
           'overflow-visible': isDocumentScrollRoute(mainAreaRoute) || isMobileCasino(mainAreaRoute),
@@ -227,6 +229,8 @@
                 v-if="isDocumentScrollRoute(item.route)"
                 data-document-scroll-content
                 class="flow-root"
+                :class="{ 'ios-fixed-header-scroll': isIosFixedHeaderDrawer(item) }"
+                :data-ios-fixed-header-scroll="isIosFixedHeaderDrawer(item) ? '' : undefined"
                 :style="getDocumentContentStyle(item)"
               >
                 <router-view :route="item.route" :key="item.renderKey" />
@@ -356,6 +360,7 @@ interface NotificationPanelDetail {
 
 interface MobileRouteMeta {
   documentScroll?: boolean
+  iosFixedHeaderScroll?: boolean
   hideBottomBar?: boolean
   hideTopNav?: boolean
   transition?: SlideRouteItem['transition']
@@ -397,6 +402,11 @@ const isShellEnvironment = computed(() => {
 })
 const isIosBrowser = computed(
   () => isMobile.value && getWebRuntimeEnvironment() === 'ios-web' && !isShellEnvironment.value
+)
+watch(
+  isIosBrowser,
+  enabled => document.documentElement.classList.toggle('ios-h5-page-scroll-open', enabled),
+  { immediate: true, flush: 'sync' }
 )
 
 // 下载栏只使用 H5 站点中当前语言的配置，不回退到其他语言或渠道。
@@ -732,7 +742,12 @@ const appShellContentNeedsOffset = computed(() => {
   return mobile?.hideTopNav !== true
 })
 
-const documentScrollPositions = ref(new Map<string, { windowTop: number; mainTop: number }>())
+type MobileScrollPosition = { windowTop: number; mainTop: number; innerTop?: number }
+const documentScrollPositions = ref(new Map<string, MobileScrollPosition>())
+const getIosDrawerScroller = (path: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>('[data-route-drawer-path]'))
+    .find(element => element.dataset.routeDrawerPath === path)
+    ?.querySelector<HTMLElement>('[data-ios-fixed-header-scroll]')
 let documentNavigationPending = false
 let documentRestorePending = false
 let documentScrollOwnerKey: string | undefined
@@ -781,11 +796,16 @@ const useAbsoluteLayers = computed(
 // iOS 的 100vh 可能止于工具栏上方，只在转场可见时延伸绘制区域。
 const getTransitionHeight = () => `max(100vh, ${window.screen.height}px)`
 
-const isIosInnerDrawer = (item: SlideRouteItem) =>
-  useAbsoluteLayers.value &&
+const isSpecialIosInnerDrawer = (item: SlideRouteItem) =>
   ['hashGame', 'redPacket', 'chat-conversation'].includes(
     String(item.route.name).replace(/^Locale/, '')
   )
+
+const isIosFixedHeaderDrawer = (item: SlideRouteItem) =>
+  isIosBrowser.value && isDocumentScrollRoute(item.route) && !isSpecialIosInnerDrawer(item)
+
+const isIosInnerDrawer = (item: SlideRouteItem) =>
+  useAbsoluteLayers.value && (isIosFixedHeaderDrawer(item) || isSpecialIosInnerDrawer(item))
 
 provide(iosInnerDrawerKey, path =>
   slideRouteStack.value.some(item => item.path === path && isIosInnerDrawer(item))
@@ -795,12 +815,16 @@ provide(iosInnerDrawerKey, path =>
 watch(
   () => {
     const drawer = documentScrollDrawer.value
-    return drawer?.entered && drawer.path === route.fullPath && isIosInnerDrawer(drawer)
+    return {
+      locked: !!drawer?.entered && drawer.path === route.fullPath && isIosInnerDrawer(drawer),
+      fixedHeader: !!drawer && isIosFixedHeaderDrawer(drawer)
+    }
   },
-  (locked, _, onCleanup) => {
+  ({ locked, fixedHeader }, _, onCleanup) => {
     if (!locked) return
     const root = document.documentElement
     root.classList.add('ios-inner-drawer-open')
+    if (fixedHeader) root.classList.add('ios-fixed-header-scroll-open')
     // Safari 聚焦输入框时仍可能滚动 overflow:hidden 的根节点。
     const alignViewport = () => {
       if (window.scrollY > 0 && !pageScrollLock.isLocked.value) {
@@ -812,6 +836,7 @@ watch(
     onCleanup(() => {
       window.removeEventListener('scroll', alignViewport)
       root.classList.remove('ios-inner-drawer-open')
+      root.classList.remove('ios-fixed-header-scroll-open')
     })
   },
   { flush: 'post' }
@@ -935,7 +960,11 @@ const recordDocumentScroll: NavigationGuard = (to, from) => {
       ? getDocumentPosition(owner)
       : {
           windowTop: readDocumentScrollTop(),
-          mainTop: mainContentRef.value?.scrollTop ?? 0
+          mainTop: mainContentRef.value?.scrollTop ?? 0,
+          innerTop:
+            isIosBrowser.value && documentScrollDrawer.value
+              ? getIosDrawerScroller(documentScrollDrawer.value.path)?.scrollTop
+              : undefined
         }
   if (owner && ownerKey && canRecordPosition) {
     getDocumentPositionStore(owner).set(ownerKey, position)
@@ -959,7 +988,7 @@ const recordDocumentScroll: NavigationGuard = (to, from) => {
 
 // 主区域滚动与底部 Tab 转场状态。
 // 缓存页面各自保留滚动位置，在 DOM 更新后、浏览器绘制前恢复，避免先露出错误位置再跳动。
-const mobileScrollPositions = new Map<string, { windowTop: number; mainTop: number }>()
+const mobileScrollPositions = new Map<string, MobileScrollPosition>()
 let scrollPositionScope = layoutCacheScope.value
 
 const scrollMainArea = (mainTop = 0, windowTop = 0) => {
@@ -1516,6 +1545,7 @@ const removeNavigationErrorHandler = router.onError(() => {
 
 onBeforeUnmount(() => {
   layoutDisposed = true
+  document.documentElement.classList.remove('ios-h5-page-scroll-open')
   releaseDocumentHistoryScroll()
   removeDocumentScrollGuard()
   removeBottomTabTransitionAfterEach()
@@ -1910,6 +1940,13 @@ watch(
       documentRestorePending = false
       documentNavigationPending = false
       scrollMainArea(position.mainTop, position.windowTop)
+      const drawerPath = documentScrollDrawer.value?.path
+      if (isIosBrowser.value && drawerPath && drawerPath === state.owner?.fullPath) {
+        getIosDrawerScroller(drawerPath)?.scrollTo({
+          top: position.innerTop ?? 0,
+          behavior: 'instant'
+        })
+      }
       documentScrollOwnerKey = state.context ? ownerKey : undefined
       if (!state.context) releaseDocumentHistoryScroll()
     }
@@ -1984,6 +2021,26 @@ watch(
 :global(html.ios-inner-drawer-open) {
   overflow: hidden;
   overscroll-behavior-y: none;
+}
+
+:global(html.ios-h5-page-scroll-open),
+:global(html.ios-h5-page-scroll-open body) {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior-y: none;
+}
+
+:global(html.ios-fixed-header-scroll-open body) {
+  overflow: hidden;
+  overscroll-behavior-y: none;
+}
+
+.ios-fixed-header-scroll {
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 [data-route-drawer] :deep([data-ios-drawer-list]) {

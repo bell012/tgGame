@@ -277,78 +277,90 @@
         <!-- 奖励表格列表 -->
         <div>
           <!-- 奖励表格骨架屏 -->
-          <template v-if="props.rewardTableLoading">
-            <!-- 奖励表格骨架行 -->
-            <div
-              v-for="index in 4"
-              :key="`reward-table-skeleton-${index}`"
-              class="grid grid-cols-3"
-              :class="index % 2 === 1 ? 'bg-bg-3' : 'bg-bg-2'"
-            >
-              <!-- 奖励表格骨架单元格 -->
+          <SkeletonTransition>
+            <SkeletonBlock v-if="props.rewardTableLoading">
+              <!-- 奖励表格骨架行 -->
               <div
-                v-for="columnIndex in 3"
-                :key="`reward-table-skeleton-${index}-${columnIndex}`"
-                class="flex items-center justify-center"
-                :class="
-                  props.mode === 'pc' ? 'min-h-[68px] px-3 text-base' : 'min-h-[37px] px-2 text-sm'
-                "
+                v-for="index in 4"
+                :key="`reward-table-skeleton-${index}`"
+                class="grid grid-cols-3"
+                :class="index % 2 === 1 ? 'bg-bg-3' : 'bg-bg-2'"
               >
-                <span
-                  class="h-3 animate-pulse rounded-full bg-opacity-10"
-                  :class="props.mode === 'pc' ? 'w-20' : 'w-14'"
-                ></span>
-              </div>
-            </div>
-          </template>
-
-          <template v-else>
-            <!-- 奖励表格行 -->
-            <div
-              v-for="(item, index) in props.rewardRows"
-              :key="`${item.condition}-${item.reward}-${index}`"
-              class="grid grid-cols-3"
-              :class="index % 2 === 0 ? 'bg-bg-3' : 'bg-bg-2'"
-            >
-              <!-- 奖励表格行第一列 -->
-              <div
-                class="flex items-center justify-center text-center text-text-1"
-                :class="
-                  props.mode === 'pc' ? 'min-h-[68px] px-3 text-base' : 'min-h-[37px] px-2 text-sm'
-                "
-              >
-                <span>{{ item.condition }}</span>
-                <span
-                  v-if="item.conditionUnit"
-                  class="ml-1 font-[400] text-text-2"
-                  :class="props.mode === 'pc' ? 'text-sm' : 'text-[11px]'"
+                <!-- 奖励表格骨架单元格 -->
+                <div
+                  v-for="columnIndex in 3"
+                  :key="`reward-table-skeleton-${index}-${columnIndex}`"
+                  class="flex items-center justify-center"
+                  :class="
+                    props.mode === 'pc'
+                      ? 'min-h-[68px] px-3 text-base'
+                      : 'min-h-[37px] px-2 text-sm'
+                  "
                 >
-                  {{ item.conditionUnit }}
-                </span>
+                  <SkeletonBlock
+                    as="span"
+                    effect="pulse"
+                    class="h-3 rounded-full bg-opacity-10"
+                    :class="props.mode === 'pc' ? 'w-20' : 'w-14'"
+                  ></SkeletonBlock>
+                </div>
               </div>
+            </SkeletonBlock>
 
-              <!-- 奖励表格行第二列 -->
+            <div v-else>
+              <!-- 奖励表格行 -->
               <div
-                class="flex items-center justify-center text-center text-text-1"
-                :class="
-                  props.mode === 'pc' ? 'min-h-[68px] px-3 text-base' : 'min-h-[37px] px-2 text-sm'
-                "
+                v-for="(item, index) in props.rewardRows"
+                :key="`${item.condition}-${item.reward}-${index}`"
+                class="grid grid-cols-3"
+                :class="index % 2 === 0 ? 'bg-bg-3' : 'bg-bg-2'"
               >
-                {{ item.reward }}
-              </div>
+                <!-- 奖励表格行第一列 -->
+                <div
+                  class="flex items-center justify-center text-center text-text-1"
+                  :class="
+                    props.mode === 'pc'
+                      ? 'min-h-[68px] px-3 text-base'
+                      : 'min-h-[37px] px-2 text-sm'
+                  "
+                >
+                  <span>{{ item.condition }}</span>
+                  <span
+                    v-if="item.conditionUnit"
+                    class="ml-1 font-[400] text-text-2"
+                    :class="props.mode === 'pc' ? 'text-sm' : 'text-[11px]'"
+                  >
+                    {{ item.conditionUnit }}
+                  </span>
+                </div>
 
-              <!-- 奖励表格行第三列 -->
-              <div
-                class="flex items-center justify-center text-center"
-                :class="[
-                  props.mode === 'pc' ? 'min-h-[68px] px-3 text-base' : 'min-h-[37px] px-2 text-sm',
-                  item.achieved ? 'text-theme-primary' : 'text-text-3'
-                ]"
-              >
-                {{ item.status }}
+                <!-- 奖励表格行第二列 -->
+                <div
+                  class="flex items-center justify-center text-center text-text-1"
+                  :class="
+                    props.mode === 'pc'
+                      ? 'min-h-[68px] px-3 text-base'
+                      : 'min-h-[37px] px-2 text-sm'
+                  "
+                >
+                  {{ item.reward }}
+                </div>
+
+                <!-- 奖励表格行第三列 -->
+                <div
+                  class="flex items-center justify-center text-center"
+                  :class="[
+                    props.mode === 'pc'
+                      ? 'min-h-[68px] px-3 text-base'
+                      : 'min-h-[37px] px-2 text-sm',
+                    item.achieved ? 'text-theme-primary' : 'text-text-3'
+                  ]"
+                >
+                  {{ item.status }}
+                </div>
               </div>
             </div>
-          </template>
+          </SkeletonTransition>
         </div>
       </section>
 
@@ -431,6 +443,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import {
   PC_SEGMENTED_TABS_CLASS,
   PC_SEGMENTED_TAB_CLASS,

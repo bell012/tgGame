@@ -1,5 +1,10 @@
 <template>
-  <div class="min-h-screen bg-[#000]" data-bottom-bounce-surface>
+  <div
+    class="bg-[#000]"
+    :class="iosPageScroll ? 'ios-standalone-scroll' : 'min-h-screen'"
+    :data-ios-fixed-header-scroll="iosPageScroll ? '' : undefined"
+    data-bottom-bounce-surface
+  >
     <!-- PC端 - 大于640px显示 -->
     <div class="hidden sm:block sm:min-w-[1280px] pcBG">
       <header class="fixed top-0 left-0 right-0 z-50 h-14 bg-[#0d090699]">
@@ -583,6 +588,9 @@
 </template>
 
 <script lang="ts" setup>
+import { scrollPageTo, getPageScrollTop } from '@/utils/pageScroll'
+import { useIosStandalonePageScroll } from '@/composables/useIosStandalonePageScroll'
+
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import QRCode from 'qrcode'
 import LoginIcon2 from '@/static/svg/login/login_icon_2.svg?component'
@@ -601,6 +609,7 @@ import { navigateTo } from '@/utils/router'
 
 // 设备类型检测
 type DeviceType = 'ios' | 'android' | 'other'
+const iosPageScroll = useIosStandalonePageScroll()
 const deviceType = ref<DeviceType>('other')
 
 // 检测设备类型
@@ -647,9 +656,9 @@ const handleDownload = (platform: 'ios' | 'android') => {
   if (!section) return
 
   const offset = 60
-  const top = section.getBoundingClientRect().top + window.scrollY - offset
+  const top = section.getBoundingClientRect().top + getPageScrollTop() - offset
 
-  window.scrollTo({
+  scrollPageTo({
     top,
     behavior: 'smooth'
   })
@@ -661,9 +670,9 @@ const handleH5DownloadClick = () => {
   if (!section) return
 
   const offset = 40
-  const top = section.getBoundingClientRect().top + window.scrollY - offset
+  const top = section.getBoundingClientRect().top + getPageScrollTop() - offset
 
-  window.scrollTo({
+  scrollPageTo({
     top,
     behavior: 'smooth'
   })

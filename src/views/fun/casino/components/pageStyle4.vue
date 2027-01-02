@@ -1,45 +1,51 @@
 <template>
   <div ref="pageRootRef" class="w-full">
-    <div
-      v-if="isLoading && brandList.length === 0"
-      data-casino-content-loading
-      :class="PROVIDER_GRID_CLASS"
-    >
-      <div
-        v-for="index in resolvedPageSize"
-        :key="index"
-        class="h-[60px] rounded-lg bg-bg-2 animate-pulse"
-      />
-    </div>
-
-    <div v-else-if="brandList.length > 0" :class="PROVIDER_GRID_CLASS">
-      <a
-        v-for="item in brandList"
-        :key="item.rowId"
-        href="javascript:void(0);"
-        class="flex h-16 shrink-0 items-center justify-center rounded-lg bg-bg-2"
-        @click="handleClick(item)"
+    <SkeletonTransition>
+      <SkeletonBlock
+        v-if="isLoading && brandList.length === 0"
+        data-casino-content-loading
+        :class="PROVIDER_GRID_CLASS"
       >
-        <div class="h-6 w-4/5 sm:h-11">
-          <gameRemoteImg :img="getBrandImg(item)" :alt="item.brandName" />
-        </div>
-      </a>
-    </div>
-    <div
-      v-if="isMobile && isLoading && brandList.length > 0"
-      class="mt-2 h-10 rounded-lg bg-bg-2 animate-pulse"
-    />
-    <div v-if="isMobile && hasMore" ref="loadMoreRef" class="h-1 w-full" />
+        <SkeletonBlock
+          effect="pulse"
+          v-for="index in resolvedPageSize"
+          :key="index"
+          class="h-[60px] rounded-lg bg-bg-2"
+        />
+      </SkeletonBlock>
 
-    <ThemedEmptyState
-      v-if="!isLoading && brandList.length === 0"
-      :dark-image="defaultImgDark"
-      :light-image="defaultImgLight"
-      :message="t('search.stay')"
-      container-class="mt-[17px]"
-      image-class="w-[220px] h-[200px] object-contain mb-2.5"
-      text-class="text-xs text-center text-text-1"
-    />
+      <div v-else-if="brandList.length > 0" :class="PROVIDER_GRID_CLASS">
+        <a
+          v-for="item in brandList"
+          :key="item.rowId"
+          href="javascript:void(0);"
+          class="flex h-16 shrink-0 items-center justify-center rounded-lg bg-bg-2"
+          @click="handleClick(item)"
+        >
+          <div class="h-6 w-4/5 sm:h-11">
+            <gameRemoteImg :img="getBrandImg(item)" :alt="item.brandName" />
+          </div>
+        </a>
+      </div>
+
+      <ThemedEmptyState
+        v-else-if="!isLoading && brandList.length === 0"
+        :dark-image="defaultImgDark"
+        :light-image="defaultImgLight"
+        :message="t('search.stay')"
+        container-class="mt-[17px]"
+        image-class="w-[220px] h-[200px] object-contain mb-2.5"
+        text-class="text-xs text-center text-text-1"
+      />
+    </SkeletonTransition>
+    <SkeletonTransition>
+      <SkeletonBlock
+        effect="pulse"
+        v-if="isMobile && isLoading && brandList.length > 0"
+        class="mt-2 h-10 rounded-lg bg-bg-2"
+      />
+    </SkeletonTransition>
+    <div v-if="isMobile && hasMore" ref="loadMoreRef" class="h-1 w-full" />
 
     <div v-if="!isMobile && total > 0" class="mt-4 flex items-center justify-center">
       <button
@@ -83,6 +89,10 @@
   </div>
 </template>
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import { computed, inject, nextTick, onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { navigateToName } from '@/utils/router'
@@ -179,7 +189,7 @@ const scrollToFirstRow = async () => {
     return
   }
 
-  window.scrollTo({
+  scrollPageTo({
     top: 0,
     behavior: 'smooth'
   })
@@ -263,7 +273,7 @@ const setupLoadMoreObserver = () => {
       page.value += 1
     },
     {
-      root: null,
+      root: loadMoreRef.value.closest('[data-ios-fixed-header-scroll]'),
       rootMargin: '200px 0px 200px 0px'
     }
   )

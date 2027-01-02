@@ -3,21 +3,30 @@
     <div class="home mx-auto max-w-[1248px] bg-bg-1 py-2 sm:py-4">
       <div style="height: 55px" class="mb-2.5 sm:hidden" data-pull-bounce-anchor="primary"></div>
 
-      <HomeCarouselImg
-        v-if="isSlideshowLoading || querySlideshowList.length"
-        :list="querySlideshowList"
-        :loading="isSlideshowLoading"
-        class="mb-2.5"
-      />
+      <SkeletonTransition>
+        <HomeCarouselImg
+          v-if="isSlideshowLoading || querySlideshowList.length"
+          :data-skeleton="isSlideshowLoading ? '' : undefined"
+          :list="querySlideshowList"
+          :loading="isSlideshowLoading"
+          class="mb-2.5"
+        />
+      </SkeletonTransition>
       <div class="px-3.5 pb-2.5 sm:pb-0">
         <!--Favorites Games -->
-        <GameList
-          v-if="isLogin && (isHomeCollectionsLoading || favoriteHomeGames.length)"
-          :title="t('home.favorites_games')"
-          sysGameTypeCode="favorites"
-          :list="favoriteHomeGames"
-          :loading="isHomeCollectionsLoading"
-        />
+        <SkeletonTransition>
+          <div
+            v-if="isLogin && (isHomeCollectionsLoading || favoriteHomeGames.length)"
+            :data-skeleton="isHomeCollectionsLoading ? '' : undefined"
+          >
+            <GameList
+              :title="t('home.favorites_games')"
+              sysGameTypeCode="favorites"
+              :list="favoriteHomeGames"
+              :loading="isHomeCollectionsLoading"
+            />
+          </div>
+        </SkeletonTransition>
         <RecentBigWins />
 
         <div class="mt-2 grid gap-2.5 sm:mt-4 lg:gap-4">
@@ -94,72 +103,87 @@
         </div>
 
         <div>
-          <template v-if="isGameDataLoading">
-            <GameList
-              v-for="index in homeGameSkeletonCount"
-              :key="`game-skeleton-${index}`"
-              loading
-            />
-          </template>
-          <template v-else>
-            <GameList
-              v-if="firstGameSection"
-              :title="firstGameSection.sysGameTypeName"
-              :sysGameTypeCode="firstGameSection.sysGameTypeCode"
-              :list="firstGameSection.list"
-              :brand-items="firstGameSection.brandItems"
-            />
-            <LazySection
-              v-for="value in deferredGameSections"
-              :key="value.sysGameTypeCode || value.sysGameTypeName"
-            >
-              <template #placeholder>
-                <GameList loading />
-              </template>
+          <SkeletonTransition>
+            <SkeletonBlock v-if="isGameDataLoading">
               <GameList
-                :title="value.sysGameTypeName"
-                :sysGameTypeCode="value.sysGameTypeCode"
-                :list="value.list"
-                :brand-items="value.brandItems"
+                v-for="index in homeGameSkeletonCount"
+                :key="`game-skeleton-${index}`"
+                loading
               />
-            </LazySection>
-          </template>
+            </SkeletonBlock>
+            <div v-else>
+              <GameList
+                v-if="firstGameSection"
+                :title="firstGameSection.sysGameTypeName"
+                :sysGameTypeCode="firstGameSection.sysGameTypeCode"
+                :list="firstGameSection.list"
+                :brand-items="firstGameSection.brandItems"
+              />
+              <LazySection
+                v-for="value in deferredGameSections"
+                :key="value.sysGameTypeCode || value.sysGameTypeName"
+              >
+                <template #placeholder>
+                  <GameList loading />
+                </template>
+                <GameList
+                  :title="value.sysGameTypeName"
+                  :sysGameTypeCode="value.sysGameTypeCode"
+                  :list="value.list"
+                  :brand-items="value.brandItems"
+                />
+              </LazySection>
+            </div>
+          </SkeletonTransition>
           <LazySection>
             <template #placeholder>
               <div class="mt-2">
                 <div class="mt-2 flex h-8 items-center sm:mt-6">
-                  <div class="h-5 w-24 rounded bg-bg-2 animate-pulse"></div>
-                  <div class="ml-auto h-8 w-14 rounded-lg bg-bg-2 animate-pulse"></div>
+                  <SkeletonBlock effect="pulse" class="h-5 w-24 rounded bg-bg-2"></SkeletonBlock>
+                  <SkeletonBlock
+                    effect="pulse"
+                    class="ml-auto h-8 w-14 rounded-lg bg-bg-2"
+                  ></SkeletonBlock>
                 </div>
                 <div class="mt-3 grid grid-flow-col gap-2 overflow-hidden">
-                  <div
+                  <SkeletonBlock
+                    effect="pulse"
                     v-for="index in 3"
                     :key="`event-skeleton-${index}`"
-                    class="h-[174px] rounded-xl bg-bg-2 animate-pulse sm:h-[200px]"
-                  ></div>
+                    class="h-[174px] rounded-xl bg-bg-2 sm:h-[200px]"
+                  ></SkeletonBlock>
                 </div>
               </div>
             </template>
-            <Suspense>
-              <template #default>
-                <AsyncEventList />
-              </template>
-              <template #fallback>
-                <div class="mt-2">
-                  <div class="mt-2 flex h-8 items-center sm:mt-6">
-                    <div class="h-5 w-24 rounded bg-bg-2 animate-pulse"></div>
-                    <div class="ml-auto h-8 w-14 rounded-lg bg-bg-2 animate-pulse"></div>
+            <SkeletonTransition>
+              <Suspense>
+                <template #default>
+                  <div><AsyncEventList /></div>
+                </template>
+                <template #fallback>
+                  <div data-skeleton class="mt-2">
+                    <div class="mt-2 flex h-8 items-center sm:mt-6">
+                      <SkeletonBlock
+                        effect="pulse"
+                        class="h-5 w-24 rounded bg-bg-2"
+                      ></SkeletonBlock>
+                      <SkeletonBlock
+                        effect="pulse"
+                        class="ml-auto h-8 w-14 rounded-lg bg-bg-2"
+                      ></SkeletonBlock>
+                    </div>
+                    <div class="mt-3 grid grid-flow-col gap-2 overflow-hidden">
+                      <SkeletonBlock
+                        effect="pulse"
+                        v-for="index in 3"
+                        :key="`event-fallback-${index}`"
+                        class="h-[174px] rounded-xl bg-bg-2 sm:h-[200px]"
+                      ></SkeletonBlock>
+                    </div>
                   </div>
-                  <div class="mt-3 grid grid-flow-col gap-2 overflow-hidden">
-                    <div
-                      v-for="index in 3"
-                      :key="`event-fallback-${index}`"
-                      class="h-[174px] rounded-xl bg-bg-2 animate-pulse sm:h-[200px]"
-                    ></div>
-                  </div>
-                </div>
-              </template>
-            </Suspense>
+                </template>
+              </Suspense>
+            </SkeletonTransition>
           </LazySection>
         </div>
 
@@ -236,44 +260,57 @@
           <template #placeholder>
             <div class="mt-2 rounded-xl bg-[var(--color-background-level-2)] p-3 sm:p-4">
               <div class="mb-3 flex items-center justify-between">
-                <div class="h-5 w-32 rounded bg-bg-2 animate-pulse"></div>
+                <SkeletonBlock effect="pulse" class="h-5 w-32 rounded bg-bg-2"></SkeletonBlock>
                 <div class="flex gap-2">
-                  <div class="h-8 w-20 rounded-lg bg-bg-2 animate-pulse"></div>
-                  <div class="h-8 w-20 rounded-lg bg-bg-2 animate-pulse"></div>
+                  <SkeletonBlock effect="pulse" class="h-8 w-20 rounded-lg bg-bg-2"></SkeletonBlock>
+                  <SkeletonBlock effect="pulse" class="h-8 w-20 rounded-lg bg-bg-2"></SkeletonBlock>
                 </div>
               </div>
               <div class="space-y-2">
-                <div
+                <SkeletonBlock
+                  effect="pulse"
                   v-for="index in 6"
                   :key="`latest-skeleton-${index}`"
-                  class="h-10 rounded-lg bg-bg-2 animate-pulse"
-                ></div>
+                  class="h-10 rounded-lg bg-bg-2"
+                ></SkeletonBlock>
               </div>
             </div>
           </template>
-          <Suspense>
-            <template #default>
-              <AsyncNewEvent class="mt-2" />
-            </template>
-            <template #fallback>
-              <div class="mt-2 rounded-xl bg-[var(--color-background-level-2)] p-3 sm:p-4">
-                <div class="mb-3 flex items-center justify-between">
-                  <div class="h-5 w-32 rounded bg-bg-2 animate-pulse"></div>
-                  <div class="flex gap-2">
-                    <div class="h-8 w-20 rounded-lg bg-bg-2 animate-pulse"></div>
-                    <div class="h-8 w-20 rounded-lg bg-bg-2 animate-pulse"></div>
+          <SkeletonTransition>
+            <Suspense>
+              <template #default>
+                <AsyncNewEvent class="mt-2" />
+              </template>
+              <template #fallback>
+                <div
+                  data-skeleton
+                  class="mt-2 rounded-xl bg-[var(--color-background-level-2)] p-3 sm:p-4"
+                >
+                  <div class="mb-3 flex items-center justify-between">
+                    <SkeletonBlock effect="pulse" class="h-5 w-32 rounded bg-bg-2"></SkeletonBlock>
+                    <div class="flex gap-2">
+                      <SkeletonBlock
+                        effect="pulse"
+                        class="h-8 w-20 rounded-lg bg-bg-2"
+                      ></SkeletonBlock>
+                      <SkeletonBlock
+                        effect="pulse"
+                        class="h-8 w-20 rounded-lg bg-bg-2"
+                      ></SkeletonBlock>
+                    </div>
+                  </div>
+                  <div class="space-y-2">
+                    <SkeletonBlock
+                      effect="pulse"
+                      v-for="index in 6"
+                      :key="`latest-fallback-${index}`"
+                      class="h-10 rounded-lg bg-bg-2"
+                    ></SkeletonBlock>
                   </div>
                 </div>
-                <div class="space-y-2">
-                  <div
-                    v-for="index in 6"
-                    :key="`latest-fallback-${index}`"
-                    class="h-10 rounded-lg bg-bg-2 animate-pulse"
-                  ></div>
-                </div>
-              </div>
-            </template>
-          </Suspense>
+              </template>
+            </Suspense>
+          </SkeletonTransition>
         </LazySection>
       </div>
     </div>
@@ -284,6 +321,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import Api from '@/api'
 import CommonFooter from '@/components/commonFooter.vue'
 import H5HomePop from '@/components/H5HomePop.vue'

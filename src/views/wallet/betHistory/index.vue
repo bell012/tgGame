@@ -138,6 +138,7 @@ import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { navigateTo } from '@/utils/router'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
+import { useIosInnerDrawer } from '@/composables/useIosInnerDrawer'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/stores/user'
@@ -165,6 +166,7 @@ import {
 
 const { t, locale } = useI18n()
 const isMobile = useIsMobile()
+const iosInnerDrawer = useIosInnerDrawer()
 const isReady = ref(false)
 const userStore = useUserStore()
 userStore.syncStoredUserData()
@@ -236,6 +238,8 @@ const {
   refresh
 } = useInfiniteScroll<Item, Awaited<ReturnType<typeof fetchBetHistory>>>({
   sentinel: loadMoreSentinel,
+  root: () =>
+    iosInnerDrawer ? loadMoreSentinel.value?.closest('[data-ios-fixed-header-scroll]') : null,
   enabled: () => isReady.value && isMobile.value,
   pageSize: BET_HISTORY_PAGE_SIZE,
   load: async ({ page, pageSize }) => fetchBetHistory(page, pageSize),

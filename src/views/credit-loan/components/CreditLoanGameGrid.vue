@@ -1,39 +1,45 @@
 <template>
   <div class="w-full">
-    <div
-      v-if="(props.loading || isLoading) && games.length === 0"
-      class="grid w-full grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3"
-    >
+    <SkeletonTransition>
+      <SkeletonBlock
+        v-if="(props.loading || isLoading) && games.length === 0"
+        class="grid w-full grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3"
+      >
+        <SkeletonBlock
+          effect="pulse"
+          v-for="index in PAGE_SIZE"
+          :key="index"
+          class="aspect-[330/438] rounded-lg bg-bg-2"
+        />
+      </SkeletonBlock>
       <div
-        v-for="index in PAGE_SIZE"
-        :key="index"
-        class="aspect-[330/438] rounded-lg bg-bg-2 animate-pulse"
-      />
-    </div>
-    <div
-      v-else-if="games.length > 0"
-      class="grid w-full grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3"
-      :class="{ 'opacity-60': isLoading && !isMobile }"
-    >
-      <div v-for="(game, index) in games" :key="game.rowId ?? index" class="aspect-[330/438]">
-        <CasinoGameCard :game="game" @click="handleClick(game, $event)" />
+        v-else-if="games.length > 0"
+        class="grid w-full grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3"
+        :class="{ 'opacity-60': isLoading && !isMobile }"
+      >
+        <div v-for="(game, index) in games" :key="game.rowId ?? index" class="aspect-[330/438]">
+          <CasinoGameCard :game="game" @click="handleClick(game, $event)" />
+        </div>
       </div>
-    </div>
-    <ThemedEmptyState
-      v-else
-      :dark-image="defaultImgDark"
-      :light-image="defaultImgLight"
-      :message="t('creditLoan.empty')"
-      container-class="mt-[17px]"
-      image-class="w-[220px] h-[200px] object-contain mb-2.5"
-      text-class="text-xs text-center text-text-1"
-    />
+      <ThemedEmptyState
+        v-else
+        :dark-image="defaultImgDark"
+        :light-image="defaultImgLight"
+        :message="t('creditLoan.empty')"
+        container-class="mt-[17px]"
+        image-class="w-[220px] h-[200px] object-contain mb-2.5"
+        text-class="text-xs text-center text-text-1"
+      />
+    </SkeletonTransition>
 
     <template v-if="isMobile">
-      <div
-        v-if="isLoading && games.length > 0"
-        class="mt-2 h-10 rounded-lg bg-bg-2 animate-pulse"
-      />
+      <SkeletonTransition>
+        <SkeletonBlock
+          effect="pulse"
+          v-if="isLoading && games.length > 0"
+          class="mt-2 h-10 rounded-lg bg-bg-2"
+        />
+      </SkeletonTransition>
       <div v-if="hasMore" ref="loadMoreRef" class="h-1 w-full" />
     </template>
     <DesktopPagination
@@ -47,6 +53,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { GameDataItem } from '@/api/interface/game'
