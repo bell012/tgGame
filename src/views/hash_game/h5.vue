@@ -165,7 +165,7 @@
       <!-- 聊天打开时，滚动区在投注栏上方结束，避免消息滚到投注栏后面。 -->
       <main
         ref="gameListRef"
-        :data-ios-drawer-list="iosInnerDrawer && !chatVisible ? '' : undefined"
+        :data-ios-drawer-list="iosInnerDrawer && chatVisible ? '' : undefined"
         :class="{ isolate: iosInnerDrawer }"
         class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-3 pt-3"
       >
@@ -318,8 +318,18 @@
         </section>
 
         <!-- 哈希投注 -->
-        <section class="mt-3 shrink-0" :aria-label="t('hashGame.betting')">
-          <div class="flex items-center gap-2" :class="expandedBetGrid ? 'mb-2.5' : 'mb-1.5'">
+        <section
+          class="mt-3"
+          :class="[
+            expandedBetGrid ? 'flex flex-1 flex-col' : 'shrink-0',
+            { 'mb-[10px]': chatVisible }
+          ]"
+          :aria-label="t('hashGame.betting')"
+        >
+          <div
+            class="flex shrink-0 items-center gap-2"
+            :class="expandedBetGrid ? 'mb-2.5' : 'mb-1.5'"
+          >
             <h1 class="flex min-w-0 items-center gap-[5px] text-xs font-bold text-text-1">
               <img :src="fairnessIcon" alt="" class="size-[14px] shrink-0" />
               <span class="truncate">{{ t('hashGame.fairness') }}</span>
@@ -353,13 +363,13 @@
               <button
                 type="button"
                 class="grid size-[27px] place-items-center rounded-[8px] bg-bg-4"
-                :aria-label="t(chatVisible ? 'chatPublic.fullscreen' : 'hashGame.chat')"
-                :aria-expanded="chatVisible"
+                :aria-label="t(chatVisible ? 'hashGame.chat' : 'chatPublic.fullscreen')"
+                :aria-expanded="!chatVisible"
                 @click="chatVisible = !chatVisible"
               >
                 <img
-                  :src="chatVisible ? expandBetsIcon : showChatIcon"
-                  :class="{ '-scale-x-100': chatVisible }"
+                  :src="chatVisible ? showChatIcon : expandBetsIcon"
+                  :class="{ '-scale-x-100': !chatVisible }"
                   alt=""
                   class="size-[15px]"
                 />
@@ -371,7 +381,7 @@
             class="grid"
             :class="[
               expandedBetGrid
-                ? 'grid-cols-2 gap-2.5'
+                ? 'flex-1 grid-cols-2 grid-rows-[repeat(2,minmax(min-content,1fr))] gap-2.5'
                 : compactFourBetGrid
                   ? 'gap-[6.33px] [container-type:inline-size]'
                   : 'gap-[7px]',
@@ -390,7 +400,7 @@
                 drawHighlight === 'lucky'
                   ? 'min-h-[68px] justify-center gap-1.5 py-2'
                   : expandedBetGrid
-                    ? 'min-h-[129px] justify-center gap-[15px] py-2'
+                    ? 'justify-center gap-[15px] py-2'
                     : compactBetCards
                       ? 'min-h-[64px] justify-between gap-1 pb-2 pt-1.5 font-inter'
                       : 'justify-between gap-1.5 pb-2 pt-1.5',
@@ -544,7 +554,7 @@
 
         <!-- 聊天区填满剩余空间，短屏仍可通过页面滚动查看消息。 -->
         <div v-if="!expandedBetGrid" class="relative mt-2 min-h-[min(72px,25%)] flex-1">
-          <div v-if="chatVisible" class="absolute inset-0">
+          <div v-if="!chatVisible" class="absolute inset-0">
             <HashGameChat
               :key="selectedHashGameCode"
               :messages="chatMessages"
@@ -600,7 +610,7 @@
             type="button"
             class="flex h-[34px] shrink-0 items-center justify-center rounded-[8px] px-[9px] bg-bg-3 mr-[10px]"
             :aria-label="t('hashGame.chat')"
-            :aria-pressed="chatVisible"
+            :aria-pressed="!chatVisible"
             @click="openChatComposer"
           >
             <ChatIcon class="w-[16px] h-[16px] text-icon-2" />
@@ -924,12 +934,13 @@ onBeforeUnmount(() => {
   document.fonts?.removeEventListener('loadingdone', fitGameTitle)
 })
 
-const chatVisible = ref(true)
+// true 表示隐藏聊天室并展开投注区。
+const chatVisible = ref(false)
 const twoBetOptions = computed(() => betOptions.value.length === 2)
 const fourBetOptions = computed(() => betOptions.value.length === 4)
 // 隐藏聊天时，四选项切为两列大卡片，其余选项数量沿用原网格。
-const expandedBetGrid = computed(() => !chatVisible.value && fourBetOptions.value)
-const compactFourBetGrid = computed(() => chatVisible.value && fourBetOptions.value)
+const expandedBetGrid = computed(() => chatVisible.value && fourBetOptions.value)
+const compactFourBetGrid = computed(() => !chatVisible.value && fourBetOptions.value)
 const compactBetCards = computed(() => twoBetOptions.value || compactFourBetGrid.value)
 const tealBet = { color: BET_COLORS.odd, progressBorder: '#31897f5c' }
 const redBet = { color: BET_COLORS.lose, progressBorder: '#8f3b3a80' }

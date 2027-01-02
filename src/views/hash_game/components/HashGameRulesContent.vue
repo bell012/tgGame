@@ -7,7 +7,7 @@
       <div class="pointer-events-none absolute inset-0 -z-[1]" aria-hidden="true">
         <template v-if="theme === 'light'">
           <img :src="lightGlow" alt="" class="absolute inset-0 size-full object-fill" />
-          <!-- <img :src="lightArtGlow" alt="" class="rules-hero-art rules-hero-art-rotated" /> -->
+
           <img :src="lightArt" alt="" class="rules-hero-art rules-hero-art-light" />
         </template>
         <template v-else>
@@ -278,7 +278,7 @@ const examples = computed(() => {
 
 .rules-hero-dark-glow-bottom {
   right: -80px;
-  bottom: -85px;
+  bottom: -120px;
   width: 293px;
 }
 </style>
