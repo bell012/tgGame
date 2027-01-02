@@ -49,7 +49,8 @@ export function useIntersectionObserver(options: UseIntersectionObserverOptions)
       return
     }
 
-    const root = resolveValue(options.root ?? null)
+    const root =
+      resolveValue(options.root ?? null) ?? target.closest('[data-ios-fixed-header-scroll]')
 
     observerRef.value = new IntersectionObserver(
       (entries, observer) => {

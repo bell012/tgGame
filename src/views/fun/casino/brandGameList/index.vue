@@ -31,6 +31,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { computed, inject, nextTick, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -76,7 +78,7 @@ const handleBack = () => {
 
 const scrollPageToTop = () => {
   nextTick(() => {
-    window.scrollTo({
+    scrollPageTo({
       top: 0,
       behavior: 'auto'
     })

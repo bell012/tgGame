@@ -190,6 +190,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -351,7 +353,7 @@ onMounted(() => {
     void router.replace(redirect.value)
     return
   }
-  window.scrollTo({ top: 0, behavior: 'instant' })
+  scrollPageTo({ top: 0, behavior: 'instant' })
   void siteConfigStore.initSiteConfig()
   void fetchLoginSetting()
 })

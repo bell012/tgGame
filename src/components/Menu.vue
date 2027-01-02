@@ -53,6 +53,12 @@
         </div>
       </div>
     </div> -->
+    <div
+      v-if="isMobile"
+      class="h-px -mb-px shrink-0"
+      aria-hidden="true"
+      data-pull-bounce-anchor="primary"
+    />
     <div class="sidebar-menu-groups flex flex-col">
       <div
         v-for="(menuGroup, groupIndex) in sidebarMenuGroups"

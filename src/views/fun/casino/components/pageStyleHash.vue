@@ -87,6 +87,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import { computed, nextTick, onActivated, onDeactivated, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
@@ -167,7 +169,7 @@ const changePage = async (nextPage: number) => {
     }
     parent = parent.parentElement
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' })
+  scrollPageTo({ top: 0, behavior: 'smooth' })
 }
 
 const activate = () => {

@@ -1,5 +1,8 @@
 <template>
-  <div class="game-detail-h5-header-spacer game-detail-h5-header-frame">
+  <div
+    class="game-detail-h5-header-spacer game-detail-h5-header-frame"
+    :data-pull-bounce-anchor="props.fullscreen ? undefined : 'primary'"
+  >
     <div
       v-show="!props.fullscreen"
       class="game-detail-h5-header game-detail-h5-header-frame fixed inset-x-0 top-0 z-20"

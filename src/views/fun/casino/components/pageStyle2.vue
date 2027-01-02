@@ -79,6 +79,8 @@
   </div>
 </template>
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import { computed, inject, nextTick, onMounted, onUnmounted, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { openGameFromCard } from '@/utils/gameCardTransition'
@@ -172,7 +174,7 @@ const scrollToFirstRow = async () => {
     return
   }
 
-  window.scrollTo({
+  scrollPageTo({
     top: 0,
     behavior: 'smooth'
   })
@@ -249,7 +251,7 @@ const setupLoadMoreObserver = () => {
       page.value += 1
     },
     {
-      root: null,
+      root: loadMoreRef.value.closest('[data-ios-fixed-header-scroll]'),
       rootMargin: '200px 0px 200px 0px'
     }
   )

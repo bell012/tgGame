@@ -218,6 +218,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo, getPageScrollTop } from '@/utils/pageScroll'
+
 import Api from '@/api'
 import type {
   QueryMemberPayOrderPageRecord,
@@ -307,11 +309,11 @@ watch(selectedMobileOrder, async (order, previousOrder, onCleanup) => {
     cancelled = true
   })
   const currentPath = route.fullPath
-  leavingScrollTop = Math.max(0, window.scrollY)
+  leavingScrollTop = Math.max(0, getPageScrollTop())
   if (order && !previousOrder) mobileListScrollTop = leavingScrollTop
   await nextTick()
   if (cancelled || !isMobile.value || route.fullPath !== currentPath) return
-  window.scrollTo({ top: order ? 0 : mobileListScrollTop, behavior: 'instant' })
+  scrollPageTo({ top: order ? 0 : mobileListScrollTop, behavior: 'instant' })
 })
 const mobileFilterValues = ref<Record<string, string | string[]>>({
   ...createDefaultMyOrdersFilterValues()

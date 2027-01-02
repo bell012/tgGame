@@ -140,6 +140,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { computed, inject, nextTick, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
@@ -210,7 +212,7 @@ const handleClick = (game: GameDataItem, event: MouseEvent) => {
 
 const scrollPageToTop = () => {
   nextTick(() => {
-    window.scrollTo({
+    scrollPageTo({
       top: 0,
       behavior: 'auto'
     })

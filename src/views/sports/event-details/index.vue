@@ -15,6 +15,7 @@
     :class="!isMobile && 'min-h-[200px] px-5 pb-6'"
   >
     <template v-if="isMobile">
+      <div class="h-px -mb-px" aria-hidden="true" data-pull-bounce-anchor="primary" />
       <MatchHeader
         :sport-id="selectedSportId"
         :model="matchHeaderModel"
@@ -109,6 +110,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -165,7 +168,7 @@ const scrollLayoutToTop = () => {
       current = current.parentElement
     }
     document.scrollingElement?.scrollTo({ top: 0, behavior: 'instant' })
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    scrollPageTo({ top: 0, left: 0, behavior: 'instant' })
   })
 }
 const sportsStore = useSportsStore()

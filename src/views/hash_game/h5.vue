@@ -165,6 +165,7 @@
       <!-- 聊天打开时，滚动区在投注栏上方结束，避免消息滚到投注栏后面。 -->
       <main
         ref="gameListRef"
+        data-ios-native-scroll
         :data-ios-drawer-list="iosInnerDrawer && !chatVisible ? '' : undefined"
         :class="{ isolate: iosInnerDrawer }"
         class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-3 pt-3"
@@ -274,7 +275,8 @@
                     <i
                       class="flex size-[18px] shrink-0 items-center justify-center rounded-full text-[11px] not-italic text-text-1"
                       :style="{ background: entry.color }"
-                      >{{ entry.label }}</i>{{ entry.count }}
+                      >{{ entry.label }}</i
+                    >{{ entry.count }}
                   </span>
                 </div>
                 <span class="ml-auto min-w-0 whitespace-nowrap text-[11px] text-secondary-8">{{

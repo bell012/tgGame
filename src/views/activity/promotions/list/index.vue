@@ -192,6 +192,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import {
   computed,
   nextTick,
@@ -520,7 +522,7 @@ const loadMobileGroupIfChanged = () => {
 
   if (lastMobileListGroupCode) {
     resetListForGroupSlide()
-    window.scrollTo({ top: 0 })
+    scrollPageTo({ top: 0 })
   }
   if (!code) {
     // 分组回包前从综合跳到具体分类，使在途的综合响应失效。
@@ -728,7 +730,7 @@ const groupSwipeHandlers = {
 
 const onPageChange = (page: number) => {
   loadList(page, false)
-  if (isMobile.value) window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (isMobile.value) scrollPageTo({ top: 0, behavior: 'smooth' })
   else
     document
       .querySelector<HTMLElement>('.main-layout-content')

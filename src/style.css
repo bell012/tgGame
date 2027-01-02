@@ -2,6 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
+html.ios-standalone-scroll-open,
+html.ios-standalone-scroll-open body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior-y: none;
+}
+
+.ios-standalone-scroll {
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 @layer utilities {
   .bg-input-4 {
     background-color: var(--color-input-level-4);
@@ -126,6 +141,12 @@
   html.ios-prevent-pull-refresh,
   html.ios-prevent-pull-refresh body {
     overscroll-behavior-y: none;
+  }
+
+  /* 长文档保留本地原生回弹，同时阻止边界行为继续向外传递。 */
+  html.ios-prevent-pull-refresh.ios-native-document-overscroll,
+  html.ios-prevent-pull-refresh.ios-native-document-overscroll body {
+    overscroll-behavior-y: contain;
   }
 
   /* 套壳顶部安全区域跟随导航栏主题色。 */

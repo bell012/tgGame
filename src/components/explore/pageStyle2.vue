@@ -45,6 +45,8 @@
 </template>
 
 <script setup lang="ts">
+import { scrollPageTo } from '@/utils/pageScroll'
+
 import { computed, inject, nextTick, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { openGameFromCard } from '@/utils/gameCardTransition'
@@ -138,7 +140,7 @@ const scrollToFirstRow = async () => {
     return
   }
 
-  window.scrollTo({
+  scrollPageTo({
     top: 0,
     behavior: 'smooth'
   })

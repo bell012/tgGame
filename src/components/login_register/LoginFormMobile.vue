@@ -685,6 +685,8 @@
 </template>
 
 <script setup lang="ts">
+import { getPageScrollTop } from '@/utils/pageScroll'
+
 import { computed, nextTick, ref, watch } from 'vue'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import EyeIcon from '@/static/svg/login/eye.svg?component'
@@ -751,7 +753,11 @@ usePageScrollLock(
 
 const freezeLeavingDrawer = (element: Element) => {
   if (!props.documentScroll || !(element instanceof HTMLElement)) return
-  Object.assign(element.style, { position: 'absolute', top: `${-window.scrollY}px`, width: '100%' })
+  Object.assign(element.style, {
+    position: 'absolute',
+    top: `${-getPageScrollTop(element)}px`,
+    width: '100%'
+  })
 }
 
 const prepareDrawerEnter = (element: Element) => {

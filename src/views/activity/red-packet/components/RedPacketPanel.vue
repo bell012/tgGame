@@ -40,6 +40,7 @@
 
       <div
         ref="listRef"
+        data-ios-native-scroll
         :data-ios-drawer-list="iosInnerDrawer ? '' : undefined"
         :class="[
           { '[--list-bottom:20px]': iosInnerDrawer },
