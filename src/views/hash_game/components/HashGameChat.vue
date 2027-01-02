@@ -102,10 +102,10 @@
         :variant="variant"
         :content="message.content"
       />
-      <p v-else-if="message.kind === 'JOIN' || message.kind === 'LEAVE'" class="m-0 text-text-3">
+      <!-- <p v-else-if="message.kind === 'JOIN' || message.kind === 'LEAVE'" class="m-0 text-text-3">
         {{ message.nickname }}
         {{ t(message.kind === 'JOIN' ? 'hashGame.chatEntered' : 'hashGame.chatLeft') }}
-      </p>
+      </p> -->
 
       <HashChatBetMessage
         v-else-if="message.kind === 'BET'"
@@ -209,10 +209,11 @@
       <button
         v-if="!atBottom && unreadCount > 0"
         type="button"
-        class="absolute bottom-[21px] right-0 rounded-[40px] bg-theme-3 px-[7px] py-[5px] text-center font-pingfang text-[11px] leading-normal whitespace-nowrap text-theme-primary"
+        class="absolute bottom-[21px] right-0 inline-flex items-center gap-1 rounded-[40px] bg-theme-3 px-[7px] py-[5px] text-center font-pingfang text-[11px] leading-normal whitespace-nowrap text-theme-primary"
         :aria-label="t('hashGame.chatScrollLatest')"
         @click="scrollToBottom"
       >
+        <ChevronDownIcon class="size-2.5 shrink-0" aria-hidden="true" />
         {{ t('hashGame.chatNewMessages', { count: unreadCount }) }}
       </button>
     </template>
@@ -223,6 +224,7 @@
 import GameChatList from '@/components/game-chat/GameChatList.vue'
 import topFadeLightIcon from '@/static/svg/hash_game/chat/top-fade-light.svg?url'
 import topFadeIcon from '@/static/svg/hash_game/chat/top-fade.svg?url'
+import ChevronDownIcon from '@/static/svg/hash_game/dropdown_hashgame.svg?component'
 import { useThemeStore } from '@/stores/theme'
 import { resolveGameImageUrl } from '@/utils/image'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
