@@ -393,24 +393,25 @@
                     ]"
                     >{{ option.odds }}</span
                   >
-                  <!-- 桌面端金额徽标与飞码落点共用横向偏移。 -->
+                  <!-- 金额徽标随已落地的筹码堆叠上移。 -->
                   <span
                     v-if="hasBetAmount(option.key)"
                     class="pointer-events-none z-[2] flex w-max items-center justify-center rounded-[36px] bg-theme-primary px-2"
                     :class="[
                       'text-[10px] font-bold text-text-4 max-lg:relative max-lg:top-[13px] max-lg:col-start-3',
                       'max-lg:row-start-1 max-lg:block max-lg:max-w-[48cqw] max-lg:break-words max-lg:min-w-[35px]',
-                      'max-lg:py-0.5 max-lg:text-center max-lg:font-inter max-lg:leading-3 lg:absolute lg:left-[calc(6px+var(--chip-offset-x,0px))] lg:top-8 lg:py-0.5 lg:leading-3',
-                      '[@container_hash-option_(width<9.5rem)]:static [@container_hash-option_(width<9.5rem)]:ml-auto',
+                      'max-lg:py-0.5 max-lg:text-center max-lg:font-inter max-lg:leading-3 lg:absolute lg:left-[calc(6px+var(--chip-offset-x,0px))] lg:top-9 lg:py-0.5 lg:leading-3',
+                      '[@container_hash-option_(width<9.5rem)]:top-4 [@container_hash-option_(width<9.5rem)]:ml-auto',
                       '[@container_hash-option_(width<9.5rem)]:max-w-full',
                       '[@container_hash-option_(width<6rem)]:px-1'
                     ]"
+                    :style="{ transform: `translateY(${-getChipStackOffset(option.key)}px)` }"
                   >
                     {{ betTotals[option.key] }}
                   </span>
                 </span>
                 <span
-                  class="pointer-events-none absolute right-3 top-1/2 z-[1] h-[23px] w-6 lg:left-[calc(10px+var(--chip-offset-x,0px))] lg:right-auto lg:top-[42px] lg:h-9"
+                  class="pointer-events-none absolute right-3 top-1/2 z-[1] size-6 text-[8px] lg:left-[calc(10px+var(--chip-offset-x,0px))] lg:right-auto lg:top-12"
                   :class="[
                     'max-lg:group-aria-pressed/bet:relative max-lg:group-aria-pressed/bet:inset-auto',
                     'max-lg:group-aria-pressed/bet:col-start-3 max-lg:group-aria-pressed/bet:row-start-2',
@@ -424,14 +425,15 @@
                   aria-hidden="true"
                 >
                   <span
-                    v-if="landedChips[option.key]?.length"
-                    class="relative mx-auto block aspect-[2/3] h-full"
+                    v-for="(chip, layer) in landedChips[option.key] || []"
+                    :key="chip.id"
+                    class="absolute inset-0"
+                    :style="{
+                      transform: `translateY(${-layer * chipStackStep}px)`,
+                      zIndex: layer + 1
+                    }"
                   >
-                    <img :src="chipStackImage" alt="" class="block size-full object-contain" />
-                    <!-- 素材印有固定面额，实际投注金额由上方徽标显示。 -->
-                    <span
-                      class="absolute left-1/2 top-[19%] h-[20%] w-[54%] -translate-x-1/2 rounded-full bg-[#cb5e0f]"
-                    />
+                    <BetChip :amount="chip.amount" :color="chip.color" />
                   </span>
                 </span>
                 <!-- PC 的幸运哈希保持单张宽卡片，金额与筹码仍沿用投注状态。 -->
@@ -686,7 +688,6 @@ import backgroundMusicOffIcon from '@/static/svg/hash_game/beijing_guan.svg?url'
 import backgroundMusicOnIcon from '@/static/svg/hash_game/beijing_kai.svg?url'
 import CancelIcon from '@/static/svg/hash_game/cancel.svg?component'
 import chipSettingsArrow from '@/static/svg/hash_game/chip-settings-arrow-pc.svg?url'
-import chipStackImage from '@/static/svg/hash_game/chips.svg?url'
 import ConfirmIcon from '@/static/svg/hash_game/confirm.svg?component'
 import pcFairnessIcon from '@/static/svg/hash_game/fairness-pc.svg?url'
 import HistoryArrowIcon from '@/static/svg/hash_game/jiantou_you.svg?component'
@@ -706,6 +707,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { BET_COLORS, type BetKey } from './betOptions'
 import HashGameBetDetailPopup from './bet-detail.vue'
 import HashGameBetHistory from './bet-history.vue'
+import BetChip from './components/BetChip.vue'
 import ChipFace from './components/ChipFace.vue'
 import ChipSettingsPopup from './components/ChipSettingsPopup.vue'
 import FlyingChip from './components/FlyingChip.vue'
@@ -838,14 +840,14 @@ const { viewport: roadmapViewport, dragging: isDraggingRoadmap } = useHorizontal
   endOnChange: () => roadmap.value.columns
 })
 const betGridRef = ref<HTMLElement | null>(null)
-const { landedChips, chipFlights, finishChipFlight } = useBetChipAnimation({
-  chips: betChips,
-  chipTrack: chipTrackRef,
-  betGrid: betGridRef,
-  soundEnabled: musicEnabled,
-  slotSize: 36,
-  stackStep: 0
-})
+const { chipStackStep, landedChips, chipFlights, getChipStackOffset, finishChipFlight } =
+  useBetChipAnimation({
+    chips: betChips,
+    chipTrack: chipTrackRef,
+    betGrid: betGridRef,
+    soundEnabled: musicEnabled,
+    slotSize: 24
+  })
 const betDetailPopupOpen = ref(false)
 const selectedOrderNo = ref<string>()
 const rulesPopupOpen = ref(false)

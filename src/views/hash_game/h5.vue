@@ -398,7 +398,7 @@
               :class="[
                 hasBetHighlight(option.key) ? 'border-theme-primary' : 'border-input-1',
                 drawHighlight === 'lucky'
-                  ? 'min-h-[68px] justify-center gap-1.5 py-2'
+                  ? 'min-h-[77px] justify-center gap-1.5 py-2'
                   : expandedBetGrid
                     ? 'justify-center gap-[15px] py-2'
                     : compactBetCards
