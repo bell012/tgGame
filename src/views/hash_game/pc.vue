@@ -513,7 +513,7 @@
         <section v-if="availableChips.length" class="mt-2.5 flex items-center gap-[20px] lg:mt-5">
           <div
             ref="chipTrackRef"
-            class="scrollbar-none flex h-[60px] min-w-0 flex-1 touch-pan-x select-none items-center gap-[12px] overflow-x-auto overflow-y-hidden overscroll-x-contain"
+            class="scrollbar-none flex h-[60px] min-w-0 flex-1 touch-pan-x select-none items-center gap-[2px] overflow-x-auto overflow-y-hidden overscroll-x-contain"
             :class="isDraggingChips ? 'cursor-grabbing' : 'cursor-grab'"
             role="group"
             :aria-label="t('hashGame.chipSettings')"
@@ -524,12 +524,12 @@
               :data-chip-value="chip.value"
               data-scroll-center
               type="button"
-              class="relative size-[50px] shrink-0 rounded-full opacity-70 transition-opacity duration-[180ms] aria-pressed:opacity-100 aria-pressed:outline aria-pressed:outline-1 aria-pressed:-outline-offset-1 aria-pressed:outline-theme-primary motion-reduce:transition-none"
+              class="grid size-[60px] shrink-0 place-items-center rounded-full opacity-70 transition-opacity duration-[180ms] aria-pressed:opacity-100 aria-pressed:outline aria-pressed:outline-1 aria-pressed:-outline-offset-1 aria-pressed:outline-theme-primary motion-reduce:transition-none"
               :aria-label="String(chip.value)"
               :aria-pressed="activeChipId === chip.id"
               @click="chooseChip(chip.id)"
             >
-              <ChipFace :color="chip.color" :value="chip.value" class="size-full text-[18px]" />
+              <ChipFace :color="chip.color" :value="chip.value" class="size-[50px] text-[18px]" />
             </button>
           </div>
           <button

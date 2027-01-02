@@ -249,7 +249,7 @@
               <div class="mb-[10px] flex min-w-0 items-center gap-[10px]">
                 <div
                   v-if="roadmapModes.length > 1"
-                  class="flex shrink-0 rounded-[12px] bg-bg-1 p-[2px]"
+                  class="flex shrink-0 rounded-full bg-bg-1 p-[2px]"
                   role="group"
                   :aria-label="t('hashGame.history')"
                 >
@@ -322,7 +322,7 @@
           <div class="flex items-center gap-2" :class="expandedBetGrid ? 'mb-2.5' : 'mb-1.5'">
             <h1 class="flex min-w-0 items-center gap-[5px] text-xs font-bold text-text-1">
               <img :src="fairnessIcon" alt="" class="size-[14px] shrink-0" />
-              <span>{{ t('hashGame.fairness') }}</span>
+              <span class="truncate">{{ t('hashGame.fairness') }}</span>
             </h1>
             <div class="ml-auto flex shrink-0 items-center gap-2">
               <button
@@ -532,7 +532,7 @@
               :data-chip-value="chip.value"
               data-scroll-center
               type="button"
-              class="grid size-[45px] shrink-0 place-items-center opacity-70 transition-opacity duration-[180ms] aria-pressed:opacity-100 motion-reduce:transition-none"
+              class="grid size-[45px] shrink-0 place-items-center rounded-full opacity-70 transition-opacity duration-[180ms] aria-pressed:opacity-100 aria-pressed:outline aria-pressed:outline-1 aria-pressed:-outline-offset-1 aria-pressed:outline-theme-primary motion-reduce:transition-none"
               :aria-label="String(chip.value)"
               :aria-pressed="activeChipId === chip.id"
               @click="chooseChip(chip.id)"
@@ -692,12 +692,12 @@ import chipSettingsArrow from '@/static/svg/hash_game/chip-settings-arrow-h5.svg
 import ConfirmIcon from '@/static/svg/hash_game/confirm.svg?component'
 import expandBetsIcon from '@/static/svg/hash_game/expand-bets-h5.svg?url'
 import fairnessIcon from '@/static/svg/hash_game/fairness-h5.svg?url'
-import luckyHashTitle from '@/static/svg/hash_game/lucky-hash-title.svg?url'
 import HideArrowIcon from '@/static/svg/hash_game/jiantou_shang.svg?component'
 import CollapseIcon from '@/static/svg/hash_game/jiantou_shang2.svg?component'
 import ArrowDownIcon from '@/static/svg/hash_game/jiantou_xia.svg?component'
 import HistoryArrowIcon from '@/static/svg/hash_game/jiantou_you.svg?component'
 import ChatIcon from '@/static/svg/hash_game/liaotian.svg?component'
+import luckyHashTitle from '@/static/svg/hash_game/lucky-hash-title.svg?url'
 import RecentIcon from '@/static/svg/hash_game/recent.svg?component'
 import RepeatIcon from '@/static/svg/hash_game/repeat.svg?component'
 import RulesIcon from '@/static/svg/hash_game/rules.svg?component'

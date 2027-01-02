@@ -39,8 +39,8 @@
         <span
           :class="
             message.own
-              ? 'text-center font-inter text-[13px] font-normal not-italic leading-[normal] text-secondary-7'
-              : 'text-text-3'
+              ? 'text-center font-inter text-[13px] font-normal not-italic leading-[normal] text-text-2'
+              : 'text-text-2'
           "
         >
           {{ message.own ? t('hashGame.chatMe') : message.nickname }}：
