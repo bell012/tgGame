@@ -14,8 +14,8 @@
         >
           <!-- H5 详情头部 -->
           <H5Header
-            class="sticky top-0 z-10"
-            :fixed-top="false"
+            :class="{ 'sticky top-0 z-10': !isIosBrowser }"
+            :fixed-top="isIosBrowser"
             :title="
               activeTopTab === 'deposits'
                 ? t('wallet.myOrdersPage.depositDetails')
@@ -41,8 +41,8 @@
         <div v-else key="mobile-order-list" class="min-h-dvh bg-bg-1">
           <!-- H5 列表头部 -->
           <H5Header
-            class="sticky top-0 z-10"
-            :fixed-top="false"
+            :class="{ 'sticky top-0 z-10': !isIosBrowser }"
+            :fixed-top="isIosBrowser"
             :title="t('wallet.myOrders')"
             :show-sort="true"
             @sort="handleOpenMobileFilter"
@@ -230,6 +230,7 @@ import H5Header from '@/components/common/H5Header.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useInfiniteScroll } from '@/composables/useInfiniteScroll'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
+import { isIosWebBrowser } from '@/composables/useIosFullscreenOverlay'
 import { useIsMobile } from '@/composables/useMediaQuery'
 import { useOnlineCustomerService } from '@/composables/useOnlineCustomerService'
 import defaultImgDark from '@/static/img/explore/default.png'
@@ -271,6 +272,8 @@ import {
 
 const { t, locale } = useI18n()
 const isMobile = useIsMobile()
+// iOS Safari 的内部滚动回弹会带动 sticky，头部改为相对视口固定。
+const isIosBrowser = computed(() => isMobile.value && isIosWebBrowser())
 const route = useRoute()
 const { open: openOnlineCustomer } = useOnlineCustomerService()
 const isReady = ref(false)

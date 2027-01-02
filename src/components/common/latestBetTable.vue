@@ -19,104 +19,110 @@
           </td>
         </tr>
       </thead>
-      <tbody v-if="loading">
-        <tr
-          v-for="index in MAX_VISIBLE_ROWS"
-          :key="index"
-          class="box-border h-[39px] sm:h-12"
-          :class="rowStripeClass(index - 1)"
-        >
-          <td class="box-border h-[39px] px-2.5 py-2.5 align-middle sm:h-12 sm:px-6 sm:py-0">
-            <div class="flex min-w-0 items-center gap-1">
-              <div class="h-3.5 w-3.5 shrink-0 rounded bg-text-2/10" />
-              <div class="h-3.5 w-[58px] shrink-0 rounded bg-text-2/10 sm:w-[72px]" />
-            </div>
-          </td>
-          <td
-            class="box-border h-[39px] px-2.5 py-2.5 text-center align-middle sm:h-12 sm:px-0 sm:py-0"
+      <SkeletonTransition>
+        <SkeletonBlock as="tbody" v-if="loading">
+          <tr
+            v-for="index in MAX_VISIBLE_ROWS"
+            :key="index"
+            class="box-border h-[39px] sm:h-12"
+            :class="rowStripeClass(index - 1)"
           >
-            <div class="mx-auto h-3.5 w-14 rounded bg-text-2/10 sm:w-20" />
-          </td>
-          <td
-            class="box-border h-[39px] px-2.5 py-2.5 text-center align-middle sm:h-12 sm:px-0 sm:py-0"
-          >
-            <div class="mx-auto h-3.5 w-10 rounded bg-text-2/10" />
-          </td>
-          <td
-            class="box-border h-[39px] px-2.5 py-2.5 text-right align-middle sm:h-12 sm:px-6 sm:py-0"
-          >
-            <div class="ml-auto flex w-[73px] items-center justify-end gap-1 sm:w-[88px]">
-              <div class="h-3.5 w-12 rounded bg-text-2/10 sm:w-16" />
-              <div class="h-3 w-3 shrink-0 rounded-full bg-text-2/10" />
-            </div>
-          </td>
-        </tr>
-      </tbody>
-      <tbody
-        v-else-if="displayRows.length > 0"
-        ref="rowsBody"
-        :class="{ 'latest-bet-animated-rows': animateLatestBets && !isHighRoller }"
-      >
-        <tr
-          v-for="(item, index) in displayRows"
-          :key="`row-${index}`"
-          class="h-[39px] sm:h-12"
-          :class="rowStripeClass(index)"
-        >
-          <td class="px-2.5 py-2.5 sm:px-6 sm:py-0">
-            <div :key="item.id" class="flex min-w-0 items-center gap-1">
-              <div class="h-3.5 w-3.5 shrink-0">
-                <gameRemoteImg
-                  class="!rounded-none !bg-transparent"
-                  :img="{ src: item.gameIcon, maintain: false, fit: 'contain' }"
-                  :alt="item.game"
-                />
+            <td class="box-border h-[39px] px-2.5 py-2.5 align-middle sm:h-12 sm:px-6 sm:py-0">
+              <div class="flex min-w-0 items-center gap-1">
+                <div class="h-3.5 w-3.5 shrink-0 rounded bg-text-2/10" />
+                <div class="h-3.5 w-[58px] shrink-0 rounded bg-text-2/10 sm:w-[72px]" />
               </div>
-              <span class="block min-w-0 max-w-[58px] truncate text-text-1 sm:max-w-none">
-                {{ item.game }}
-              </span>
-            </div>
-          </td>
-          <td class="px-2.5 py-2.5 sm:px-0 sm:py-0 text-center">
-            <span class="mx-auto block max-w-[60px] truncate text-text-1 sm:max-w-none">
-              {{ item.player }}
-            </span>
-          </td>
-          <td class="px-2.5 py-2.5 text-center text-xs sm:px-0 sm:py-0 sm:text-sm">
-            <span class="mx-auto block max-w-[60px] truncate"
-              >{{ formatMultiplier(item.multiplier) }}x</span
+            </td>
+            <td
+              class="box-border h-[39px] px-2.5 py-2.5 text-center align-middle sm:h-12 sm:px-0 sm:py-0"
             >
-          </td>
-          <td class="px-2.5 py-2.5 sm:px-6 sm:py-0 text-right text-xs sm:text-sm">
-            <div class="ml-auto flex w-[73px] max-w-full items-center justify-end gap-1 sm:w-auto">
-              <span :class="item.profit >= 0 ? 'text-secondary-4' : 'text-text-2'">
-                {{ item.profit >= 0 ? '+' : '' }}{{ formatMultiplier(item.profit) }}
+              <div class="mx-auto h-3.5 w-14 rounded bg-text-2/10 sm:w-20" />
+            </td>
+            <td
+              class="box-border h-[39px] px-2.5 py-2.5 text-center align-middle sm:h-12 sm:px-0 sm:py-0"
+            >
+              <div class="mx-auto h-3.5 w-10 rounded bg-text-2/10" />
+            </td>
+            <td
+              class="box-border h-[39px] px-2.5 py-2.5 text-right align-middle sm:h-12 sm:px-6 sm:py-0"
+            >
+              <div class="ml-auto flex w-[73px] items-center justify-end gap-1 sm:w-[88px]">
+                <div class="h-3.5 w-12 rounded bg-text-2/10 sm:w-16" />
+                <div class="h-3 w-3 shrink-0 rounded-full bg-text-2/10" />
+              </div>
+            </td>
+          </tr>
+        </SkeletonBlock>
+        <tbody
+          v-else-if="displayRows.length > 0"
+          ref="rowsBody"
+          :class="{ 'latest-bet-animated-rows': animateLatestBets && !isHighRoller }"
+        >
+          <tr
+            v-for="(item, index) in displayRows"
+            :key="`row-${index}`"
+            class="h-[39px] sm:h-12"
+            :class="rowStripeClass(index)"
+          >
+            <td class="px-2.5 py-2.5 sm:px-6 sm:py-0">
+              <div :key="item.id" class="flex min-w-0 items-center gap-1">
+                <div class="h-3.5 w-3.5 shrink-0">
+                  <gameRemoteImg
+                    class="!rounded-none !bg-transparent"
+                    :img="{ src: item.gameIcon, maintain: false, fit: 'contain' }"
+                    :alt="item.game"
+                  />
+                </div>
+                <span class="block min-w-0 max-w-[58px] truncate text-text-1 sm:max-w-none">
+                  {{ item.game }}
+                </span>
+              </div>
+            </td>
+            <td class="px-2.5 py-2.5 sm:px-0 sm:py-0 text-center">
+              <span class="mx-auto block max-w-[60px] truncate text-text-1 sm:max-w-none">
+                {{ item.player }}
               </span>
-              <img :src="item.currencyIcon" class="w-3 h-3" :alt="item.currency" />
-            </div>
-          </td>
-        </tr>
-      </tbody>
-      <tbody v-else>
-        <tr>
-          <td colspan="4" class="px-2.5 py-6">
-            <ThemedEmptyState
-              :dark-image="defaultImgDark"
-              :light-image="defaultImgLight"
-              :image-alt="$t('gameDetail.noData')"
-              :message="$t('gameDetail.noData')"
-              container-class="mt-0"
-              image-class="h-24 w-auto object-contain mx-auto"
-              text-class="mt-2 text-center text-xs sm:text-sm font-medium sm:font-bold leading-[18px] text-text-2"
-            />
-          </td>
-        </tr>
-      </tbody>
+            </td>
+            <td class="px-2.5 py-2.5 text-center text-xs sm:px-0 sm:py-0 sm:text-sm">
+              <span class="mx-auto block max-w-[60px] truncate"
+                >{{ formatMultiplier(item.multiplier) }}x</span
+              >
+            </td>
+            <td class="px-2.5 py-2.5 sm:px-6 sm:py-0 text-right text-xs sm:text-sm">
+              <div
+                class="ml-auto flex w-[73px] max-w-full items-center justify-end gap-1 sm:w-auto"
+              >
+                <span :class="item.profit >= 0 ? 'text-secondary-4' : 'text-text-2'">
+                  {{ item.profit >= 0 ? '+' : '' }}{{ formatMultiplier(item.profit) }}
+                </span>
+                <img :src="item.currencyIcon" class="w-3 h-3" :alt="item.currency" />
+              </div>
+            </td>
+          </tr>
+        </tbody>
+        <tbody v-else>
+          <tr>
+            <td colspan="4" class="px-2.5 py-6">
+              <ThemedEmptyState
+                :dark-image="defaultImgDark"
+                :light-image="defaultImgLight"
+                :image-alt="$t('gameDetail.noData')"
+                :message="$t('gameDetail.noData')"
+                container-class="mt-0"
+                image-class="h-24 w-auto object-contain mx-auto"
+                text-class="mt-2 text-center text-xs sm:text-sm font-medium sm:font-bold leading-[18px] text-text-2"
+              />
+            </td>
+          </tr>
+        </tbody>
+      </SkeletonTransition>
     </table>
   </div>
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import Api from '@/api'
 import type { LatestListItem } from '@/api/interface/game'

@@ -3,6 +3,7 @@ import { isMobileViewport } from '@/composables/useMediaQuery'
 import { getGestureDirection, isRouteSwipeMoving, isRouteSwipePending } from './gestureDirection'
 import { usesIosNativeDocumentOverscroll } from './iosNativeDocumentOverscroll'
 import { didPreventIosPullRefresh } from './iosPullToRefresh'
+import { getH5BounceOffset } from './h5BounceMotion'
 import {
   EDGE_MOMENTUM_EVENT,
   getEdgeTouchOverflow,
@@ -28,6 +29,9 @@ type PullContent = {
   baseTransform: string
   useTranslate: boolean
 }
+
+// 在顶部的时候，下拉回弹速度
+const PULL_RELEASE_DURATION_MS = 900
 
 /** H5 顶部添加下拉回弹，不触发刷新。 */
 export function installPullBounce(router: Router): () => void {
@@ -72,9 +76,9 @@ export function installPullBounce(router: Router): () => void {
     }
     // 快速松手时先提交当前位移，避免位移和复位被合并到同一帧。
     currentAnchor.getBoundingClientRect()
-    setTransition(280)
+    setTransition(PULL_RELEASE_DURATION_MS)
     setOffset(0)
-    releaseTimer = setTimeout(restore, 300)
+    releaseTimer = setTimeout(restore, PULL_RELEASE_DURATION_MS + 20)
   }
 
   const prepareAnchor = (anchor: HTMLElement) => {
@@ -283,10 +287,7 @@ export function installPullBounce(router: Router): () => void {
     }
     if (event.cancelable) event.preventDefault()
     const distance = Math.max(0, touch.clientY - gesture.baselineY)
-    const offset = gesture.shortPage
-      ? 180 * (1 - Math.exp(-distance / 160))
-      : 120 * (1 - Math.exp(-distance / 180))
-    setOffset(offset)
+    setOffset(getH5BounceOffset(distance, gesture.shortPage))
   }
 
   const onTouchEnd = () => release()

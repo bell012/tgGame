@@ -1,5 +1,8 @@
 <template>
-  <div class="flex w-full animate-pulse flex-col gap-4 rounded-[12px] bg-bg-2 p-6 font-['Inter']">
+  <SkeletonBlock
+    effect="pulse"
+    class="flex w-full flex-col gap-4 rounded-[12px] bg-bg-2 p-6 font-['Inter']"
+  >
     <div class="flex items-center justify-between">
       <div class="flex gap-2" :class="{ 'min-w-0': tablet }">
         <div v-for="index in 3" :key="`type-${index}`" class="h-9 w-24 rounded-[8px] bg-bg-4"></div>
@@ -39,9 +42,10 @@
       </div>
       <div class="h-12 rounded-[8px] bg-bg-4"></div>
     </div>
-  </div>
+  </SkeletonBlock>
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
 defineProps<{ tablet?: boolean }>()
 </script>

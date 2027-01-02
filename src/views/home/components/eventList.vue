@@ -1,170 +1,187 @@
 <template>
-  <div v-if="loading || cards.length" class="eventList">
-    <div class="mt-2 flex h-8 items-center sm:mt-6">
-      <template v-if="loading && !cards.length">
-        <div class="h-5 w-24 rounded bg-bg-2 animate-pulse"></div>
-        <div class="ml-auto h-8 w-14 rounded-lg bg-bg-2 animate-pulse"></div>
-        <div v-if="!isMobile" class="ml-2 flex gap-x-1">
-          <div class="size-8 rounded-lg bg-bg-2 animate-pulse"></div>
-          <div class="size-8 rounded-lg bg-bg-2 animate-pulse"></div>
-        </div>
-      </template>
+  <SkeletonTransition>
+    <div
+      v-if="loading || cards.length"
+      :key="loading && !cards.length ? 'loading' : 'content'"
+      :data-skeleton="loading && !cards.length ? '' : undefined"
+      class="eventList"
+    >
+      <div class="mt-2 flex h-8 items-center sm:mt-6">
+        <template v-if="loading && !cards.length">
+          <SkeletonBlock effect="pulse" class="h-5 w-24 rounded bg-bg-2"></SkeletonBlock>
+          <SkeletonBlock effect="pulse" class="ml-auto h-8 w-14 rounded-lg bg-bg-2"></SkeletonBlock>
+          <div v-if="!isMobile" class="ml-2 flex gap-x-1">
+            <SkeletonBlock effect="pulse" class="size-8 rounded-lg bg-bg-2"></SkeletonBlock>
+            <SkeletonBlock effect="pulse" class="size-8 rounded-lg bg-bg-2"></SkeletonBlock>
+          </div>
+        </template>
 
-      <template v-else>
-        <h2 class="flex items-center text-base font-extrabold text-primary">
-          {{ $t('home.LiveSports') }}
-        </h2>
-        <button
-          type="button"
-          class="button ml-auto flex h-8 items-center justify-center gap-1 rounded-lg bg-black_alpha5 px-2 font-extrabold max-sm:min-w-[52px] max-sm:px-3 dark:bg-[var(--color-background-level-3)]"
-          @click="goSports"
-        >
-          {{ $t('home.All') }}
-        </button>
-        <div v-if="!isMobile" class="ml-2 flex gap-x-1">
+        <template v-else>
+          <h2 class="flex items-center text-base font-extrabold text-primary">
+            {{ $t('home.LiveSports') }}
+          </h2>
           <button
             type="button"
-            :disabled="prevDisabled"
-            :class="[
-              'button button-icon button-second button-m size-8 !p-0 hover:opacity-80',
-              prevDisabled
-                ? 'bg-[var(--color-background-level-4)] cursor-not-allowed'
-                : 'bg-[var(--color-button-secondary)]'
-            ]"
-            @click="scrollPrev"
+            class="button ml-auto flex h-8 items-center justify-center gap-1 rounded-lg bg-black_alpha5 px-2 font-extrabold max-sm:min-w-[52px] max-sm:px-3 dark:bg-[var(--color-background-level-3)]"
+            @click="goSports"
           >
-            <div class="icon size-4">
-              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M20.9717 9.59292L15.2482 15.3155L20.9717 21.0389L18.5143 23.4972L10.3325 15.3164L18.5143 7.1355L20.9717 9.59292Z"
-                ></path>
-              </svg>
-            </div>
+            {{ $t('home.All') }}
           </button>
-          <button
-            type="button"
-            :disabled="nextDisabled"
-            :class="[
-              'button button-icon button-second button-m size-8 !p-0 hover:opacity-80',
-              nextDisabled
-                ? 'bg-[var(--color-background-level-4)] cursor-not-allowed'
-                : 'bg-[var(--color-button-secondary)]'
-            ]"
-            @click="scrollNext"
-          >
-            <div class="icon size-4 rotate-180">
-              <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M20.9717 9.59292L15.2482 15.3155L20.9717 21.0389L18.5143 23.4972L10.3325 15.3164L18.5143 7.1355L20.9717 9.59292Z"
-                ></path>
-              </svg>
+          <div v-if="!isMobile" class="ml-2 flex gap-x-1">
+            <button
+              type="button"
+              :disabled="prevDisabled"
+              :class="[
+                'button button-icon button-second button-m size-8 !p-0 hover:opacity-80',
+                prevDisabled
+                  ? 'bg-[var(--color-background-level-4)] cursor-not-allowed'
+                  : 'bg-[var(--color-button-secondary)]'
+              ]"
+              @click="scrollPrev"
+            >
+              <div class="icon size-4">
+                <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M20.9717 9.59292L15.2482 15.3155L20.9717 21.0389L18.5143 23.4972L10.3325 15.3164L18.5143 7.1355L20.9717 9.59292Z"
+                  ></path>
+                </svg>
+              </div>
+            </button>
+            <button
+              type="button"
+              :disabled="nextDisabled"
+              :class="[
+                'button button-icon button-second button-m size-8 !p-0 hover:opacity-80',
+                nextDisabled
+                  ? 'bg-[var(--color-background-level-4)] cursor-not-allowed'
+                  : 'bg-[var(--color-button-secondary)]'
+              ]"
+              @click="scrollNext"
+            >
+              <div class="icon size-4 rotate-180">
+                <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M20.9717 9.59292L15.2482 15.3155L20.9717 21.0389L18.5143 23.4972L10.3325 15.3164L18.5143 7.1355L20.9717 9.59292Z"
+                  ></path>
+                </svg>
+              </div>
+            </button>
+          </div>
+        </template>
+      </div>
+
+      <SkeletonBlock
+        v-if="loading && !cards.length"
+        class="grid-col-1 mx-0 mt-3 grid grid-flow-col gap-2 overflow-hidden"
+      >
+        <div v-for="index in skeletonCount" :key="index" class="col-item">
+          <SkeletonBlock
+            effect="pulse"
+            class="h-[174px] rounded-xl bg-bg-2 sm:h-[200px]"
+          ></SkeletonBlock>
+        </div>
+      </SkeletonBlock>
+
+      <div
+        v-else
+        ref="listWrap"
+        @scroll.passive="updateButtons"
+        class="grid-col-1 hide-scroll relative mx-0 mt-3 grid snap-x snap-mandatory grid-flow-col gap-2 overflow-x-scroll overflow-y-hidden scroll-smooth"
+      >
+        <div v-for="card in cards" :key="card.id" class="col-item">
+          <button type="button" class="match-card" @click="openEvent(card.id)">
+            <div class="flex items-center gap-2">
+              <p
+                class="min-w-0 flex-1 truncate text-left text-sm font-extrabold"
+                :title="card.title"
+              >
+                {{ card.title }}
+              </p>
+              <span
+                v-if="card.live"
+                class="inline-flex h-6 shrink-0 items-center gap-1 rounded-md bg-secondary-4 px-2 text-xs font-extrabold text-text-4"
+              >
+                <PlayIcon class="size-3 fill-current" aria-hidden="true" />
+                {{ $t('home.Live') }}
+              </span>
+            </div>
+
+            <div class="flex min-h-0 flex-1 items-center">
+              <div
+                class="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2"
+              >
+                <div class="flex min-w-0 flex-col items-center gap-2">
+                  <TeamLogo
+                    :src="card.homeLogo"
+                    :sport-id="card.sportId"
+                    alt=""
+                    class="size-[36px] sm:size-[24px]"
+                  />
+                  <span
+                    class="line-clamp-2 w-full text-center text-sm font-bold"
+                    :title="card.homeName"
+                  >
+                    {{ card.homeName }}
+                  </span>
+                </div>
+                <div class="flex min-w-[72px] flex-col items-center px-1 pt-1.5">
+                  <span class="text-center text-[18px] font-extrabold leading-none sm:text-[24px]">
+                    {{ card.score }}
+                  </span>
+                  <span
+                    class="mt-[10px] block min-h-[13px] text-center text-[13px] leading-none text-text-2 sm:mt-[17px] sm:min-h-[14px] sm:text-[14px]"
+                  >
+                    {{ card.period }}
+                  </span>
+                </div>
+                <div class="flex min-w-0 flex-col items-center gap-2">
+                  <TeamLogo
+                    :src="card.awayLogo"
+                    :sport-id="card.sportId"
+                    alt=""
+                    class="size-[36px] sm:size-[24px]"
+                  />
+                  <span
+                    class="line-clamp-2 w-full text-center text-sm font-bold"
+                    :title="card.awayName"
+                  >
+                    {{ card.awayName }}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex shrink-0 items-stretch gap-1">
+              <span
+                v-for="(odd, index) in oddsSlots(card.odds)"
+                :key="odd?.key ?? index"
+                class="flex h-9 min-w-0 flex-1 items-center justify-between gap-1 rounded-lg px-2 text-xs"
+                :class="odd ? 'bg-secondary-1' : ''"
+              >
+                <template v-if="odd">
+                  <span class="truncate font-semibold text-text-1">{{ odd.label }}</span>
+                  <span v-if="odd.value" class="shrink-0 font-extrabold text-secondary-2">
+                    {{ odd.value }}
+                  </span>
+                </template>
+              </span>
+              <span
+                class="flex h-9 w-12 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold text-text-1"
+                :class="card.extraCount > 0 ? 'bg-bg-3' : ''"
+              >
+                <template v-if="card.extraCount > 0">+{{ card.extraCount }}</template>
+              </span>
             </div>
           </button>
         </div>
-      </template>
-    </div>
-
-    <div
-      v-if="loading && !cards.length"
-      class="grid-col-1 mx-0 mt-3 grid grid-flow-col gap-2 overflow-hidden"
-    >
-      <div v-for="index in skeletonCount" :key="index" class="col-item">
-        <div class="h-[174px] rounded-xl bg-bg-2 animate-pulse sm:h-[200px]"></div>
       </div>
     </div>
-
-    <div
-      v-else
-      ref="listWrap"
-      @scroll.passive="updateButtons"
-      class="grid-col-1 hide-scroll relative mx-0 mt-3 grid snap-x snap-mandatory grid-flow-col gap-2 overflow-x-scroll overflow-y-hidden scroll-smooth"
-    >
-      <div v-for="card in cards" :key="card.id" class="col-item">
-        <button type="button" class="match-card" @click="openEvent(card.id)">
-          <div class="flex items-center gap-2">
-            <p class="min-w-0 flex-1 truncate text-left text-sm font-extrabold" :title="card.title">
-              {{ card.title }}
-            </p>
-            <span
-              v-if="card.live"
-              class="inline-flex h-6 shrink-0 items-center gap-1 rounded-md bg-secondary-4 px-2 text-xs font-extrabold text-text-4"
-            >
-              <PlayIcon class="size-3 fill-current" aria-hidden="true" />
-              {{ $t('home.Live') }}
-            </span>
-          </div>
-
-          <div class="flex min-h-0 flex-1 items-center">
-            <div class="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2">
-              <div class="flex min-w-0 flex-col items-center gap-2">
-                <TeamLogo
-                  :src="card.homeLogo"
-                  :sport-id="card.sportId"
-                  alt=""
-                  class="size-[36px] sm:size-[24px]"
-                />
-                <span
-                  class="line-clamp-2 w-full text-center text-sm font-bold"
-                  :title="card.homeName"
-                >
-                  {{ card.homeName }}
-                </span>
-              </div>
-              <div class="flex min-w-[72px] flex-col items-center px-1 pt-1.5">
-                <span class="text-center text-[18px] font-extrabold leading-none sm:text-[24px]">
-                  {{ card.score }}
-                </span>
-                <span
-                  class="mt-[10px] block min-h-[13px] text-center text-[13px] leading-none text-text-2 sm:mt-[17px] sm:min-h-[14px] sm:text-[14px]"
-                >
-                  {{ card.period }}
-                </span>
-              </div>
-              <div class="flex min-w-0 flex-col items-center gap-2">
-                <TeamLogo
-                  :src="card.awayLogo"
-                  :sport-id="card.sportId"
-                  alt=""
-                  class="size-[36px] sm:size-[24px]"
-                />
-                <span
-                  class="line-clamp-2 w-full text-center text-sm font-bold"
-                  :title="card.awayName"
-                >
-                  {{ card.awayName }}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex shrink-0 items-stretch gap-1">
-            <span
-              v-for="(odd, index) in oddsSlots(card.odds)"
-              :key="odd?.key ?? index"
-              class="flex h-9 min-w-0 flex-1 items-center justify-between gap-1 rounded-lg px-2 text-xs"
-              :class="odd ? 'bg-secondary-1' : ''"
-            >
-              <template v-if="odd">
-                <span class="truncate font-semibold text-text-1">{{ odd.label }}</span>
-                <span v-if="odd.value" class="shrink-0 font-extrabold text-secondary-2">
-                  {{ odd.value }}
-                </span>
-              </template>
-            </span>
-            <span
-              class="flex h-9 w-12 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold text-text-1"
-              :class="card.extraCount > 0 ? 'bg-bg-3' : ''"
-            >
-              <template v-if="card.extraCount > 0">+{{ card.extraCount }}</template>
-            </span>
-          </div>
-        </button>
-      </div>
-    </div>
-  </div>
+  </SkeletonTransition>
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import type {
   SportEvent,
   SportMarketLine,

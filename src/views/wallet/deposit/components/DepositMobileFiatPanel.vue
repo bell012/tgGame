@@ -1,204 +1,210 @@
 <template>
-  <DepositMobileFiatSkeleton v-if="isInitialLoading" />
+  <SkeletonTransition>
+    <DepositMobileFiatSkeleton v-if="isInitialLoading" />
 
-  <!-- 法币充值面板容器 -->
-  <div v-else class="flex w-full flex-col gap-[15px] rounded-[10px] bg-bg-2 p-[14px] font-inter">
-    <!-- 当前货币 -->
-    <button
-      type="button"
-      class="flex h-9 w-full items-center justify-between rounded-[8px] bg-opacity-6 px-[10px]"
-      @click="currencyPopupShow = true"
-      :disabled="embedded"
-    >
-      <span class="text-xs leading-[15px] text-text-1">{{ t('deposit.current_currency') }}</span>
-      <span class="flex items-center gap-2">
-        <span class="flex items-end gap-[5px]">
-          <img :src="currentCurrencyIcon" alt="" class="size-[17px] object-contain" />
-          <span class="text-[13px] leading-4 text-text-1">{{ currentCurrencyCode }}</span>
+    <!-- 法币充值面板容器 -->
+    <div v-else class="flex w-full flex-col gap-[15px] rounded-[10px] bg-bg-2 p-[14px] font-inter">
+      <!-- 当前货币 -->
+      <button
+        type="button"
+        class="flex h-9 w-full items-center justify-between rounded-[8px] bg-opacity-6 px-[10px]"
+        @click="currencyPopupShow = true"
+        :disabled="embedded"
+      >
+        <span class="text-xs leading-[15px] text-text-1">{{ t('deposit.current_currency') }}</span>
+        <span class="flex items-center gap-2">
+          <span class="flex items-end gap-[5px]">
+            <img :src="currentCurrencyIcon" alt="" class="size-[17px] object-contain" />
+            <span class="text-[13px] leading-4 text-text-1">{{ currentCurrencyCode }}</span>
+          </span>
+          <DropdownChevron v-if="!embedded" class="size-2 text-text-2" />
         </span>
-        <DropdownChevron v-if="!embedded" class="size-2 text-text-2" />
-      </span>
-    </button>
+      </button>
 
-    <template v-if="hasPanelContent">
-      <!-- 充值类型 -->
-      <div class="flex flex-col gap-[10px]">
-        <p class="text-sm font-medium leading-[17px] text-text-1">
-          {{ t('deposit.deposit_type') }}
-        </p>
-        <div
-          ref="categoryListRef"
-          class="flex flex-nowrap gap-[5px] overflow-x-auto overflow-y-hidden scrollbar-hide touch-pan-x"
-        >
-          <button
-            v-for="category in categoryOptions"
-            :key="category.id"
-            type="button"
-            class="flex h-9 min-w-[calc((100%-10px)/3)] shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] px-[14px] text-xs leading-[15px]"
-            :data-category-id="category.id"
-            :class="[
-              selectedCategoryId === category.id
-                ? 'bg-theme-primary font-bold text-text-4'
-                : 'bg-opacity-6 font-medium text-text-2'
-            ]"
-            @click="selectCategory(category.id)"
-          >
-            {{ category.label }}
-          </button>
-        </div>
-      </div>
-
-      <!-- 充值方式 -->
-      <div v-if="showMethodSection" class="flex flex-col gap-[10px]">
-        <p class="text-sm font-medium leading-[17px] text-text-1">{{ t('deposit.methods') }}</p>
-        <div v-if="methods.length > 0" class="flex flex-col items-center gap-[6px]">
-          <div
-            ref="methodsRef"
-            class="grid w-full grid-cols-3 gap-[7px] pt-[5px] transition-all duration-300"
-            :class="[
-              { 'opacity-60': methodsLoading },
-              methodsExpanded ? 'overflow-visible' : 'max-h-[193px] overflow-hidden'
-            ]"
-          >
-            <button
-              v-for="item in methods"
-              :key="item.rowId"
-              type="button"
-              class="wallet-method-tile relative flex min-w-0 flex-col items-center gap-[3px] rounded-[8px] p-[8px]"
-              :class="[
-                methods.length === 1 ? 'h-[63px] w-[120px]' : 'h-auto',
-                { 'is-selected': selectedMethod?.rowId === item.rowId }
-              ]"
-              @click="selectMethod(item)"
-            >
-              <DepositBonusBadge
-                v-if="resolveMethodBonusRatio(item) > 0"
-                :ratio="resolveMethodBonusRatio(item)"
-                class="-top-[5px] right-[6px]"
-              />
-              <span class="flex h-6 w-full items-center justify-center">
-                <img
-                  v-if="resolveMethodIcon(item)"
-                  :src="resolveMethodIcon(item)"
-                  alt=""
-                  class="max-h-full max-w-full object-contain"
-                />
-              </span>
-              <span class="w-full truncate text-center text-xs leading-[15px]">
-                {{ resolveMethodName(item) }}
-              </span>
-            </button>
-          </div>
-          <button
-            v-if="canExpandMethods"
-            type="button"
-            class="flex h-[17px] items-center gap-[5px] text-[11px] leading-[13px] text-text-3"
-            @click="methodsExpanded = !methodsExpanded"
-          >
-            {{ methodsExpanded ? t('gameDetail.collapse') : t('gameDetail.expand') }}
-            <ExpandUpDoubleIcon v-if="methodsExpanded" class="h-2 w-[9px]" />
-            <ExpandDownDoubleIcon v-else class="h-2 w-[9px]" />
-          </button>
-        </div>
-        <p v-else-if="!methodsLoading" class="py-3 text-center text-xs text-text-3">
-          {{ t('deposit.unavailable') }}
-        </p>
-      </div>
-
-      <!-- 充值金额 -->
-      <div class="flex flex-col gap-[14px]">
+      <template v-if="hasPanelContent">
+        <!-- 充值类型 -->
         <div class="flex flex-col gap-[10px]">
           <p class="text-sm font-medium leading-[17px] text-text-1">
-            {{ t('deposit.deposit_amount') }}
+            {{ t('deposit.deposit_type') }}
           </p>
           <div
-            class="deposit-amount-field flex h-[45px] w-full items-center gap-[7px] rounded-[8px] border border-input-2 bg-input-4 px-[14px] text-[16px]"
+            ref="categoryListRef"
+            class="flex flex-nowrap gap-[5px] overflow-x-auto overflow-y-hidden scrollbar-hide touch-pan-x"
           >
-            <span
-              class="inline-flex size-5 shrink-0 items-center text-xl leading-5 text-theme-primary"
+            <button
+              v-for="category in categoryOptions"
+              :key="category.id"
+              type="button"
+              class="flex h-9 min-w-[calc((100%-10px)/3)] shrink-0 items-center justify-center whitespace-nowrap rounded-[8px] px-[14px] text-xs leading-[15px]"
+              :data-category-id="category.id"
+              :class="[
+                selectedCategoryId === category.id
+                  ? 'bg-theme-primary font-bold text-text-4'
+                  : 'bg-opacity-6 font-medium text-text-2'
+              ]"
+              @click="selectCategory(category.id)"
             >
-              {{ getCurrencySymbol(currentCurrencyCode) }}
-            </span>
-            <input
-              v-model.number="amount"
-              type="number"
-              :readonly="!isManualAmountAllowed"
-              :inputmode="isManualAmountAllowed ? 'decimal' : 'none'"
-              :placeholder="amountPlaceholder"
-              class="min-w-0 flex-1 bg-transparent text-[16px] font-bold text-text-1 outline-none placeholder:text-xs placeholder:font-[400] placeholder:text-text-3 focus:outline-none focus:ring-0"
-              :class="{ 'cursor-not-allowed': !isManualAmountAllowed }"
-            />
+              {{ category.label }}
+            </button>
           </div>
         </div>
 
-        <div class="flex flex-col gap-[10px]">
-          <!-- 流水选项：一排最多 4 等分，超出横滑且点击居中 -->
-          <div
-            v-if="showWageringSection"
-            ref="wageringListRef"
-            class="flex overflow-x-auto scrollbar-hide touch-pan-x scroll-smooth border-b border-opacity-10 pb-[8px] pt-[10px]"
-          >
-            <button
-              v-for="item in wageringOptions"
-              :key="item.rowId"
-              :ref="el => setWageringItemRef(el, item.rowId)"
-              type="button"
-              class="relative basis-1/4 grow-0 shrink-0 px-1 text-center text-xs leading-[15px] whitespace-nowrap"
-              :class="
-                selectedDiscountItem?.rowId === item.rowId ? 'font-bold text-text-1' : 'text-text-2'
-              "
-              @click="onSelectWagering(item.rowId)"
-            >
-              {{ item.label }}
-              <DepositBonusBadge
-                v-if="item.ratio > 0"
-                :ratio="item.ratio"
-                class="right-0 -top-[9px]"
-              />
-              <span
-                v-if="selectedDiscountItem?.rowId === item.rowId"
-                class="absolute inset-x-0 -bottom-[9px] h-px bg-theme-primary"
-              ></span>
-            </button>
-          </div>
-
-          <p class="text-[11px] leading-[13px] text-secondary-7">
-            {{ wageringTipText }}
-          </p>
-
-          <!-- 预设金额 -->
-          <div class="flex flex-col items-center gap-[6px] rounded-[8px] bg-bg-11 p-[10px]">
+        <!-- 充值方式 -->
+        <div v-if="showMethodSection" class="flex flex-col gap-[10px]">
+          <p class="text-sm font-medium leading-[17px] text-text-1">{{ t('deposit.methods') }}</p>
+          <div v-if="methods.length > 0" class="flex flex-col items-center gap-[6px]">
             <div
-              ref="presetsRef"
-              class="grid w-full grid-cols-3 gap-[6px] transition-all duration-300"
-              :class="expanded ? 'max-h-64 overflow-y-auto' : 'max-h-[86px] overflow-hidden'"
+              ref="methodsRef"
+              class="grid w-full grid-cols-3 gap-[7px] pt-[5px] transition-all duration-300"
+              :class="[
+                { 'opacity-60': methodsLoading },
+                methodsExpanded ? 'overflow-visible' : 'max-h-[193px] overflow-hidden'
+              ]"
             >
               <button
-                v-for="preset in presetAmounts"
-                :key="preset"
+                v-for="item in methods"
+                :key="item.rowId"
                 type="button"
-                class="relative flex h-10 items-center justify-center rounded-[7px] text-base font-bold leading-[19px]"
-                :class="preset === amount ? 'bg-theme-primary text-text-4' : 'bg-bg-10 text-text-1'"
-                @click="selectPresetAmount(preset)"
+                class="wallet-method-tile relative flex min-w-0 flex-col items-center gap-[3px] rounded-[8px] p-[8px]"
+                :class="[
+                  methods.length === 1 ? 'h-[63px] w-[120px]' : 'h-auto',
+                  { 'is-selected': selectedMethod?.rowId === item.rowId }
+                ]"
+                @click="selectMethod(item)"
               >
-                <span>{{ preset }}</span>
+                <DepositBonusBadge
+                  v-if="resolveMethodBonusRatio(item) > 0"
+                  :ratio="resolveMethodBonusRatio(item)"
+                  class="-top-[5px] right-[6px]"
+                />
+                <span class="flex h-6 w-full items-center justify-center">
+                  <img
+                    v-if="resolveMethodIcon(item)"
+                    :src="resolveMethodIcon(item)"
+                    alt=""
+                    class="max-h-full max-w-full object-contain"
+                  />
+                </span>
+                <span class="w-full truncate text-center text-xs leading-[15px]">
+                  {{ resolveMethodName(item) }}
+                </span>
               </button>
             </div>
             <button
-              v-if="canExpand"
+              v-if="canExpandMethods"
               type="button"
               class="flex h-[17px] items-center gap-[5px] text-[11px] leading-[13px] text-text-3"
-              @click="expanded = !expanded"
+              @click="methodsExpanded = !methodsExpanded"
             >
-              {{ expanded ? t('gameDetail.collapse') : t('gameDetail.expand') }}
-              <ExpandUpDoubleIcon v-if="expanded" class="h-2 w-[9px]" />
+              {{ methodsExpanded ? t('gameDetail.collapse') : t('gameDetail.expand') }}
+              <ExpandUpDoubleIcon v-if="methodsExpanded" class="h-2 w-[9px]" />
               <ExpandDownDoubleIcon v-else class="h-2 w-[9px]" />
             </button>
           </div>
+          <p v-else-if="!methodsLoading" class="py-3 text-center text-xs text-text-3">
+            {{ t('deposit.unavailable') }}
+          </p>
         </div>
-      </div>
-    </template>
-  </div>
+
+        <!-- 充值金额 -->
+        <div class="flex flex-col gap-[14px]">
+          <div class="flex flex-col gap-[10px]">
+            <p class="text-sm font-medium leading-[17px] text-text-1">
+              {{ t('deposit.deposit_amount') }}
+            </p>
+            <div
+              class="deposit-amount-field flex h-[45px] w-full items-center gap-[7px] rounded-[8px] border border-input-2 bg-input-4 px-[14px] text-[16px]"
+            >
+              <span
+                class="inline-flex size-5 shrink-0 items-center text-xl leading-5 text-theme-primary"
+              >
+                {{ getCurrencySymbol(currentCurrencyCode) }}
+              </span>
+              <input
+                v-model.number="amount"
+                type="number"
+                :readonly="!isManualAmountAllowed"
+                :inputmode="isManualAmountAllowed ? 'decimal' : 'none'"
+                :placeholder="amountPlaceholder"
+                class="min-w-0 flex-1 bg-transparent text-[16px] font-bold text-text-1 outline-none placeholder:text-xs placeholder:font-[400] placeholder:text-text-3 focus:outline-none focus:ring-0"
+                :class="{ 'cursor-not-allowed': !isManualAmountAllowed }"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-[10px]">
+            <!-- 流水选项：一排最多 4 等分，超出横滑且点击居中 -->
+            <div
+              v-if="showWageringSection"
+              ref="wageringListRef"
+              class="flex overflow-x-auto scrollbar-hide touch-pan-x scroll-smooth border-b border-opacity-10 pb-[8px] pt-[10px]"
+            >
+              <button
+                v-for="item in wageringOptions"
+                :key="item.rowId"
+                :ref="el => setWageringItemRef(el, item.rowId)"
+                type="button"
+                class="relative basis-1/4 grow-0 shrink-0 px-1 text-center text-xs leading-[15px] whitespace-nowrap"
+                :class="
+                  selectedDiscountItem?.rowId === item.rowId
+                    ? 'font-bold text-text-1'
+                    : 'text-text-2'
+                "
+                @click="onSelectWagering(item.rowId)"
+              >
+                {{ item.label }}
+                <DepositBonusBadge
+                  v-if="item.ratio > 0"
+                  :ratio="item.ratio"
+                  class="right-0 -top-[9px]"
+                />
+                <span
+                  v-if="selectedDiscountItem?.rowId === item.rowId"
+                  class="absolute inset-x-0 -bottom-[9px] h-px bg-theme-primary"
+                ></span>
+              </button>
+            </div>
+
+            <p class="text-[11px] leading-[13px] text-secondary-7">
+              {{ wageringTipText }}
+            </p>
+
+            <!-- 预设金额 -->
+            <div class="flex flex-col items-center gap-[6px] rounded-[8px] bg-bg-11 p-[10px]">
+              <div
+                ref="presetsRef"
+                class="grid w-full grid-cols-3 gap-[6px] transition-all duration-300"
+                :class="expanded ? 'max-h-64 overflow-y-auto' : 'max-h-[86px] overflow-hidden'"
+              >
+                <button
+                  v-for="preset in presetAmounts"
+                  :key="preset"
+                  type="button"
+                  class="relative flex h-10 items-center justify-center rounded-[7px] text-base font-bold leading-[19px]"
+                  :class="
+                    preset === amount ? 'bg-theme-primary text-text-4' : 'bg-bg-10 text-text-1'
+                  "
+                  @click="selectPresetAmount(preset)"
+                >
+                  <span>{{ preset }}</span>
+                </button>
+              </div>
+              <button
+                v-if="canExpand"
+                type="button"
+                class="flex h-[17px] items-center gap-[5px] text-[11px] leading-[13px] text-text-3"
+                @click="expanded = !expanded"
+              >
+                {{ expanded ? t('gameDetail.collapse') : t('gameDetail.expand') }}
+                <ExpandUpDoubleIcon v-if="expanded" class="h-2 w-[9px]" />
+                <ExpandDownDoubleIcon v-else class="h-2 w-[9px]" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </SkeletonTransition>
 
   <!-- 空状态 -->
   <ThemedEmptyState
@@ -241,6 +247,7 @@
   />
 </template>
 <script setup lang="ts">
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'
 import { useDisplayCurrency } from '@/composables/useDisplayCurrency'
 import { useIsMobile } from '@/composables/useMediaQuery'

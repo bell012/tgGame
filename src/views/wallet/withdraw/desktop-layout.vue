@@ -16,56 +16,58 @@
       </button>
     </div>
     <div class="mt-4 w-full bg-bg-1 rounded-lg">
-      <WithdrawPcCryptoSkeleton v-if="isWithdrawPanelLoading && isCryptoWithdrawTab" />
-      <WithdrawPcFiatSkeleton v-else-if="isWithdrawPanelLoading" />
-      <DesktopCryptoPanel
-        v-else-if="selectWithdrawTab?.value === 'Crypto'"
-        :methodsOptions="cryptoWithdrawMethodsOptions"
-        :selectMethodsOption="selectPaymentMethodsOption"
-        :accountCardOption="selectAccountCardOption"
-        :account-card-options="accountCardOptions"
-        :hasSelectedReceiveAddress="hasSelectedReceiveAddress"
-        :amount="amount"
-        :quickAmounts="quickAmounts"
-        :isWithdrawDisabled="isWithdrawDisabled"
-        :currencySymbol="currencySymbol"
-        :isRefreshingBalance="isRefreshingBalance"
-        :formattedBalance="formattedBalance"
-        :youGetAmount="youGetAmount"
-        :canAddAccount="canAddAccount"
-        @methodTabClick="handleDesktopWithdrawMethodTabClick"
-        @update:amount="amount = $event"
-        @applyQuickAmount="applyQuickAmount"
-        @refreshBalance="refreshBalance"
-        @beginSubmitWithdraw="beginSubmitWithdraw"
-        @openAddAcountCard="openAddAcountCard"
-        @handleSelectedAccountOption="handleSelectedAccountOption"
-        @modifyDefaultAccountCard="modifyDefaultAccountCard"
-      />
-      <DesktopFiatPanel
-        v-else-if="selectWithdrawTab?.value === 'Fiat'"
-        :methodsOptions="fiatPaymentMethodsOptions"
-        :selectMethodsOption="selectPaymentMethodsOption"
-        :accountCardOption="selectAccountCardOption"
-        :account-card-options="accountCardOptions"
-        :hasSelectedReceiveAddress="hasSelectedReceiveAddress"
-        :amount="amount"
-        :quickAmounts="quickAmounts"
-        :isWithdrawDisabled="isWithdrawDisabled"
-        :currencySymbol="currencySymbol"
-        :isRefreshingBalance="isRefreshingBalance"
-        :formattedBalance="formattedBalance"
-        :youGetAmount="youGetAmount"
-        :canAddAccount="canAddAccount"
-        @methodTabClick="handleDesktopWithdrawMethodTabClick"
-        @update:amount="amount = $event"
-        @applyQuickAmount="applyQuickAmount"
-        @refreshBalance="refreshBalance"
-        @beginSubmitWithdraw="beginSubmitWithdraw"
-        @openAddAcountCard="openAddAcountCard"
-        @handleSelectedAccountOption="handleSelectedAccountOption"
-        @modifyDefaultAccountCard="modifyDefaultAccountCard"
-      />
+      <SkeletonTransition>
+        <WithdrawPcCryptoSkeleton v-if="isWithdrawPanelLoading && isCryptoWithdrawTab" />
+        <WithdrawPcFiatSkeleton v-else-if="isWithdrawPanelLoading" />
+        <DesktopCryptoPanel
+          v-else-if="selectWithdrawTab?.value === 'Crypto'"
+          :methodsOptions="cryptoWithdrawMethodsOptions"
+          :selectMethodsOption="selectPaymentMethodsOption"
+          :accountCardOption="selectAccountCardOption"
+          :account-card-options="accountCardOptions"
+          :hasSelectedReceiveAddress="hasSelectedReceiveAddress"
+          :amount="amount"
+          :quickAmounts="quickAmounts"
+          :isWithdrawDisabled="isWithdrawDisabled"
+          :currencySymbol="currencySymbol"
+          :isRefreshingBalance="isRefreshingBalance"
+          :formattedBalance="formattedBalance"
+          :youGetAmount="youGetAmount"
+          :canAddAccount="canAddAccount"
+          @methodTabClick="handleDesktopWithdrawMethodTabClick"
+          @update:amount="amount = $event"
+          @applyQuickAmount="applyQuickAmount"
+          @refreshBalance="refreshBalance"
+          @beginSubmitWithdraw="beginSubmitWithdraw"
+          @openAddAcountCard="openAddAcountCard"
+          @handleSelectedAccountOption="handleSelectedAccountOption"
+          @modifyDefaultAccountCard="modifyDefaultAccountCard"
+        />
+        <DesktopFiatPanel
+          v-else-if="selectWithdrawTab?.value === 'Fiat'"
+          :methodsOptions="fiatPaymentMethodsOptions"
+          :selectMethodsOption="selectPaymentMethodsOption"
+          :accountCardOption="selectAccountCardOption"
+          :account-card-options="accountCardOptions"
+          :hasSelectedReceiveAddress="hasSelectedReceiveAddress"
+          :amount="amount"
+          :quickAmounts="quickAmounts"
+          :isWithdrawDisabled="isWithdrawDisabled"
+          :currencySymbol="currencySymbol"
+          :isRefreshingBalance="isRefreshingBalance"
+          :formattedBalance="formattedBalance"
+          :youGetAmount="youGetAmount"
+          :canAddAccount="canAddAccount"
+          @methodTabClick="handleDesktopWithdrawMethodTabClick"
+          @update:amount="amount = $event"
+          @applyQuickAmount="applyQuickAmount"
+          @refreshBalance="refreshBalance"
+          @beginSubmitWithdraw="beginSubmitWithdraw"
+          @openAddAcountCard="openAddAcountCard"
+          @handleSelectedAccountOption="handleSelectedAccountOption"
+          @modifyDefaultAccountCard="modifyDefaultAccountCard"
+        />
+      </SkeletonTransition>
     </div>
     <KindReminderPop
       v-model="kindReminderVisible"
@@ -127,6 +129,7 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { getPcSegmentedTabStateClass } from '@/components/common/pcSegmentedTabs'
 import { WALLET_TABS_CLASS } from '../shared'
 

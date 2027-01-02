@@ -44,48 +44,50 @@
           "
         >
           <!-- 横幅骨架占位 -->
-          <div
-            v-if="props.bannerLoading || props.bannerSlides.length === 0"
-            class="w-full animate-pulse bg-bg-2"
-            :class="props.mode === 'pc' ? 'aspect-[1032/180]' : 'aspect-[1041/300]'"
-          ></div>
+          <SkeletonTransition>
+            <SkeletonBlock
+              effect="pulse"
+              v-if="props.bannerLoading || props.bannerSlides.length === 0"
+              class="w-full bg-bg-2"
+              :class="props.mode === 'pc' ? 'aspect-[1032/180]' : 'aspect-[1041/300]'"
+            ></SkeletonBlock>
 
-          <!-- 横幅轮播区域 -->
-          <div v-else class="relative">
-            <!-- 横幅轮播组件 -->
-            <Swipe
-              ref="bannerSwipeRef"
-              class="w-full"
-              :autoplay="props.bannerSlides.length > 1 ? bannerAutoplayInterval : 0"
-              :show-indicators="false"
-              :touchable="props.bannerSlides.length > 1"
-              lazy-render
-              @change="handleBannerChange"
-            >
-              <!-- 横幅轮播项 -->
-              <SwipeItem v-for="slide in props.bannerSlides" :key="slide.rowId">
-                <!-- 横幅点击按钮 -->
-                <button
-                  type="button"
-                  class="block w-full"
-                  @click="$emit('banner-click', slide, $event)"
-                >
-                  <!-- 横幅图片 -->
-                  <img
-                    :src="slide.url"
-                    alt="referral banner"
+            <!-- 横幅轮播区域 -->
+            <div v-else class="relative">
+              <!-- 横幅轮播组件 -->
+              <Swipe
+                ref="bannerSwipeRef"
+                class="w-full"
+                :autoplay="props.bannerSlides.length > 1 ? bannerAutoplayInterval : 0"
+                :show-indicators="false"
+                :touchable="props.bannerSlides.length > 1"
+                lazy-render
+                @change="handleBannerChange"
+              >
+                <!-- 横幅轮播项 -->
+                <SwipeItem v-for="slide in props.bannerSlides" :key="slide.rowId">
+                  <!-- 横幅点击按钮 -->
+                  <button
+                    type="button"
                     class="block w-full"
-                    :class="
-                      props.mode === 'pc'
-                        ? 'aspect-[1032/180] object-contain'
-                        : 'aspect-[1041/300] object-fill'
-                    "
-                  />
-                </button>
-              </SwipeItem>
-            </Swipe>
+                    @click="$emit('banner-click', slide, $event)"
+                  >
+                    <!-- 横幅图片 -->
+                    <img
+                      :src="slide.url"
+                      alt="referral banner"
+                      class="block w-full"
+                      :class="
+                        props.mode === 'pc'
+                          ? 'aspect-[1032/180] object-contain'
+                          : 'aspect-[1041/300] object-fill'
+                      "
+                    />
+                  </button>
+                </SwipeItem>
+              </Swipe>
 
-            <!-- <div
+              <!-- <div
               v-if="props.bannerSlides.length > 1"
               class="pointer-events-none absolute inset-x-0 bottom-2 flex items-center justify-center gap-1.5"
             >
@@ -100,7 +102,8 @@
                 "
               ></span>
             </div> -->
-          </div>
+            </div>
+          </SkeletonTransition>
         </div>
       </section>
 
@@ -163,36 +166,49 @@
         <!-- PC 社交媒体横向列表。 -->
         <div class="scrollbar-hide absolute left-6 right-6 top-[76px] overflow-x-auto">
           <!-- PC 社交媒体加载骨架。 -->
-          <div v-if="props.socialChannelsLoading" class="flex h-20 w-max items-center gap-10">
-            <div
-              v-for="index in socialChannelSkeletonCount"
-              :key="`pc-social-channel-skeleton-${index}`"
-              class="flex h-20 w-20 shrink-0 flex-col items-center gap-2"
+          <SkeletonTransition>
+            <SkeletonBlock
+              v-if="props.socialChannelsLoading"
+              class="flex h-20 w-max items-center gap-10"
             >
-              <span class="size-[52px] animate-pulse rounded-[13px] bg-bg-4"></span>
-              <span class="h-5 w-16 animate-pulse rounded-[4px] bg-bg-4"></span>
-            </div>
-          </div>
+              <div
+                v-for="index in socialChannelSkeletonCount"
+                :key="`pc-social-channel-skeleton-${index}`"
+                class="flex h-20 w-20 shrink-0 flex-col items-center gap-2"
+              >
+                <SkeletonBlock
+                  as="span"
+                  effect="pulse"
+                  class="size-[52px] rounded-[13px] bg-bg-4"
+                ></SkeletonBlock>
+                <SkeletonBlock
+                  as="span"
+                  effect="pulse"
+                  class="h-5 w-16 rounded-[4px] bg-bg-4"
+                ></SkeletonBlock>
+              </div>
+            </SkeletonBlock>
 
-          <!-- PC 社交媒体按钮。 -->
-          <div v-else class="flex h-20 w-max items-center gap-10">
-            <button
-              v-for="item in props.socialChannels"
-              :key="`${item.shareName}-${item.sort}`"
-              type="button"
-              class="flex h-20 w-20 shrink-0 flex-col items-center gap-2"
-              @click="$emit('share-channel', item)"
-            >
-              <img
-                :src="item.shareDomainImage"
-                :alt="item.shareName"
-                class="size-[52px] shrink-0 object-contain"
-              />
-              <span class="w-20 truncate text-center text-sm font-[400] leading-5 text-text-1">
-                {{ item.shareName }}
-              </span>
-            </button>
-          </div>
+            <!-- PC 社交媒体按钮。 -->
+            <div v-else class="flex h-20 w-max items-center gap-10">
+              <button
+                v-for="item in props.socialChannels"
+                :key="`${item.shareName}-${item.sort}`"
+                type="button"
+                class="flex h-20 w-20 shrink-0 flex-col items-center gap-2"
+                @click="$emit('share-channel', item)"
+              >
+                <img
+                  :src="item.shareDomainImage"
+                  :alt="item.shareName"
+                  class="size-[52px] shrink-0 object-contain"
+                />
+                <span class="w-20 truncate text-center text-sm font-[400] leading-5 text-text-1">
+                  {{ item.shareName }}
+                </span>
+              </button>
+            </div>
+          </SkeletonTransition>
         </div>
       </section>
 
@@ -201,50 +217,55 @@
         <!-- 社交分享按钮滚动区 -->
         <div class="overflow-x-auto">
           <!-- 社交分享骨架列表 -->
-          <div v-if="props.socialChannelsLoading" class="flex min-w-max gap-3.5">
-            <!-- 社交分享骨架项 -->
-            <div
-              v-for="index in socialChannelSkeletonCount"
-              :key="`social-channel-skeleton-${index}`"
-              class="flex w-[60px] flex-col items-center gap-2"
-            >
-              <!-- 社交分享骨架图标 -->
-              <div class="h-10 w-10 animate-pulse rounded-[15px] bg-bg-4"></div>
-
-              <!-- 社交分享骨架文案 -->
-              <div class="h-3 w-12 animate-pulse rounded-full bg-bg-4"></div>
-            </div>
-          </div>
-
-          <!-- 社交分享按钮列表 -->
-          <div v-else class="flex min-w-max gap-3.5">
-            <!-- 社交分享按钮 -->
-            <button
-              v-for="item in props.socialChannels"
-              :key="`${item.shareName}-${item.sort}`"
-              type="button"
-              class="flex w-[60px] flex-col items-center gap-2"
-              @click="$emit('share-channel', item)"
-            >
-              <!-- 社交分享图标容器 -->
-              <div class="flex h-10 w-10 items-center justify-center">
-                <!-- 社交分享图标 -->
-                <img
-                  :src="item.shareDomainImage"
-                  :alt="item.shareName"
-                  class="h-full w-full object-contain"
-                />
-              </div>
-
-              <!-- 社交分享文案 -->
-              <span
-                class="w-full text-center font-[400] text-text-1"
-                :class="'text-xs leading-[15px]'"
+          <SkeletonTransition>
+            <SkeletonBlock v-if="props.socialChannelsLoading" class="flex min-w-max gap-3.5">
+              <!-- 社交分享骨架项 -->
+              <div
+                v-for="index in socialChannelSkeletonCount"
+                :key="`social-channel-skeleton-${index}`"
+                class="flex w-[60px] flex-col items-center gap-2"
               >
-                {{ item.shareName }}
-              </span>
-            </button>
-          </div>
+                <!-- 社交分享骨架图标 -->
+                <SkeletonBlock
+                  effect="pulse"
+                  class="h-10 w-10 rounded-[15px] bg-bg-4"
+                ></SkeletonBlock>
+
+                <!-- 社交分享骨架文案 -->
+                <SkeletonBlock effect="pulse" class="h-3 w-12 rounded-full bg-bg-4"></SkeletonBlock>
+              </div>
+            </SkeletonBlock>
+
+            <!-- 社交分享按钮列表 -->
+            <div v-else class="flex min-w-max gap-3.5">
+              <!-- 社交分享按钮 -->
+              <button
+                v-for="item in props.socialChannels"
+                :key="`${item.shareName}-${item.sort}`"
+                type="button"
+                class="flex w-[60px] flex-col items-center gap-2"
+                @click="$emit('share-channel', item)"
+              >
+                <!-- 社交分享图标容器 -->
+                <div class="flex h-10 w-10 items-center justify-center">
+                  <!-- 社交分享图标 -->
+                  <img
+                    :src="item.shareDomainImage"
+                    :alt="item.shareName"
+                    class="h-full w-full object-contain"
+                  />
+                </div>
+
+                <!-- 社交分享文案 -->
+                <span
+                  class="w-full text-center font-[400] text-text-1"
+                  :class="'text-xs leading-[15px]'"
+                >
+                  {{ item.shareName }}
+                </span>
+              </button>
+            </div>
+          </SkeletonTransition>
         </div>
 
         <!-- 社交分享底部按钮区域 -->
@@ -369,495 +390,680 @@
       </section>
 
       <!-- 佣金加码骨架区域 -->
-      <section
-        v-if="props.commissionBoostLoading"
-        class="flex flex-col items-center justify-center bg-bg-2"
-        :class="
-          props.mode === 'pc'
-            ? 'h-[447px] w-full gap-[24px] rounded-[16px] pb-[24px]'
-            : 'gap-2.5 rounded-[10px] pb-2.5'
-        "
-      >
-        <!-- 周维度切换骨架 -->
-        <div
-          class="w-full bg-bg-2"
-          :class="props.mode === 'pc' ? 'h-[52px] pt-[12px]' : 'h-[42px]'"
-        >
-          <div class="flex w-full" :class="props.mode === 'pc' ? 'h-[40px]' : 'h-[27px] gap-px'">
-            <div
-              class="animate-pulse rounded-[10px] bg-bg-4"
-              :class="props.mode === 'pc' ? 'h-full flex-1' : 'h-full flex-1'"
-            ></div>
-            <div
-              class="animate-pulse rounded-[10px] bg-bg-4"
-              :class="props.mode === 'pc' ? 'h-full flex-1' : 'h-full flex-1'"
-            ></div>
-          </div>
-        </div>
-
-        <!-- 顶部统计卡片骨架 -->
-        <div
-          class="flex items-center bg-bg-3"
+      <SkeletonTransition>
+        <SkeletonBlock
+          as="section"
+          v-if="props.commissionBoostLoading"
+          class="flex flex-col items-center justify-center bg-bg-2"
           :class="
             props.mode === 'pc'
-              ? 'mx-[24px] h-[98px] self-stretch gap-[33px] rounded-[16px] py-[24px]'
-              : 'min-h-[82px] w-[calc(100%-28px)] gap-[14px] rounded-[10px] px-[14px] py-[14px]'
+              ? 'h-[447px] w-full gap-[24px] rounded-[16px] pb-[24px]'
+              : 'gap-2.5 rounded-[10px] pb-2.5'
           "
         >
+          <!-- 周维度切换骨架 -->
           <div
-            class="flex flex-1 flex-col items-center"
-            :class="props.mode === 'pc' ? 'gap-[13px]' : 'gap-[5px]'"
+            class="w-full bg-bg-2"
+            :class="props.mode === 'pc' ? 'h-[52px] pt-[12px]' : 'h-[42px]'"
           >
-            <div
-              class="animate-pulse rounded-full bg-bg-4"
-              :class="props.mode === 'pc' ? 'h-[17px] w-[96px]' : 'h-[19px] w-[72px]'"
-            ></div>
-            <div
-              class="animate-pulse rounded-full bg-bg-4"
-              :class="props.mode === 'pc' ? 'h-[20px] w-[160px]' : 'h-[13px] w-[100px]'"
-            ></div>
+            <div class="flex w-full" :class="props.mode === 'pc' ? 'h-[40px]' : 'h-[27px] gap-px'">
+              <SkeletonBlock
+                effect="pulse"
+                class="rounded-[10px] bg-bg-4"
+                :class="props.mode === 'pc' ? 'h-full flex-1' : 'h-full flex-1'"
+              ></SkeletonBlock>
+              <SkeletonBlock
+                effect="pulse"
+                class="rounded-[10px] bg-bg-4"
+                :class="props.mode === 'pc' ? 'h-full flex-1' : 'h-full flex-1'"
+              ></SkeletonBlock>
+            </div>
           </div>
 
+          <!-- 顶部统计卡片骨架 -->
           <div
-            class="animate-pulse rounded-[10px] bg-bg-4"
-            :class="props.mode === 'pc' ? 'h-[28px] w-[56px]' : 'h-[20px] w-[42px]'"
-          ></div>
-
-          <div
-            class="flex flex-1 flex-col items-center"
-            :class="props.mode === 'pc' ? 'gap-[13px]' : 'gap-[5px]'"
+            class="flex items-center bg-bg-3"
+            :class="
+              props.mode === 'pc'
+                ? 'mx-[24px] h-[98px] self-stretch gap-[33px] rounded-[16px] py-[24px]'
+                : 'min-h-[82px] w-[calc(100%-28px)] gap-[14px] rounded-[10px] px-[14px] py-[14px]'
+            "
           >
             <div
-              class="animate-pulse rounded-full bg-bg-4"
-              :class="props.mode === 'pc' ? 'h-[17px] w-[80px]' : 'h-[19px] w-[60px]'"
-            ></div>
+              class="flex flex-1 flex-col items-center"
+              :class="props.mode === 'pc' ? 'gap-[13px]' : 'gap-[5px]'"
+            >
+              <SkeletonBlock
+                effect="pulse"
+                class="rounded-full bg-bg-4"
+                :class="props.mode === 'pc' ? 'h-[17px] w-[96px]' : 'h-[19px] w-[72px]'"
+              ></SkeletonBlock>
+              <SkeletonBlock
+                effect="pulse"
+                class="rounded-full bg-bg-4"
+                :class="props.mode === 'pc' ? 'h-[20px] w-[160px]' : 'h-[13px] w-[100px]'"
+              ></SkeletonBlock>
+            </div>
+
+            <SkeletonBlock
+              effect="pulse"
+              class="rounded-[10px] bg-bg-4"
+              :class="props.mode === 'pc' ? 'h-[28px] w-[56px]' : 'h-[20px] w-[42px]'"
+            ></SkeletonBlock>
+
             <div
-              class="animate-pulse rounded-full bg-bg-4"
-              :class="props.mode === 'pc' ? 'h-[20px] w-[88px]' : 'h-[13px] w-[56px]'"
-            ></div>
+              class="flex flex-1 flex-col items-center"
+              :class="props.mode === 'pc' ? 'gap-[13px]' : 'gap-[5px]'"
+            >
+              <SkeletonBlock
+                effect="pulse"
+                class="rounded-full bg-bg-4"
+                :class="props.mode === 'pc' ? 'h-[17px] w-[80px]' : 'h-[19px] w-[60px]'"
+              ></SkeletonBlock>
+              <SkeletonBlock
+                effect="pulse"
+                class="rounded-full bg-bg-4"
+                :class="props.mode === 'pc' ? 'h-[20px] w-[88px]' : 'h-[13px] w-[56px]'"
+              ></SkeletonBlock>
+            </div>
           </div>
-        </div>
 
-        <!-- 等级规则区域骨架 -->
-        <div
-          class="flex w-full flex-col items-start overflow-hidden bg-bg-3"
-          :class="
-            props.mode === 'pc'
-              ? 'mx-[24px] h-[225px] self-stretch gap-[24px] rounded-[16px]'
-              : 'w-[calc(100%-28px)] gap-[14px] rounded-[10px]'
-          "
-        >
+          <!-- 等级规则区域骨架 -->
           <div
-            class="flex w-full flex-col items-center"
-            :class="props.mode === 'pc' ? 'h-[84px] justify-center gap-[24px]' : 'gap-[14px]'"
+            class="flex w-full flex-col items-start overflow-hidden bg-bg-3"
+            :class="
+              props.mode === 'pc'
+                ? 'mx-[24px] h-[225px] self-stretch gap-[24px] rounded-[16px]'
+                : 'w-[calc(100%-28px)] gap-[14px] rounded-[10px]'
+            "
           >
             <div
-              class="box-border flex w-full items-center justify-between border-b border-white/[0.06]"
+              class="flex w-full flex-col items-center"
+              :class="props.mode === 'pc' ? 'h-[84px] justify-center gap-[24px]' : 'gap-[14px]'"
+            >
+              <div
+                class="box-border flex w-full items-center justify-between border-b border-white/[0.06]"
+                :class="
+                  props.mode === 'pc'
+                    ? 'h-[48px] px-[24px] py-[12px]'
+                    : 'h-[40px] px-[14px] py-[10px]'
+                "
+              >
+                <div
+                  class="flex items-center"
+                  :class="props.mode === 'pc' ? 'gap-[24px]' : 'gap-[10px]'"
+                >
+                  <SkeletonBlock
+                    effect="pulse"
+                    class="rounded-full bg-bg-4"
+                    :class="props.mode === 'pc' ? 'h-[20px] w-[141px]' : 'h-[14px] w-[90px]'"
+                  ></SkeletonBlock>
+                  <SkeletonBlock
+                    effect="pulse"
+                    class="rounded-full bg-bg-4"
+                    :class="props.mode === 'pc' ? 'h-[20px] w-[127px]' : 'h-[14px] w-[82px]'"
+                  ></SkeletonBlock>
+                </div>
+                <SkeletonBlock
+                  effect="pulse"
+                  class="rounded-[8px] bg-bg-4"
+                  :class="props.mode === 'pc' ? 'h-[24px] w-[24px]' : 'h-[20px] w-[20px]'"
+                ></SkeletonBlock>
+              </div>
+
+              <div
+                class="relative rounded-[30px] bg-theme-3"
+                :class="
+                  props.mode === 'pc'
+                    ? 'mx-[24px] h-[12px] self-stretch'
+                    : 'mb-[14px] h-[8px] w-[calc(100%-28px)]'
+                "
+              >
+                <div
+                  class="absolute left-0 top-0 h-full rounded-[30px] bg-bg-4"
+                  :class="props.mode === 'pc' ? 'w-[32%]' : 'w-[28%]'"
+                ></div>
+              </div>
+            </div>
+
+            <div class="w-full overflow-x-auto">
+              <div
+                class="flex items-start"
+                :class="
+                  props.mode === 'pc'
+                    ? 'h-[45px] w-full justify-between px-[24px]'
+                    : 'w-[412px] gap-[30px] px-[14px]'
+                "
+              >
+                <div
+                  v-for="index in props.mode === 'pc' ? 7 : 5"
+                  :key="`commission-boost-skeleton-level-${index}`"
+                  class="flex shrink-0 flex-col items-center justify-center"
+                  :class="
+                    props.mode === 'pc'
+                      ? 'h-[45px] min-w-[96px] gap-[8px]'
+                      : 'min-h-[52px] w-[55px] gap-[5px]'
+                  "
+                >
+                  <SkeletonBlock
+                    effect="pulse"
+                    class="rounded-full bg-bg-4"
+                    :class="props.mode === 'pc' ? 'h-[17px] w-[44px]' : 'h-[14px] w-[38px]'"
+                  ></SkeletonBlock>
+                  <SkeletonBlock
+                    effect="pulse"
+                    class="rounded-full bg-bg-4"
+                    :class="props.mode === 'pc' ? 'h-[20px] w-[96px]' : 'h-[15px] w-[55px]'"
+                  ></SkeletonBlock>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="box-border flex w-full items-center justify-between border-t border-white/[0.06]"
               :class="
                 props.mode === 'pc'
                   ? 'h-[48px] px-[24px] py-[12px]'
                   : 'h-[40px] px-[14px] py-[10px]'
               "
             >
+              <SkeletonBlock
+                effect="pulse"
+                class="rounded-full bg-bg-4"
+                :class="props.mode === 'pc' ? 'h-[20px] w-[160px]' : 'h-[14px] w-[110px]'"
+              ></SkeletonBlock>
               <div
                 class="flex items-center"
-                :class="props.mode === 'pc' ? 'gap-[24px]' : 'gap-[10px]'"
+                :class="props.mode === 'pc' ? 'gap-[8px]' : 'gap-[10px]'"
               >
-                <div
-                  class="animate-pulse rounded-full bg-bg-4"
-                  :class="props.mode === 'pc' ? 'h-[20px] w-[141px]' : 'h-[14px] w-[90px]'"
-                ></div>
-                <div
-                  class="animate-pulse rounded-full bg-bg-4"
-                  :class="props.mode === 'pc' ? 'h-[20px] w-[127px]' : 'h-[14px] w-[82px]'"
-                ></div>
+                <SkeletonBlock
+                  effect="pulse"
+                  class="rounded-full bg-bg-4"
+                  :class="props.mode === 'pc' ? 'h-[20px] w-[36px]' : 'h-[14px] w-[28px]'"
+                ></SkeletonBlock>
+                <SkeletonBlock
+                  effect="pulse"
+                  class="rounded-[8px] bg-bg-4"
+                  :class="props.mode === 'pc' ? 'h-[24px] w-[24px]' : 'h-[20px] w-[20px]'"
+                ></SkeletonBlock>
               </div>
-              <div
-                class="animate-pulse rounded-[8px] bg-bg-4"
-                :class="props.mode === 'pc' ? 'h-[24px] w-[24px]' : 'h-[20px] w-[20px]'"
-              ></div>
-            </div>
-
-            <div
-              class="relative rounded-[30px] bg-theme-3"
-              :class="
-                props.mode === 'pc'
-                  ? 'mx-[24px] h-[12px] self-stretch'
-                  : 'mb-[14px] h-[8px] w-[calc(100%-28px)]'
-              "
-            >
-              <div
-                class="absolute left-0 top-0 h-full rounded-[30px] bg-bg-4"
-                :class="props.mode === 'pc' ? 'w-[32%]' : 'w-[28%]'"
-              ></div>
             </div>
           </div>
+        </SkeletonBlock>
 
-          <div class="w-full overflow-x-auto">
+        <!-- 邀请任务卡片 -->
+        <section
+          v-else-if="!props.showCommissionBoost"
+          class="relative rounded-[10px] bg-[linear-gradient(90deg,#0D934D_0%,#084524_100%)]"
+          :class="
+            props.mode === 'pc'
+              ? 'min-h-[150px] overflow-hidden rounded-[16px] p-5'
+              : 'h-[88px] overflow-hidden'
+          "
+        >
+          <!-- 邀请任务卡片主体 -->
+          <div
+            class="relative z-[1] flex h-full items-center"
+            :class="props.mode === 'pc' ? 'justify-between gap-3' : 'pr-[96px]'"
+          >
+            <!-- 邀请任务左侧文案 -->
             <div
-              class="flex items-start"
+              class="flex flex-col"
               :class="
                 props.mode === 'pc'
-                  ? 'h-[45px] w-full justify-between px-[24px]'
-                  : 'w-[412px] gap-[30px] px-[14px]'
+                  ? 'min-w-0 gap-3'
+                  : 'shrink-0 justify-center gap-[10px] py-3 pl-3.5'
               "
             >
+              <!-- 邀请任务标题（H5：标题与奖励同一行） -->
               <div
-                v-for="index in props.mode === 'pc' ? 7 : 5"
-                :key="`commission-boost-skeleton-level-${index}`"
-                class="flex shrink-0 flex-col items-center justify-center"
+                class="flex items-center"
                 :class="
                   props.mode === 'pc'
-                    ? 'h-[45px] min-w-[96px] gap-[8px]'
-                    : 'min-h-[52px] w-[55px] gap-[5px]'
+                    ? 'min-w-0 flex-wrap gap-2.5'
+                    : 'shrink-0 flex-nowrap gap-1 whitespace-nowrap'
                 "
               >
-                <div
-                  class="animate-pulse rounded-full bg-bg-4"
-                  :class="props.mode === 'pc' ? 'h-[17px] w-[44px]' : 'h-[14px] w-[38px]'"
-                ></div>
-                <div
-                  class="animate-pulse rounded-full bg-bg-4"
-                  :class="props.mode === 'pc' ? 'h-[20px] w-[96px]' : 'h-[15px] w-[55px]'"
-                ></div>
+                <!-- 邀请任务前缀 -->
+                <span
+                  class="shrink-0 whitespace-nowrap font-[400] text-common-100"
+                  :class="
+                    props.mode === 'pc'
+                      ? 'text-[24px] leading-[29px]'
+                      : 'text-[13px] leading-[16px]'
+                  "
+                >
+                  {{ props.inviteRewardPrefix }}
+                </span>
+
+                <!-- 邀请任务人数 -->
+                <span
+                  class="shrink-0 whitespace-nowrap font-[700] text-secondary-6"
+                  :class="
+                    props.mode === 'pc' ? 'text-[28px] leading-[34px]' : 'text-lg leading-[22px]'
+                  "
+                >
+                  {{ props.inviteRewardCount }}
+                </span>
+
+                <!-- 邀请任务后缀 -->
+                <span
+                  class="shrink-0 whitespace-nowrap font-[400] text-common-100"
+                  :class="
+                    props.mode === 'pc'
+                      ? 'text-[24px] leading-[29px]'
+                      : 'text-[13px] leading-[16px]'
+                  "
+                >
+                  {{ props.inviteRewardSuffix }}
+                </span>
+
+                <template v-if="props.mode !== 'pc'">
+                  <!-- 邀请任务奖励币种与金额 -->
+                  <span class="ml-0.5 text-lg font-[700] leading-[22px] text-secondary-6">
+                    {{ props.inviteRewardCurrency }} {{ props.inviteRewardAmount }}
+                  </span>
+                </template>
               </div>
-            </div>
-          </div>
 
-          <div
-            class="box-border flex w-full items-center justify-between border-t border-white/[0.06]"
-            :class="
-              props.mode === 'pc' ? 'h-[48px] px-[24px] py-[12px]' : 'h-[40px] px-[14px] py-[10px]'
-            "
-          >
-            <div
-              class="animate-pulse rounded-full bg-bg-4"
-              :class="props.mode === 'pc' ? 'h-[20px] w-[160px]' : 'h-[14px] w-[110px]'"
-            ></div>
-            <div
-              class="flex items-center"
-              :class="props.mode === 'pc' ? 'gap-[8px]' : 'gap-[10px]'"
-            >
-              <div
-                class="animate-pulse rounded-full bg-bg-4"
-                :class="props.mode === 'pc' ? 'h-[20px] w-[36px]' : 'h-[14px] w-[28px]'"
-              ></div>
-              <div
-                class="animate-pulse rounded-[8px] bg-bg-4"
-                :class="props.mode === 'pc' ? 'h-[24px] w-[24px]' : 'h-[20px] w-[20px]'"
-              ></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 邀请任务卡片 -->
-      <section
-        v-else-if="!props.showCommissionBoost"
-        class="relative rounded-[10px] bg-[linear-gradient(90deg,#0D934D_0%,#084524_100%)]"
-        :class="
-          props.mode === 'pc'
-            ? 'min-h-[150px] overflow-hidden rounded-[16px] p-5'
-            : 'h-[88px] overflow-hidden'
-        "
-      >
-        <!-- 邀请任务卡片主体 -->
-        <div
-          class="relative z-[1] flex h-full items-center"
-          :class="props.mode === 'pc' ? 'justify-between gap-3' : 'pr-[96px]'"
-        >
-          <!-- 邀请任务左侧文案 -->
-          <div
-            class="flex flex-col"
-            :class="
-              props.mode === 'pc'
-                ? 'min-w-0 gap-3'
-                : 'shrink-0 justify-center gap-[10px] py-3 pl-3.5'
-            "
-          >
-            <!-- 邀请任务标题（H5：标题与奖励同一行） -->
-            <div
-              class="flex items-center"
-              :class="
-                props.mode === 'pc'
-                  ? 'min-w-0 flex-wrap gap-2.5'
-                  : 'shrink-0 flex-nowrap gap-1 whitespace-nowrap'
-              "
-            >
-              <!-- 邀请任务前缀 -->
-              <span
-                class="shrink-0 whitespace-nowrap font-[400] text-common-100"
-                :class="
-                  props.mode === 'pc' ? 'text-[24px] leading-[29px]' : 'text-[13px] leading-[16px]'
-                "
-              >
-                {{ props.inviteRewardPrefix }}
-              </span>
-
-              <!-- 邀请任务人数 -->
-              <span
-                class="shrink-0 whitespace-nowrap font-[700] text-secondary-6"
-                :class="
-                  props.mode === 'pc' ? 'text-[28px] leading-[34px]' : 'text-lg leading-[22px]'
-                "
-              >
-                {{ props.inviteRewardCount }}
-              </span>
-
-              <!-- 邀请任务后缀 -->
-              <span
-                class="shrink-0 whitespace-nowrap font-[400] text-common-100"
-                :class="
-                  props.mode === 'pc' ? 'text-[24px] leading-[29px]' : 'text-[13px] leading-[16px]'
-                "
-              >
-                {{ props.inviteRewardSuffix }}
-              </span>
-
-              <template v-if="props.mode !== 'pc'">
+              <!-- 邀请任务奖励区域（仅 PC） -->
+              <div v-if="props.mode === 'pc'" class="flex items-center">
                 <!-- 邀请任务奖励币种与金额 -->
-                <span class="ml-0.5 text-lg font-[700] leading-[22px] text-secondary-6">
+                <span class="text-[28px] font-[700] leading-[34px] text-secondary-6">
                   {{ props.inviteRewardCurrency }} {{ props.inviteRewardAmount }}
                 </span>
-              </template>
+              </div>
+
+              <!-- 邀请任务操作按钮 -->
+              <button
+                type="button"
+                class="flex w-fit items-center rounded-full bg-opacity-15 text-common-100"
+                :class="
+                  props.mode === 'pc' ? 'gap-2 px-4 py-2 text-sm' : 'gap-1.5 px-3 py-1.5 text-xs'
+                "
+                @click="$emit('task-details')"
+              >
+                <!-- 邀请任务操作文案 -->
+                <span>{{ props.taskDetailsText }}</span>
+
+                <!-- 邀请任务操作箭头 -->
+                <span>{{ '>' }}</span>
+              </button>
             </div>
 
-            <!-- 邀请任务奖励区域（仅 PC） -->
-            <div v-if="props.mode === 'pc'" class="flex items-center">
-              <!-- 邀请任务奖励币种与金额 -->
-              <span class="text-[28px] font-[700] leading-[34px] text-secondary-6">
-                {{ props.inviteRewardCurrency }} {{ props.inviteRewardAmount }}
-              </span>
-            </div>
-
-            <!-- 邀请任务操作按钮 -->
-            <button
-              type="button"
-              class="flex w-fit items-center rounded-full bg-opacity-15 text-common-100"
+            <!-- 邀请任务右侧装饰 -->
+            <div
+              class="pointer-events-none absolute"
               :class="
-                props.mode === 'pc' ? 'gap-2 px-4 py-2 text-sm' : 'gap-1.5 px-3 py-1.5 text-xs'
+                props.mode === 'pc' ? 'right-0 top-1/2 -translate-y-1/2' : 'inset-y-0 right-0'
               "
-              @click="$emit('task-details')"
             >
-              <!-- 邀请任务操作文案 -->
-              <span>{{ props.taskDetailsText }}</span>
+              <!-- 邀请任务装饰圆形 -->
+              <div
+                v-if="props.mode === 'pc'"
+                class="absolute right-[26px] top-[-48px] h-[110px] w-[110px] rounded-full bg-opacity-10 blur-[2px]"
+              ></div>
 
-              <!-- 邀请任务操作箭头 -->
-              <span>{{ '>' }}</span>
-            </button>
+              <!-- 邀请任务装饰图 -->
+              <img
+                :src="inviteTaskDecorationImage"
+                alt="reward decoration"
+                class="object-contain"
+                :class="
+                  props.mode === 'pc'
+                    ? 'relative h-[128px] w-[128px] translate-x-[-8px] opacity-95'
+                    : 'h-full w-auto max-w-none'
+                "
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- 佣金加码统计区域 -->
+        <section
+          v-else
+          class="flex flex-col items-center justify-center bg-bg-2"
+          :class="
+            props.mode === 'pc'
+              ? 'h-[447px] w-full gap-[24px] rounded-[16px] pb-[24px]'
+              : 'gap-2.5 rounded-[10px] pb-2.5'
+          "
+        >
+          <!-- 周维度切换区域 -->
+          <div
+            class="relative w-full bg-bg-2"
+            :class="
+              props.mode === 'pc' ? 'h-[52px] pt-[12px] rounded-[16px] ' : 'rounded-[10px] h-[42px]'
+            "
+          >
+            <!-- 周维度切换栏 -->
+            <div
+              class="absolute bottom-0 right-0 flex w-full"
+              :class="props.mode === 'pc' ? 'h-[40px]' : 'h-[27px] gap-px'"
+            >
+              <!-- 本周按钮 -->
+              <button
+                type="button"
+                class="flex flex-1 flex-col items-center"
+                :class="
+                  props.mode === 'pc'
+                    ? 'h-[40px] justify-between gap-[8px] self-stretch pt-[12px]'
+                    : 'gap-2'
+                "
+                @click="$emit('change-commission-boost-period-tab', 'current')"
+              >
+                <div
+                  class="flex w-full items-center justify-center text-center font-[700]"
+                  :class="
+                    props.mode === 'pc'
+                      ? [
+                          'h-[17px] w-[72px] text-[14px] leading-[17px]',
+                          props.activeCommissionBoostPeriodTab === 'current'
+                            ? 'text-text-1'
+                            : 'text-text-2'
+                        ]
+                      : [
+                          'h-[17px] text-[14px] leading-[17px]',
+                          props.activeCommissionBoostPeriodTab === 'current'
+                            ? 'text-text-1'
+                            : 'text-text-2'
+                        ]
+                  "
+                >
+                  {{ props.currentPeriodText }}
+                </div>
+                <div
+                  v-if="props.activeCommissionBoostPeriodTab === 'current'"
+                  class="w-full self-stretch rounded-[10px] bg-theme-primary"
+                  :class="props.mode === 'pc' ? 'h-[2px]' : 'h-[2px]'"
+                ></div>
+              </button>
+
+              <!-- 上周按钮 -->
+              <button
+                type="button"
+                class="flex flex-1 flex-col items-center"
+                :class="
+                  props.mode === 'pc'
+                    ? 'h-[40px] justify-between gap-[8px] self-stretch pt-[12px]'
+                    : 'gap-2'
+                "
+                @click="$emit('change-commission-boost-period-tab', 'previous')"
+              >
+                <div
+                  class="flex w-full items-center justify-center text-center font-[700]"
+                  :class="
+                    props.mode === 'pc'
+                      ? [
+                          'h-[17px] w-[72px] text-[14px] leading-[17px]',
+                          props.activeCommissionBoostPeriodTab === 'previous'
+                            ? 'text-text-1'
+                            : 'text-text-2'
+                        ]
+                      : [
+                          'h-[17px] text-[14px] leading-[17px]',
+                          props.activeCommissionBoostPeriodTab === 'previous'
+                            ? 'text-text-1'
+                            : 'text-text-2'
+                        ]
+                  "
+                >
+                  {{ props.previousPeriodText }}
+                </div>
+                <div
+                  v-if="props.activeCommissionBoostPeriodTab === 'previous'"
+                  class="w-full self-stretch rounded-[10px] bg-theme-primary"
+                  :class="props.mode === 'pc' ? 'h-[2px]' : 'h-[2px]'"
+                ></div>
+              </button>
+            </div>
           </div>
 
-          <!-- 邀请任务右侧装饰 -->
+          <!-- 顶部统计卡片 -->
           <div
-            class="pointer-events-none absolute"
-            :class="props.mode === 'pc' ? 'right-0 top-1/2 -translate-y-1/2' : 'inset-y-0 right-0'"
+            class="flex items-center bg-bg-3"
+            :class="
+              props.mode === 'pc'
+                ? 'mx-[24px] h-[98px] self-stretch gap-[33px] rounded-[16px] py-[24px]'
+                : 'min-h-[82px] w-[calc(100%-28px)] gap-[14px] rounded-[10px] px-[14px] py-[14px]'
+            "
           >
-            <!-- 邀请任务装饰圆形 -->
             <div
-              v-if="props.mode === 'pc'"
-              class="absolute right-[26px] top-[-48px] h-[110px] w-[110px] rounded-full bg-opacity-10 blur-[2px]"
-            ></div>
+              class="flex flex-1 flex-col items-center"
+              :class="props.mode === 'pc' ? 'h-[50px] gap-[13px]' : 'gap-[5px]'"
+            >
+              <div
+                class="flex w-full items-center justify-center text-center font-[700] text-text-1"
+                :class="
+                  props.mode === 'pc'
+                    ? 'h-[17px] text-[14px] leading-[17px]'
+                    : 'h-[19px] text-[16px] leading-[19px]'
+                "
+              >
+                {{ props.commissionBoostEstimatedCommission }}
+              </div>
+              <div
+                class="flex items-center justify-center text-center font-[400] text-text-3"
+                :class="
+                  props.mode === 'pc'
+                    ? 'h-[20px] w-full text-[14px] leading-[20px]'
+                    : 'w-full text-[11px] leading-[13px]'
+                "
+              >
+                {{ props.estimatedCommissionLabel }}
+              </div>
+            </div>
 
-            <!-- 邀请任务装饰图 -->
             <img
-              :src="inviteTaskDecorationImage"
-              alt="reward decoration"
+              :src="commissionBoostArrowImage"
+              alt="commission boost arrow"
               class="object-contain"
-              :class="
-                props.mode === 'pc'
-                  ? 'relative h-[128px] w-[128px] translate-x-[-8px] opacity-95'
-                  : 'h-full w-auto max-w-none'
-              "
+              :class="props.mode === 'pc' ? 'h-[28px] w-[56px]' : 'h-[20px] w-[42px]'"
             />
-          </div>
-        </div>
-      </section>
 
-      <!-- 佣金加码统计区域 -->
-      <section
-        v-else
-        class="flex flex-col items-center justify-center bg-bg-2"
-        :class="
-          props.mode === 'pc'
-            ? 'h-[447px] w-full gap-[24px] rounded-[16px] pb-[24px]'
-            : 'gap-2.5 rounded-[10px] pb-2.5'
-        "
-      >
-        <!-- 周维度切换区域 -->
-        <div
-          class="relative w-full bg-bg-2"
-          :class="
-            props.mode === 'pc' ? 'h-[52px] pt-[12px] rounded-[16px] ' : 'rounded-[10px] h-[42px]'
-          "
-        >
-          <!-- 周维度切换栏 -->
-          <div
-            class="absolute bottom-0 right-0 flex w-full"
-            :class="props.mode === 'pc' ? 'h-[40px]' : 'h-[27px] gap-px'"
-          >
-            <!-- 本周按钮 -->
-            <button
-              type="button"
+            <div
               class="flex flex-1 flex-col items-center"
-              :class="
-                props.mode === 'pc'
-                  ? 'h-[40px] justify-between gap-[8px] self-stretch pt-[12px]'
-                  : 'gap-2'
-              "
-              @click="$emit('change-commission-boost-period-tab', 'current')"
+              :class="props.mode === 'pc' ? 'h-[50px] gap-[13px]' : 'gap-[5px]'"
             >
               <div
-                class="flex w-full items-center justify-center text-center font-[700]"
+                class="flex w-full items-center justify-center text-center font-[700] text-text-1"
                 :class="
                   props.mode === 'pc'
-                    ? [
-                        'h-[17px] w-[72px] text-[14px] leading-[17px]',
-                        props.activeCommissionBoostPeriodTab === 'current'
-                          ? 'text-text-1'
-                          : 'text-text-2'
-                      ]
-                    : [
-                        'h-[17px] text-[14px] leading-[17px]',
-                        props.activeCommissionBoostPeriodTab === 'current'
-                          ? 'text-text-1'
-                          : 'text-text-2'
-                      ]
+                    ? 'h-[17px] text-[14px] leading-[17px]'
+                    : 'h-[19px] text-[16px] leading-[19px]'
                 "
               >
-                {{ props.currentPeriodText }}
+                {{ props.commissionBoostFriendsDelta }}
               </div>
               <div
-                v-if="props.activeCommissionBoostPeriodTab === 'current'"
-                class="w-full self-stretch rounded-[10px] bg-theme-primary"
-                :class="props.mode === 'pc' ? 'h-[2px]' : 'h-[2px]'"
-              ></div>
-            </button>
-
-            <!-- 上周按钮 -->
-            <button
-              type="button"
-              class="flex flex-1 flex-col items-center"
-              :class="
-                props.mode === 'pc'
-                  ? 'h-[40px] justify-between gap-[8px] self-stretch pt-[12px]'
-                  : 'gap-2'
-              "
-              @click="$emit('change-commission-boost-period-tab', 'previous')"
-            >
-              <div
-                class="flex w-full items-center justify-center text-center font-[700]"
+                class="flex items-center justify-center text-center font-[400]"
                 :class="
                   props.mode === 'pc'
-                    ? [
-                        'h-[17px] w-[72px] text-[14px] leading-[17px]',
-                        props.activeCommissionBoostPeriodTab === 'previous'
-                          ? 'text-text-1'
-                          : 'text-text-2'
-                      ]
-                    : [
-                        'h-[17px] text-[14px] leading-[17px]',
-                        props.activeCommissionBoostPeriodTab === 'previous'
-                          ? 'text-text-1'
-                          : 'text-text-2'
-                      ]
+                    ? 'h-[20px] w-full text-[14px] leading-[20px] text-text-3'
+                    : 'w-full text-[11px] leading-[13px] text-text-1'
                 "
               >
-                {{ props.previousPeriodText }}
+                {{ props.friendsText }}
               </div>
+            </div>
+          </div>
+
+          <!-- 等级规则区域 -->
+          <div
+            class="flex flex-col items-start overflow-hidden bg-bg-3"
+            :class="
+              props.mode === 'pc'
+                ? 'mx-[24px] h-[225px] self-stretch gap-[24px] rounded-[16px]'
+                : 'w-[calc(100%-28px)] gap-[14px] rounded-[10px]'
+            "
+          >
+            <!-- 当前等级区域 -->
+            <div
+              class="flex w-full flex-col items-center"
+              :class="props.mode === 'pc' ? 'h-[84px] justify-center gap-[24px]' : 'gap-[14px]'"
+            >
               <div
-                v-if="props.activeCommissionBoostPeriodTab === 'previous'"
-                class="w-full self-stretch rounded-[10px] bg-theme-primary"
-                :class="props.mode === 'pc' ? 'h-[2px]' : 'h-[2px]'"
-              ></div>
-            </button>
-          </div>
-        </div>
+                class="box-border flex w-full items-center justify-between border-b border-white/[0.06]"
+                :class="
+                  props.mode === 'pc'
+                    ? 'h-[48px] gap-[274px] px-[24px] py-[12px]'
+                    : 'h-[40px] gap-[10px] px-[14px] py-[10px]'
+                "
+              >
+                <div
+                  class="flex items-center"
+                  :class="
+                    props.mode === 'pc' ? 'h-[20px] w-[292px] gap-[24px]' : 'flex-1 gap-[10px]'
+                  "
+                >
+                  <div
+                    class="flex items-center"
+                    :class="props.mode === 'pc' ? 'h-[20px] w-[141px] gap-[8px]' : 'gap-[5px]'"
+                  >
+                    <div
+                      class="text-text-2"
+                      :class="
+                        props.mode === 'pc'
+                          ? 'h-[20px] w-fit shrink-0 whitespace-nowrap text-center text-[14px] leading-[20px]'
+                          : 'text-[12px] leading-[14px]'
+                      "
+                    >
+                      {{ props.currentLevelText }}
+                    </div>
+                    <div
+                      class="text-text-1"
+                      :class="
+                        props.mode === 'pc'
+                          ? 'h-[20px] w-[42px] text-center text-[14px] leading-[20px]'
+                          : 'text-[12px] leading-[14px]'
+                      "
+                    >
+                      {{ props.commissionBoostCurrentLevelRate }}
+                    </div>
+                  </div>
 
-        <!-- 顶部统计卡片 -->
-        <div
-          class="flex items-center bg-bg-3"
-          :class="
-            props.mode === 'pc'
-              ? 'mx-[24px] h-[98px] self-stretch gap-[33px] rounded-[16px] py-[24px]'
-              : 'min-h-[82px] w-[calc(100%-28px)] gap-[14px] rounded-[10px] px-[14px] py-[14px]'
-          "
-        >
-          <div
-            class="flex flex-1 flex-col items-center"
-            :class="props.mode === 'pc' ? 'h-[50px] gap-[13px]' : 'gap-[5px]'"
-          >
-            <div
-              class="flex w-full items-center justify-center text-center font-[700] text-text-1"
-              :class="
-                props.mode === 'pc'
-                  ? 'h-[17px] text-[14px] leading-[17px]'
-                  : 'h-[19px] text-[16px] leading-[19px]'
-              "
-            >
-              {{ props.commissionBoostEstimatedCommission }}
-            </div>
-            <div
-              class="flex items-center justify-center text-center font-[400] text-text-3"
-              :class="
-                props.mode === 'pc'
-                  ? 'h-[20px] w-full text-[14px] leading-[20px]'
-                  : 'w-full text-[11px] leading-[13px]'
-              "
-            >
-              {{ props.estimatedCommissionLabel }}
-            </div>
-          </div>
+                  <div
+                    class="flex items-center"
+                    :class="props.mode === 'pc' ? 'h-[20px] w-[137px] gap-[8px]' : 'gap-[5px]'"
+                  >
+                    <div
+                      class="text-text-2"
+                      :class="
+                        props.mode === 'pc'
+                          ? 'h-[20px] w-fit shrink-0 whitespace-nowrap text-center text-[14px] leading-[20px]'
+                          : 'text-[12px] leading-[14px]'
+                      "
+                    >
+                      {{ props.activeFriendsText }}
+                    </div>
+                    <div
+                      class="text-text-1"
+                      :class="
+                        props.mode === 'pc'
+                          ? 'h-[20px] w-[23px] text-center text-[14px] leading-[20px]'
+                          : 'text-[12px] leading-[14px]'
+                      "
+                    >
+                      {{ props.commissionBoostActiveFriends }}
+                    </div>
+                  </div>
+                </div>
 
-          <img
-            :src="commissionBoostArrowImage"
-            alt="commission boost arrow"
-            class="object-contain"
-            :class="props.mode === 'pc' ? 'h-[28px] w-[56px]' : 'h-[20px] w-[42px]'"
-          />
-
-          <div
-            class="flex flex-1 flex-col items-center"
-            :class="props.mode === 'pc' ? 'h-[50px] gap-[13px]' : 'gap-[5px]'"
-          >
-            <div
-              class="flex w-full items-center justify-center text-center font-[700] text-text-1"
-              :class="
-                props.mode === 'pc'
-                  ? 'h-[17px] text-[14px] leading-[17px]'
-                  : 'h-[19px] text-[16px] leading-[19px]'
-              "
-            >
-              {{ props.commissionBoostFriendsDelta }}
+                <button
+                  type="button"
+                  class="relative shrink-0 rounded-[18px] bg-opacity-10"
+                  :class="
+                    props.mode === 'pc'
+                      ? 'h-[24px] w-[24px] rounded-[8px]'
+                      : 'h-[20px] w-[20px] rounded-[6px]'
+                  "
+                  @click="$emit('open-rules')"
+                >
+                  <span
+                    class="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 rotate-45 border-r-[3px] border-t-[3px] border-text-2"
+                    :class="
+                      props.mode === 'pc'
+                        ? 'h-[8px] w-[8px] border-r-[2px] border-t-[2px]'
+                        : 'h-[6px] w-[6px] border-r-[2px] border-t-[2px]'
+                    "
+                  ></span>
+                </button>
+              </div>
+              <!-- commission boost -->
+              <div
+                class="relative rounded-[30px] bg-theme-3"
+                :class="
+                  props.mode === 'pc'
+                    ? 'mx-[24px] h-[12px] self-stretch'
+                    : 'mb-[14px] h-[8px] w-[calc(100%-28px)]'
+                "
+              >
+                <div
+                  class="absolute left-0 top-0 h-full rounded-[30px] bg-theme-primary"
+                  :style="{ width: `${props.commissionBoostProgressPercent}%` }"
+                ></div>
+                <div
+                  class="absolute top-1/2 rounded-full bg-theme-primary"
+                  :class="
+                    props.mode === 'pc'
+                      ? 'h-[24px] w-[24px] -translate-y-1/2'
+                      : 'h-[14px] w-[14px] -translate-y-1/2'
+                  "
+                  :style="{
+                    left: `calc(${props.commissionBoostProgressPercent}% - ${props.mode === 'pc' ? 12 : 7}px)`
+                  }"
+                ></div>
+              </div>
             </div>
-            <div
-              class="flex items-center justify-center text-center font-[400]"
-              :class="
-                props.mode === 'pc'
-                  ? 'h-[20px] w-full text-[14px] leading-[20px] text-text-3'
-                  : 'w-full text-[11px] leading-[13px] text-text-1'
-              "
-            >
-              {{ props.friendsText }}
-            </div>
-          </div>
-        </div>
 
-        <!-- 等级规则区域 -->
-        <div
-          class="flex flex-col items-start overflow-hidden bg-bg-3"
-          :class="
-            props.mode === 'pc'
-              ? 'mx-[24px] h-[225px] self-stretch gap-[24px] rounded-[16px]'
-              : 'w-[calc(100%-28px)] gap-[14px] rounded-[10px]'
-          "
-        >
-          <!-- 当前等级区域 -->
-          <div
-            class="flex w-full flex-col items-center"
-            :class="props.mode === 'pc' ? 'h-[84px] justify-center gap-[24px]' : 'gap-[14px]'"
-          >
+            <!-- 佣金等级列表 -->
+
+            <!-- 佣金等级列表 -->
+            <div class="w-full overflow-x-auto">
+              <div
+                class="flex items-start"
+                :class="
+                  props.mode === 'pc'
+                    ? 'h-[45px] w-full justify-between px-[24px]'
+                    : 'w-[412px] gap-[30px] px-[14px]'
+                "
+              >
+                <div
+                  v-for="item in props.commissionBoostLevels"
+                  :key="item.id"
+                  class="flex shrink-0 flex-col items-center justify-center"
+                  :class="
+                    props.mode === 'pc'
+                      ? getCommissionBoostLevelPcClass(item)
+                      : 'min-h-[52px] w-[55px] gap-[5px]'
+                  "
+                >
+                  <div
+                    class="flex items-center justify-center text-center font-[700] text-text-1"
+                    :class="
+                      props.mode === 'pc'
+                        ? 'h-[17px] text-[14px] leading-[17px]'
+                        : 'text-[14px] leading-[17px]'
+                    "
+                  >
+                    {{ item.rateText }}
+                  </div>
+                  <div
+                    class="flex items-center justify-center text-center font-[400] text-text-1"
+                    :class="
+                      props.mode === 'pc'
+                        ? 'h-[20px] text-[14px] leading-[20px]'
+                        : 'text-[12px] leading-[15px]'
+                    "
+                  >
+                    {{ item.activeFriendsText }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- 底部规则入口 -->
             <div
-              class="box-border flex w-full items-center justify-between border-b border-white/[0.06]"
+              class="box-border flex w-full items-center justify-between border-t border-white/[0.06]"
               :class="
                 props.mode === 'pc'
                   ? 'h-[48px] gap-[274px] px-[24px] py-[12px]'
@@ -865,220 +1071,65 @@
               "
             >
               <div
-                class="flex items-center"
-                :class="props.mode === 'pc' ? 'h-[20px] w-[292px] gap-[24px]' : 'flex-1 gap-[10px]'"
+                class="text-text-2"
+                :class="
+                  props.mode === 'pc'
+                    ? 'h-[20px] w-fit shrink-0 whitespace-nowrap text-center text-[14px] leading-[20px]'
+                    : 'text-[12px] leading-[14px]'
+                "
               >
-                <div
-                  class="flex items-center"
-                  :class="props.mode === 'pc' ? 'h-[20px] w-[141px] gap-[8px]' : 'gap-[5px]'"
-                >
-                  <div
-                    class="text-text-2"
-                    :class="
-                      props.mode === 'pc'
-                        ? 'h-[20px] w-fit shrink-0 whitespace-nowrap text-center text-[14px] leading-[20px]'
-                        : 'text-[12px] leading-[14px]'
-                    "
-                  >
-                    {{ props.currentLevelText }}
-                  </div>
-                  <div
-                    class="text-text-1"
-                    :class="
-                      props.mode === 'pc'
-                        ? 'h-[20px] w-[42px] text-center text-[14px] leading-[20px]'
-                        : 'text-[12px] leading-[14px]'
-                    "
-                  >
-                    {{ props.commissionBoostCurrentLevelRate }}
-                  </div>
-                </div>
-
-                <div
-                  class="flex items-center"
-                  :class="props.mode === 'pc' ? 'h-[20px] w-[137px] gap-[8px]' : 'gap-[5px]'"
-                >
-                  <div
-                    class="text-text-2"
-                    :class="
-                      props.mode === 'pc'
-                        ? 'h-[20px] w-fit shrink-0 whitespace-nowrap text-center text-[14px] leading-[20px]'
-                        : 'text-[12px] leading-[14px]'
-                    "
-                  >
-                    {{ props.activeFriendsText }}
-                  </div>
-                  <div
-                    class="text-text-1"
-                    :class="
-                      props.mode === 'pc'
-                        ? 'h-[20px] w-[23px] text-center text-[14px] leading-[20px]'
-                        : 'text-[12px] leading-[14px]'
-                    "
-                  >
-                    {{ props.commissionBoostActiveFriends }}
-                  </div>
-                </div>
+                {{ props.dataUpdatesEveryHourText }}
               </div>
 
               <button
                 type="button"
-                class="relative shrink-0 rounded-[18px] bg-opacity-10"
+                class="flex items-center"
                 :class="
                   props.mode === 'pc'
-                    ? 'h-[24px] w-[24px] rounded-[8px]'
-                    : 'h-[20px] w-[20px] rounded-[6px]'
+                    ? 'h-[24px] w-[68px] justify-start gap-[8px]'
+                    : 'h-[20px] w-[61px] justify-end gap-[10px]'
                 "
                 @click="$emit('open-rules')"
               >
                 <span
-                  class="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 rotate-45 border-r-[3px] border-t-[3px] border-text-2"
+                  class="text-text-1"
                   :class="
                     props.mode === 'pc'
-                      ? 'h-[8px] w-[8px] border-r-[2px] border-t-[2px]'
-                      : 'h-[6px] w-[6px] border-r-[2px] border-t-[2px]'
+                      ? 'h-[20px] w-[36px] text-[14px] leading-[20px]'
+                      : 'text-[12px] leading-[14px]'
                   "
-                ></span>
+                >
+                  {{ props.rulesText }}
+                </span>
+                <span
+                  class="relative shrink-0 rounded-[18px] bg-opacity-10"
+                  :class="
+                    props.mode === 'pc'
+                      ? 'h-[24px] w-[24px] rounded-[8px]'
+                      : 'h-[20px] w-[20px] rounded-[6px]'
+                  "
+                >
+                  <span
+                    class="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 rotate-45 border-r-[3px] border-t-[3px] border-text-2"
+                    :class="
+                      props.mode === 'pc'
+                        ? 'h-[8px] w-[8px] border-r-[2px] border-t-[2px]'
+                        : 'h-[6px] w-[6px] border-r-[2px] border-t-[2px]'
+                    "
+                  ></span>
+                </span>
               </button>
             </div>
-            <!-- commission boost -->
-            <div
-              class="relative rounded-[30px] bg-theme-3"
-              :class="
-                props.mode === 'pc'
-                  ? 'mx-[24px] h-[12px] self-stretch'
-                  : 'mb-[14px] h-[8px] w-[calc(100%-28px)]'
-              "
-            >
-              <div
-                class="absolute left-0 top-0 h-full rounded-[30px] bg-theme-primary"
-                :style="{ width: `${props.commissionBoostProgressPercent}%` }"
-              ></div>
-              <div
-                class="absolute top-1/2 rounded-full bg-theme-primary"
-                :class="
-                  props.mode === 'pc'
-                    ? 'h-[24px] w-[24px] -translate-y-1/2'
-                    : 'h-[14px] w-[14px] -translate-y-1/2'
-                "
-                :style="{
-                  left: `calc(${props.commissionBoostProgressPercent}% - ${props.mode === 'pc' ? 12 : 7}px)`
-                }"
-              ></div>
-            </div>
           </div>
-
-          <!-- 佣金等级列表 -->
-
-          <!-- 佣金等级列表 -->
-          <div class="w-full overflow-x-auto">
-            <div
-              class="flex items-start"
-              :class="
-                props.mode === 'pc'
-                  ? 'h-[45px] w-full justify-between px-[24px]'
-                  : 'w-[412px] gap-[30px] px-[14px]'
-              "
-            >
-              <div
-                v-for="item in props.commissionBoostLevels"
-                :key="item.id"
-                class="flex shrink-0 flex-col items-center justify-center"
-                :class="
-                  props.mode === 'pc'
-                    ? getCommissionBoostLevelPcClass(item)
-                    : 'min-h-[52px] w-[55px] gap-[5px]'
-                "
-              >
-                <div
-                  class="flex items-center justify-center text-center font-[700] text-text-1"
-                  :class="
-                    props.mode === 'pc'
-                      ? 'h-[17px] text-[14px] leading-[17px]'
-                      : 'text-[14px] leading-[17px]'
-                  "
-                >
-                  {{ item.rateText }}
-                </div>
-                <div
-                  class="flex items-center justify-center text-center font-[400] text-text-1"
-                  :class="
-                    props.mode === 'pc'
-                      ? 'h-[20px] text-[14px] leading-[20px]'
-                      : 'text-[12px] leading-[15px]'
-                  "
-                >
-                  {{ item.activeFriendsText }}
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- 底部规则入口 -->
-          <div
-            class="box-border flex w-full items-center justify-between border-t border-white/[0.06]"
-            :class="
-              props.mode === 'pc'
-                ? 'h-[48px] gap-[274px] px-[24px] py-[12px]'
-                : 'h-[40px] gap-[10px] px-[14px] py-[10px]'
-            "
-          >
-            <div
-              class="text-text-2"
-              :class="
-                props.mode === 'pc'
-                  ? 'h-[20px] w-fit shrink-0 whitespace-nowrap text-center text-[14px] leading-[20px]'
-                  : 'text-[12px] leading-[14px]'
-              "
-            >
-              {{ props.dataUpdatesEveryHourText }}
-            </div>
-
-            <button
-              type="button"
-              class="flex items-center"
-              :class="
-                props.mode === 'pc'
-                  ? 'h-[24px] w-[68px] justify-start gap-[8px]'
-                  : 'h-[20px] w-[61px] justify-end gap-[10px]'
-              "
-              @click="$emit('open-rules')"
-            >
-              <span
-                class="text-text-1"
-                :class="
-                  props.mode === 'pc'
-                    ? 'h-[20px] w-[36px] text-[14px] leading-[20px]'
-                    : 'text-[12px] leading-[14px]'
-                "
-              >
-                {{ props.rulesText }}
-              </span>
-              <span
-                class="relative shrink-0 rounded-[18px] bg-opacity-10"
-                :class="
-                  props.mode === 'pc'
-                    ? 'h-[24px] w-[24px] rounded-[8px]'
-                    : 'h-[20px] w-[20px] rounded-[6px]'
-                "
-              >
-                <span
-                  class="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 rotate-45 border-r-[3px] border-t-[3px] border-text-2"
-                  :class="
-                    props.mode === 'pc'
-                      ? 'h-[8px] w-[8px] border-r-[2px] border-t-[2px]'
-                      : 'h-[6px] w-[6px] border-r-[2px] border-t-[2px]'
-                  "
-                ></span>
-              </span>
-            </button>
-          </div>
-        </div>
-      </section>
+        </section>
+      </SkeletonTransition>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import commissionBoostArrowImage from '@/static/img/referral/commission-boost-arrow.png'
 import inviteTaskDecorationH5Image from '@/static/img/referral/invite-task-banner-h5.png'
 import inviteTaskDecorationPcImage from '@/static/img/referral/invite-task-banner-pc.png'

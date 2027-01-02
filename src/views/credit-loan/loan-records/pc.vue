@@ -25,37 +25,47 @@
       <span class="text-center">{{ t('creditLoan.records.amount') }}</span>
     </div>
 
-    <div v-if="props.loading && props.records.length === 0" class="mt-2 flex flex-col gap-2">
-      <div v-for="index in 6" :key="index" class="h-11 rounded-lg bg-bg-3 animate-pulse" />
-    </div>
-
-    <div
-      v-else-if="props.records.length > 0"
-      class="flex flex-col"
-      :class="{ 'opacity-60': props.loading }"
-    >
-      <div
-        v-for="record in props.records"
-        :key="record.id"
-        class="grid h-12 grid-cols-3 items-center px-[18px] text-xs"
+    <SkeletonTransition>
+      <SkeletonBlock
+        v-if="props.loading && props.records.length === 0"
+        class="mt-2 flex flex-col gap-2"
       >
-        <span class="truncate text-text-1">{{ record.typeLabel }}</span>
-        <span class="text-center text-text-2">{{ record.timeText }}</span>
-        <span class="text-center font-[700] text-text-1">{{ record.amountText }}</span>
-      </div>
-    </div>
+        <SkeletonBlock
+          effect="pulse"
+          v-for="index in 6"
+          :key="index"
+          class="h-11 rounded-lg bg-bg-3"
+        />
+      </SkeletonBlock>
 
-    <div v-else class="flex flex-1 items-center justify-center">
-      <ThemedEmptyState
-        :dark-image="defaultImgDark"
-        :light-image="defaultImgLight"
-        :image-alt="t('common.noData')"
-        :message="t('common.noData')"
-        container-class="mt-0"
-        image-class="mb-2.5 h-[200px] w-auto"
-        text-class="text-text-1 text-sm font-[700]"
-      />
-    </div>
+      <div
+        v-else-if="props.records.length > 0"
+        class="flex flex-col"
+        :class="{ 'opacity-60': props.loading }"
+      >
+        <div
+          v-for="record in props.records"
+          :key="record.id"
+          class="grid h-12 grid-cols-3 items-center px-[18px] text-xs"
+        >
+          <span class="truncate text-text-1">{{ record.typeLabel }}</span>
+          <span class="text-center text-text-2">{{ record.timeText }}</span>
+          <span class="text-center font-[700] text-text-1">{{ record.amountText }}</span>
+        </div>
+      </div>
+
+      <div v-else class="flex flex-1 items-center justify-center">
+        <ThemedEmptyState
+          :dark-image="defaultImgDark"
+          :light-image="defaultImgLight"
+          :image-alt="t('common.noData')"
+          :message="t('common.noData')"
+          container-class="mt-0"
+          image-class="mb-2.5 h-[200px] w-auto"
+          text-class="text-text-1 text-sm font-[700]"
+        />
+      </div>
+    </SkeletonTransition>
 
     <DesktopPagination
       class="mt-auto pt-4"
@@ -67,6 +77,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { useI18n } from 'vue-i18n'
 import DesktopPagination from '@/components/common/DesktopPagination.vue'
 import ThemedEmptyState from '@/components/common/ThemedEmptyState.vue'

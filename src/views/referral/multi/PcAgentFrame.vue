@@ -7,40 +7,46 @@
           {{ t('referral.multi.title') }}
         </h1>
         <!-- 等接口确认后一次渲染完整导航，加载时只占用原有 Tab 栏高度。 -->
-        <div
-          v-if="tabState === 'loading'"
-          role="status"
-          :aria-label="t('common.loading')"
-          class="h-10 rounded-lg bg-bg-8 motion-safe:animate-pulse"
-        >
-          <div class="flex h-full items-center justify-around gap-3 px-4" aria-hidden="true">
-            <span v-for="item in 5" :key="item" class="h-3 w-1/2 max-w-24 rounded bg-opacity-10" />
-          </div>
-        </div>
-        <nav
-          v-else
-          ref="menu"
-          :aria-label="t('referral.multi.title')"
-          :class="tabState === 'visible' ? 'lg:grid-cols-6' : 'lg:grid-cols-5'"
-          class="scrollbar-none h-10 max-lg:flex max-lg:select-none max-lg:gap-2 max-lg:overflow-x-auto max-lg:text-[13px] max-lg:leading-4 lg:grid lg:rounded-lg lg:bg-bg-8 lg:text-sm lg:font-bold"
-        >
-          <button
-            v-for="tab in tabs"
-            :key="tab.key"
-            type="button"
-            data-scroll-center
-            class="min-w-0 rounded-lg text-center max-lg:shrink-0 max-lg:whitespace-nowrap max-lg:px-4 lg:px-2"
-            :class="
-              tab.key === currentTab
-                ? 'max-lg:bg-theme-primary max-lg:font-extrabold max-lg:text-text-4 lg:bg-bg-7 lg:text-text-1'
-                : 'text-text-2 max-lg:bg-bg-2 max-lg:font-normal'
-            "
-            :aria-current="tab.key === currentTab ? 'page' : undefined"
-            @click="navigateTo(tab.path)"
+        <SkeletonTransition>
+          <SkeletonBlock
+            v-if="tabState === 'loading'"
+            role="status"
+            :aria-label="t('common.loading')"
+            class="h-10 rounded-lg bg-bg-8 motion-safe:animate-pulse"
           >
-            {{ tab.label }}
-          </button>
-        </nav>
+            <div class="flex h-full items-center justify-around gap-3 px-4" aria-hidden="true">
+              <span
+                v-for="item in 5"
+                :key="item"
+                class="h-3 w-1/2 max-w-24 rounded bg-opacity-10"
+              />
+            </div>
+          </SkeletonBlock>
+          <nav
+            v-else
+            ref="menu"
+            :aria-label="t('referral.multi.title')"
+            :class="tabState === 'visible' ? 'lg:grid-cols-6' : 'lg:grid-cols-5'"
+            class="scrollbar-none h-10 max-lg:flex max-lg:select-none max-lg:gap-2 max-lg:overflow-x-auto max-lg:text-[13px] max-lg:leading-4 lg:grid lg:rounded-lg lg:bg-bg-8 lg:text-sm lg:font-bold"
+          >
+            <button
+              v-for="tab in tabs"
+              :key="tab.key"
+              type="button"
+              data-scroll-center
+              class="min-w-0 rounded-lg text-center max-lg:shrink-0 max-lg:whitespace-nowrap max-lg:px-4 lg:px-2"
+              :class="
+                tab.key === currentTab
+                  ? 'max-lg:bg-theme-primary max-lg:font-extrabold max-lg:text-text-4 lg:bg-bg-7 lg:text-text-1'
+                  : 'text-text-2 max-lg:bg-bg-2 max-lg:font-normal'
+              "
+              :aria-current="tab.key === currentTab ? 'page' : undefined"
+              @click="navigateTo(tab.path)"
+            >
+              {{ tab.label }}
+            </button>
+          </nav>
+        </SkeletonTransition>
         <div class="pt-4 lg:pt-6"><slot /></div>
       </div>
     </div>
@@ -49,6 +55,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import TabletPageHeader from '@/components/common/TabletPageHeader.vue'
 import CommonFooter from '@/components/commonFooter.vue'
 import { useTabletMenuScroll } from '@/composables/useTabletMenuScroll'

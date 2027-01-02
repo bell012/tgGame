@@ -46,44 +46,47 @@
               : t('withdraw.e_wallet_address')
         }}
       </div>
-      <div v-if="!hasLoadedAccountOptions" :class="cardGridClass">
-        <div
-          v-for="index in 6"
-          :key="index"
-          class="h-[133px] rounded-xl bg-bg-4 animate-pulse lg:h-[154px]"
-        />
-      </div>
-      <div v-else-if="accountCardOptions" :class="cardGridClass">
-        <template v-if="hasLoadedAccountOptions">
-          <AccountCardComponent
-            v-for="(item, index) in accountCardOptions"
+      <SkeletonTransition>
+        <SkeletonBlock v-if="!hasLoadedAccountOptions" :class="cardGridClass">
+          <SkeletonBlock
+            effect="pulse"
+            v-for="index in 6"
             :key="index"
-            :option="item"
-            :is-active="false"
-            :enableDelete="true"
-            :compact="!isDesktop"
-            @set-default="modifyDefaultAccountCard"
-            @delete="deleteAccountCard"
+            class="h-[133px] rounded-xl bg-bg-4 lg:h-[154px]"
           />
-        </template>
+        </SkeletonBlock>
+        <div v-else-if="accountCardOptions" :class="cardGridClass">
+          <template v-if="hasLoadedAccountOptions">
+            <AccountCardComponent
+              v-for="(item, index) in accountCardOptions"
+              :key="index"
+              :option="item"
+              :is-active="false"
+              :enableDelete="true"
+              :compact="!isDesktop"
+              @set-default="modifyDefaultAccountCard"
+              @delete="deleteAccountCard"
+            />
+          </template>
 
-        <button
-          v-if="canAddAccount"
-          type="button"
-          :disabled="!canAddAccount"
-          @click="openAddAcountCard"
-          class="flex h-[132px] w-full shrink-0 flex-col items-center justify-center rounded-[10px] border border-dashed border-theme-primary text-sm font-bold text-theme-primary lg:h-[154px] lg:rounded-xl lg:text-base"
-        >
-          <AddPlusIcon class="mb-3 h-4 w-4 text-current" />
-          {{
-            selectPaymentMethodsOption.kind == 'crypto'
-              ? t('withdraw.add_address', { currency: selectPaymentMethodsOption.label })
-              : isBankCardChannelType(selectPaymentMethodsOption)
-                ? t('withdraw.add_bank_card')
-                : t('withdraw.add_e_wallet')
-          }}
-        </button>
-      </div>
+          <button
+            v-if="canAddAccount"
+            type="button"
+            :disabled="!canAddAccount"
+            @click="openAddAcountCard"
+            class="flex h-[132px] w-full shrink-0 flex-col items-center justify-center rounded-[10px] border border-dashed border-theme-primary text-sm font-bold text-theme-primary lg:h-[154px] lg:rounded-xl lg:text-base"
+          >
+            <AddPlusIcon class="mb-3 h-4 w-4 text-current" />
+            {{
+              selectPaymentMethodsOption.kind == 'crypto'
+                ? t('withdraw.add_address', { currency: selectPaymentMethodsOption.label })
+                : isBankCardChannelType(selectPaymentMethodsOption)
+                  ? t('withdraw.add_bank_card')
+                  : t('withdraw.add_e_wallet')
+            }}
+          </button>
+        </div>
+      </SkeletonTransition>
     </div>
     <DeleteNotificationPop
       v-model="deleteNotificationVisible"
@@ -124,6 +127,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { type ComponentPublicInstance, computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'

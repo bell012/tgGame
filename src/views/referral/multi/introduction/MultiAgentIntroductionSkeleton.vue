@@ -1,6 +1,7 @@
 <template>
-  <div
-    class="animate-pulse overflow-hidden rounded-[10px] bg-bg-2 p-2 sm:max-lg:p-0 [@container_agent-intro_(width>=660px)]:rounded-2xl"
+  <SkeletonBlock
+    effect="pulse"
+    class="overflow-hidden rounded-[10px] bg-bg-2 p-2 sm:max-lg:p-0 [@container_agent-intro_(width>=660px)]:rounded-2xl"
     role="status"
     :aria-busy="true"
   >
@@ -19,5 +20,9 @@
     >
       <div v-for="col in 3" :key="col" class="mx-auto h-3 w-16 rounded bg-bg-4" />
     </div>
-  </div>
+  </SkeletonBlock>
 </template>
+
+<script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+</script>

@@ -77,6 +77,7 @@ class FakeElement {
   }
   querySelector(selector) {
     if (selector === '.h5-header-bar') return this.header ?? null
+    if (selector === '[data-short-bounce-header]') return this.fixedHeader ?? null
     return selector === '.h5-header-spacer' && this.anchor?.classNames.has('h5-header-spacer')
       ? this.anchor
       : null
@@ -332,6 +333,46 @@ test('fixed-header internal list keeps native scrolling and guards a pull at its
   }
 })
 
+test('order list reversal keeps the fixed header still and blocks refresh at the top', () => {
+  const page = setup(true)
+  try {
+    const header = new FakeElement()
+    header.style.position = 'fixed'
+    header.style.height = '49px'
+    page.anchor.header = header
+    page.anchor.classNames.add('h5-header-spacer')
+    page.anchor.style.height = '49px'
+    const content = new FakeElement()
+    content.style.translate = ''
+    content.style.transform = 'none'
+    const parent = new FakeElement()
+    parent.children = [page.anchor, content]
+    page.anchor.parentElement = parent
+    const scroller = new FakeElement()
+    scroller.style.overflowY = 'auto'
+    scroller.scrollHeight = 2000
+    scroller.clientHeight = 700
+    scroller.scrollTop = 300
+    page.target.fixedHeaderScroller = scroller
+    const path = [page.target, scroller, page.scope]
+
+    page.dispatch('touchstart', 350, path)
+    assert.equal(page.dispatch('touchmove', 250, path).defaultPrevented, undefined)
+    scroller.scrollTop = 400
+    assert.equal(page.dispatch('touchmove', 300, path).defaultPrevented, undefined)
+    scroller.scrollTop = 0
+    assert.equal(page.dispatch('touchmove', 350, path).defaultPrevented, true)
+    assert.equal(page.dispatch('touchmove', 400, path).defaultPrevented, true)
+    assert.ok(Number.parseFloat(content.style.translate.split(' ')[1]) > 0)
+    assert.equal(header.style.position, 'fixed')
+    assert.equal(header.style.height, '49px')
+    assert.equal(header.style.translate, undefined)
+    assert.equal(page.anchor.style.height, '49px')
+  } finally {
+    page.cleanup()
+  }
+})
+
 test('chat and game lists use native scrolling while blocking refresh at the top', () => {
   const page = setup(true)
   try {
@@ -506,6 +547,51 @@ test('short content touching the fixed header still follows an upward pull', () 
   }
 })
 
+test('short promotion content moves behind the fixed tabs and returns without moving them', () => {
+  const page = setup(true)
+  try {
+    const frames = []
+    globalThis.requestAnimationFrame = callback => {
+      frames.push(callback)
+      return frames.length
+    }
+    const header = new FakeElement()
+    header.style.position = 'fixed'
+    header.rect = { top: 0, bottom: 113, height: 113 }
+    page.scope.fixedHeader = header
+    const content = new FakeElement()
+    content.style.translate = ''
+    content.style.transform = 'none'
+    content.rect = { top: 118, bottom: 400, height: 282 }
+    page.anchor.rect = { top: 49, bottom: 113, height: 64 }
+    const parent = new FakeElement()
+    parent.children = [page.anchor, content]
+    page.anchor.parentElement = parent
+    const scroller = new FakeElement()
+    scroller.style.overflowY = 'auto'
+    scroller.scrollHeight = 700
+    scroller.clientHeight = 700
+    scroller.scrollWidth = 375
+    scroller.clientWidth = 375
+    page.target.fixedHeaderScroller = scroller
+    const path = [page.target, scroller, page.scope]
+
+    page.dispatch('touchstart', 350, path)
+    page.dispatch('touchmove', 150, path)
+    const dragged = Number.parseFloat(content.style.translate.split(' ')[1])
+    assert.ok(dragged < -140 && dragged >= -220, 'content moves behind the fixed tabs')
+    assert.equal(header.style.translate, undefined)
+    page.dispatch('touchend', 150, path)
+    assert.ok(frames.length > 0)
+    frames.shift()(performance.now() + 16)
+    const returning = Number.parseFloat(content.style.translate.split(' ')[1])
+    assert.ok(returning > dragged && returning < 0, 'release continues from the dragged position')
+    assert.equal(header.style.translate, undefined)
+  } finally {
+    page.cleanup()
+  }
+})
+
 test('a long list at its top keeps native upward scrolling', () => {
   const page = setup(true)
   try {
@@ -547,7 +633,8 @@ test('primary anchor moves promotion items without dragging the fixed tab bar', 
 
     page.dispatch('touchstart', 200)
     page.dispatch('touchmove', 300)
-    assert.ok(Number.parseFloat(page.anchor.style.marginBottom) > 60)
+    assert.ok(Number.parseFloat(page.anchor.style.marginBottom) > 90)
+    assert.ok(Number.parseFloat(page.anchor.style.marginBottom) < 100)
     assert.equal(tabs.style.translate, undefined)
     assert.equal(tabs.style.transform, undefined)
   } finally {
@@ -562,13 +649,54 @@ test('a short menu can pull down below its fixed navigation', () => {
     page.anchor.style.marginBottom = ''
     page.dispatch('touchstart', 100)
     assert.equal(page.dispatch('touchmove', 200).defaultPrevented, true)
-    assert.ok(Number.parseFloat(page.anchor.style.marginBottom) > 80)
+    assert.ok(Number.parseFloat(page.anchor.style.marginBottom) > 90)
+    assert.ok(Number.parseFloat(page.anchor.style.marginBottom) < 100)
   } finally {
     page.cleanup()
   }
 })
 
-test('a long page at its top also has a larger downward pull', () => {
+test('equal top and bottom short-page pulls use the same reduced amplitude', () => {
+  const top = setup(true)
+  let topOffset
+  try {
+    top.anchor.rect = { top: 49, bottom: 50, height: 1 }
+    top.dispatch('touchstart', 200)
+    top.dispatch('touchmove', 300)
+    topOffset = Number.parseFloat(top.anchor.style.marginBottom)
+  } finally {
+    top.cleanup()
+  }
+
+  const bottom = setup(true)
+  try {
+    const content = new FakeElement()
+    content.style.translate = ''
+    content.style.transform = 'none'
+    content.rect = { top: 63, bottom: 300, height: 237 }
+    bottom.anchor.rect = { top: 0, bottom: 49, height: 49 }
+    const parent = new FakeElement()
+    parent.children = [bottom.anchor, content]
+    bottom.anchor.parentElement = parent
+    const scroller = new FakeElement()
+    scroller.style.overflowY = 'auto'
+    scroller.scrollHeight = 700
+    scroller.clientHeight = 700
+    scroller.scrollWidth = 375
+    scroller.clientWidth = 375
+    bottom.target.fixedHeaderScroller = scroller
+    const path = [bottom.target, scroller, bottom.scope]
+    bottom.dispatch('touchstart', 300, path)
+    bottom.dispatch('touchmove', 200, path)
+    const bottomOffset = -Number.parseFloat(content.style.translate.split(' ')[1])
+    assert.ok(Math.abs(topOffset - bottomOffset) < 0.001)
+    assert.ok(Math.abs(topOffset - 220 * (1 - Math.exp(-100 / 180))) < 0.001)
+  } finally {
+    bottom.cleanup()
+  }
+})
+
+test('a long page at its top uses the configured downward amplitude', () => {
   const page = setup(true)
   try {
     page.anchor.rect = { top: 0, bottom: 49, height: 49 }
@@ -581,7 +709,8 @@ test('a long page at its top also has a larger downward pull', () => {
 
     page.dispatch('touchstart', 100, path)
     assert.equal(page.dispatch('touchmove', 200, path).defaultPrevented, true)
-    assert.ok(Number.parseFloat(page.anchor.style.marginBottom) > 50)
+    const offset = Number.parseFloat(page.anchor.style.marginBottom)
+    assert.ok(Math.abs(offset - 220 * (1 - Math.exp(-100 / 180))) < 0.001)
   } finally {
     page.cleanup()
   }
@@ -655,6 +784,29 @@ test('moves content below H5Header without changing the header spacer', () => {
     assert.ok(Number.parseFloat(content.style.translate.split(' ')[1]) > 0)
     page.afterRoute()
     assert.equal(content.style.translate, '')
+  } finally {
+    page.cleanup()
+  }
+})
+
+test('top pull returns more slowly without changing its distance or moving the header', () => {
+  const page = setup(true)
+  try {
+    const content = new FakeElement()
+    content.style.translate = ''
+    content.style.transform = 'none'
+    const parent = new FakeElement()
+    parent.children = [page.anchor, content]
+    page.anchor.parentElement = parent
+    page.anchor.classNames.add('h5-header-spacer')
+    page.anchor.style.height = '49px'
+    page.dispatch('touchstart', 100)
+    page.dispatch('touchmove', 200)
+    const offset = Number.parseFloat(content.style.translate.split(' ')[1])
+    assert.ok(Math.abs(offset - 220 * (1 - Math.exp(-100 / 180))) < 0.001)
+    page.dispatch('touchend', 200)
+    assert.match(content.style.transition, /^translate 630ms /)
+    assert.equal(page.anchor.style.height, '49px')
   } finally {
     page.cleanup()
   }

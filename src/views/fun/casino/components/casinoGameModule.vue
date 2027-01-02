@@ -1,152 +1,161 @@
 <template>
-  <div class="modules mb-2.5 sm:mb-4">
-    <template v-if="props.loading">
-      <div class="mt-2 flex h-8 items-center font-inter sm:mt-6">
-        <div class="h-5 w-24 rounded bg-bg-2 animate-pulse sm:h-6 sm:w-32" />
-        <div class="ml-auto h-8 w-16 rounded-lg bg-bg-2 animate-pulse sm:w-20" />
-        <div class="ml-2 hidden gap-x-1 sm:flex">
-          <div class="h-8 w-8 rounded-lg bg-bg-2 animate-pulse" />
-          <div class="h-8 w-8 rounded-lg bg-bg-2 animate-pulse" />
-        </div>
-      </div>
-      <div
-        class="grid grid-flow-col overflow-hidden pt-3"
-        :class="mobileLobbyProviders ? providerRailClasses : [gameRailGap, desktopGameColumns]"
-      >
-        <div
-          v-for="cardIndex in mobileLobbyProviders
-            ? Math.min(props.module?.brandItems?.length ?? 0, 10)
-            : skeletonCardCount"
-          :key="cardIndex"
-          class="rounded-lg bg-bg-2 animate-pulse"
-          :class="isCasinoProviderModule ? 'aspect-square' : 'aspect-[330/438]'"
-        />
-      </div>
-    </template>
-
-    <template v-else-if="props.module">
-      <div class="mt-2 flex h-8 items-center font-inter sm:mt-6">
-        <h2
-          class="flex h-8 items-center font-bold leading-none text-text-1"
-          :class="
-            props.module.sysGameTypeCode === 'providers' ? 'text-base sm:text-xl' : titleClass
-          "
-        >
-          {{ props.module.sysGameTypeName }}
-        </h2>
-        <button
-          type="button"
-          class="button inactive ml-auto flex h-8 shrink-0 items-center justify-center gap-0.5 rounded-lg bg-bg-2 px-2 font-bold leading-none text-text-1 whitespace-nowrap max-sm:min-w-[52px] max-sm:px-3"
-          :class="props.module.sysGameTypeCode === 'providers' ? 'text-xs sm:text-sm' : allClass"
-          @click="handleViewAll(props.module)"
-        >
-          {{ t('casino.all') }}
-          <div class="hidden size-4 shrink-0 rotate-180 text-text-1 sm:block">
-            <component :is="casinoIcons.chevron_left" class="size-4 fill-current" />
+  <SkeletonTransition>
+    <div
+      :key="props.loading ? 'loading' : 'content'"
+      :data-skeleton="props.loading ? '' : undefined"
+      class="modules mb-2.5 sm:mb-4"
+    >
+      <template v-if="props.loading">
+        <div class="mt-2 flex h-8 items-center font-inter sm:mt-6">
+          <SkeletonBlock effect="pulse" class="h-5 w-24 rounded bg-bg-2 sm:h-6 sm:w-32" />
+          <SkeletonBlock effect="pulse" class="ml-auto h-8 w-16 rounded-lg bg-bg-2 sm:w-20" />
+          <div class="ml-2 hidden gap-x-1 sm:flex">
+            <SkeletonBlock effect="pulse" class="h-8 w-8 rounded-lg bg-bg-2" />
+            <SkeletonBlock effect="pulse" class="h-8 w-8 rounded-lg bg-bg-2" />
           </div>
-        </button>
-        <div class="ml-2 hidden shrink-0 gap-x-1 sm:flex">
-          <button
-            type="button"
-            class="button inactive flex size-8 shrink-0 items-center justify-center rounded-lg p-0"
-            :class="canScrollLeft ? 'bg-bg-2' : 'bg-bg-2'"
-            :disabled="!canScrollLeft"
-            @click="scrollLeft"
-          >
-            <div class="icon size-4" :class="canScrollLeft ? 'text-text-1' : 'text-icon-3'">
-              <component :is="casinoIcons.chevron_left" class="size-4 fill-current" />
-            </div>
-          </button>
-          <button
-            type="button"
-            class="button inactive flex size-8 shrink-0 items-center justify-center rounded-lg p-0"
-            :class="canScrollRight ? 'bg-bg-2' : 'bg-bg-2'"
-            :disabled="!canScrollRight"
-            @click="scrollRight"
-          >
-            <div
-              class="icon size-4 rotate-180"
-              :class="canScrollRight ? 'text-text-1' : 'text-icon-3'"
-            >
-              <component :is="casinoIcons.chevron_left" class="size-4 fill-current" />
-            </div>
-          </button>
         </div>
-      </div>
-      <div class="relative z-[2] w-full">
         <div
-          v-if="
-            props.module.sysGameTypeCode === 'providers' &&
-            props.module.brandItems &&
-            props.module.brandItems.length > 0
-          "
-          ref="scrollRef"
-          class="relative grid snap-x snap-mandatory grid-flow-col overflow-x-scroll overflow-y-hidden scroll-smooth pt-2.5 sm:pt-3 hide-scroll"
-          :class="
-            mobileLobbyProviders
-              ? providerRailClasses
-              : isCasinoProviderModule
-                ? ['gap-2', railClass]
-                : '-mx-[14px] auto-cols-[31.2%] gap-2 px-[14px] [scroll-padding-inline:14px] sm:mx-0 sm:auto-cols-[11.82%] sm:px-0 sm:[scroll-padding-inline:0]'
-          "
+          class="grid grid-flow-col overflow-hidden pt-3"
+          :class="mobileLobbyProviders ? providerRailClasses : [gameRailGap, desktopGameColumns]"
         >
+          <SkeletonBlock
+            effect="pulse"
+            v-for="cardIndex in mobileLobbyProviders
+              ? Math.min(props.module?.brandItems?.length ?? 0, 10)
+              : skeletonCardCount"
+            :key="cardIndex"
+            class="rounded-lg bg-bg-2"
+            :class="isCasinoProviderModule ? 'aspect-square' : 'aspect-[330/438]'"
+          />
+        </div>
+      </template>
+
+      <template v-else-if="props.module">
+        <div class="mt-2 flex h-8 items-center font-inter sm:mt-6">
+          <h2
+            class="flex h-8 items-center font-bold leading-none text-text-1"
+            :class="
+              props.module.sysGameTypeCode === 'providers' ? 'text-base sm:text-xl' : titleClass
+            "
+          >
+            {{ props.module.sysGameTypeName }}
+          </h2>
+          <button
+            type="button"
+            class="button inactive ml-auto flex h-8 shrink-0 items-center justify-center gap-0.5 rounded-lg bg-bg-2 px-2 font-bold leading-none text-text-1 whitespace-nowrap max-sm:min-w-[52px] max-sm:px-3"
+            :class="props.module.sysGameTypeCode === 'providers' ? 'text-xs sm:text-sm' : allClass"
+            @click="handleViewAll(props.module)"
+          >
+            {{ t('casino.all') }}
+            <div class="hidden size-4 shrink-0 rotate-180 text-text-1 sm:block">
+              <component :is="casinoIcons.chevron_left" class="size-4 fill-current" />
+            </div>
+          </button>
+          <div class="ml-2 hidden shrink-0 gap-x-1 sm:flex">
+            <button
+              type="button"
+              class="button inactive flex size-8 shrink-0 items-center justify-center rounded-lg p-0"
+              :class="canScrollLeft ? 'bg-bg-2' : 'bg-bg-2'"
+              :disabled="!canScrollLeft"
+              @click="scrollLeft"
+            >
+              <div class="icon size-4" :class="canScrollLeft ? 'text-text-1' : 'text-icon-3'">
+                <component :is="casinoIcons.chevron_left" class="size-4 fill-current" />
+              </div>
+            </button>
+            <button
+              type="button"
+              class="button inactive flex size-8 shrink-0 items-center justify-center rounded-lg p-0"
+              :class="canScrollRight ? 'bg-bg-2' : 'bg-bg-2'"
+              :disabled="!canScrollRight"
+              @click="scrollRight"
+            >
+              <div
+                class="icon size-4 rotate-180"
+                :class="canScrollRight ? 'text-text-1' : 'text-icon-3'"
+              >
+                <component :is="casinoIcons.chevron_left" class="size-4 fill-current" />
+              </div>
+            </button>
+          </div>
+        </div>
+        <div class="relative z-[2] w-full">
           <div
-            v-for="(brand, i) in getDisplayBrandList(props.module.brandItems)"
-            :key="brand.rowId ?? i"
-            class="flex shrink-0 snap-start items-center justify-center rounded-lg bg-bg-2"
-            :class="isCasinoProviderModule ? 'aspect-square' : 'h-16'"
-            @click="handleBrandClick(brand)"
+            v-if="
+              props.module.sysGameTypeCode === 'providers' &&
+              props.module.brandItems &&
+              props.module.brandItems.length > 0
+            "
+            ref="scrollRef"
+            class="relative grid snap-x snap-mandatory grid-flow-col overflow-x-scroll overflow-y-hidden scroll-smooth pt-2.5 sm:pt-3 hide-scroll"
+            :class="
+              mobileLobbyProviders
+                ? providerRailClasses
+                : isCasinoProviderModule
+                  ? ['gap-2', railClass]
+                  : '-mx-[14px] auto-cols-[31.2%] gap-2 px-[14px] [scroll-padding-inline:14px] sm:mx-0 sm:auto-cols-[11.82%] sm:px-0 sm:[scroll-padding-inline:0]'
+            "
           >
             <div
-              :class="
-                mobileLobbyProviders
-                  ? 'h-6 w-[35px]'
-                  : isCasinoProviderModule
-                    ? 'size-[62.5%]'
-                    : 'h-6 w-4/5 sm:h-11'
-              "
+              v-for="(brand, i) in getDisplayBrandList(props.module.brandItems)"
+              :key="brand.rowId ?? i"
+              class="flex shrink-0 snap-start items-center justify-center rounded-lg bg-bg-2"
+              :class="isCasinoProviderModule ? 'aspect-square' : 'h-16'"
+              @click="handleBrandClick(brand)"
             >
-              <gameRemoteImg
-                :img="getBrandImg(brand)"
-                :alt="brand.brandName"
-                :class="{
-                  '!rounded-none': mobileLobbyProviders,
-                  'sm:!rounded-lg sm:!bg-transparent sm:[&>img.object-contain]:size-full':
-                    isCasinoProviderModule
-                }"
+              <div
+                :class="
+                  mobileLobbyProviders
+                    ? 'h-6 w-[35px]'
+                    : isCasinoProviderModule
+                      ? 'size-[62.5%]'
+                      : 'h-6 w-4/5 sm:h-11'
+                "
+              >
+                <gameRemoteImg
+                  :img="getBrandImg(brand)"
+                  :alt="brand.brandName"
+                  :class="{
+                    '!rounded-none': mobileLobbyProviders,
+                    'sm:!rounded-lg sm:!bg-transparent sm:[&>img.object-contain]:size-full':
+                      isCasinoProviderModule
+                  }"
+                />
+              </div>
+            </div>
+          </div>
+          <div
+            v-else-if="props.module.items && props.module.items.length > 0"
+            ref="scrollRef"
+            class="relative -mx-[14px] grid snap-x snap-mandatory grid-flow-col overflow-x-scroll overflow-y-hidden scroll-smooth px-[14px] pt-2.5 hide-scroll [scroll-padding-inline:14px] sm:mx-0 sm:px-0 sm:[scroll-padding-inline:0]"
+            :class="[
+              gameRailGap,
+              desktopGameColumns,
+              { 'sm:!-mr-4 sm:!pr-4': isMobile && props.viewAllMode === 'casino' }
+            ]"
+          >
+            <div
+              v-for="(game, i) in getDisplayList(props.module.items)"
+              :key="resolveModuleGame(game).rowId ?? i"
+              class="aspect-[330/438] snap-start"
+            >
+              <CasinoGameCard
+                responsive-pc
+                :game="resolveModuleGame(game)"
+                :show-favorite-badge="resolveFavoriteBadge(game)"
+                @click="handleClick(resolveModuleGame(game), $event)"
               />
             </div>
           </div>
         </div>
-        <div
-          v-else-if="props.module.items && props.module.items.length > 0"
-          ref="scrollRef"
-          class="relative -mx-[14px] grid snap-x snap-mandatory grid-flow-col overflow-x-scroll overflow-y-hidden scroll-smooth px-[14px] pt-2.5 hide-scroll [scroll-padding-inline:14px] sm:mx-0 sm:px-0 sm:[scroll-padding-inline:0]"
-          :class="[
-            gameRailGap,
-            desktopGameColumns,
-            { 'sm:!-mr-4 sm:!pr-4': isMobile && props.viewAllMode === 'casino' }
-          ]"
-        >
-          <div
-            v-for="(game, i) in getDisplayList(props.module.items)"
-            :key="resolveModuleGame(game).rowId ?? i"
-            class="aspect-[330/438] snap-start"
-          >
-            <CasinoGameCard
-              responsive-pc
-              :game="resolveModuleGame(game)"
-              :show-favorite-badge="resolveFavoriteBadge(game)"
-              @click="handleClick(resolveModuleGame(game), $event)"
-            />
-          </div>
-        </div>
-      </div>
-    </template>
-  </div>
+      </template>
+    </div>
+  </SkeletonTransition>
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { computed, inject, nextTick, onUnmounted, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useIsMobile } from '@/composables/useMediaQuery'

@@ -135,39 +135,46 @@
       <span class="text-right text-sm font-[700] text-text-1">{{ t('betHistory.profit') }}</span>
     </div>
 
-    <div v-if="pcLoading && pcList.length === 0" class="mt-2 flex flex-col gap-2">
-      <div v-for="index in 6" :key="index" class="h-12 animate-pulse rounded-lg bg-bg-3" />
-    </div>
+    <SkeletonTransition>
+      <SkeletonBlock v-if="pcLoading && pcList.length === 0" class="mt-2 flex flex-col gap-2">
+        <SkeletonBlock
+          effect="pulse"
+          v-for="index in 6"
+          :key="index"
+          class="h-12 rounded-lg bg-bg-3"
+        />
+      </SkeletonBlock>
 
-    <div v-else-if="pcList.length > 0" class="flex flex-col" :class="{ 'opacity-60': pcLoading }">
-      <div
-        v-for="item in pcList"
-        :key="item.id"
-        class="grid h-14 cursor-pointer grid-cols-4 items-center gap-3 border-b border-opacity-5 px-6 text-sm font-[700]"
-        @click="handlePcItemClick(item)"
-      >
-        <span class="truncate text-text-1">{{ item.gameName }}</span>
-        <span class="text-center text-text-2">{{ item.time }}</span>
-        <span class="text-center text-text-1">{{ item.betAmount }}</span>
-        <div class="flex items-center justify-end gap-1">
-          <span :class="getResultClass(item)">
-            {{ item.settled ? item.resultAmount : '--' }}
-          </span>
-          <ArrowLeftIcon class="h-4 w-4 text-text-1" />
+      <div v-else-if="pcList.length > 0" class="flex flex-col" :class="{ 'opacity-60': pcLoading }">
+        <div
+          v-for="item in pcList"
+          :key="item.id"
+          class="grid h-14 cursor-pointer grid-cols-4 items-center gap-3 border-b border-opacity-5 px-6 text-sm font-[700]"
+          @click="handlePcItemClick(item)"
+        >
+          <span class="truncate text-text-1">{{ item.gameName }}</span>
+          <span class="text-center text-text-2">{{ item.time }}</span>
+          <span class="text-center text-text-1">{{ item.betAmount }}</span>
+          <div class="flex items-center justify-end gap-1">
+            <span :class="getResultClass(item)">
+              {{ item.settled ? item.resultAmount : '--' }}
+            </span>
+            <ArrowLeftIcon class="h-4 w-4 text-text-1" />
+          </div>
         </div>
       </div>
-    </div>
 
-    <div v-else class="flex flex-1 items-center justify-center">
-      <ThemedEmptyState
-        :dark-image="defaultImgDark"
-        :light-image="defaultImgLight"
-        :message="t('common.noData')"
-        container-class="mt-0"
-        image-class="w-[160px] h-[160px] object-contain"
-        text-class="mt-2 text-xs font-[700] text-center text-text-1"
-      />
-    </div>
+      <div v-else class="flex flex-1 items-center justify-center">
+        <ThemedEmptyState
+          :dark-image="defaultImgDark"
+          :light-image="defaultImgLight"
+          :message="t('common.noData')"
+          container-class="mt-0"
+          image-class="w-[160px] h-[160px] object-contain"
+          text-class="mt-2 text-xs font-[700] text-center text-text-1"
+        />
+      </div>
+    </SkeletonTransition>
 
     <DesktopPagination
       v-if="pcTotalPages > 1 && pcList.length > 0"
@@ -182,6 +189,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
