@@ -3,6 +3,7 @@ import { isMobileViewport } from '@/composables/useMediaQuery'
 import { getGestureDirection, isRouteSwipeMoving, isRouteSwipePending } from './gestureDirection'
 import { usesIosNativeDocumentOverscroll } from './iosNativeDocumentOverscroll'
 import { didPreventIosPullRefresh } from './iosPullToRefresh'
+import { getH5BounceOffset } from './h5BounceMotion'
 import {
   EDGE_MOMENTUM_EVENT,
   getEdgeTouchOverflow,
@@ -283,10 +284,7 @@ export function installPullBounce(router: Router): () => void {
     }
     if (event.cancelable) event.preventDefault()
     const distance = Math.max(0, touch.clientY - gesture.baselineY)
-    const offset = gesture.shortPage
-      ? 180 * (1 - Math.exp(-distance / 160))
-      : 120 * (1 - Math.exp(-distance / 180))
-    setOffset(offset)
+    setOffset(getH5BounceOffset(distance, gesture.shortPage))
   }
 
   const onTouchEnd = () => release()

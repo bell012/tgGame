@@ -3,11 +3,16 @@ import { isMobileViewport } from '@/composables/useMediaQuery'
 import { getGestureDirection, isRouteSwipeMoving, isRouteSwipePending } from './gestureDirection'
 import { getWebRuntimeEnvironment } from '@/utils/runtime-environment'
 import { isAppShell } from '@/utils/app-shell'
+import { getH5BounceOffset } from './h5BounceMotion'
 import {
   isIosFixedHeaderScrollable,
   usesIosNativeDocumentOverscroll
 } from './iosNativeDocumentOverscroll'
-import { createShortPageBounceState, stepShortPageBounce } from './shortPageBounceMotion'
+import {
+  createShortPageBounceState,
+  getShortPagePullOffset,
+  stepShortPageBounce
+} from './shortPageBounceMotion'
 import {
   EDGE_MOMENTUM_EVENT,
   getEdgeBoundaryTolerance,
@@ -152,12 +157,8 @@ export function installBottomBounce(router: Router): () => void {
       return []
     const result = findContentBelowHeader(scope, content)
     if (!result) return []
-    const { boundary, movable } = result
-    const limit = Math.max(
-      0,
-      Math.min(...movable.map(element => element.getBoundingClientRect().top)) - boundary
-    )
-    for (const element of movable) shortPageLimits.set(element, limit)
+    const { movable } = result
+    for (const element of movable) shortPageLimits.set(element, Infinity)
     return movable
   }
 
@@ -175,7 +176,7 @@ export function installBottomBounce(router: Router): () => void {
       return []
     const result = findContentBelowHeader(scope, scope, true)
     if (!result) return []
-    const { boundary, movable } = result
+    const { movable } = result
     const viewport = window.visualViewport
     let viewportBottom =
       viewport &&
@@ -194,31 +195,9 @@ export function installBottomBounce(router: Router): () => void {
     const scrollTop = Math.max(0, window.scrollY)
     const bottom = Math.max(...movable.map(element => element.getBoundingClientRect().bottom))
     if (bottom + scrollTop > viewportBottom + edgeTolerance) return []
-    let elements = movable
-    let limit = Math.max(
-      0,
-      Math.min(...movable.map(element => element.getBoundingClientRect().top)) - boundary
-    )
-    if (limit < 1 && movable.length > 1) {
-      // 紧贴头部的内容保持原位，其下方仍有间距的内容可以回弹。
-      const pinned = movable.filter(element => element.getBoundingClientRect().top <= boundary + 1)
-      const pinnedBottom = Math.max(
-        boundary,
-        ...pinned.map(element => element.getBoundingClientRect().bottom)
-      )
-      const below = movable.filter(
-        element => element.getBoundingClientRect().top > pinnedBottom + 1
-      )
-      if (below.length) {
-        elements = below
-        limit =
-          Math.min(...below.map(element => element.getBoundingClientRect().top)) - pinnedBottom
-      }
-    }
-    // 内容紧贴固定栏时也允许少量向上拖动，固定栏仍遮住经过其下方的内容。
-    if (limit < 1) limit = 14
-    for (const element of elements) shortPageLimits.set(element, limit)
-    return elements
+    // 固定头部负责遮挡，内容本身可以继续向上移动到头部后方。
+    for (const element of movable) shortPageLimits.set(element, Infinity)
+    return movable
   }
 
   const restore = () => {
@@ -482,7 +461,9 @@ export function installBottomBounce(router: Router): () => void {
   const moveBounce = (touchY: number) => {
     if (!gesture) return
     const distance = Math.max(0, gesture.baselineY - touchY)
-    const offset = 96 * (1 - Math.exp(-distance / 180))
+    const offset = gesture.shortPage
+      ? getShortPagePullOffset(distance)
+      : getH5BounceOffset(distance, false)
     for (const { element, baseTop, maxUpOffset, motion, baseTransform } of movingElements) {
       const distance = Math.min(offset, maxUpOffset)
       if (motion === 'top') element.style.top = `${baseTop - distance}px`
@@ -501,7 +482,10 @@ export function installBottomBounce(router: Router): () => void {
       if (!elements.length) return
       gesture.baselineY = gesture.previousY + gesture.pendingDistance
       const touchY = gesture.previousY
-      beginBounce(elements)
+      beginBounce(
+        elements,
+        elements.some(element => shortPageLimits.has(element))
+      )
       moveBounce(touchY)
     })
   }
@@ -604,7 +588,10 @@ export function installBottomBounce(router: Router): () => void {
         return
       }
       if (overflow !== undefined) gesture.baselineY = touch.clientY + overflow
-      beginBounce(elements)
+      beginBounce(
+        elements,
+        elements.some(element => shortPageLimits.has(element))
+      )
     }
     // 浏览器接管连续滚动后事件可能不可取消；到达底部仍要跟随同一次手势。
     if (event.cancelable) event.preventDefault()
