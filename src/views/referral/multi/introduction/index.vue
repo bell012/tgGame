@@ -53,37 +53,39 @@
           <h2 id="commission-example-title" class="mb-2 text-sm font-bold">
             {{ t(`${prefix}.tableTitle`) }}
           </h2>
-          <MultiAgentIntroductionSkeleton v-if="tierLoading && !tierError" />
-          <div v-else class="overflow-hidden rounded-[10px] bg-bg-2">
-            <table class="w-full table-fixed text-center text-xs leading-[18px]">
-              <thead class="text-text-2">
-                <tr>
-                  <th
-                    v-for="column in ['level', 'performance', 'rebate']"
-                    :key="column"
-                    scope="col"
-                    class="px-1 py-[9px] font-normal"
-                  >
-                    {{ t(`${prefix}.${column}`) }}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(tier, index) in tiers" :key="index" class="odd:bg-bg-3">
-                  <td class="break-words px-1 py-[9px]">{{ tier.levelName ?? '—' }}</td>
-                  <td class="break-words px-1 py-[9px]">
-                    {{ formatIntroPerformance(tier.minVal, tier.maxVal) }}
-                  </td>
-                  <td class="break-words px-1 py-[9px]">
-                    {{ formatRebateCell(tier.commissionRatio) }}
-                  </td>
-                </tr>
-                <tr v-if="!tierLoading && !tierError && tiers.length === 0">
-                  <td colspan="3" class="px-3 py-6 text-text-2">{{ t('common.noData') }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <SkeletonTransition>
+            <MultiAgentIntroductionSkeleton v-if="tierLoading && !tierError" />
+            <div v-else class="overflow-hidden rounded-[10px] bg-bg-2">
+              <table class="w-full table-fixed text-center text-xs leading-[18px]">
+                <thead class="text-text-2">
+                  <tr>
+                    <th
+                      v-for="column in ['level', 'performance', 'rebate']"
+                      :key="column"
+                      scope="col"
+                      class="px-1 py-[9px] font-normal"
+                    >
+                      {{ t(`${prefix}.${column}`) }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(tier, index) in tiers" :key="index" class="odd:bg-bg-3">
+                    <td class="break-words px-1 py-[9px]">{{ tier.levelName ?? '—' }}</td>
+                    <td class="break-words px-1 py-[9px]">
+                      {{ formatIntroPerformance(tier.minVal, tier.maxVal) }}
+                    </td>
+                    <td class="break-words px-1 py-[9px]">
+                      {{ formatRebateCell(tier.commissionRatio) }}
+                    </td>
+                  </tr>
+                  <tr v-if="!tierLoading && !tierError && tiers.length === 0">
+                    <td colspan="3" class="px-3 py-6 text-text-2">{{ t('common.noData') }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </SkeletonTransition>
         </section>
 
         <section aria-labelledby="commission-calculation-title">
@@ -174,50 +176,52 @@
           >
             {{ t(`${prefix}.tableTitle`) }}
           </h2>
-          <MultiAgentIntroductionSkeleton v-if="tierLoading && !tierError" />
-          <div
-            v-else
-            class="overflow-hidden rounded-2xl bg-bg-2 lg:rounded-[10px] [@container_agent-intro_(width<660px)]:rounded-[10px]"
-          >
-            <table
-              class="w-full table-fixed text-center text-sm leading-5 [@container_agent-intro_(width<660px)]:text-xs/[18px]"
+          <SkeletonTransition>
+            <MultiAgentIntroductionSkeleton v-if="tierLoading && !tierError" />
+            <div
+              v-else
+              class="overflow-hidden rounded-2xl bg-bg-2 lg:rounded-[10px] [@container_agent-intro_(width<660px)]:rounded-[10px]"
             >
-              <thead class="text-text-2">
-                <tr>
-                  <th
-                    v-for="column in ['level', 'performance', 'rebate']"
-                    :key="column"
-                    scope="col"
-                    class="p-3 font-bold lg:p-4 [@container_agent-intro_(width<660px)]:px-1 [@container_agent-intro_(width<660px)]:py-[9px] [@container_agent-intro_(width<660px)]:font-normal"
-                  >
-                    {{ t(`${prefix}.${column}`) }}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(tier, index) in tiers" :key="index" class="odd:bg-bg-3">
-                  <td
-                    class="p-3 lg:px-4 lg:py-[14px] [@container_agent-intro_(width<660px)]:px-1 [@container_agent-intro_(width<660px)]:py-[9px]"
-                  >
-                    {{ tier.levelName ?? '—' }}
-                  </td>
-                  <td
-                    class="p-3 lg:px-4 lg:py-[14px] [@container_agent-intro_(width<660px)]:px-1 [@container_agent-intro_(width<660px)]:py-[9px]"
-                  >
-                    {{ formatIntroPerformance(tier.minVal, tier.maxVal) }}
-                  </td>
-                  <td
-                    class="p-3 lg:px-4 lg:py-[14px] [@container_agent-intro_(width<660px)]:px-1 [@container_agent-intro_(width<660px)]:py-[9px]"
-                  >
-                    {{ formatRebateCell(tier.commissionRatio) }}
-                  </td>
-                </tr>
-                <tr v-if="!tierLoading && !tierError && tiers.length === 0">
-                  <td colspan="3" class="px-4 py-8 text-text-2">{{ t('common.noData') }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+              <table
+                class="w-full table-fixed text-center text-sm leading-5 [@container_agent-intro_(width<660px)]:text-xs/[18px]"
+              >
+                <thead class="text-text-2">
+                  <tr>
+                    <th
+                      v-for="column in ['level', 'performance', 'rebate']"
+                      :key="column"
+                      scope="col"
+                      class="p-3 font-bold lg:p-4 [@container_agent-intro_(width<660px)]:px-1 [@container_agent-intro_(width<660px)]:py-[9px] [@container_agent-intro_(width<660px)]:font-normal"
+                    >
+                      {{ t(`${prefix}.${column}`) }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(tier, index) in tiers" :key="index" class="odd:bg-bg-3">
+                    <td
+                      class="p-3 lg:px-4 lg:py-[14px] [@container_agent-intro_(width<660px)]:px-1 [@container_agent-intro_(width<660px)]:py-[9px]"
+                    >
+                      {{ tier.levelName ?? '—' }}
+                    </td>
+                    <td
+                      class="p-3 lg:px-4 lg:py-[14px] [@container_agent-intro_(width<660px)]:px-1 [@container_agent-intro_(width<660px)]:py-[9px]"
+                    >
+                      {{ formatIntroPerformance(tier.minVal, tier.maxVal) }}
+                    </td>
+                    <td
+                      class="p-3 lg:px-4 lg:py-[14px] [@container_agent-intro_(width<660px)]:px-1 [@container_agent-intro_(width<660px)]:py-[9px]"
+                    >
+                      {{ formatRebateCell(tier.commissionRatio) }}
+                    </td>
+                  </tr>
+                  <tr v-if="!tierLoading && !tierError && tiers.length === 0">
+                    <td colspan="3" class="px-4 py-8 text-text-2">{{ t('common.noData') }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </SkeletonTransition>
         </section>
 
         <section aria-labelledby="pc-commission-calculation-title">
@@ -242,6 +246,7 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import type { AgentNumericValue } from '@/api/interface/agent'
 import { queryMultiAgentCommissionTiers, queryMultiAgentGameTypes } from '@/api/modules/agent'
 import H5Header from '@/components/common/H5Header.vue'

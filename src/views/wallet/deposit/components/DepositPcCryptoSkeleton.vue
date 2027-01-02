@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full animate-pulse rounded-xl bg-bg-2 p-6 font-['Inter']">
+  <SkeletonBlock effect="pulse" class="w-full rounded-xl bg-bg-2 p-6 font-['Inter']">
     <div class="flex flex-col gap-6">
       <div class="flex items-center justify-between gap-4">
         <div class="flex flex-1 gap-4 overflow-hidden">
@@ -65,9 +65,10 @@
         <div class="h-6 w-16 rounded bg-bg-4"></div>
       </div>
     </div>
-  </div>
+  </SkeletonBlock>
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
 defineProps<{ tablet?: boolean }>()
 </script>

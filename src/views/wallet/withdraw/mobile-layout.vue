@@ -24,47 +24,49 @@
       </div>
     </div>
     <div class="w-full bg-bg-1 p-3.5">
-      <WithdrawMobileCryptoSkeleton v-if="isWithdrawPanelLoading && isCryptoWithdrawTab" />
-      <WithdrawMobileFiatSkeleton v-else-if="isWithdrawPanelLoading" />
-      <MobileCryptoPanel
-        v-else-if="selectWithdrawTab?.value === 'Crypto'"
-        :methodsOptions="cryptoWithdrawMethodsOptions"
-        :selectMethodsOption="selectPaymentMethodsOption"
-        :accountCardOption="selectAccountCardOption"
-        :hasSelectedReceiveAddress="hasSelectedReceiveAddress"
-        :amount="amount"
-        :quickAmounts="quickAmounts"
-        :isWithdrawDisabled="isWithdrawDisabled"
-        :currencySymbol="currencySymbol"
-        :isRefreshingBalance="isRefreshingBalance"
-        :formattedBalance="formattedBalance"
-        :youGetAmount="youGetAmount"
-        @methodTabClick="handleWithdrawMethodTabClick"
-        @update:amount="amount = $event"
-        @applyQuickAmount="applyQuickAmount"
-        @handleOpenAcountListPop="openAcountListPop"
-        @refreshBalance="refreshBalance"
-        @beginSubmitWithdraw="beginSubmitWithdraw"
-      />
-      <MobileFiatPanel
-        v-else-if="selectWithdrawTab?.value === 'Fiat'"
-        :methodsOptions="fiatPaymentMethodsOptions"
-        :selectMethodsOption="selectPaymentMethodsOption"
-        :accountCardOption="selectAccountCardOption"
-        :hasSelectedReceiveAddress="hasSelectedReceiveAddress"
-        :amount="amount"
-        :quickAmounts="quickAmounts"
-        :isWithdrawDisabled="isWithdrawDisabled"
-        :currencySymbol="currencySymbol"
-        :isRefreshingBalance="isRefreshingBalance"
-        :formattedBalance="formattedBalance"
-        @methodTabClick="handleWithdrawMethodTabClick"
-        @update:amount="amount = $event"
-        @applyQuickAmount="applyQuickAmount"
-        @handleOpenAcountListPop="openAcountListPop"
-        @refreshBalance="refreshBalance"
-        @beginSubmitWithdraw="beginSubmitWithdraw"
-      />
+      <SkeletonTransition>
+        <WithdrawMobileCryptoSkeleton v-if="isWithdrawPanelLoading && isCryptoWithdrawTab" />
+        <WithdrawMobileFiatSkeleton v-else-if="isWithdrawPanelLoading" />
+        <MobileCryptoPanel
+          v-else-if="selectWithdrawTab?.value === 'Crypto'"
+          :methodsOptions="cryptoWithdrawMethodsOptions"
+          :selectMethodsOption="selectPaymentMethodsOption"
+          :accountCardOption="selectAccountCardOption"
+          :hasSelectedReceiveAddress="hasSelectedReceiveAddress"
+          :amount="amount"
+          :quickAmounts="quickAmounts"
+          :isWithdrawDisabled="isWithdrawDisabled"
+          :currencySymbol="currencySymbol"
+          :isRefreshingBalance="isRefreshingBalance"
+          :formattedBalance="formattedBalance"
+          :youGetAmount="youGetAmount"
+          @methodTabClick="handleWithdrawMethodTabClick"
+          @update:amount="amount = $event"
+          @applyQuickAmount="applyQuickAmount"
+          @handleOpenAcountListPop="openAcountListPop"
+          @refreshBalance="refreshBalance"
+          @beginSubmitWithdraw="beginSubmitWithdraw"
+        />
+        <MobileFiatPanel
+          v-else-if="selectWithdrawTab?.value === 'Fiat'"
+          :methodsOptions="fiatPaymentMethodsOptions"
+          :selectMethodsOption="selectPaymentMethodsOption"
+          :accountCardOption="selectAccountCardOption"
+          :hasSelectedReceiveAddress="hasSelectedReceiveAddress"
+          :amount="amount"
+          :quickAmounts="quickAmounts"
+          :isWithdrawDisabled="isWithdrawDisabled"
+          :currencySymbol="currencySymbol"
+          :isRefreshingBalance="isRefreshingBalance"
+          :formattedBalance="formattedBalance"
+          @methodTabClick="handleWithdrawMethodTabClick"
+          @update:amount="amount = $event"
+          @applyQuickAmount="applyQuickAmount"
+          @handleOpenAcountListPop="openAcountListPop"
+          @refreshBalance="refreshBalance"
+          @beginSubmitWithdraw="beginSubmitWithdraw"
+        />
+      </SkeletonTransition>
     </div>
     <mobileAccountListPop
       v-model="accountListPopVisible"
@@ -149,6 +151,7 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { usePageScrollLock } from '@/composables/usePageScrollLock'
 import AddAccountPop from '@/components/paymentMethods/addAccountPop.vue'
 import KindReminderPop from '@/components/paymentMethods/kindReminderPop.vue'

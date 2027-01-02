@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full animate-pulse space-y-[14px]" role="status" :aria-busy="true">
+  <SkeletonBlock effect="pulse" class="w-full space-y-[14px]" role="status" :aria-busy="true">
     <div class="flex gap-2" aria-hidden="true">
       <div class="h-[42px] min-w-0 flex-1 rounded-[8px] bg-bg-4" />
       <div class="h-[42px] w-[100px] shrink-0 rounded-[8px] bg-bg-4" />
@@ -18,5 +18,9 @@
         <div v-for="col in 4" :key="col" class="mx-auto h-3 w-12 rounded bg-bg-4" />
       </div>
     </div>
-  </div>
+  </SkeletonBlock>
 </template>
+
+<script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+</script>

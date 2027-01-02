@@ -1,37 +1,40 @@
 <template>
   <div ref="pageRootRef" class="flex w-full min-h-0 flex-1 flex-col">
-    <div v-if="isLoading" :class="PROVIDER_GRID_CLASS">
-      <div
-        v-for="index in resolvedPageSize"
-        :key="index"
-        class="h-[60px] rounded-lg bg-bg-2 animate-pulse"
-      />
-    </div>
+    <SkeletonTransition>
+      <SkeletonBlock v-if="isLoading" :class="PROVIDER_GRID_CLASS">
+        <SkeletonBlock
+          effect="pulse"
+          v-for="index in resolvedPageSize"
+          :key="index"
+          class="h-[60px] rounded-lg bg-bg-2"
+        />
+      </SkeletonBlock>
 
-    <div v-else-if="brandList.length > 0" :class="PROVIDER_GRID_CLASS">
-      <a
-        v-for="item in brandList"
-        :key="item.rowId"
-        href="javascript:void(0);"
-        class="flex h-16 shrink-0 items-center justify-center rounded-lg bg-bg-2"
-        @click="handleClick(item)"
-      >
-        <div class="h-6 w-4/5 sm:h-11">
-          <gameRemoteImg :img="getBrandImg(item)" :alt="item.brandName" />
-        </div>
-      </a>
-    </div>
+      <div v-else-if="brandList.length > 0" :class="PROVIDER_GRID_CLASS">
+        <a
+          v-for="item in brandList"
+          :key="item.rowId"
+          href="javascript:void(0);"
+          class="flex h-16 shrink-0 items-center justify-center rounded-lg bg-bg-2"
+          @click="handleClick(item)"
+        >
+          <div class="h-6 w-4/5 sm:h-11">
+            <gameRemoteImg :img="getBrandImg(item)" :alt="item.brandName" />
+          </div>
+        </a>
+      </div>
 
-    <div v-else class="explore-pc-empty-wrap">
-      <ThemedEmptyState
-        :dark-image="defaultImgDark"
-        :light-image="defaultImgLight"
-        :message="t('search.stay')"
-        container-class="explore-pc-empty-state mt-[17px] sm:mt-0"
-        image-class="w-[220px] h-[200px] object-contain mb-2.5"
-        text-class="text-xs text-center text-text-1"
-      />
-    </div>
+      <div v-else class="explore-pc-empty-wrap">
+        <ThemedEmptyState
+          :dark-image="defaultImgDark"
+          :light-image="defaultImgLight"
+          :message="t('search.stay')"
+          container-class="explore-pc-empty-state mt-[17px] sm:mt-0"
+          image-class="w-[220px] h-[200px] object-contain mb-2.5"
+          text-class="text-xs text-center text-text-1"
+        />
+      </div>
+    </SkeletonTransition>
 
     <ExplorePcPagination
       v-if="!isMobile && total > 0 && totalPages > 1"
@@ -43,6 +46,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { scrollPageTo } from '@/utils/pageScroll'
 
 import { computed, inject, nextTick, ref, watch, type Ref } from 'vue'

@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full space-y-2.5 animate-pulse font-['Inter']">
+  <SkeletonBlock effect="pulse" class="w-full space-y-2.5 font-['Inter']">
     <div class="rounded-[10px] bg-bg-2 p-3.5">
       <div class="h-4 w-24 rounded bg-bg-4" />
       <div class="mt-2.5 flex gap-2 overflow-hidden">
@@ -35,5 +35,9 @@
 
       <div class="mt-5 h-10 rounded-lg bg-bg-4" />
     </div>
-  </div>
+  </SkeletonBlock>
 </template>
+
+<script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+</script>
