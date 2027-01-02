@@ -317,19 +317,20 @@
           </div>
 
           <!-- 聊天和通知容器 (带边框和分隔线) -->
-          <div
-            class="hidden items-center search h-[40px] rounded-lg mr-3"
-            :class="isChatOverlay ? 'lg:flex' : 'sm:flex'"
-          >
+          <div class="hidden items-center search h-[40px] rounded-lg mr-3 sm:flex">
             <!-- 聊天图标 -->
             <div
-              class="hidden md:flex items-center justify-center cursor-pointer w-[40px] h-[40px]"
+              class="hidden items-center justify-center cursor-pointer w-[40px] h-[40px]"
+              :class="isChatOverlay ? 'lg:flex' : 'md:flex'"
             >
               <ChatIcon class="w-6 h-6 fill-none" />
             </div>
 
             <!-- 竖线分隔 -->
-            <div class="hidden md:block h-6 w-[1px] bg-[#e4eaf019]"></div>
+            <div
+              class="hidden h-6 w-[1px] bg-[#e4eaf019]"
+              :class="isChatOverlay ? 'lg:block' : 'md:block'"
+            ></div>
 
             <!-- 通知图标 -->
             <div
