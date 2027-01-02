@@ -102,10 +102,10 @@
         :variant="variant"
         :content="message.content"
       />
-      <p v-else-if="message.kind === 'JOIN' || message.kind === 'LEAVE'" class="m-0 text-text-3">
+      <!-- <p v-else-if="message.kind === 'JOIN' || message.kind === 'LEAVE'" class="m-0 text-text-3">
         {{ message.nickname }}
         {{ t(message.kind === 'JOIN' ? 'hashGame.chatEntered' : 'hashGame.chatLeft') }}
-      </p>
+      </p> -->
 
       <HashChatBetMessage
         v-else-if="message.kind === 'BET'"
