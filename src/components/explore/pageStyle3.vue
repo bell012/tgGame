@@ -11,39 +11,42 @@
         @update:providers="handleProvider"
       />
     </div>
-    <div v-if="isLoading" class="grid w-full gap-[11px]" :class="gameGridClass">
-      <div
-        v-for="index in resolvedPageSize"
-        :key="index"
-        class="aspect-[330/438] rounded-lg bg-bg-2 animate-pulse"
-      />
-    </div>
-    <div v-else-if="pageData.length > 0" class="grid w-full gap-[11px]" :class="gameGridClass">
-      <div
-        v-for="(game, index) in pageData"
-        :key="game.rowId ?? index"
-        class="aspect-[330/438]"
-        :class="{ 'min-w-0': !isMobile }"
-      >
-        <CasinoGameCard
-          :responsive-pc="!isMobile"
-          fade-caption-on-hover
-          :game="game"
-          @click="handleClick(game, $event)"
+    <SkeletonTransition>
+      <SkeletonBlock v-if="isLoading" class="grid w-full gap-[11px]" :class="gameGridClass">
+        <SkeletonBlock
+          effect="pulse"
+          v-for="index in resolvedPageSize"
+          :key="index"
+          class="aspect-[330/438] rounded-lg bg-bg-2"
+        />
+      </SkeletonBlock>
+      <div v-else-if="pageData.length > 0" class="grid w-full gap-[11px]" :class="gameGridClass">
+        <div
+          v-for="(game, index) in pageData"
+          :key="game.rowId ?? index"
+          class="aspect-[330/438]"
+          :class="{ 'min-w-0': !isMobile }"
+        >
+          <CasinoGameCard
+            :responsive-pc="!isMobile"
+            fade-caption-on-hover
+            :game="game"
+            @click="handleClick(game, $event)"
+          />
+        </div>
+      </div>
+
+      <div v-else class="explore-pc-empty-wrap">
+        <ThemedEmptyState
+          :dark-image="defaultImgDark"
+          :light-image="defaultImgLight"
+          :message="t('search.stay')"
+          container-class="explore-pc-empty-state mt-[17px] sm:mt-0"
+          image-class="w-[220px] h-[200px] object-contain mb-2.5"
+          text-class="text-xs text-center text-text-1"
         />
       </div>
-    </div>
-
-    <div v-else class="explore-pc-empty-wrap">
-      <ThemedEmptyState
-        :dark-image="defaultImgDark"
-        :light-image="defaultImgLight"
-        :message="t('search.stay')"
-        container-class="explore-pc-empty-state mt-[17px] sm:mt-0"
-        image-class="w-[220px] h-[200px] object-contain mb-2.5"
-        text-class="text-xs text-center text-text-1"
-      />
-    </div>
+    </SkeletonTransition>
 
     <ExplorePcPagination
       v-if="!isMobile && total > 0 && totalPages > 1"
@@ -55,6 +58,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { scrollPageTo } from '@/utils/pageScroll'
 
 import { computed, inject, nextTick, ref, watch, type Ref } from 'vue'

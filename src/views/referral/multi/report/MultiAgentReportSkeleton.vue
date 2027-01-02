@@ -1,8 +1,9 @@
 <template>
-  <div
+  <SkeletonBlock
+    effect="pulse"
     id="report-stats"
     role="tabpanel"
-    class="w-full animate-pulse rounded-[10px] bg-bg-2 py-5 [@container_agent-report_(width>=660px)]:rounded-2xl [@container_agent-report_(width>=660px)]:py-6"
+    class="w-full rounded-[10px] bg-bg-2 py-5 [@container_agent-report_(width>=660px)]:rounded-2xl [@container_agent-report_(width>=660px)]:py-6"
     :aria-labelledby="ariaLabelledby"
     :aria-busy="true"
   >
@@ -22,10 +23,11 @@
         </div>
       </div>
     </div>
-  </div>
+  </SkeletonBlock>
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
 defineProps<{
   ariaLabelledby: string
 }>()

@@ -6,12 +6,15 @@
     :style="casinoPageStyle"
   >
     <div v-if="isMobile" class="h-px -mb-px" aria-hidden="true" data-pull-bounce-anchor="primary" />
-    <HomeCarouselImg
-      v-if="isSlideshowLoading || querySlideshowList.length > 0"
-      :list="querySlideshowList"
-      :loading="isSlideshowLoading"
-      class="mb-2.5 sm:mb-4"
-    />
+    <SkeletonTransition>
+      <HomeCarouselImg
+        v-if="isSlideshowLoading || querySlideshowList.length > 0"
+        :data-skeleton="isSlideshowLoading ? '' : undefined"
+        :list="querySlideshowList"
+        :loading="isSlideshowLoading"
+        class="mb-2.5 sm:mb-4"
+      />
+    </SkeletonTransition>
 
     <div class="px-3.5 sm:px-4" :class="{ 'flex flex-col': isMobile }">
       <div
@@ -62,7 +65,7 @@
             <div
               ref="tabScrollRef"
               :class="{ 'pr-3.5 sm:pr-4': isMobile }"
-              class="casino-tab-scroll my-3.5 flex w-full flex-row gap-0.5 overflow-x-auto overflow-y-hidden scrollbar-none touch-pan-x sm:my-0"
+              class="casino-tab-scroll relative my-3.5 flex w-full flex-row gap-0.5 overflow-x-auto overflow-y-hidden scrollbar-none touch-pan-x sm:my-0"
               @scroll="updateScrollState"
             >
               <button
@@ -99,15 +102,28 @@
                   {{ item.sysGameTypeName }}
                 </div>
               </button>
-              <div
-                v-for="index in tabSkeletonCount"
-                v-show="isInitialLobbyLoading"
-                :key="`tab-skeleton-${index}`"
-                class="flex h-[38px] w-24 shrink-0 items-center rounded-lg bg-bg-2 px-[7px] py-[9px] animate-pulse sm:w-28"
-              >
-                <div class="mr-[7px] h-5 w-5 shrink-0 rounded bg-bg-3" />
-                <div class="h-3 w-12 rounded bg-bg-3 sm:w-16" />
-              </div>
+              <SkeletonTransition persisted>
+                <div
+                  v-show="isInitialLobbyLoading"
+                  data-skeleton
+                  aria-hidden="true"
+                  :class="{
+                    'pointer-events-none absolute inset-x-0 top-0 overflow-hidden':
+                      !isInitialLobbyLoading
+                  }"
+                  class="flex shrink-0 [gap:inherit]"
+                >
+                  <SkeletonBlock
+                    effect="pulse"
+                    v-for="index in tabSkeletonCount"
+                    :key="`tab-skeleton-${index}`"
+                    class="flex h-[38px] w-24 shrink-0 items-center rounded-lg bg-bg-2 px-[7px] py-[9px] sm:w-28"
+                  >
+                    <div class="mr-[7px] h-5 w-5 shrink-0 rounded bg-bg-3" />
+                    <div class="h-3 w-12 rounded bg-bg-3 sm:w-16" />
+                  </SkeletonBlock>
+                </div>
+              </SkeletonTransition>
             </div>
           </div>
 
@@ -244,7 +260,7 @@
           <div
             :key="tabSlideKey"
             :data-casino-tab-key="tabSlideKey"
-            class="filter-slide-pane w-full"
+            class="filter-slide-pane relative w-full"
             :class="isLobbyContent ? 'max-sm:px-3.5' : 'max-sm:pr-3.5'"
           >
             <component :is="getPageStyle" v-bind="currentPageProps" />
@@ -258,6 +274,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { scrollPageTo, getPageScrollTop } from '@/utils/pageScroll'
 
 import {
@@ -596,7 +614,7 @@ const updateTabScrollAfterSwitch = (tabKey: string) => {
       resizeObserver.observe(pane)
       observedPane = pane
     }
-    if (pane.querySelector('[data-casino-content-loading]')) return
+    if (pane.querySelector('[data-casino-content-loading]:not([aria-hidden="true"])')) return
 
     scrollTo(anchor)
     cleanup()

@@ -1,11 +1,15 @@
 <template>
   <div ref="containerRef" class="w-full">
-    <slot v-if="shouldRender"></slot>
-    <slot v-else name="placeholder"></slot>
+    <SkeletonTransition>
+      <div v-if="shouldRender"><slot /></div>
+      <SkeletonBlock v-else><slot name="placeholder" /></SkeletonBlock>
+    </SkeletonTransition>
   </div>
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { computed, ref } from 'vue'
 import { useIntersectionObserver } from '@/composables/useIntersectionObserver'
 

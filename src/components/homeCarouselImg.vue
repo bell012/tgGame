@@ -1,88 +1,92 @@
 <template>
   <div class="sm:px-4">
-    <div v-if="loading" class="w-full">
-      <div class="w-full px-3.5 sm:px-0">
-        <div class="w-full overflow-hidden rounded-xl bg-bg-2" :class="bannerAspectClass">
-          <div class="size-full animate-pulse bg-bg-2"></div>
+    <SkeletonTransition>
+      <SkeletonBlock v-if="loading" class="w-full">
+        <div class="w-full px-3.5 sm:px-0">
+          <div class="w-full overflow-hidden rounded-xl bg-bg-2" :class="bannerAspectClass">
+            <SkeletonBlock effect="pulse" class="size-full bg-bg-2"></SkeletonBlock>
+          </div>
         </div>
-      </div>
-      <div class="mt-2 flex items-center justify-center gap-1.5">
-        <div class="h-[5px] w-10 rounded-full bg-bg-2 animate-pulse"></div>
-        <div class="size-[5px] rounded-full bg-bg-2 animate-pulse"></div>
-        <div class="size-[5px] rounded-full bg-bg-2 animate-pulse"></div>
-      </div>
-    </div>
+        <div class="mt-2 flex items-center justify-center gap-1.5">
+          <SkeletonBlock effect="pulse" class="h-[5px] w-10 rounded-full bg-bg-2"></SkeletonBlock>
+          <SkeletonBlock effect="pulse" class="size-[5px] rounded-full bg-bg-2"></SkeletonBlock>
+          <SkeletonBlock effect="pulse" class="size-[5px] rounded-full bg-bg-2"></SkeletonBlock>
+        </div>
+      </SkeletonBlock>
 
-    <div v-else-if="visibleSlides.length" class="w-full flex flex-col bg-bg-1">
-      <div
-        ref="swipeRootRef"
-        class="relative w-full min-h-0 overflow-visible"
-        @mousedown="handleSwipeMouseDown"
-        @click.capture="handleSwipeClickCapture"
-      >
-        <Swipe
-          ref="swipeRef"
-          class="min-h-0 w-full overflow-hidden rounded-xl"
-          :autoplay="visibleSlides.length > 1 ? AUTO_PLAY_INTERVAL_MS : 0"
-          :show-indicators="false"
-          touchable
-          lazy-render
-          @change="handleChange"
+      <div v-else-if="visibleSlides.length" class="w-full flex flex-col bg-bg-1">
+        <div
+          ref="swipeRootRef"
+          class="relative w-full min-h-0 overflow-visible"
+          @mousedown="handleSwipeMouseDown"
+          @click.capture="handleSwipeClickCapture"
         >
-          <SwipeItem v-for="(item, index) in visibleSlides" :key="index">
-            <div class="w-full px-3.5 sm:px-0">
-              <div
-                class="home-carousel-slide relative w-full overflow-hidden rounded-xl"
-                :class="bannerAspectClass"
-              >
-                <img
-                  :src="getSlideImage(item)"
-                  :alt="`slide-${index + 1}`"
-                  class="absolute inset-0 block h-full w-full select-none rounded-xl object-contain"
-                  draggable="false"
-                  @click="handleCarouselClick(item, $event)"
-                  @load="relayoutSwipe"
-                  @dragstart.prevent
-                />
+          <Swipe
+            ref="swipeRef"
+            class="min-h-0 w-full overflow-hidden rounded-xl"
+            :autoplay="visibleSlides.length > 1 ? AUTO_PLAY_INTERVAL_MS : 0"
+            :show-indicators="false"
+            touchable
+            lazy-render
+            @change="handleChange"
+          >
+            <SwipeItem v-for="(item, index) in visibleSlides" :key="index">
+              <div class="w-full px-3.5 sm:px-0">
+                <div
+                  class="home-carousel-slide relative w-full overflow-hidden rounded-xl"
+                  :class="bannerAspectClass"
+                >
+                  <img
+                    :src="getSlideImage(item)"
+                    :alt="`slide-${index + 1}`"
+                    class="absolute inset-0 block h-full w-full select-none rounded-xl object-contain"
+                    draggable="false"
+                    @click="handleCarouselClick(item, $event)"
+                    @load="relayoutSwipe"
+                    @dragstart.prevent
+                  />
+                </div>
               </div>
+            </SwipeItem>
+          </Swipe>
+        </div>
+        <!-- 轮播指示器 -->
+        <div
+          v-if="visibleSlides.length > 1"
+          class="mt-2 flex flex-shrink-0 items-center justify-center px-4"
+        >
+          <div class="flex w-[25%] min-w-0 items-center justify-between gap-2">
+            <div class="flex min-w-0 flex-1 items-center justify-center gap-1.5">
+              <button
+                v-for="(_, index) in visibleSlides"
+                :key="index"
+                type="button"
+                class="flex shrink-0 items-center justify-center transition-colors"
+                :class="
+                  currentIndex === index
+                    ? 'h-[5px] w-10 rounded-full overflow-hidden bg-[var(--color-background-level-4)]'
+                    : 'size-[5px] rounded-full bg-[var(--color-background-level-4)]'
+                "
+                :aria-label="`第 ${index + 1} 张`"
+                @click="goTo(index)"
+              >
+                <span
+                  v-if="currentIndex === index"
+                  class="slideshow-indicator-progress h-full w-full origin-left rounded-full bg-[var(--color-theme-level-1)]"
+                  :key="`${index}-${progressKey}`"
+                  :style="progressStyle"
+                ></span>
+              </button>
             </div>
-          </SwipeItem>
-        </Swipe>
-      </div>
-      <!-- 轮播指示器 -->
-      <div
-        v-if="visibleSlides.length > 1"
-        class="mt-2 flex flex-shrink-0 items-center justify-center px-4"
-      >
-        <div class="flex w-[25%] min-w-0 items-center justify-between gap-2">
-          <div class="flex min-w-0 flex-1 items-center justify-center gap-1.5">
-            <button
-              v-for="(_, index) in visibleSlides"
-              :key="index"
-              type="button"
-              class="flex shrink-0 items-center justify-center transition-colors"
-              :class="
-                currentIndex === index
-                  ? 'h-[5px] w-10 rounded-full overflow-hidden bg-[var(--color-background-level-4)]'
-                  : 'size-[5px] rounded-full bg-[var(--color-background-level-4)]'
-              "
-              :aria-label="`第 ${index + 1} 张`"
-              @click="goTo(index)"
-            >
-              <span
-                v-if="currentIndex === index"
-                class="slideshow-indicator-progress h-full w-full origin-left rounded-full bg-[var(--color-theme-level-1)]"
-                :key="`${index}-${progressKey}`"
-                :style="progressStyle"
-              ></span>
-            </button>
           </div>
         </div>
       </div>
-    </div>
+    </SkeletonTransition>
   </div>
 </template>
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import type { QuerySlideshowItem } from '@/api/interface/home.interface'
 import { useGameStore } from '@/stores/game'
 import { useSiteConfigStore } from '@/stores/siteConfig'

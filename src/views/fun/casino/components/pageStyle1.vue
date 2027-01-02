@@ -1,72 +1,76 @@
 <template>
-  <div v-if="loading" class="w-full" data-casino-content-loading>
-    <casinoGameModule v-for="sectionIndex in skeletonSectionCount" :key="sectionIndex" loading />
-  </div>
+  <SkeletonTransition>
+    <SkeletonBlock v-if="loading" class="w-full" data-casino-content-loading>
+      <casinoGameModule v-for="sectionIndex in skeletonSectionCount" :key="sectionIndex" loading />
+    </SkeletonBlock>
 
-  <template v-else>
-    <!-- 首屏外的分组接近视口时再创建，避免首次进入同时初始化所有卡片、图片和字号测量。 -->
-    <LazySection
-      v-for="(item, index) in lobbyButtons"
-      :key="item.sysGameTypeCode || index"
-      :eager="!deferOffscreenSections || index < 2"
-      root-margin="120px 0px"
-    >
-      <casinoGameModule :module="item" view-all-mode="casino" />
-      <template #placeholder>
-        <casinoGameModule :module="item" loading />
-      </template>
-    </LazySection>
-    <LazySection v-if="!hideLatestBet" :eager="!deferOffscreenSections" root-margin="120px 0px">
-      <div class="mt-2 flex h-8 items-center sm:mt-6">
-        <h2 class="flex items-center text-base font-bold text-text-1 sm:text-xl">
-          {{ t('casino.latest_bet') }}
-        </h2>
-        <span class="ml-auto"></span>
-      </div>
-      <div
-        class="mt-2 flex w-full rounded-lg bg-bg-8 text-text-2 sm:!-mt-9 sm:ml-auto sm:max-w-[347px]"
+    <div v-else>
+      <!-- 首屏外的分组接近视口时再创建，避免首次进入同时初始化所有卡片、图片和字号测量。 -->
+      <LazySection
+        v-for="(item, index) in lobbyButtons"
+        :key="item.sysGameTypeCode || index"
+        :eager="!deferOffscreenSections || index < 2"
+        root-margin="120px 0px"
       >
-        <button
-          :class="{
-            'bg-bg-7 text-text-1': latestBetIndex === 0
-          }"
-          class="flex h-[39px] flex-1 shrink-0 items-center justify-center rounded-lg text-sm font-bold"
-          @click.stop="switchLatestBet(0)"
+        <casinoGameModule :module="item" view-all-mode="casino" />
+        <template #placeholder>
+          <casinoGameModule :module="item" loading />
+        </template>
+      </LazySection>
+      <LazySection v-if="!hideLatestBet" :eager="!deferOffscreenSections" root-margin="120px 0px">
+        <div class="mt-2 flex h-8 items-center sm:mt-6">
+          <h2 class="flex items-center text-base font-bold text-text-1 sm:text-xl">
+            {{ t('casino.latest_bet') }}
+          </h2>
+          <span class="ml-auto"></span>
+        </div>
+        <div
+          class="mt-2 flex w-full rounded-lg bg-bg-8 text-text-2 sm:!-mt-9 sm:ml-auto sm:max-w-[347px]"
         >
-          {{ t('casino.latest_bet') }}
-        </button>
-        <button
-          :class="{
-            'bg-bg-7 text-text-1': latestBetIndex === 1
-          }"
-          class="flex h-[39px] flex-1 shrink-0 items-center justify-center rounded-lg text-sm font-bold"
-          @click.stop="switchLatestBet(1)"
+          <button
+            :class="{
+              'bg-bg-7 text-text-1': latestBetIndex === 0
+            }"
+            class="flex h-[39px] flex-1 shrink-0 items-center justify-center rounded-lg text-sm font-bold"
+            @click.stop="switchLatestBet(0)"
+          >
+            {{ t('casino.latest_bet') }}
+          </button>
+          <button
+            :class="{
+              'bg-bg-7 text-text-1': latestBetIndex === 1
+            }"
+            class="flex h-[39px] flex-1 shrink-0 items-center justify-center rounded-lg text-sm font-bold"
+            @click.stop="switchLatestBet(1)"
+          >
+            {{ t('casino.high_roller') }}
+          </button>
+        </div>
+        <div
+          class="filter-slide-stage mt-3 overflow-hidden rounded-lg h-[430px] sm:h-[430px] sm:rounded-xl"
         >
-          {{ t('casino.high_roller') }}
-        </button>
-      </div>
-      <div
-        class="filter-slide-stage mt-3 overflow-hidden rounded-lg h-[430px] sm:h-[430px] sm:rounded-xl"
-      >
-        <Transition :name="slideName">
-          <LatestBetTable
-            :key="latestBetIndex"
-            :type="latestBetIndex === 0 ? 1 : 2"
-            animate-latest-bets
-            class="filter-slide-pane"
-          />
-        </Transition>
-      </div>
-      <template #placeholder>
-        <div class="mt-2 h-8 w-32 rounded bg-bg-2 animate-pulse" />
-        <div class="mt-2 h-[39px] rounded-lg bg-bg-2 animate-pulse" />
-        <div class="mt-3 h-[430px] rounded-lg bg-bg-2 animate-pulse" />
-      </template>
-    </LazySection>
-  </template>
+          <Transition :name="slideName">
+            <LatestBetTable
+              :key="latestBetIndex"
+              :type="latestBetIndex === 0 ? 1 : 2"
+              animate-latest-bets
+              class="filter-slide-pane"
+            />
+          </Transition>
+        </div>
+        <template #placeholder>
+          <SkeletonBlock effect="pulse" class="mt-2 h-8 w-32 rounded bg-bg-2" />
+          <SkeletonBlock effect="pulse" class="mt-2 h-[39px] rounded-lg bg-bg-2" />
+          <SkeletonBlock effect="pulse" class="mt-3 h-[430px] rounded-lg bg-bg-2" />
+        </template>
+      </LazySection>
+    </div>
+  </SkeletonTransition>
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useIsMobile } from '@/composables/useMediaQuery'

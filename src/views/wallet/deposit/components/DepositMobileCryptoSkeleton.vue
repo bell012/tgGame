@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full min-h-full animate-pulse font-['Inter']">
+  <SkeletonBlock effect="pulse" class="w-full min-h-full font-['Inter']">
     <div class="flex items-center gap-2">
       <div v-for="index in 4" :key="`coin-${index}`" class="h-8 flex-1 rounded-full bg-bg-4"></div>
       <div class="h-8 w-24 rounded-full bg-bg-4"></div>
@@ -57,5 +57,9 @@
         <div class="h-6 w-16 rounded bg-bg-4"></div>
       </div>
     </div>
-  </div>
+  </SkeletonBlock>
 </template>
+
+<script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+</script>

@@ -2,31 +2,34 @@
   <div v-if="isMobile" class="min-h-svh bg-bg-1">
     <H5Header :title="pageTitle" disable-default-back @back="handleBack" />
     <div class="relative px-2.5 pt-2.5 pb-4 sm:px-4">
-      <ResponsiveGridPager
-        v-if="!isPageLoading"
-        :items="pagedGameList"
-        v-model:page="page"
-        :total-pages="totalPages"
-        key-field="rowId"
-      >
-        <template #item="{ item }">
-          <div class="w-full aspect-[330/438]">
-            <CasinoGameCard
-              fade-caption-on-hover
-              class="size-full text-left"
-              :game="toCasinoCardGame(item)"
-              @click="handleGameClick(item, $event)"
-            />
-          </div>
-        </template>
-      </ResponsiveGridPager>
-      <div v-else class="grid w-full grid-cols-3 gap-[11px]" aria-busy="true">
-        <div
-          v-for="index in mobileSkeletonCount"
-          :key="`mobile-skeleton-${index}`"
-          class="aspect-[330/438] rounded-lg bg-bg-2 animate-pulse"
-        ></div>
-      </div>
+      <SkeletonTransition>
+        <ResponsiveGridPager
+          v-if="!isPageLoading"
+          :items="pagedGameList"
+          v-model:page="page"
+          :total-pages="totalPages"
+          key-field="rowId"
+        >
+          <template #item="{ item }">
+            <div class="w-full aspect-[330/438]">
+              <CasinoGameCard
+                fade-caption-on-hover
+                class="size-full text-left"
+                :game="toCasinoCardGame(item)"
+                @click="handleGameClick(item, $event)"
+              />
+            </div>
+          </template>
+        </ResponsiveGridPager>
+        <SkeletonBlock v-else class="grid w-full grid-cols-3 gap-[11px]" aria-busy="true">
+          <SkeletonBlock
+            effect="pulse"
+            v-for="index in mobileSkeletonCount"
+            :key="`mobile-skeleton-${index}`"
+            class="aspect-[330/438] rounded-lg bg-bg-2"
+          ></SkeletonBlock>
+        </SkeletonBlock>
+      </SkeletonTransition>
       <div
         v-if="isPageLoading"
         class="recommended-page-loading-mask"
@@ -58,34 +61,37 @@
       </div>
 
       <div class="recommended-page-pc__body">
-        <ResponsiveGridPager
-          v-if="!isPageLoading"
-          class="recommended-page-pc__pager"
-          :grid-class="gridClass"
-          :items="pagedGameList"
-          v-model:page="page"
-          :total-pages="totalPages"
-          key-field="rowId"
-        >
-          <template #item="{ item }">
-            <div class="min-w-0 w-full aspect-[330/438]">
-              <CasinoGameCard
-                responsive-pc
-                fade-caption-on-hover
-                class="size-full text-left"
-                :game="toCasinoCardGame(item)"
-                @click="handleGameClick(item, $event)"
-              />
-            </div>
-          </template>
-        </ResponsiveGridPager>
-        <div v-else class="grid w-full gap-2.5" :class="gridClass" aria-busy="true">
-          <div
-            v-for="index in pcSkeletonCount"
-            :key="`pc-skeleton-${index}`"
-            class="min-w-0 aspect-[330/438] rounded-lg bg-bg-2 animate-pulse"
-          ></div>
-        </div>
+        <SkeletonTransition>
+          <ResponsiveGridPager
+            v-if="!isPageLoading"
+            class="recommended-page-pc__pager"
+            :grid-class="gridClass"
+            :items="pagedGameList"
+            v-model:page="page"
+            :total-pages="totalPages"
+            key-field="rowId"
+          >
+            <template #item="{ item }">
+              <div class="min-w-0 w-full aspect-[330/438]">
+                <CasinoGameCard
+                  responsive-pc
+                  fade-caption-on-hover
+                  class="size-full text-left"
+                  :game="toCasinoCardGame(item)"
+                  @click="handleGameClick(item, $event)"
+                />
+              </div>
+            </template>
+          </ResponsiveGridPager>
+          <SkeletonBlock v-else class="grid w-full gap-2.5" :class="gridClass" aria-busy="true">
+            <SkeletonBlock
+              effect="pulse"
+              v-for="index in pcSkeletonCount"
+              :key="`pc-skeleton-${index}`"
+              class="min-w-0 aspect-[330/438] rounded-lg bg-bg-2"
+            ></SkeletonBlock>
+          </SkeletonBlock>
+        </SkeletonTransition>
         <div
           v-if="isPageLoading"
           class="recommended-page-loading-mask"
@@ -101,6 +107,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { scrollPageTo } from '@/utils/pageScroll'
 
 import TabletPageHeader from '@/components/common/TabletPageHeader.vue'

@@ -77,50 +77,52 @@
         <Transition :name="listSlideName" @after-enter="clearGroupSwipeSlideStart">
           <div
             :key="activeGroupCode"
-            class="filter-slide-pane promotion-mobile-pane bg-bg-1 px-[14px] pb-4 pt-3.5"
+            class="filter-slide-pane relative promotion-mobile-pane bg-bg-1 px-[14px] pb-4 pt-3.5"
           >
-            <PromotionsListSkeleton
-              v-if="!hasFinishedFirstLoad || (loading && !list.length)"
-              variant="mobile"
-            />
-            <div v-else-if="list.length > 0" class="flex flex-col gap-2.5">
-              <button
-                v-for="item in list"
-                :key="item.rowId"
-                type="button"
-                class="relative w-full overflow-hidden rounded-[10px] text-left"
-                @click="openActivity(item)"
-              >
-                <div class="aspect-[1039/450] w-full overflow-hidden">
-                  <img
-                    v-if="hasPromotionCover(item)"
-                    :src="getPromotionCover(item)"
-                    :alt="getActivityTitle(item)"
-                    class="h-full w-full object-cover"
-                    @error="markPromotionImageFailed(getPromotionCover(item))"
-                  />
-                  <div
-                    v-else
-                    class="flex h-full items-center justify-center bg-bg-2 px-4 text-center text-sm font-bold text-text-1"
-                  >
-                    {{ getActivityTitle(item) || $t('activityPromotions.detailTitle') }}
+            <SkeletonTransition>
+              <PromotionsListSkeleton
+                v-if="!hasFinishedFirstLoad || (loading && !list.length)"
+                variant="mobile"
+              />
+              <div v-else-if="list.length > 0" class="flex flex-col gap-2.5">
+                <button
+                  v-for="item in list"
+                  :key="item.rowId"
+                  type="button"
+                  class="relative w-full overflow-hidden rounded-[10px] text-left"
+                  @click="openActivity(item)"
+                >
+                  <div class="aspect-[1039/450] w-full overflow-hidden">
+                    <img
+                      v-if="hasPromotionCover(item)"
+                      :src="getPromotionCover(item)"
+                      :alt="getActivityTitle(item)"
+                      class="h-full w-full object-cover"
+                      @error="markPromotionImageFailed(getPromotionCover(item))"
+                    />
+                    <div
+                      v-else
+                      class="flex h-full items-center justify-center bg-bg-2 px-4 text-center text-sm font-bold text-text-1"
+                    >
+                      {{ getActivityTitle(item) || $t('activityPromotions.detailTitle') }}
+                    </div>
                   </div>
-                </div>
-              </button>
-              <p v-if="loadingMore" class="py-3 text-center text-xs text-text-2">
-                {{ $t('common.loading') }}
-              </p>
-            </div>
+                </button>
+                <p v-if="loadingMore" class="py-3 text-center text-xs text-text-2">
+                  {{ $t('common.loading') }}
+                </p>
+              </div>
 
-            <ThemedEmptyState
-              v-else-if="!loading"
-              :dark-image="defaultImgDark"
-              :light-image="defaultImgLight"
-              :message="$t('activityPromotions.empty')"
-              container-class="mt-8 justify-center"
-              image-class="mb-2.5 h-[200px] w-auto"
-              text-class="text-text-1 text-sm font-[700]"
-            />
+              <ThemedEmptyState
+                v-else-if="!loading"
+                :dark-image="defaultImgDark"
+                :light-image="defaultImgLight"
+                :message="$t('activityPromotions.empty')"
+                container-class="mt-8 justify-center"
+                image-class="mb-2.5 h-[200px] w-auto"
+                text-class="text-text-1 text-sm font-[700]"
+              />
+            </SkeletonTransition>
           </div>
         </Transition>
       </div>
@@ -135,55 +137,57 @@
         <Transition :name="listSlideName">
           <div
             :key="activeGroupCode"
-            class="filter-slide-pane min-h-[520px] overflow-hidden bg-bg-1"
+            class="filter-slide-pane relative min-h-[520px] overflow-hidden bg-bg-1"
           >
-            <PromotionsListSkeleton v-if="loading && list.length === 0" variant="desktop" />
+            <SkeletonTransition>
+              <PromotionsListSkeleton v-if="loading && list.length === 0" variant="desktop" />
 
-            <div v-else-if="list.length > 0">
-              <div class="flex flex-col gap-[10px]">
-                <button
-                  v-for="item in list"
-                  :key="item.rowId"
-                  type="button"
-                  class="relative w-full cursor-pointer overflow-hidden rounded-[12px] text-left"
-                  @click="openActivity(item)"
-                >
-                  <div class="aspect-[1032/240] w-full overflow-hidden">
-                    <img
-                      v-if="hasPromotionCover(item)"
-                      :src="getPromotionCover(item)"
-                      :alt="getActivityTitle(item)"
-                      class="h-full w-full object-cover"
-                      @error="markPromotionImageFailed(getPromotionCover(item))"
-                    />
-                    <div
-                      v-else
-                      class="flex h-full items-center justify-center bg-bg-2 px-6 text-center text-base font-bold text-text-1"
-                    >
-                      {{ getActivityTitle(item) || $t('activityPromotions.detailTitle') }}
+              <div v-else-if="list.length > 0">
+                <div class="flex flex-col gap-[10px]">
+                  <button
+                    v-for="item in list"
+                    :key="item.rowId"
+                    type="button"
+                    class="relative w-full cursor-pointer overflow-hidden rounded-[12px] text-left"
+                    @click="openActivity(item)"
+                  >
+                    <div class="aspect-[1032/240] w-full overflow-hidden">
+                      <img
+                        v-if="hasPromotionCover(item)"
+                        :src="getPromotionCover(item)"
+                        :alt="getActivityTitle(item)"
+                        class="h-full w-full object-cover"
+                        @error="markPromotionImageFailed(getPromotionCover(item))"
+                      />
+                      <div
+                        v-else
+                        class="flex h-full items-center justify-center bg-bg-2 px-6 text-center text-base font-bold text-text-1"
+                      >
+                        {{ getActivityTitle(item) || $t('activityPromotions.detailTitle') }}
+                      </div>
                     </div>
-                  </div>
-                </button>
+                  </button>
+                </div>
+
+                <div v-if="totalPages > 1" class="mt-5 flex justify-center">
+                  <DesktopPagination
+                    :current-page="currentPage"
+                    :total-pages="totalPages"
+                    @change="onPageChange"
+                  />
+                </div>
               </div>
 
-              <div v-if="totalPages > 1" class="mt-5 flex justify-center">
-                <DesktopPagination
-                  :current-page="currentPage"
-                  :total-pages="totalPages"
-                  @change="onPageChange"
-                />
-              </div>
-            </div>
-
-            <ThemedEmptyState
-              v-else
-              :dark-image="defaultImgDark"
-              :light-image="defaultImgLight"
-              :message="$t('activityPromotions.empty')"
-              container-class="h-[480px] justify-center"
-              image-class="mb-2.5 h-[200px] w-auto"
-              text-class="text-text-1 text-sm font-[700]"
-            />
+              <ThemedEmptyState
+                v-else
+                :dark-image="defaultImgDark"
+                :light-image="defaultImgLight"
+                :message="$t('activityPromotions.empty')"
+                container-class="h-[480px] justify-center"
+                image-class="mb-2.5 h-[200px] w-auto"
+                text-class="text-text-1 text-sm font-[700]"
+              />
+            </SkeletonTransition>
           </div>
         </Transition>
       </div>
@@ -192,6 +196,7 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import { scrollPageTo } from '@/utils/pageScroll'
 
 import {

@@ -36,34 +36,41 @@
       class="payment-methods-mobile-content px-0 pb-[104px]"
       :class="paymentMethodTabsRowVisible ? 'pt-[64px]' : 'pt-3.5'"
     >
-      <div v-if="!hasLoadedAccountOptions" class="flex flex-col gap-2.5 px-3.5">
-        <div v-for="index in 6" :key="index" class="h-[76px] rounded-xl bg-bg-2 animate-pulse" />
-      </div>
-      <div
-        v-else-if="accountCardOptions && accountCardOptions.length > 0"
-        class="flex flex-col gap-2.5"
-      >
-        <AccountItemComponent
-          v-for="(item, index) in accountCardOptions"
-          :key="index"
-          :option="item"
-          :is-active="false"
-          :enableDelete="true"
-          @set-default="modifyDefaultAccountCard"
-          @delete="deleteAccountCard"
-          @select="openAccountDetailsPop"
+      <SkeletonTransition>
+        <SkeletonBlock v-if="!hasLoadedAccountOptions" class="flex flex-col gap-2.5 px-3.5">
+          <SkeletonBlock
+            effect="pulse"
+            v-for="index in 6"
+            :key="index"
+            class="h-[76px] rounded-xl bg-bg-2"
+          />
+        </SkeletonBlock>
+        <div
+          v-else-if="accountCardOptions && accountCardOptions.length > 0"
+          class="flex flex-col gap-2.5"
+        >
+          <AccountItemComponent
+            v-for="(item, index) in accountCardOptions"
+            :key="index"
+            :option="item"
+            :is-active="false"
+            :enableDelete="true"
+            @set-default="modifyDefaultAccountCard"
+            @delete="deleteAccountCard"
+            @select="openAccountDetailsPop"
+          />
+        </div>
+        <!-- 空状态区域 -->
+        <ThemedEmptyState
+          v-else
+          :dark-image="defaultImgDark"
+          :light-image="defaultImgLight"
+          image-alt="$t('referral.referralRecords.title')"
+          message="No data available at the moment."
+          class="mt-[122px]"
+          text-class="mt-[10px] w-[200px] text-center text-[12px] font-[500] leading-[18px] text-text-1"
         />
-      </div>
-      <!-- 空状态区域 -->
-      <ThemedEmptyState
-        v-else
-        :dark-image="defaultImgDark"
-        :light-image="defaultImgLight"
-        image-alt="$t('referral.referralRecords.title')"
-        message="No data available at the moment."
-        class="mt-[122px]"
-        text-class="mt-[10px] w-[200px] text-center text-[12px] font-[500] leading-[18px] text-text-1"
-      />
+      </SkeletonTransition>
     </div>
     <H5BottomAnchor v-if="paymentMethodTabsRowVisible && selectPaymentMethodsOption">
       <div class="w-full bg-bg-1 px-3.5 pb-7 pt-3.5">
@@ -129,6 +136,8 @@
 </template>
 
 <script setup lang="ts">
+import SkeletonBlock from '@/components/common/SkeletonBlock.vue'
+import SkeletonTransition from '@/components/common/SkeletonTransition.vue'
 import H5BottomAnchor from '@/components/common/H5BottomAnchor.vue'
 import { type ComponentPublicInstance, computed, nextTick, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
