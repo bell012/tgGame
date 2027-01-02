@@ -318,14 +318,15 @@
             :style="betGridStyle"
           >
             <button
-              v-for="option in betOptions"
+              v-for="option in pcBetOptions"
               :key="option.key"
               :data-bet-option="option.key"
               type="button"
               class="group/bet relative cursor-pointer rounded-lg border border-solid bg-bg-3 pb-3 pt-4 text-left max-lg:[container:hash-option/inline-size] lg:font-inter lg:[container:hash-option-pc/inline-size]"
               :class="[
                 hasBetHighlight(option.key) ? 'border-theme-primary' : 'border-input-1',
-                drawHighlight === 'lucky' && 'flex min-h-[108px] flex-col justify-center'
+                drawHighlight === 'lucky' && 'flex min-h-[108px] flex-col justify-center',
+                usePcBetDesign && 'lg:min-h-[108px]'
               ]"
               :aria-pressed="hasBetAmount(option.key)"
               :disabled="!canAddBetChip"
@@ -337,7 +338,10 @@
               />
               <span
                 class="absolute right-2 top-2 size-9 place-items-center rounded-full border text-xs font-bold leading-none text-text-1 lg:grid"
-                :class="drawHighlight === 'lucky' ? 'grid' : 'hidden'"
+                :class="[
+                  drawHighlight === 'lucky' ? 'grid' : 'hidden',
+                  usePcBetDesign && 'bg-bg-3'
+                ]"
                 :style="{
                   borderColor: option.color,
                   backgroundImage: `conic-gradient(color-mix(in srgb, ${option.color} 50%, transparent) ${option.progress}%, transparent 0)`
@@ -383,7 +387,9 @@
                         ? 'text-text-2'
                         : hasBetAmount(option.key)
                           ? 'text-text-1'
-                          : 'text-text-2 lg:text-text-1'
+                          : usePcBetDesign
+                            ? 'text-text-2'
+                            : 'text-text-2 lg:text-text-1'
                     ]"
                     >{{ option.odds }}</span
                   >
@@ -467,12 +473,17 @@
                       ? 'text-text-2'
                       : hasBetAmount(option.key)
                         ? 'text-text-1'
-                        : 'text-text-2 lg:text-text-1'
+                        : usePcBetDesign
+                          ? 'text-text-2'
+                          : 'text-text-2 lg:text-text-1'
                   ]"
                 >
                   <PeopleIcon
-                    class="size-[14px] lg:text-icon-1 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
-                    :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
+                    class="size-[14px] shrink-0 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
+                    :class="[
+                      hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2',
+                      !usePcBetDesign && 'lg:text-icon-1'
+                    ]"
                   />{{ option.people }}</span
                 >
                 <span
@@ -485,14 +496,22 @@
                       ? 'text-text-2'
                       : hasBetAmount(option.key)
                         ? 'text-text-1'
-                        : 'text-text-2 lg:text-text-1'
+                        : usePcBetDesign
+                          ? 'text-text-2'
+                          : 'text-text-2 lg:text-text-1'
                   ]"
                 >
                   <AmountIcon
-                    class="size-[14px] lg:text-icon-1 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
-                    :class="hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2'"
-                  />{{ option.amount }}</span
-                >
+                    class="size-[14px] shrink-0 [@container_hash-option_(width<9.5rem)]:size-2.5 [@container_hash-option_(width<9.5rem)]:shrink-0"
+                    :class="[
+                      hasBetAmount(option.key) ? 'text-icon-1' : 'text-icon-2',
+                      !usePcBetDesign && 'lg:text-icon-1'
+                    ]"
+                  />
+                  <span class="min-w-0 truncate" :title="option.amount">{{
+                    option.displayAmount
+                  }}</span>
+                </span>
               </span>
               <span
                 v-if="drawHighlight !== 'lucky'"
@@ -683,7 +702,8 @@ import musicOnIcon from '@/static/svg/hash_game/yinyue_kai.svg?url'
 import ResultArrowIcon2 from '@/static/svg/hash_game/zhixiang2.svg?component'
 import { useAuthModalStore } from '@/stores/authModal'
 import { useUserStore } from '@/stores/user'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { BET_COLORS, type BetKey } from './betOptions'
 import HashGameBetDetailPopup from './bet-detail.vue'
 import HashGameBetHistory from './bet-history.vue'
 import ChipFace from './components/ChipFace.vue'
@@ -704,6 +724,16 @@ import HashGameRules from './rules.vue'
 // PC 视图只保留聊天输入草稿；周期、路单、投注和开关都读写 index.ts 共享状态。
 const props = defineProps<{ page: HashGamePageState }>()
 const chatScrollRequest = ref(0)
+const pcBetColors: Partial<Record<BetKey, string>> = {
+  big: BET_COLORS.odd,
+  small: BET_COLORS.lose,
+  odd: BET_COLORS.odd,
+  even: BET_COLORS.lose
+}
+const compactAmountFormatter = new Intl.NumberFormat('en', {
+  notation: 'compact',
+  maximumFractionDigits: 1
+})
 const {
   t,
   hashGames,
@@ -758,6 +788,23 @@ const {
   toggleBackgroundMusic,
   toggleMusic
 } = props.page
+
+const usePcBetDesign = computed(
+  () => betOptions.value.length === 2 || betOptions.value.length === 4
+)
+const pcBetOptions = computed(() =>
+  betOptions.value.map(option => {
+    const amount = Number(option.amount.replace(/,/g, ''))
+    return {
+      ...option,
+      color: usePcBetDesign.value ? (pcBetColors[option.key] ?? option.color) : option.color,
+      displayAmount:
+        usePcBetDesign.value && amount >= 1000
+          ? compactAmountFormatter.format(amount).replace(/K$/, 'k')
+          : option.amount
+    }
+  })
+)
 
 const recentBetsOpen = ref(false)
 const betHistoryOpen = ref(false)
