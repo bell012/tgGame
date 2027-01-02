@@ -789,6 +789,29 @@ test('moves content below H5Header without changing the header spacer', () => {
   }
 })
 
+test('top pull returns more slowly without changing its distance or moving the header', () => {
+  const page = setup(true)
+  try {
+    const content = new FakeElement()
+    content.style.translate = ''
+    content.style.transform = 'none'
+    const parent = new FakeElement()
+    parent.children = [page.anchor, content]
+    page.anchor.parentElement = parent
+    page.anchor.classNames.add('h5-header-spacer')
+    page.anchor.style.height = '49px'
+    page.dispatch('touchstart', 100)
+    page.dispatch('touchmove', 200)
+    const offset = Number.parseFloat(content.style.translate.split(' ')[1])
+    assert.ok(Math.abs(offset - 220 * (1 - Math.exp(-100 / 180))) < 0.001)
+    page.dispatch('touchend', 200)
+    assert.match(content.style.transition, /^translate 630ms /)
+    assert.equal(page.anchor.style.height, '49px')
+  } finally {
+    page.cleanup()
+  }
+})
+
 test('blocks a downward reversal at the top and repeated pulls without stretching H5Header', () => {
   const page = setup(true)
   try {
