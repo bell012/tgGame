@@ -1,7 +1,7 @@
 <template>
   <!-- 游戏聊天室容器：只负责展示和滚动，不建立连接或请求接口。 -->
   <GameChatList
-    :messages="messages"
+    :messages="visibleMessages"
     :scroll-request="scrollRequest"
     :class="
       variant === 'pc'
@@ -128,12 +128,11 @@
         -->
       </HashChatBetMessage>
 
-      <!-- 历史与实时开奖采用同一张结果卡片。 -->
+      <!-- 暂时隐藏聊天室的历史与实时开奖结果卡片。
       <div
         v-else-if="message.kind === 'DRAW'"
         class="flex max-w-full flex-col gap-0.5 rounded-[5px] border border-secondary-7 bg-hash-chat-draw-frame p-2"
       >
-        <!-- 开奖局号与开奖结果。 -->
         <p class="m-0 flex flex-wrap items-center gap-[5px]">
           {{ t('hashGame.chatBlock') }}
           <em class="not-italic font-semibold text-secondary-7">{{
@@ -149,7 +148,6 @@
             >{{ t(`hashGame.${option}Mark`) }}</span
           >
         </p>
-        <!-- 后续 HTTP 若返回总中奖人数与派彩金额，则展示汇总行。 -->
         <p
           v-if="message.draw.winners !== undefined && message.draw.totalPayout !== undefined"
           class="m-0 flex flex-wrap items-center gap-[5px]"
@@ -161,6 +159,7 @@
           }}</em>
         </p>
       </div>
+      -->
 
       <!-- 仅 WIN 会生成的本人派彩消息。 -->
       <HashChatPayoutMessage
@@ -229,14 +228,11 @@ import { resolveGameImageUrl } from '@/utils/image'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { I18nT, useI18n } from 'vue-i18n'
 import { getJoinAvatarColors } from '../chat/joinAvatarColors'
-import type { HashChatMessage, HashHttpDraw } from '../chat/types'
-import {
-  BET_COLORS,
-  hashGameDrawOutcomes,
-  hashGameDrawValue,
-  type HashHighlight,
-  type RoadmapMode
-} from '../lotteryDisplay'
+import type { HashChatMessage } from '../chat/types'
+import type { HashHighlight, RoadmapMode } from '../lotteryDisplay'
+// 恢复开奖结果卡片时一并恢复以下导入。
+// import type { HashHttpDraw } from '../chat/types'
+// import { BET_COLORS, hashGameDrawOutcomes, hashGameDrawValue } from '../lotteryDisplay'
 import HashChatBetMessage from './HashChatBetMessage.vue'
 import HashChatJackpotMessage from './HashChatJackpotMessage.vue'
 import HashChatPayoutMessage from './HashChatPayoutMessage.vue'
@@ -255,6 +251,8 @@ const emit = defineEmits<{
 }>()
 const { locale, t } = useI18n()
 const themeStore = useThemeStore()
+// 展示层过滤开奖消息，避免隐藏的消息计入聊天室未读数。
+const visibleMessages = computed(() => props.messages.filter(message => message.kind !== 'DRAW'))
 type JoinMessage = Extract<HashChatMessage, { kind: 'JOIN' | 'LEAVE' }>
 const currentJoin = ref<JoinMessage | null>(null)
 const joinAvatarFailed = ref(false)
@@ -301,6 +299,8 @@ watch(
 onBeforeUnmount(() => {
   joinQueue.length = 0
 })
+
+/* 恢复开奖结果卡片时一并恢复格式化函数。
 function resultValue(draw: HashHttpDraw) {
   return hashGameDrawValue(draw.result, props.drawHighlight, draw.blockHash)
 }
@@ -310,11 +310,12 @@ function resultBadges(draw: HashHttpDraw) {
   return hashGameDrawOutcomes(draw.result, props.drawModes)
 }
 
-/** 将金额与币种组合为可读的聊天文案。 */
+// 将金额与币种组合为可读的聊天文案。
 function formatAmount(amount: number, currency?: string) {
   const number = amount.toLocaleString('en-US', { maximumFractionDigits: 8 })
   return currency ? `${number} ${currency}` : number
 }
+*/
 </script>
 
 <style>
